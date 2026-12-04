@@ -124,13 +124,13 @@
 
 /* Ask varenne (solo espacio del equipo): pantalla completa con fondo de paisaje desenfocado, saludo y una barra de pregunta.
    Vive fuera del árbol de la página para que no se pierda al redibujar. Responde las preguntas sugeridas con datos de ejemplo
-   del 22 sep 2026 y dice en qué pantalla está cada cifra; no calcula ni decide. */
+   del 30 nov 2026 y dice en qué pantalla está cada cifra; no calcula ni decide. */
 (function () {
   var ASK = [
-    { q: '¿Qué tengo pendiente hoy?', a: 'Tienes 7 casos abiertos en 5 cartolas. Lo más urgente: el código X29 de Sura bloquea el D+0 de Patrimonial Lima a las 10:00, y la misma clave resuelve también el cargo de ACC-6050. Después vienen CFIRENTAPRIV-B (activo nuevo) y la caja de ACC-6050 (+450 CLP), ambos antes de las 10:30.', s: 'Proceso del día · Casuísticas', h: 'Proceso.dc.html' },
-    { q: '¿Llego a la meta de las 12:00?', a: 'Llevas 22 de 36 cartolas liberadas y vas 7 sobre el ritmo parejo. El riesgo está en Advisors del Sur: 4 cartolas de ACC-1863 esperan los saldos de DVA del fin de semana, con corte a las 11:30.', s: 'Mi día · Ritmo de liberación', h: 'Main.dc.html' },
-    { q: '¿Qué archivos no han llegado?', a: 'Falta DVA · saldos de Advisors del Sur: debía llegar a las 08:30 y el corte es a las 10:30. Sura · saldos llegó 87 minutos tarde, a las 09:12, y ya se está procesando. El resto llegó a tiempo.', s: 'Flujo de ingesta · Archivos esperados', h: 'Flujo.dc.html' },
-    { q: '¿Por qué no cuadra ACC-1863?', a: 'A la caja de DVA le faltan 2.000 CLP frente a lo que informa el custodio. Lo más probable es un cargo de comisión que vendrá en el archivo de saldos que aún no llega. La cartola sigue incompleta hasta recibirlo.', s: 'Conciliación · ACC-1863', h: 'Conciliacion.dc.html' },
+    { q: '¿Qué tengo pendiente hoy?', a: 'Tienes 7 casos abiertos en 5 cartolas. Lo más urgente: el código X29 de Andes Custodia bloquea el D+0 de Altamira a las 10:00, y la misma clave resuelve también el cargo de ACC-6050. Después vienen CFIRENTAPRIV-B (activo nuevo) y la caja de ACC-6050 (+450 CLP), ambos antes de las 10:30.', s: 'Proceso del día · Casuísticas', h: 'Proceso.dc.html' },
+    { q: '¿Llego a la meta de las 12:00?', a: 'Llevas 22 de 36 cartolas liberadas y vas 7 sobre el ritmo parejo. El riesgo está en Beltrán: 4 cartolas de ACC-1863 esperan los saldos de Atlas Global Custody del fin de semana, con corte a las 11:30.', s: 'Mi día · Ritmo de liberación', h: 'Main.dc.html' },
+    { q: '¿Qué archivos no han llegado?', a: 'Falta Atlas Global Custody · saldos de Beltrán: debía llegar a las 08:30 y el corte es a las 10:30. Andes Custodia · saldos llegó 87 minutos tarde, a las 09:12, y ya se está procesando. El resto llegó a tiempo.', s: 'Flujo de ingesta · Archivos esperados', h: 'Flujo.dc.html' },
+    { q: '¿Por qué no cuadra ACC-1863?', a: 'A la caja de Atlas Global Custody le faltan 2.000 CLP frente a lo que informa el custodio. Lo más probable es un cargo de comisión que vendrá en el archivo de saldos que aún no llega. La cartola sigue incompleta hasta recibirlo.', s: 'Conciliación · ACC-1863', h: 'Conciliacion.dc.html' },
     { q: '¿Qué excepciones de QA retienen cartolas?', a: 'Hay 12 excepciones abiertas: 4 de precios, 4 de rentabilidades y 4 de posiciones. Las que más pesan son el precio de CFINRENTA (+7,1 % en el día) y el salto de rentabilidad de ACC-1031, que se explica por el aporte X29 todavía sin equivalencia.', s: 'QA · precios, rentabilidades y posiciones', h: 'QA.dc.html' }
   ];
   var EMPTY = 'En el piloto respondo solo las preguntas sugeridas. En el producto, Ask varenne lee las mismas fuentes que ves en pantalla y cita cada cifra; no calcula ni decide por ti.';
@@ -1260,19 +1260,19 @@
    Las filas que no nombran nada de eso no se tocan. Datos de ejemplo. */
 (function () {
   var W = window, D = document, KEY = 'vk-fb-v1';
-  var TODAY = new Date(2026, 8, 22);
+  var TODAY = new Date(2026, 10, 30);
   var MON = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11 };
   var MN = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   var CLI = ['Familia Altamira', 'Familia Beltrán', 'Familia Cifuentes', 'Familia Donoso', 'Familia Echeverría', 'Familia Fuenzalida', 'Familia Garcés', 'Familia Hidalgo', 'Familia Irarrázaval', 'Familia Jaramillo', 'Familia Larraín', 'Familia Montalva'];
   var POR = [
-    ['ACC-1031', 'Cartera conservadora', 'Patrimonial Lima'], ['ACC-2210', 'Cartera crecimiento', 'Patrimonial Lima'],
-    ['ACC-1863', 'Cartera balanceada', 'Advisors del Sur'], ['ACC-6050', 'Cartera renta fija', 'Gestión Austral'],
-    ['77001122%:90:EUR', 'Root sin portafolio · EUR', 'Gestión Austral'], ['ACC-7615', 'Cartera global', 'Capital Regata MFO'],
-    ['ACC-1044', 'Cartera dólar', 'Capital Regata MFO'], ['ACC-8012', 'Fondo mixto', 'AGF Cordillera'], ['ACC-8015', 'Fondo mixto II', 'AGF Cordillera'],
-    ['ACC-1180', 'Familia Rojas · 5 cuentas', 'Familia Rojas'], ['ACC-4471', 'Familia Aliaga · 6 cuentas', 'Familia Aliaga'], ['ACC-5120', 'Familia Undurraga · 3 cuentas', 'Familia Undurraga']
+    ['ACC-1031', 'Cartera conservadora', 'Altamira'], ['ACC-2210', 'Cartera crecimiento', 'Altamira'],
+    ['ACC-1863', 'Cartera balanceada', 'Beltrán'], ['ACC-6050', 'Cartera renta fija', 'Cifuentes'],
+    ['77001122%:90:EUR', 'Root sin portafolio · EUR', 'Cifuentes'], ['ACC-7615', 'Cartera global', 'Donoso'],
+    ['ACC-1044', 'Cartera dólar', 'Donoso'], ['ACC-8012', 'Fondo mixto', 'Echeverría'], ['ACC-8015', 'Fondo mixto II', 'Echeverría'],
+    ['ACC-1180', 'Familia Hidalgo · 5 cuentas', 'Familia Hidalgo'], ['ACC-4471', 'Familia Irarrázaval · 6 cuentas', 'Familia Irarrázaval'], ['ACC-5120', 'Familia Jaramillo · 3 cuentas', 'Familia Jaramillo']
   ];
-  var CUS = ['Sura', 'DVA', 'Ameris', 'BTG Pactual', 'Credicorp', 'MBI'];
-  var CUSA = { 'BTG Pactual': 'btg' };
+  var CUS = ['Andes Custodia', 'Atlas Global Custody', 'Puerto Valores', 'Andes Custodia Pactual', 'Puerto Valores', 'Atlas Global Custody'];
+  var CUSA = { 'Andes Custodia Pactual': 'btg' };
   function cusIn(t, c) { return new RegExp('\\b' + (CUSA[c] || norm(c)) + '\\b').test(t); }
   var CCY = ['CLP', 'USD', 'EUR', 'UF'];
   var PRE = [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7d', 'Últimos 7 días'], ['mes', 'Mes en curso'], ['anio', 'Año en curso'], ['cust', 'Rango personalizado']];
@@ -1560,7 +1560,7 @@
   var W = window, D = document, KEY = 'vk-notes-v1', root = null, S = null, saveT = null;
   function load() {
     var o = null; try { o = JSON.parse(W.localStorage.getItem(KEY) || 'null'); } catch (e) { }
-    if (!o || !o.notes || !o.notes.length) o = { cur: 'n1', size: 'm', pos: null, notes: [{ id: 'n1', t: 'Reunión Gestión Austral · 15:00', h: '<h3>Reunión Gestión Austral</h3><ul class="nt-ck"><li data-ck="1">Revisar rentabilidad de agosto</li><li data-ck="0">Explicar el root EUR sin portafolio</li><li data-ck="0">Confirmar fecha del comité</li></ul><p><b>Acuerdos:</b> </p>', at: Date.now() }, { id: 'n0b', ar: 1, t: 'Cierre de agosto · pendientes Sura', h: '<h3>Cierre de agosto · pendientes Sura</h3><p>El código X29 apareció 3 veces: pedir a Sura la glosa y proponer homologación.</p><ul class="nt-ck"><li data-ck="1">Escalar a Credicorp la cartola de ACC-2210</li><li data-ck="1">Revisar dividendos del FI Rentas IV</li></ul>', at: Date.now() - 86400000 * 26 }, { id: 'n0a', ar: 1, t: 'Comité Familia Rojas · julio', h: '<h3>Comité Familia Rojas · julio</h3><p><b>Acuerdos:</b> mantener el compromiso en CHL Infraestructura; revisar el NAV del 30 jun cuando llegue.</p>', at: Date.now() - 86400000 * 58 }] };
+    if (!o || !o.notes || !o.notes.length) o = { cur: 'n1', size: 'm', pos: null, notes: [{ id: 'n1', t: 'Reunión Cifuentes · 15:00', h: '<h3>Reunión Cifuentes</h3><ul class="nt-ck"><li data-ck="1">Revisar rentabilidad de agosto</li><li data-ck="0">Explicar el root EUR sin portafolio</li><li data-ck="0">Confirmar fecha del comité</li></ul><p><b>Acuerdos:</b> </p>', at: Date.now() }, { id: 'n0b', ar: 1, t: 'Cierre de agosto · pendientes Andes Custodia', h: '<h3>Cierre de agosto · pendientes Andes Custodia</h3><p>El código X29 apareció 3 veces: pedir a Andes Custodia la glosa y proponer homologación.</p><ul class="nt-ck"><li data-ck="1">Escalar a Puerto Valores la cartola de ACC-2210</li><li data-ck="1">Revisar dividendos del FI Rentas IV</li></ul>', at: Date.now() - 86400000 * 26 }, { id: 'n0a', ar: 1, t: 'Comité Familia Hidalgo · julio', h: '<h3>Comité Familia Hidalgo · julio</h3><p><b>Acuerdos:</b> mantener el compromiso en CHL Infraestructura; revisar el NAV del 30 jun cuando llegue.</p>', at: Date.now() - 86400000 * 58 }] };
     return o;
   }
   function save() { try { W.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -2241,7 +2241,7 @@
   }
   function renderDp() {
     if (!DP || !DPI) return;
-    var cur = parseIso(DPI.value), mn = parseIso(DPI.min), mx = parseIso(DPI.max), today = new Date(2026, 8, 22);
+    var cur = parseIso(DPI.value), mn = parseIso(DPI.min), mx = parseIso(DPI.max), today = new Date(2026, 10, 30);
     var y = DPM.getFullYear(), mo = DPM.getMonth(), first = new Date(y, mo, 1), off = (first.getDay() + 6) % 7, nd = new Date(y, mo + 1, 0).getDate();
     var cells = '';
     for (var i = 0; i < off; i++) cells += '<span></span>';
@@ -2252,7 +2252,7 @@
     var keep = DP.querySelector('.vk-dp-in input'), kv = keep ? keep.value : '', kf = keep && D.activeElement === keep;
     DP.innerHTML = '<label class="vk-dp-in"><span>Escribir</span><input type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="1 sep 2026 o 01-09-2026" aria-label="Escribir la fecha" aria-describedby="vk-dp-err"></label><p class="vk-dp-err" id="vk-dp-err" role="status"></p>' + '<div class="vk-dp-h"><button type="button" data-nav="-1" aria-label="Mes anterior"><svg viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg></button><b>' + MNL[mo].charAt(0).toUpperCase() + MNL[mo].slice(1) + ' ' + y + '</b><button type="button" data-nav="1" aria-label="Mes siguiente"><svg viewBox="0 0 20 20"><path d="M8 5l5 5-5 5"/></svg></button></div>' +
       '<div class="vk-dp-w"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="vk-dp-g">' + cells + '</div>' +
-      '<div class="vk-dp-f"><button type="button" data-d="' + iso(today) + '"' + ((mn && today < mn) || (mx && today > mx) ? ' disabled' : '') + '>Hoy · 22 sep</button></div>';
+      '<div class="vk-dp-f"><button type="button" data-d="' + iso(today) + '"' + ((mn && today < mn) || (mx && today > mx) ? ' disabled' : '') + '>Hoy · 30 nov</button></div>';
     if (keep) { var ni = DP.querySelector('.vk-dp-in input'); ni.value = kv; if (kf) ni.focus(); }
   }
   function openDp(inp, typed) {
@@ -2260,7 +2260,7 @@
     closeAll('dp'); closeDp(); closeSel();
     var m = D.createElement('div'); m.className = 'vk-dp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Elegir fecha');
     D.body.appendChild(m); DP = m; DPI = inp; inp.setAttribute('data-vk-open', '1');
-    DPM = parseIso(inp.value) || parseIso(inp.max) || new Date(2026, 8, 22); DPM = new Date(DPM.getFullYear(), DPM.getMonth(), 1);
+    DPM = parseIso(inp.value) || parseIso(inp.max) || new Date(2026, 10, 30); DPM = new Date(DPM.getFullYear(), DPM.getMonth(), 1);
     renderDp(); placePop(m, inp.getBoundingClientRect());
     if (typed != null) { var ti = m.querySelector('.vk-dp-in input'); if (ti) { ti.value = typed; ti.focus({ preventScroll: true }); var n = ti.value.length; ti.setSelectionRange(n, n); } }
     m.addEventListener('click', function (e) {
