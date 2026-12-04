@@ -4,6 +4,9 @@ Prototipo de maquetación de **varenne** con las 40 pantallas de la dirección v
 Es un sitio estático: datos de ejemplo de la firma ficticia «Quillay Patrimonial», sin base de datos, sin login real y sin backend.
 Toda acción (aprobar, enviar, exportar, Ask varenne) responde «Prototipo: esta acción no hace nada»; ninguna simula éxito.
 
+**Publicado en:** https://ermoire.github.io/Velo-demo/ (GitHub Pages; se actualiza en cada push a `main` con `.github/workflows/pages.yml`).
+Auditoría de diseño, funciones y datos: `docs/AUDITORIA.md`.
+
 ## Cómo levantarlo
 
 ```bash
