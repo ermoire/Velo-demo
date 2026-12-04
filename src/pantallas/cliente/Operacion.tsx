@@ -469,14 +469,14 @@ export default function Operacion(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Macarena Vial · Operaciones · menú de tu cuenta"
+                aria-label="Carla Ibáñez · Operaciones · menú de tu cuenta"
               >
-                <span className="gm">MV</span>
+                <span className="gm">CI</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Macarena Vial · Operaciones</b>
+                    <b>Carla Ibáñez · Operaciones</b>
                   </span>
                   <span className="gp-d">
                     Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
@@ -1135,7 +1135,7 @@ export default function Operacion(props: any) {
                   Atlas Global Custody
                 </text>
                 <text x="0" y="125" fontSize="11" fill="#6B6B70">
-                  9 de 10 · falta 1 de Cuncumén
+                  9 de 10 · falta 1 de Cifuentes
                 </text>
                 <rect x="355.7" y="102" width="77.1" height="14" rx="7" fill="#E8EAED">
                   <title>ventana esperada 08:00–08:30</title>

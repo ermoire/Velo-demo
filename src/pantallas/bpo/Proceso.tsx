@@ -11,6 +11,7 @@ import hVkBpo from '@/estilos/vk-bpo.css?inline'
 import hVelo from '@/estilos/bpo/velo.css?inline'
 import css from './Proceso.css?inline'
 import ImportCartola from './Cartola'
+import { avisarAccion } from '@/comp/Aviso'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
@@ -49,11 +50,9 @@ export default function Proceso(props: any) {
     cpToggleFull,
     ctNote,
     ctTitle,
+    coherNote,
     ctypes,
     drCls,
-    escCase,
-    escL,
-    escOff,
     full,
     fullLbl,
     go3,
@@ -62,7 +61,9 @@ export default function Proceso(props: any) {
     hasNext,
     hasPrev,
     hero,
+    incNote,
     incRows,
+    metaTxt,
     jc,
     k,
     m,
@@ -70,13 +71,10 @@ export default function Proceso(props: any) {
     nCases,
     nav,
     next,
-    nextCase,
     nextL,
     nextOff,
     notFull,
     nx,
-    nxLbl,
-    nxTip,
     oTask,
     open,
     opts,
@@ -88,20 +86,16 @@ export default function Proceso(props: any) {
     prevL,
     recF,
     reqs,
-    resL,
-    resOff,
-    resolve,
+    rotulo,
     s1,
     s2,
     s3,
     s4,
     sendMsg,
-    sent,
-    stepD,
+    sinConciliar,
     steps,
     toCases,
     toggleFull,
-    unsend,
     vCart,
     vCartS,
     vCase,
@@ -635,12 +629,7 @@ export default function Proceso(props: any) {
         <div className="pg">
           <div className="page-head" style={{ alignItems: 'flex-end' }}>
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-              <h1>Proceso del día</h1>{' '}
-              <div className="pg-meta">
-                {'Martes 22 sep 2026 · 09:40 · paso '}
-                {stepD}
-                {' de 3 · tu cartera: 4 clientes, 36 cartolas'}
-              </div>
+              <h1>Proceso del día</h1> <div className="pg-meta">{metaTxt}</div>
             </div>{' '}
             <div className="ph-acts">
               <a className="btn btn-secondary tk-sm" href="/bpo/flujo">
@@ -802,9 +791,6 @@ export default function Proceso(props: any) {
                         {c?.v} <small>{c?.u}</small>
                       </span>
                       <span className="s">{c?.s}</span>
-                      <span className="vbar-t">
-                        <i className="f" style={{ width: c?.w }} />
-                      </span>
                     </div>
                   ))}
                 </div>
@@ -900,9 +886,7 @@ export default function Proceso(props: any) {
                       ))}
                     </div>
                   </div>{' '}
-                  <p className="tk-note">
-                    13 de 36 cartolas incompletas · las otras 23 pasan a coherencia.
-                  </p>
+                  <p className="tk-note">{incNote}</p>
                 </>
               ) : null}{' '}
               <section className="eq-sec" aria-label="Solicitudes al cliente">
@@ -949,16 +933,14 @@ export default function Proceso(props: any) {
                             <button
                               className="btn btn-secondary tk-sm"
                               type="button"
-                              onClick={r?.open}
+                              onClick={r?.ask}
                             >
-                              Solicitar al cliente
+                              Solicitar a la familia
                             </button>
                           ) : null}
-                          {r?.cant ? (
-                            <button className="btn btn-ghost" type="button" onClick={r?.open}>
-                              Ver mensaje
-                            </button>
-                          ) : null}
+                          <button className="btn btn-ghost" type="button" onClick={r?.open}>
+                            Ver mensaje
+                          </button>
                         </span>
                       </div>
                     ))}
@@ -969,10 +951,7 @@ export default function Proceso(props: any) {
           ) : null}{' '}
           {s2 ? (
             <>
-              <div className="vnote">
-                varenne revisó las 23 cartolas completas sin intervención. Aquí ves solo lo que
-                cambió algo: reglas que se aplicaron solas y lo que pasa a casuísticas.
-              </div>{' '}
+              <div className="vnote">{coherNote}</div>{' '}
               <section className="eq-sec" aria-label="Reglas aplicadas automáticamente">
                 <div className="eq-h">
                   <div>
@@ -1114,15 +1093,7 @@ export default function Proceso(props: any) {
                         </span>
                         <span className="s">{t?.s}</span>
                       </button>
-                    ))}{' '}
-                    <div className="vnode" style={{ cursor: 'default', opacity: '.7' }}>
-                      <span className="k" style={{ justifyContent: 'space-between' }}>
-                        Otras casuísticas<span className="vnum">0</span>
-                      </span>
-                      <span className="s">
-                        Duplicados (QC-07), retroactivos (QC-10) y las que se validen en el SDD
-                      </span>
-                    </div>
+                    ))}
                   </div>{' '}
                   <section className="eq-sec" aria-label="Casos">
                     <div className="eq-h">
@@ -1154,7 +1125,7 @@ export default function Proceso(props: any) {
                         <div className="eqh" role="row">
                           <span role="columnheader">#</span>
                           <span role="columnheader">Caso</span>
-                          <span role="columnheader">Vence</span>
+                          <span role="columnheader">Abierto</span>
                           <span role="columnheader">Estado</span>
                           <span role="columnheader" className="n">
                             Certeza
@@ -1182,7 +1153,6 @@ export default function Proceso(props: any) {
                                 {' · '}
                                 <span className="mono">{c?.regla}</span>
                               </span>
-                              {c?.sib ? <span className="pv-sib">{c?.sibTxt}</span> : null}
                             </span>
                             <span>
                               <span className={c?.vCls}>{c?.v}</span>
@@ -1242,8 +1212,7 @@ export default function Proceso(props: any) {
                       </button>
                     ))}
                     <span className="mini cp-pf-h">
-                      Prioridad 1 vence antes de las 11:00 · 2 hasta las 11:30 · 3 después o sin
-                      plazo
+                      El ejemplo no trae plazos de liberación: la columna Vence queda en Sin dato.
                     </span>
                   </div>{' '}
                   <div className="vk-w" data-vk-w="cn-cart">
@@ -1397,7 +1366,8 @@ export default function Proceso(props: any) {
                   </div>{' '}
                   <p className="tk-note">
                     {cpFoot}
-                    {' · Cifras de ejemplo · cartolas de custodios del 22 sep 2026.'}
+                    {' · '}
+                    {rotulo}
                   </p>
                 </section>
               ) : null}
@@ -1405,31 +1375,17 @@ export default function Proceso(props: any) {
           ) : null}{' '}
           {s4 ? (
             <>
-              {sent ? (
-                <div className="vnote ok">
+              {(sinConciliar ?? []).map((c: any, i366: number) => (
+                <div key={i366} className="vnote warn">
                   <span>
-                    <b>
-                      {passN}
-                      {' cartolas enviadas a valorización a las 09:52.'}
-                    </b>
-                    {' La valorización es automática; las que faltan entran cuando se completen.'}
+                    <b>{c?.t}</b>
+                    {c?.d}
                   </span>
-                  <button className="btn btn-secondary tk-sm" type="button" onClick={unsend}>
-                    Deshacer
-                  </button>
+                  <a className="btn btn-secondary tk-sm" href="/bpo/flujo">
+                    Ver la recepción
+                  </a>
                 </div>
-              ) : null}{' '}
-              <div className="vnote warn">
-                <span>
-                  <b>Advisors del Sur no se puede declarar conciliada hoy:</b>
-                  {
-                    ' los saldos de DVA siguen atrasados (corte 10:30). Sus cartolas no pasan con saldo cero; entran cuando llegue el archivo.'
-                  }
-                </span>
-                <a className="btn btn-secondary tk-sm" href="/bpo/gerencial">
-                  Ver la recepción
-                </a>
-              </div>{' '}
+              ))}{' '}
               <div className="vnodes" role="group" aria-label="Resultado del motor de ingesta">
                 {(buckets ?? []).map((b: any, i351: number) => (
                   <button
@@ -1654,54 +1610,11 @@ export default function Proceso(props: any) {
                 </div>{' '}
                 <h3>{pn?.title}</h3>{' '}
                 <div className="dr-acts">
-                  {jc?.footCase ? (
-                    <>
-                      <button
-                        className="btn btn-primary tk-sm"
-                        type="button"
-                        onClick={resolve}
-                        disabled={resOff}
-                      >
-                        <svg className="pc-ic">
-                          <use href="#p-aprobar" />
-                        </svg>
-                        {resL}
-                      </button>{' '}
-                      <button className="btn btn-secondary tk-sm" type="button" onClick={jc?.goJus}>
-                        Agregar justificación
-                      </button>{' '}
-                      <button
-                        className="btn btn-secondary tk-sm"
-                        type="button"
-                        onClick={escCase}
-                        disabled={escOff}
-                      >
-                        <svg className="pc-ic">
-                          <use href="#p-reasignar" />
-                        </svg>
-                        {escL}
-                      </button>{' '}
-                      <span className="mini">varenne prepara; la decisión es tuya.</span>{' '}
-                      <div className="pc-nx">
-                        <button
-                          className="btn btn-secondary tk-sm"
-                          type="button"
-                          onClick={nextCase}
-                          title={nxTip}
-                        >
-                          {nxLbl}
-                          <svg className="pc-ic">
-                            <use href="#p-siguiente" />
-                          </svg>
-                        </button>
-                      </div>
-                    </>
-                  ) : null}{' '}
                   {pMsg ? (
                     <>
                       {m?.canSend ? (
                         <button className="btn btn-primary tk-sm" type="button" onClick={sendMsg}>
-                          Enviar al cliente
+                          Enviar a la familia
                         </button>
                       ) : null}
                       <button className="btn btn-secondary tk-sm" type="button" onClick={close}>
@@ -1754,35 +1667,11 @@ export default function Proceso(props: any) {
                     {jc?.isJus ? (
                       <div className="jc">
                         <p className="jc-lead">
-                          {'Explica lo que queda de la diferencia de '}
+                          {'Explica '}
                           {jc?.concept}
                           {': '}
                           <b>{jc?.amt}</b>. La justificación queda con tu nombre y con su evidencia.
                         </p>{' '}
-                        {jc?.done ? (
-                          <div className="jc-saved">
-                            <div className="jc-sh">
-                              <span className={`chip ${jc?.doneCls ?? ''}`}>{jc?.doneLbl}</span>
-                              <span className="mini">{jc?.doneBy}</span>
-                            </div>
-                            <div className="row2">
-                              <span className="muted">Cómo</span>
-                              <span>{jc?.sv?.how}</span>
-                            </div>
-                            <div className="row2">
-                              <span className="muted">Tipo</span>
-                              <span>{jc?.sv?.t}</span>
-                            </div>
-                            <div className="row2">
-                              <span className="muted">Descripción</span>
-                              <span>{jc?.sv?.d}</span>
-                            </div>
-                            <div className="row2">
-                              <span className="muted">Evidencia</span>
-                              <span>{jc?.sv?.e}</span>
-                            </div>
-                          </div>
-                        ) : null}{' '}
                         <div className="jc-f">
                           <span className="jc-l">Cómo lo resuelves</span>
                           <div
@@ -1849,33 +1738,11 @@ export default function Proceso(props: any) {
                             <div className="jc-f">
                               <div className="jc-lr">
                                 <span className="jc-l">Tipo de justificación</span>
-                                <button className="jc-use" type="button" onClick={jc?.togCls}>
-                                  {jc?.clsBtn}
-                                </button>
                               </div>{' '}
                               <div className="jc-cls">
                                 <span className="chip chip-info">{jc?.cls}</span>
                                 <span className="mini">{jc?.clsSub}</span>
                               </div>{' '}
-                              {jc?.clsOpen ? (
-                                <div
-                                  className="jc-types"
-                                  role="radiogroup"
-                                  aria-label="Cambiar clasificación"
-                                >
-                                  {(jc?.clsOpts ?? []).map((t: any, i357: number) => (
-                                    <button
-                                      key={i357}
-                                      type="button"
-                                      role="radio"
-                                      aria-checked={t?.on}
-                                      onClick={t?.pick}
-                                    >
-                                      {t?.l}
-                                    </button>
-                                  ))}
-                                </div>
-                              ) : null}
                             </div>{' '}
                             <div className="jc-f">
                               <span className="jc-l">Causa</span>
@@ -2087,7 +1954,11 @@ export default function Proceso(props: any) {
                                 {' · '}
                                 {k?.evm}
                               </span>
-                              <button className="btn btn-secondary tk-sm" type="button">
+                              <button
+                                className="btn btn-secondary tk-sm"
+                                type="button"
+                                onClick={avisarAccion}
+                              >
                                 Ver original
                               </button>
                             </div>{' '}
@@ -2108,38 +1979,16 @@ export default function Proceso(props: any) {
                               Propuesta de varenne
                             </span>
                             <b>{k?.sug}</b>
-                            <span className="vbar">
-                              <span className="vbar-t">
-                                <i className="f" style={{ width: k?.w }} />
-                              </span>
-                              <b>
-                                {k?.cert}
-                                {' %'}
-                              </b>
-                            </span>
+                            <span className="chip chip-info">{k?.cert}</span>
                             <span className="mini">
-                              Certeza de ejemplo. La aprueba una persona (MOV-005).
+                              Certeza de ejemplo, en banda. La aprueba una persona.
                             </span>
                           </div>{' '}
                           {k?.doubt ? (
                             <section className="fl-bk">
                               <div className="fl-bt">
-                                Por qué varenne tiene dudas<small>certeza bajo el 95 %</small>
+                                Por qué varenne tiene dudas<small>{k?.cert}</small>
                               </div>{' '}
-                              {(k?.alts ?? []).map((a: any, i360: number) => (
-                                <div key={i360} style={{ display: 'grid', gap: '4px' }}>
-                                  <span className="mini">{a?.l}</span>
-                                  <span className="vbar">
-                                    <span className="vbar-t">
-                                      <i style={{ width: a?.w }} />
-                                    </span>
-                                    <b>
-                                      {a?.p}
-                                      {' %'}
-                                    </b>
-                                  </span>
-                                </div>
-                              ))}{' '}
                               <ul className="vchk">
                                 {(k?.miss ?? []).map((m: any, i361: number) => (
                                   <li key={i361}>
@@ -2150,13 +1999,15 @@ export default function Proceso(props: any) {
                                   </li>
                                 ))}
                               </ul>{' '}
-                              <span className="mini">Pregunta sugerida al cliente: «{k?.ask}»</span>
+                              {k?.ask ? (
+                                <span className="mini">Pregunta a la familia: «{k?.ask}»</span>
+                              ) : null}
                             </section>
                           ) : null}{' '}
                           {k?.sure ? (
                             <div className="vnote ok">
-                              Certeza sobre el 95 %: la propuesta no tiene dudas abiertas. Igual la
-                              aprueba una persona (MOV-005).
+                              Certeza alta: la propuesta no tiene dudas abiertas. Igual la aprueba
+                              una persona.
                             </div>
                           ) : null}
                         </div>{' '}
@@ -2261,18 +2112,10 @@ export default function Proceso(props: any) {
                           </div>
                         ))}
                       </div>{' '}
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <span className="btn btn-secondary tk-sm" aria-hidden="true">
-                          {m?.b1}
-                        </span>
-                        <span className="btn btn-secondary tk-sm" aria-hidden="true">
-                          {m?.b2}
-                        </span>
-                      </div>{' '}
                       <span className="mini">
                         {'Referencia '}
                         {m?.ref}
-                        {' · vence '}
+                        {' · si no responde: '}
                         {m?.due}
                       </span>
                     </div>

@@ -1058,16 +1058,16 @@ export default function Movimientos(props: any) {
                   <span>Cupón BTP-0450-03-30 · 4 carteras</span>
                   <span className="v">+24,9</span>
                   <span className="d">2 oct</span>
-                  <span>Vencimiento DPF Banco Estado · Lirquén</span>
+                  <span>Vencimiento DPF Banco de ejemplo · Garcés</span>
                   <span className="v">+1.509,5</span>
                   <span className="d">7 oct</span>
-                  <span>Llamado de capital FIP CHL · Rojas, Aliaga</span>
+                  <span>Llamado de capital FIP CHL · Hidalgo, Irarrázaval</span>
                   <span className="v neg">−140,0</span>
                   <span className="d">15 oct</span>
                   <span>Dividendo Banco de Chile · 3 carteras</span>
                   <span className="v">+21,3</span>
                   <span className="d">20 oct</span>
-                  <span>Retiro programado · Familia Aliaga</span>
+                  <span>Retiro programado · Familia Irarrázaval</span>
                   <span className="v neg">−80,0</span>
                 </div>{' '}
                 <span className="mini">

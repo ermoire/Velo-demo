@@ -1427,7 +1427,7 @@ export default function Ajustes(props: any) {
                     <div className="aj-c">
                       <div className="aj-li">
                         <div>
-                          <b>Macarena Vial</b>
+                          <b>Carla Ibáñez</b>
                           <span>Operaciones · toda la organización</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Cambiar
@@ -1455,8 +1455,8 @@ export default function Ajustes(props: any) {
                           </button>
                         </div>
                         <div>
-                          <b>Josefina Rojas</b>
-                          <span>Familia · solo Familia Rojas</span>
+                          <b>Tomás Herrera</b>
+                          <span>Familia · solo Familia Hidalgo</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Cambiar
                           </button>
@@ -1718,28 +1718,28 @@ export default function Ajustes(props: any) {
                     <div className="aj-c">
                       <div className="aj-li">
                         <div>
-                          <b>BTG Pactual</b>
+                          <b>Andes Custodia Pactual</b>
                           <span>SFTP · 07:00 a 07:30 · corte 08:30 · requerido</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>Credicorp Capital</b>
+                          <b>Puerto Valores Capital</b>
                           <span>correo · 07:30 a 08:15 · corte 09:15 · requerido</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>MBI</b>
+                          <b>Atlas Global Custody</b>
                           <span>SFTP · 08:00 a 08:30 · corte 09:30 · requerido</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>Santander AM</b>
+                          <b>Andes Custodia</b>
                           <span>SFTP · 07:00 a 07:30 · corte 08:30 · opcional</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
@@ -2131,21 +2131,21 @@ export default function Ajustes(props: any) {
                     <div className="aj-c">
                       <div className="aj-li">
                         <div>
-                          <b>BTG Pactual</b>
+                          <b>Andes Custodia Pactual</b>
                           <span>cantidad 4 · precio 4 · monto 0 · trunca</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>Credicorp Capital</b>
+                          <b>Puerto Valores Capital</b>
                           <span>cantidad 6 · precio 6 · monto 2 · redondea</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>MBI</b>
+                          <b>Atlas Global Custody</b>
                           <span>cantidad 2 · precio 4 · monto 0 · redondea</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar

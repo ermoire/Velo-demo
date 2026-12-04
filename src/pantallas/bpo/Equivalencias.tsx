@@ -864,7 +864,7 @@ export default function Equivalencias(props: any) {
                 </div>{' '}
                 <p className="tk-note">
                   Ninguna fila contiene identidad de un titular (R10). Las cuentas se muestran
-                  enmascaradas. Origen «Package BTG v2»: regla reutilizada de una versión aprobada
+                  enmascaradas. Origen «Package Andes Custodia v2»: regla reutilizada de una versión aprobada
                   del custodio; aplicarla no abre firmas nuevas (MAP-02 R16).
                 </p>
               </>
@@ -1331,7 +1331,7 @@ export default function Equivalencias(props: any) {
                     </div>{' '}
                     <div className="fl-kv">
                       <span>Organización</span>
-                      <b>Pondera · BPO varenne</b>
+                      <b>Fuenzalida · BPO varenne</b>
                       <span>Fuente</span>
                       <b>{d?.feed}</b>
                       <span>Tipo de equivalencia</span>

@@ -14,14 +14,9 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 export default function Flujo(props: any) {
   const dc_ = useDC(Component, props)
   const {
-    allChk,
-    clearF,
     cliOpts,
     close,
-    closeLn,
-    cn,
     cnt,
-    ctl,
     cusOpts,
     d,
     dayShort,
@@ -33,52 +28,33 @@ export default function Flujo(props: any) {
     goPre,
     goRec,
     goSal,
-    hasAskV,
     hasFilters,
-    hasLines,
-    hasLn,
-    hasSel,
     heroSub,
+    hasSel,
     hours,
     hoursAll,
-    isCon,
-    isFlow,
-    lastBd,
-    lines,
     live,
-    ln,
     meta,
     nextDay,
     nextOff,
-    noCtl,
-    noExpected,
-    noLines,
     noRows,
-    nowT,
-    nowX,
+    noRowsAction,
+    noRowsMsg,
     onCli,
     onCus,
+    clearF,
     prevDay,
     prevOff,
     rows,
-    rsAll,
-    rsC,
-    rsJ,
-    rsSetAll,
-    rsSetC,
-    rsSetJ,
     sf,
     sfAll,
     sfOk,
     sfProb,
     sfWait,
-    showNow,
     stateHead,
     sum,
     sumSub,
     t,
-    tblSub,
-    toggleAll,
     vEx,
     vExB,
     vRec,
@@ -685,8 +661,7 @@ export default function Flujo(props: any) {
               </div>
             ) : null}
           </div>{' '}
-          {isFlow ? (
-            <>
+          <>
               {expected ? (
                 <section className="fl-card" aria-label="Archivos esperados">
                   <div className="card-h">
@@ -753,26 +728,21 @@ export default function Flujo(props: any) {
                                 Escalar
                               </span>
                             ) : null}
-                            {r?.escd ? (
-                              <span className="fl-escd">
-                                ✓ Escalado
-                                <br />
-                                {r?.escT}
-                              </span>
-                            ) : null}
                           </span>
                         </button>
                       ))}{' '}
                       {noRows ? (
                         <div className="fl-none2">
-                          <span>Ningún archivo cumple los filtros.</span>
-                          <button
-                            className="btn btn-secondary tk-sm"
-                            type="button"
-                            onClick={clearF}
-                          >
-                            Quitar filtros
-                          </button>
+                          <span>{noRowsMsg}</span>
+                          {noRowsAction ? (
+                            <button
+                              className="btn btn-secondary tk-sm"
+                              type="button"
+                              onClick={clearF}
+                            >
+                              Quitar filtros
+                            </button>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>
@@ -817,7 +787,7 @@ export default function Flujo(props: any) {
                       aria-label="Qué mostrar en la línea de tiempo"
                     >
                       <button type="button" aria-pressed={vRec} onClick={goRec}>
-                        Recepción esperada
+                        Recepción
                       </button>
                       <button type="button" aria-pressed={vEx} onClick={goEx}>
                         Ejecución real
@@ -837,18 +807,13 @@ export default function Flujo(props: any) {
                         ))}
                         {vExB ? (
                           <span className="fl-axx">
-                            Hora de llegada y etapas, en minutos desde la recepción
+                            Hora de llegada y controles del archivo (el ejemplo no trae duraciones)
                           </span>
                         ) : null}
                       </div>
                       <small className="fl-stc">{stateHead}</small>
                     </div>{' '}
                     <div className="fl-lanes">
-                      {showNow ? (
-                        <div className="fl-nw" aria-hidden="true">
-                          <i style={{ left: `${nowX ?? ''}%` }} data-t={nowT} />
-                        </div>
-                      ) : null}{' '}
                       {(rows ?? []).map((r: any, i179: number) => (
                         <div key={i179} className="fl-g fl-ln" role="row">
                           <button className="fl-lb" type="button" onClick={r?.openAny}>
@@ -858,39 +823,18 @@ export default function Flujo(props: any) {
                           <div className={`fl-tr ${r?.trCls ?? ''}`}>
                             {r?.isRec ? (
                               <>
-                                <button
-                                  className="fl-bd pl"
-                                  type="button"
-                                  style={{
-                                    left: `${r?.pl?.x ?? ''}%`,
-                                    width: `${r?.pl?.w ?? ''}%`,
-                                    '--i': r?.i,
-                                  }}
-                                  title={r?.pl?.tip}
-                                  aria-label={r?.pl?.tip}
-                                  onClick={r?.openW}
-                                />
-                                <button
-                                  className="fl-bd gr"
-                                  type="button"
-                                  style={{
-                                    left: `${r?.gr?.x ?? ''}%`,
-                                    width: `${r?.gr?.w ?? ''}%`,
-                                    '--i': r?.i,
-                                  }}
-                                  title={r?.gr?.tip}
-                                  aria-label={r?.gr?.tip}
-                                  onClick={r?.openW}
-                                />
-                                <span className="fl-ct" style={{ left: `${r?.cut ?? ''}%` }} />
-                                <button
-                                  className={`fl-mk ${r?.mk?.cls ?? ''}`}
-                                  type="button"
-                                  style={{ left: `${r?.mk?.x ?? ''}%` }}
-                                  title={r?.mk?.tip}
-                                  aria-label={r?.mk?.tip}
-                                  onClick={r?.openA}
-                                />
+                                {r?.mk ? (
+                                  <button
+                                    className={`fl-mk ${r?.mk?.cls ?? ''}`}
+                                    type="button"
+                                    style={{ left: `${r?.mk?.x ?? ''}%` }}
+                                    title={r?.mk?.tip}
+                                    aria-label={r?.mk?.tip}
+                                    onClick={r?.openA}
+                                  />
+                                ) : (
+                                  <div className="fl-none">{r?.sinMk}</div>
+                                )}
                               </>
                             ) : null}{' '}
                             {r?.isEx ? (
@@ -934,14 +878,16 @@ export default function Flujo(props: any) {
                       ))}{' '}
                       {noRows ? (
                         <div className="fl-none2">
-                          <span>Ningún archivo cumple los filtros.</span>
-                          <button
-                            className="btn btn-secondary tk-sm"
-                            type="button"
-                            onClick={clearF}
-                          >
-                            Quitar filtros
-                          </button>
+                          <span>{noRowsMsg}</span>
+                          {noRowsAction ? (
+                            <button
+                              className="btn btn-secondary tk-sm"
+                              type="button"
+                              onClick={clearF}
+                            >
+                              Quitar filtros
+                            </button>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>{' '}
@@ -949,298 +895,42 @@ export default function Flujo(props: any) {
                       {vRecB ? (
                         <>
                           <span>
-                            <i className="fl-sw pl" />
-                            Ventana de recepción
-                          </span>
-                          <span>
-                            <i className="fl-sw gr" />
-                            Tolerancia hasta el corte
-                          </span>
-                          <span>
-                            <i className="fl-sw ct" />
-                            Hora de corte
-                          </span>{' '}
-                          <span>
                             <i className="fl-mk static ok" />
-                            En plazo
+                            A tiempo
                           </span>
                           <span>
                             <i className="fl-mk static late" />
-                            Con retraso
+                            Tarde
                           </span>
-                          <span>
-                            <i className="fl-mk static after" />
-                            Después del corte
-                          </span>
-                          <span>
-                            <i className="fl-mk static miss" />
-                            No llegó
-                          </span>{' '}
-                          {showNow ? (
-                            <span>
-                              <i className="fl-sw nw" />
-                              Hora actual
-                            </span>
-                          ) : null}
+                          <span>Ventana, tolerancia y hora de corte: Sin dato en el ejemplo</span>
                         </>
                       ) : null}{' '}
                       {vExB ? (
                         <>
                           <span>
                             <i className="fl-sw sg" />
-                            Cola, lectura y validaciones, en minutos desde la recepción
+                            Controles del archivo (QC), sin duración: Sin dato
                           </span>
                           <span>
                             <i className="fl-cap ok" style={{ display: 'inline-grid' }}>
                               ✓
                             </i>
-                            Finalizado
-                          </span>
-                          <span>
-                            <i className="fl-cap warn" style={{ display: 'inline-grid' }}>
-                              !
-                            </i>
-                            Con advertencias
+                            Controles sin falla
                           </span>
                           <span>
                             <i className="fl-cap err" style={{ display: 'inline-grid' }}>
                               ×
                             </i>
-                            Con error o rechazado
+                            Control con falla
                           </span>
                         </>
                       ) : null}
                     </div>
                   </>
                 ) : null}{' '}
-                {noExpected ? (
-                  <div className="fl-empty">
-                    <b>{emptyT}</b>
-                    <span>{emptyD}</span>
-                    <button className="btn btn-secondary tk-sm" type="button" onClick={lastBd}>
-                      Ir al último día hábil
-                    </button>
-                  </div>
-                ) : null}
+
               </section>
-            </>
-          ) : null}{' '}
-          {isCon ? (
-            <>
-              <section className="cn-ctl" aria-label="Control del proceso de conciliación">
-                <div>
-                  <div className="card-t">Control del proceso</div>
-                  <div className="card-s">
-                    Aquí se ve lo que impide cerrar: un archivo que falta o una diferencia sin causa
-                    sustentada. Un problema así nunca aparece como resultado de una posición.
-                  </div>
-                </div>{' '}
-                <div>
-                  {(ctl ?? []).map((d: any, i181: number) => (
-                    <div key={i181} className="fl-dep cn-dep">
-                      <span>
-                        <b>{d?.name}</b>
-                        <br />
-                        <span className="muted">
-                          {d?.cli}
-                          {d?.asofTxt}
-                        </span>
-                      </span>
-                      <span>{d?.why}</span>
-                      <span className="cn-act">
-                        <span className={`chip ${d?.cls ?? ''}`}>{d?.lbl}</span>
-                        {d?.canView ? (
-                          <button
-                            className="btn btn-secondary tk-sm"
-                            type="button"
-                            onClick={d?.view}
-                          >
-                            {d?.viewLbl}
-                          </button>
-                        ) : null}
-                      </span>
-                    </div>
-                  ))}{' '}
-                  {noCtl ? (
-                    <div className="cn-none">
-                      <span>
-                        Este día no se esperaba ningún archivo, así que no hay conciliaciones que
-                        cerrar.
-                      </span>
-                    </div>
-                  ) : null}
-                </div>
-              </section>{' '}
-              {hasLines ? (
-                <section className="cn-sec" aria-label="Resultado por posición">
-                  <div className="cn-sh">
-                    <div>
-                      <div className="card-t">Resultado por posición</div>
-                      <div className="card-s">{tblSub}</div>
-                    </div>{' '}
-                    <div className="fl-fl" role="group" aria-label="Filtros de la conciliación">
-                      <button
-                        className="mv-pill"
-                        type="button"
-                        aria-pressed={rsAll}
-                        onClick={rsSetAll}
-                      >
-                        {'Todas '}
-                        <b>{cn?.all}</b>
-                      </button>{' '}
-                      <button className="mv-pill" type="button" aria-pressed={rsJ} onClick={rsSetJ}>
-                        {'Justificadas '}
-                        <b>{cn?.J}</b>
-                      </button>{' '}
-                      <button className="mv-pill" type="button" aria-pressed={rsC} onClick={rsSetC}>
-                        {'Cuadradas '}
-                        <b>{cn?.C}</b>
-                      </button>{' '}
-                      <select className="mv-sel" aria-label="Cliente" onChange={onCli}>
-                        {(cliOpts ?? []).map((o: any, i182: number) => (
-                          <option key={i182} value={o?.v} data-sel={o?.sel || undefined}>
-                            {o?.l}
-                          </option>
-                        ))}
-                      </select>{' '}
-                      <select className="mv-sel" aria-label="Custodio" onChange={onCus}>
-                        {(cusOpts ?? []).map((o: any, i183: number) => (
-                          <option key={i183} value={o?.v} data-sel={o?.sel || undefined}>
-                            {o?.l}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>{' '}
-                  <div className="vk-w" data-vk-w="cn-t">
-                    <div className="vk-tt" data-vk-for="cn-t" />
-                    <div
-                      className="cn-t"
-                      role="table"
-                      aria-label="Resultado de la conciliación por posición"
-                      data-vk="cn-t"
-                      data-vk-name="Conciliación por posición"
-                      data-vk-h=".cn-h"
-                      data-vk-r=".cn-r"
-                      data-vk-sel="1"
-                    >
-                      <div className="cn-h">
-                        <span className="cn-c0">
-                          <button
-                            className="cn-cb"
-                            type="button"
-                            role="checkbox"
-                            aria-checked={allChk}
-                            aria-label="Seleccionar todo lo visible"
-                            onClick={toggleAll}
-                          >
-                            <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                              <path d="M2 6.5l2.5 2.5L10 3.5" />
-                            </svg>
-                            <svg className="mx" viewBox="0 0 12 12" aria-hidden="true">
-                              <path d="M3 6h6" />
-                            </svg>
-                          </button>
-                        </span>
-                        <span>Resultado</span>
-                        <span>Cliente</span>
-                        <span>Custodio</span>
-                        <span>Portafolio y cuenta</span>
-                        <span>Activo</span>
-                        <span>Moneda</span>
-                        <span className="n">Cantidad custodio</span>
-                        <span className="n">Cantidad varenne</span>
-                        <span className="n">Delta cantidad</span>
-                        <span className="n">Precio custodio</span>
-                        <span className="n">Precio varenne</span>
-                        <span className="n">Delta precio</span>
-                        <span className="n">Valor custodio</span>
-                        <span className="n">Valor varenne</span>
-                        <span className="n">Delta monetario</span>
-                        <span>Glosa</span>
-                        <span>Regla aplicada</span>
-                        <span className="vk-skip">Detalle</span>
-                      </div>{' '}
-                      {(lines ?? []).map((r: any, i184: number) => (
-                        <div key={i184} className="cn-r" aria-selected={r?.chkStr}>
-                          <span className="cn-c0">
-                            <button
-                              className="cn-cb"
-                              type="button"
-                              role="checkbox"
-                              aria-checked={r?.chkStr}
-                              aria-label={`Seleccionar ${r?.asset ?? ''}`}
-                              onClick={r?.toggle}
-                            >
-                              <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                                <path d="M2 6.5l2.5 2.5L10 3.5" />
-                              </svg>
-                            </button>
-                          </span>{' '}
-                          <span>
-                            <span className={`chip ${r?.resCls ?? ''}`}>{r?.resLbl}</span>
-                          </span>{' '}
-                          <span>{r?.cli}</span>
-                          <span>{r?.cus}</span>
-                          <span>{r?.port}</span>{' '}
-                          <span>
-                            <button className="cn-nm" type="button" onClick={r?.open}>
-                              {r?.asset}
-                            </button>
-                            <span className="sub">{r?.name}</span>
-                          </span>{' '}
-                          <span>{r?.ccy}</span> <span className="n">{r?.qC}</span>
-                          <span className="n">{r?.qV}</span>
-                          <span className={`n ${r?.dqCls ?? ''}`}>{r?.dq}</span>{' '}
-                          <span className="n">{r?.pC}</span>
-                          <span className="n">{r?.pV}</span>
-                          <span className={`n ${r?.dpCls ?? ''}`}>{r?.dp}</span>{' '}
-                          <span className="n">{r?.mC}</span>
-                          <span className="n">{r?.mV}</span>
-                          <span className={`n ${r?.dmCls ?? ''}`}>{r?.dm}</span>{' '}
-                          <span>
-                            <b>{r?.gType}</b>
-                            <span className="sub">{r?.gSub}</span>
-                          </span>{' '}
-                          <span>
-                            {r?.rule}
-                            <span className="sub">{r?.ruleSub}</span>
-                          </span>{' '}
-                          <span>
-                            <button
-                              className="btn btn-ghost tk-sm vk-skip"
-                              type="button"
-                              onClick={r?.open}
-                            >
-                              Ver detalle
-                            </button>
-                          </span>
-                        </div>
-                      ))}{' '}
-                      {noLines ? (
-                        <div className="fl-none2">
-                          <span>Ninguna posición cumple los filtros.</span>
-                          <button
-                            className="btn btn-secondary tk-sm"
-                            type="button"
-                            onClick={clearF}
-                          >
-                            Quitar filtros
-                          </button>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>{' '}
-                  <div className="cn-foot">
-                    Delta = custodio − varenne. Las tolerancias y las fuentes de precio son valores
-                    de ejemplo: salen del contrato del custodio y de la política de la organización.
-                    «Justificado» no es un ajuste: la diferencia sigue ahí, con su causa y su
-                    evidencia. Datos de ejemplo.
-                  </div>
-                </section>
-              ) : null}
-            </>
-          ) : null}
+          </>
         </div>{' '}
         {hasSel ? (
           <>
@@ -1264,48 +954,6 @@ export default function Flujo(props: any) {
                   </button>
                 </div>{' '}
                 <h3>{d?.title}</h3> <span className="pg-meta">{d?.meta}</span>{' '}
-                <div className="fl-dd" role="group" aria-label="Fecha del archivo">
-                  <button
-                    className="icon-btn"
-                    type="button"
-                    aria-label="Día hábil anterior"
-                    title="Día hábil anterior"
-                    onClick={d?.dPrev}
-                  >
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M12 5l-5 5 5 5" />
-                    </svg>
-                  </button>
-                  <input
-                    type="date"
-                    className="fl-ddi"
-                    aria-label="Ver otra fecha"
-                    value={d?.dIso}
-                    max={d?.dMax}
-                    onChange={d?.dSet}
-                  />
-                  <button
-                    className="icon-btn"
-                    type="button"
-                    aria-label="Día hábil siguiente"
-                    title="Día hábil siguiente"
-                    onClick={d?.dNext}
-                    disabled={d?.dNextOff}
-                  >
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M8 5l5 5-5 5" />
-                    </svg>
-                  </button>
-                  <span className="fl-ddl">{d?.dLbl}</span>
-                  {d?.isPast ? (
-                    <>
-                      <span className="chip c-pend">Fecha pasada</span>
-                      <button className="btn btn-ghost tk-sm" type="button" onClick={d?.dToday}>
-                        Volver a hoy
-                      </button>
-                    </>
-                  ) : null}
-                </div>
               </div>{' '}
               <div className="dr-body">
                 <div className="fl-dtabs" role="tablist" aria-label="Vista del archivo">
@@ -1334,57 +982,18 @@ export default function Flujo(props: any) {
                     <div className="fl-dg">
                       <section className={`fl-bk ${d?.hlW ?? ''}`}>
                         <div className="fl-bt">
-                          Recepción esperada<small>{d?.dayLong}</small>
-                        </div>{' '}
-                        <div className="fl-mt">
-                          <div className="fl-g fl-ax" style={{ display: 'block' }}>
-                            <div className="fl-axt">
-                              {(hoursAll ?? []).map((h: any, i185: number) => (
-                                <i key={i185} style={{ left: `${h?.x ?? ''}%` }}>
-                                  {h?.t}
-                                </i>
-                              ))}
-                            </div>
-                          </div>
-                          <div className="fl-tr">
-                            <button
-                              className="fl-bd pl"
-                              type="button"
-                              style={{ left: `${d?.pl?.x ?? ''}%`, width: `${d?.pl?.w ?? ''}%` }}
-                              title={d?.pl?.tip}
-                              aria-label={d?.pl?.tip}
-                            />
-                            <button
-                              className="fl-bd gr"
-                              type="button"
-                              style={{
-                                left: `${d?.gr?.x ?? ''}%`,
-                                width: `${d?.gr?.w ?? ''}%`,
-                                '--i': '1',
-                              }}
-                              title={d?.gr?.tip}
-                              aria-label={d?.gr?.tip}
-                            />
-                            <span className="fl-ct" style={{ left: `${d?.cut ?? ''}%` }} />
-                            <button
-                              className={`fl-mk ${d?.mk?.cls ?? ''}`}
-                              type="button"
-                              style={{ left: `${d?.mk?.x ?? ''}%` }}
-                              title={d?.mk?.tip}
-                              aria-label={d?.mk?.tip}
-                            />
-                          </div>
+                          Recepción<small>{d?.dayLong}</small>
                         </div>{' '}
                         <div className="fl-hit">
                           <span>Inicio de ventana</span>
                           <b>{d?.ini}</b>
-                          <em>desde esta hora se espera el archivo</em>
-                          <span>Hora límite de recepción oportuna</span>
+                          <em>el ejemplo no trae ventanas de recepción</em>
+                          <span>Hora límite de recepción</span>
                           <b>{d?.lim}</b>
-                          <em>{d?.limNote}</em>
-                          <span>Hora de corte para declarar no recibido</span>
+                          <em>el ejemplo no trae este hito</em>
+                          <span>Hora de corte</span>
                           <b>{d?.cor}</b>
-                          <em>{d?.corNote}</em>
+                          <em>el ejemplo no trae este hito</em>
                           <span>Llegada registrada</span>
                           <b>{d?.arrT}</b>
                           <em>{d?.arrNote}</em>
@@ -1393,93 +1002,27 @@ export default function Flujo(props: any) {
                       <section className={`fl-bk ${d?.hlA ?? ''}`}>
                         <div className="fl-bt">El archivo</div>{' '}
                         <div className="fl-kv">
-                          <span>Identificador</span>
+                          <span>Entrega</span>
                           <b>{d?.art}</b>
+                          <span>Cuenta</span>
+                          <b>{d?.cuenta}</b>
+                          <span>Período</span>
+                          <b>{d?.periodo}</b>
                           <span>Versión</span>
                           <b>{d?.ver}</b>
                           <span>Filas</span>
                           <b>{d?.rows}</b>
-                          <span>Formato y canal</span>
+                          <span>Formato</span>
                           <b>{d?.fmt}</b>
                           <span>Huella SHA-256</span>
                           <b>{d?.sha}</b>
-                          <span>Registrado por</span>
-                          <b>{d?.who}</b>
-                          <span>Calendario</span>
-                          <b>Días hábiles de Chile, hora de Santiago</b>
                         </div>
                       </section>{' '}
-                      <section className={`fl-bk full ${d?.hlE ?? ''}`} data-vk-fr="1">
+                      <section className={`fl-bk full ${d?.hlE ?? ''}`}>
                         <div className="fl-bt">
                           Ejecución real<small>{d?.evSub}</small>
                         </div>{' '}
-                        <div className="vk-w" data-vk-w="fl-ev">
-                          <div className="vk-tt" data-vk-for="fl-ev" />
-                          <div
-                            className="fl-ev"
-                            role="table"
-                            aria-label="Eventos de procesamiento"
-                            data-vk="fl-ev"
-                            data-vk-name="Eventos de procesamiento"
-                            data-vk-h=".fl-eh"
-                            data-vk-r=".fl-er"
-                            data-vk-inline="1"
-                          >
-                            <div className="fl-eh">
-                              <span>Hora</span>
-                              <span>Etapa</span>
-                              <span>Estado</span>
-                              <span>Duración</span>
-                              <span>Detalle</span>
-                              <span>Responsable</span>
-                              <span>Referencia de auditoría</span>
-                            </div>{' '}
-                            {(d?.events ?? []).map((e: any, i186: number) => (
-                              <div key={i186} className="fl-er">
-                                <span className="tm">{e?.t}</span>
-                                <span>{e?.stage}</span>
-                                <span>
-                                  <span className={`chip ${e?.cls ?? ''}`}>{e?.lbl}</span>
-                                </span>
-                                <span className="tm">{e?.dur}</span>
-                                <span>{e?.note}</span>
-                                <span>{e?.who}</span>
-                                <span className="mono">{e?.ref}</span>
-                              </div>
-                            ))}{' '}
-                            {d?.noEvents ? (
-                              <div className="fl-none2">
-                                <span>{d?.noEventsMsg}</span>
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                      </section>{' '}
-                      <section className="fl-bk full">
-                        <div className="fl-bt">
-                          Historial de recepción
-                          <small>
-                            {'últimos '}
-                            {d?.histN}
-                            {' días hábiles'}
-                          </small>
-                        </div>{' '}
-                        <div className="fl-hist" role="list">
-                          {(d?.hist ?? []).map((x: any, i187: number) => (
-                            <div
-                              key={i187}
-                              className={`fl-hd ${x?.cur ?? ''}`}
-                              role="listitem"
-                              title={`${x?.tip ?? ''} · clic para ver ese día`}
-                              onClick={x?.pick}
-                              style={{ cursor: 'pointer' }}
-                            >
-                              <i className={`fl-mk static ${x?.cls ?? ''}`} />
-                              <span>{x?.d}</span>
-                            </div>
-                          ))}
-                        </div>{' '}
-                        <span className="mini">{d?.histNote}</span>
+                        <span className="mini">{d?.noEventsMsg}</span>
                       </section>
                     </div>
                   </>
@@ -1489,53 +1032,35 @@ export default function Flujo(props: any) {
                     <div className="fl-note">{d?.valLead}</div>{' '}
                     <section className="fl-bk full">
                       <div className="fl-bt">
-                        Controles de coherencia automática<small>{d?.valSub}</small>
+                        Controles del archivo<small>{d?.valSub}</small>
                       </div>{' '}
-                      <div className="fl-vl" role="table" aria-label="Controles de coherencia">
+                      <div className="fl-vl" role="table" aria-label="Controles del archivo">
                         <div className="fl-vh" role="row">
                           <span>Control</span>
-                          <span>Qué revisa</span>
+                          <span>Nombre</span>
                           <span>Resultado</span>
                           <span>Detalle</span>
                           <span>Solución</span>
-                          <span>Referencia de auditoría</span>
                         </div>{' '}
                         {(d?.val ?? []).map((v: any, i188: number) => (
                           <div key={i188} className="fl-vr" role="row">
                             <span className="mono">{v?.id}</span>
                             <span>
                               <b>{v?.n}</b>
-                              <span className="sub">{v?.q}</span>
                             </span>
                             <span>
                               <span className={`chip ${v?.cls ?? ''}`}>{v?.st}</span>
                             </span>
                             <span className="muted">{v?.det}</span>
                             <span className={v?.solCls}>{v?.sol}</span>
-                            <span className="mono fl-vref">{v?.ref}</span>
                           </div>
                         ))}
-                      </div>
-                    </section>{' '}
-                    <section className="fl-bk full">
-                      <div className="fl-bt">
-                        Resuelto por reglas automáticas
-                        <small>no requiere acción · queda en la trazabilidad</small>
-                      </div>{' '}
-                      {(d?.rules ?? []).map((r: any, i189: number) => (
-                        <div key={i189} className="fl-rl">
-                          <div>
-                            <b>{r?.t}</b>
-                            <span className="sub">{r?.d}</span>
+                        {d?.noVal ? (
+                          <div className="fl-none2">
+                            <span>{d?.noValMsg}</span>
                           </div>
-                          <span className="chip chip-info">{r?.k}</span>
-                        </div>
-                      ))}{' '}
-                      {d?.noRules ? (
-                        <span className="mini">
-                          Ninguna regla automática se aplicó a este archivo.
-                        </span>
-                      ) : null}
+                        ) : null}
+                      </div>
                     </section>{' '}
                     <section className="fl-bk full">
                       <div className="fl-bt">
@@ -1554,269 +1079,12 @@ export default function Flujo(props: any) {
                   </>
                 ) : null}{' '}
                 <span className="mini">
-                  Todo evento queda en la bitácora con su fecha, su autor o automatización y su
-                  referencia. Datos de ejemplo.
+                  {d?.pie}
                 </span>
               </div>
             </aside>
           </>
         ) : null}{' '}
-        {hasLn ? (
-          <>
-            <div className="dv" onClick={closeLn} />{' '}
-            <aside className="dr fl-dr cn-dr" aria-label="Detalle de la posición">
-              <div className="dr-head">
-                <div className="top">
-                  <div
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}
-                  >
-                    <span className="tag" style={{ marginLeft: '0' }}>
-                      {ln?.cli}
-                    </span>
-                    <span className={`chip ${ln?.resCls ?? ''}`}>{ln?.resLbl}</span>
-                    {ln?.hasCode ? <span className="tag">{ln?.code}</span> : null}
-                  </div>
-                  <button className="icon-btn" type="button" aria-label="Cerrar" onClick={closeLn}>
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
-                    </svg>
-                  </button>
-                </div>{' '}
-                <h3>{ln?.title}</h3> <span className="pg-meta">{ln?.meta}</span>
-              </div>{' '}
-              <div className="dr-body">
-                <div className="fl-note">{ln?.lead}</div>{' '}
-                <div className="fl-dg">
-                  <section className="fl-bk full">
-                    <div className="fl-bt">
-                      Custodio frente a varenne<small>Delta = custodio − varenne</small>
-                    </div>{' '}
-                    <div
-                      className="cn-cmp"
-                      role="table"
-                      aria-label="Comparación entre custodio y varenne"
-                    >
-                      <div className="cn-ch">
-                        <span />
-                        <span className="n">Custodio</span>
-                        <span className="n">varenne</span>
-                        <span className="n">Delta</span>
-                      </div>{' '}
-                      {(ln?.cmp ?? []).map((c: any, i190: number) => (
-                        <div key={i190} className="cn-cr">
-                          <span>{c?.k}</span>
-                          <span className="n">{c?.c}</span>
-                          <span className="n">{c?.v}</span>
-                          <span className={`n ${c?.cls ?? ''}`}>{c?.d}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </section>{' '}
-                  <section className="fl-bk full">
-                    <div className="fl-bt">Causa y glosa</div> <p className="cn-gl">{ln?.head}</p>{' '}
-                    {ln?.hasExpl ? <span className="mini">{ln?.expl}</span> : null}{' '}
-                    <dl className="cn-ev">
-                      <span>Regla utilizada</span>
-                      <b>{ln?.rule}</b>
-                      {ln?.hasRuleNote ? (
-                        <>
-                          <span>Estado del mapeo</span>
-                          <b>{ln?.ruleNote}</b>
-                        </>
-                      ) : null}
-                    </dl>
-                  </section>{' '}
-                  <section className="fl-bk">
-                    <div className="fl-bt">Evidencia del diagnóstico</div>{' '}
-                    <dl className="cn-ev">
-                      {(ln?.evid ?? []).map((e: any, i191: number) => (
-                        <Fragment key={i191}>
-                          <span>{e?.k}</span>
-                          <b>{e?.v}</b>
-                        </Fragment>
-                      ))}
-                    </dl>{' '}
-                    {ln?.hasNote ? <span className="mini">{ln?.note}</span> : null}{' '}
-                    {hasAskV ? (
-                      <div className="tk-act2" style={{ marginTop: '6px' }}>
-                        <a className="btn btn-secondary tk-sm" href="#validaciones">
-                          Preparar una pregunta al cliente
-                        </a>
-                      </div>
-                    ) : null}
-                  </section>{' '}
-                  <section className="fl-bk">
-                    <div className="fl-bt">Información usada</div>{' '}
-                    <dl className="cn-ev">
-                      {(ln?.kv ?? []).map((e: any, i192: number) => (
-                        <Fragment key={i192}>
-                          <span>{e?.k}</span>
-                          <b>{e?.v}</b>
-                        </Fragment>
-                      ))}
-                    </dl>
-                  </section>{' '}
-                  <section className="fl-bk full" data-vk-fr="1">
-                    <div className="fl-bt">
-                      Movimientos relacionados<small>{ln?.movSub}</small>
-                    </div>{' '}
-                    <div className="vk-w" data-vk-w="cn-mv">
-                      <div className="vk-tt" data-vk-for="cn-mv" />
-                      <div
-                        className="cn-mt"
-                        role="table"
-                        aria-label="Movimientos relacionados"
-                        data-vk="cn-mv"
-                        data-vk-name="Movimientos relacionados"
-                        data-vk-h=".cn-mh"
-                        data-vk-r=".cn-mr"
-                        data-vk-inline="1"
-                      >
-                        <div className="cn-mh cn-c5">
-                          <span>Fecha de operación</span>
-                          <span>Tipo</span>
-                          <span>Cantidad</span>
-                          <span>Referencia</span>
-                          <span>Recepción y liquidación</span>
-                        </div>{' '}
-                        {(ln?.mov ?? []).map((m: any, i193: number) => (
-                          <div key={i193} className="cn-mr cn-c5">
-                            <span>{m?.f}</span>
-                            <span>{m?.t}</span>
-                            <span className="tm">{m?.q}</span>
-                            <span className="mono">{m?.ref}</span>
-                            <span>{m?.e}</span>
-                          </div>
-                        ))}{' '}
-                        {ln?.noMov ? (
-                          <div className="fl-none2">
-                            <span>{ln?.noMovMsg}</span>
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </section>{' '}
-                  <section className="fl-bk full" data-vk-fr="1">
-                    <div className="fl-bt">
-                      Precios, fuentes y tipos de cambio<small>{ln?.pxSub}</small>
-                    </div>{' '}
-                    <div className="vk-w" data-vk-w="cn-px">
-                      <div className="vk-tt" data-vk-for="cn-px" />
-                      <div
-                        className="cn-mt"
-                        role="table"
-                        aria-label="Precios, fuentes y tipos de cambio"
-                        data-vk="cn-px"
-                        data-vk-name="Precios y tipos de cambio"
-                        data-vk-h=".cn-mh"
-                        data-vk-r=".cn-mr"
-                        data-vk-inline="1"
-                      >
-                        <div className="cn-mh cn-c5">
-                          <span>Dato</span>
-                          <span>Lado</span>
-                          <span>Valor</span>
-                          <span>Fecha</span>
-                          <span>Fuente</span>
-                        </div>{' '}
-                        {(ln?.px ?? []).map((m: any, i194: number) => (
-                          <div key={i194} className="cn-mr cn-c5">
-                            <span>{m?.k}</span>
-                            <span>{m?.side}</span>
-                            <span className="tm">{m?.v}</span>
-                            <span>{m?.d}</span>
-                            <span>{m?.src}</span>
-                          </div>
-                        ))}{' '}
-                        {ln?.noPx ? (
-                          <div className="fl-none2">
-                            <span>{ln?.noPxMsg}</span>
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </section>{' '}
-                  <section className="fl-bk full" data-vk-fr="1">
-                    <div className="fl-bt">
-                      Archivos originales<small>{ln?.filesSub}</small>
-                    </div>{' '}
-                    <div className="vk-w" data-vk-w="cn-fl">
-                      <div className="vk-tt" data-vk-for="cn-fl" />
-                      <div
-                        className="cn-mt"
-                        role="table"
-                        aria-label="Archivos originales"
-                        data-vk="cn-fl"
-                        data-vk-name="Archivos originales"
-                        data-vk-h=".cn-mh"
-                        data-vk-r=".cn-mr"
-                        data-vk-inline="1"
-                      >
-                        <div className="cn-mh cn-c4">
-                          <span>Archivo</span>
-                          <span>Versión</span>
-                          <span>Recibido</span>
-                          <span>Huella SHA-256</span>
-                        </div>{' '}
-                        {(ln?.files ?? []).map((m: any, i195: number) => (
-                          <div key={i195} className="cn-mr cn-c4">
-                            <span>{m?.n}</span>
-                            <span>{m?.v}</span>
-                            <span className="tm">{m?.r}</span>
-                            <span className="mono">{m?.h}</span>
-                          </div>
-                        ))}{' '}
-                        {ln?.noFiles ? (
-                          <div className="fl-none2">
-                            <span>No hay archivos asociados.</span>
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </section>{' '}
-                  <section className="fl-bk">
-                    <div className="fl-bt">
-                      Resultados históricos
-                      <small>mismo activo y cuenta, últimos 5 días hábiles</small>
-                    </div>{' '}
-                    <div className="cn-hist" role="list">
-                      {(ln?.hist ?? []).map((x: any, i196: number) => (
-                        <div
-                          key={i196}
-                          className={`cn-hd ${x?.cur ?? ''}`}
-                          role="listitem"
-                          title={x?.tip}
-                        >
-                          <i className={x?.cls} />
-                          <span>{x?.d}</span>
-                        </div>
-                      ))}
-                    </div>{' '}
-                    <span className="mini">
-                      Círculo lleno: cuadrado. Círculo hueco: justificado.
-                    </span>
-                  </section>{' '}
-                  <section className="fl-bk">
-                    <div className="fl-bt">Reprocesamientos</div>{' '}
-                    <dl className="cn-ev">
-                      {(ln?.rep ?? []).map((e: any, i197: number) => (
-                        <Fragment key={i197}>
-                          <span>{e?.k}</span>
-                          <b>{e?.v}</b>
-                        </Fragment>
-                      ))}
-                    </dl>{' '}
-                    {ln?.noRep ? <span className="mini">{ln?.noRepMsg}</span> : null}
-                  </section>
-                </div>{' '}
-                <span className="mini">
-                  La corrida y el snapshot identifican exactamente qué versión de los datos produjo
-                  este resultado. Datos de ejemplo.
-                </span>
-              </div>
-            </aside>
-          </>
-        ) : null}
       </div>
     </>
   )

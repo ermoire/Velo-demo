@@ -505,14 +505,14 @@ export default function CliValidar(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Macarena Vial · Operaciones · menú de tu cuenta"
+                aria-label="Carla Ibáñez · Operaciones · menú de tu cuenta"
               >
-                <span className="gm">MV</span>
+                <span className="gm">CI</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Macarena Vial · Operaciones</b>
+                    <b>Carla Ibáñez · Operaciones</b>
                   </span>
                   <span className="gp-d">
                     Sesión de ejemplo. Ves el cierre y los datos de toda la firma.

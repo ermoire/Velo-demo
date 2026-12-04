@@ -816,7 +816,7 @@ export default function Riesgos(props: any) {
             <div className="eq-h">
               <div>
                 <h2 className="card-t" style={{ margin: '0' }}>
-                  Advisors del Sur no cumplió el D+0 en 3 de los últimos 10 días hábiles.
+                  Beltrán no cumplió el D+0 en 3 de los últimos 10 días hábiles.
                 </h2>
                 <p className="eq-lead">
                   Septiembre de 2026 · días hábiles de Chile · hoy (22) sigue en proceso · fuente:

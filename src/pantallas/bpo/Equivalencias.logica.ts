@@ -59,7 +59,7 @@ class Component extends DCLogic {
           nf: Object.assign(
             {
               ty: 'transaction_type',
-              cus: 'Sura',
+              cus: 'Andes Custodia',
               key: '',
               desc: '',
               dst: '',
@@ -1024,9 +1024,9 @@ class Component extends DCLogic {
       setSign: (e) => setNf({ sign: vv(e) }),
       scopeOpts: [
         'Todos los clientes del custodio',
-        'Solo Patrimonial Lima',
-        'Solo Gestión Austral',
-        'Solo Capital Regata MFO',
+        'Solo Altamira',
+        'Solo Cifuentes',
+        'Solo Donoso',
       ].map((s) => ({ v: s, sel: nf.scope === s })),
       setScope: (e) => setNf({ scope: vv(e) }),
       sentence: !String(nf.key).trim()

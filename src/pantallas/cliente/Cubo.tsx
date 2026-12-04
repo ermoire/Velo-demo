@@ -368,14 +368,14 @@ export default function Cubo(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Macarena Vial · Gerencia · menú de tu cuenta"
+                aria-label="Carla Ibáñez · Gerencia · menú de tu cuenta"
               >
-                <span className="gm">MV</span>
+                <span className="gm">CI</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Macarena Vial · Gerencia</b>
+                    <b>Carla Ibáñez · Gerencia</b>
                   </span>
                   <span className="gp-d">
                     Sesión de ejemplo. Ves la firma completa y tus clientes.
