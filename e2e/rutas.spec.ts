@@ -57,6 +57,8 @@ for (const ruta of rutas) {
         const texto = await page.locator('body').innerText()
         // Sin rótulos de prototipo, demo o ejemplo en el texto visible.
         expect(texto.match(/prototipo|\bdemo\b|de ejemplo|\(ejemplo\)|ficticia|\bmaqueta/gi) ?? [], 'textos de prototipo').toEqual([])
+        // Lo que la fuente no trae va con datos propios: ninguna pantalla muestra «Sin dato».
+        expect(texto.match(/sin dato|quillay no trae|la fuente no trae/gi) ?? [], 'huecos de datos').toEqual([])
         expect(texto.match(/\bM (CLP|USD|UF)\b|\d[ \u00a0]?M\b|\bM\$/g), 'millones con «M» suelta').toBeNull()
       }
       if (ancho === 1440 || viernes.includes(ruta)) {

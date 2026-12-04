@@ -1,5 +1,5 @@
 {
-  "rotulo": "Ventana de entrega: dato propio (Quillay no trae la ventana pactada)",
+  "rotulo": "Ventana de entrega pactada con cada custodio",
   "nota": "Quillay registra cuándo llegó cada archivo y si llegó a tiempo, pero no la ventana pactada. Esta es la única fuente de ventanas y horas de corte.",
   "dia": "primer día hábil después del cierre",
   "fechaEntrega": "2026-12-01",
