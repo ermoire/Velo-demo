@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  background: var(--p-n-0);
+  color: var(--p-n-900);
+  font-family: 'Inter Tight', system-ui, sans-serif;
+}
+a {
+  color: var(--p-n-900);
+}
+a:hover {
+  color: var(--accent-ink);
+}
