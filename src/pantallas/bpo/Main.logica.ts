@@ -1,6 +1,9 @@
 // @ts-nocheck
-// Origen: Main.dc.html · lógica heredada tal cual (clase Component). Fase 2 la reemplaza por lecturas de src/varenne.
+// Mi día · estado de la interfaz. Las cifras salen de ./Main.datos (Quillay Patrimonial); lo que el ejemplo no trae
+// queda en «Sin dato». Las acciones no simulan éxito: responden con el aviso «Prototipo: esta acción no hace nada».
 import { DCLogic } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
+import * as D from './Main.datos'
 
 class Component extends DCLogic {
   wVals() {
@@ -20,72 +23,7 @@ class Component extends DCLogic {
       ['hm', 'Próximos hitos', 'cierre mensual y envíos', 3],
       ['nt', 'Notas', 'un bloc personal', 3],
     ]
-    const MK = [
-      [
-        'usd',
-        'Dólar observado',
-        'USD/CLP',
-        '934,18',
-        -0.2,
-        [941, 939, 942, 938, 936, 937, 935, 934.18],
-      ],
-      [
-        'uf',
-        'UF',
-        'CLP',
-        '39.485,65',
-        0.01,
-        [39470, 39472, 39474, 39476, 39478, 39481, 39483, 39485.65],
-      ],
-      [
-        'eur',
-        'Euro',
-        'EUR/CLP',
-        '1.016,40',
-        0.1,
-        [1012, 1014, 1011, 1013, 1015, 1014, 1015, 1016.4],
-      ],
-      [
-        'ipsa',
-        'IPSA',
-        'Bolsa de Santiago',
-        '6.812,4',
-        0.42,
-        [6740, 6760, 6752, 6779, 6790, 6784, 6783, 6812.4],
-      ],
-      [
-        'spx',
-        'S&P 500',
-        'EE. UU.',
-        '5.912,3',
-        -0.15,
-        [5880, 5901, 5925, 5918, 5930, 5921, 5921, 5912.3],
-      ],
-      [
-        'cu',
-        'Cobre',
-        'USD por libra',
-        '4,52',
-        1.1,
-        [4.41, 4.43, 4.4, 4.45, 4.47, 4.46, 4.47, 4.52],
-      ],
-      [
-        'tpm',
-        'Tasa de política',
-        'Banco Central',
-        '4,75 %',
-        0,
-        [4.75, 4.75, 4.75, 4.75, 4.75, 4.75, 4.75, 4.75],
-      ],
-      [
-        'btp',
-        'BTP 10 años',
-        'tasa',
-        '5,62 %',
-        -0.03,
-        [5.7, 5.68, 5.69, 5.66, 5.64, 5.65, 5.65, 5.62],
-      ],
-    ]
+    const MK = D.MERCADO.map((x) => [x.id, x.n, x.s, x.v, 0, []])
     const DEF = {
       on: { ck: 1, ag: 1, ca: 1, td: 1, cl: 1, mk: 1, rt: 1, hm: 1, nt: 1 },
       sz: {},
@@ -113,7 +51,7 @@ class Component extends DCLogic {
       this.setState({ wtk: Date.now() })
     }
     const st = Object.assign(
-      { wcfg: false, wm: 8, wday: 22, evT: '', evN: '', tdN: '' },
+      { wcfg: false, wm: 10, wday: 30, evT: '', evN: '', tdN: '' },
       this.state || {},
     )
     const p2 = (x) => String(x).padStart(2, '0')
@@ -125,34 +63,13 @@ class Component extends DCLogic {
       ss = secs % 60
     const nowMin = hh * 60 + mm
     const left = Math.max(0, 12 * 60 - nowMin)
-    const cd = left
-      ? 'faltan ' + Math.floor(left / 60) + ' h ' + p2(left % 60) + ' min'
-      : 'meta vencida'
-    const libN = 22,
-      need = Math.round(36 * Math.min(1, Math.max(0, (nowMin - 480) / 240)))
+    const cd = 'Meta: Sin dato'
+    const libN = D.LIBERADAS
     const timePct = Math.min(100, Math.max(0, ((nowMin - 480) / 240) * 100)).toFixed(1)
-    const pace =
-      libN >= need
-        ? 'Vas ' +
-          (libN - need) +
-          ' cartolas sobre el ritmo necesario para llegar a las 36 a las 12:00.'
-        : 'Vas ' +
-          (need - libN) +
-          ' cartolas bajo el ritmo necesario: a este paso llegas a ' +
-          Math.min(36, Math.round((libN / Math.max(1, nowMin - 480)) * 240)) +
-          ' de 36 a las 12:00.'
+    const pace = 'Sin dato: el ejemplo no trae la meta de liberación ni la serie horaria.'
     const hello = hh < 12 ? 'Buenos días' : hh < 20 ? 'Buenas tardes' : 'Buenas noches'
     /* agenda */
-    const EV0 = [
-      ['08:30', 'Llegada de archivos de custodios', '35 de 36 recibidos', ''],
-      ['09:00', 'Daily del equipo BPO', '15 min · Meet', ''],
-      ['10:00', 'Corte D+0 · Patrimonial Lima', 'ACC-1031 debe salir antes', 'key'],
-      ['10:30', 'Vence aprobación X29 con Head del BPO', 'equivalencia de Sura', 'key'],
-      ['11:30', 'Corte de saldos DVA', 'retiene 4 cartolas de Advisors del Sur', 'key'],
-      ['12:00', 'Meta de liberación', '36 cartolas de tus clientes', 'key'],
-      ['15:00', 'Reunión mensual · Gestión Austral', 'revisión de cartera renta fija', ''],
-      ['17:30', 'Cierre del día', 'resumen automático al Head del BPO', ''],
-    ]
+    const EV0 = []
     const toMin = (t) => {
       const a = String(t).split(':')
       return +a[0] * 60 + (+a[1] || 0)
@@ -300,15 +217,7 @@ class Component extends DCLogic {
         save({ hc: HC.map((x) => x[0]).filter((x) => a.indexOf(x) >= 0) })
       },
     }))
-    const MKS = {
-      '2026-8-22': ['Hoy · meta de liberación 12:00', 'Reunión Gestión Austral 15:00'],
-      '2026-8-30': ['Cierre de septiembre'],
-      '2026-9-2': ['Primer día hábil de octubre · carga de cierre'],
-      '2026-9-5': ['Envío de cartolas de septiembre a clientes'],
-      '2026-9-9': ['Cierre de septiembre cerrado'],
-      '2026-8-25': ['Comité de inversiones · Patrimonial Lima'],
-      '2026-9-30': ['Cierre de octubre'],
-    }
+    const MKS = { '2026-10-30': ['Corte del ejemplo · ' + D.ROTULO_CORTE] }
     const m = st.wm,
       y = 2026,
       first = new Date(y, m, 1),
@@ -329,7 +238,7 @@ class Component extends DCLogic {
         has: !!mk,
         tip: [(hol || []).join(' · '), (mk || []).join(' · ')].filter(Boolean).join(' · '),
         cls: [
-          m === 8 && d === 22 ? 'today' : '',
+          m === 10 && d === 30 ? 'today' : '',
           hol ? 'hol' : dw === 0 || dw === 6 ? 'we' : '',
           st.wday === d ? 'pick' : '',
         ].join(' '),
@@ -342,43 +251,7 @@ class Component extends DCLogic {
       dl = new Date(y, m, st.wday)
     const dayEv = (HOL[dk] || []).map((h) => 'Feriado · ' + h).concat(MKS[dk] || [])
     /* pendientes */
-    const T0 = [
-      [
-        'v1',
-        'Revisar la propuesta X29 de Sura',
-        'aporte de 5.000 CLP · ACC-1031 · antes de las 10:30',
-        'Equivalencias',
-        '/bpo/equivalencias',
-      ],
-      [
-        'v2',
-        'Pedir a DVA los saldos del fin de semana',
-        'vie 18, sáb 19 y dom 20 sep · Advisors del Sur',
-        'Flujo',
-        '/bpo/flujo',
-      ],
-      [
-        'v3',
-        'Validar el alta de CFIRENTAPRIV-B',
-        'activo nuevo sin fuente de precio',
-        'QA',
-        '/bpo/qa',
-      ],
-      [
-        'v4',
-        'Revisar la caja de ACC-7615',
-        '−219,45 EUR sin causa · Capital Regata MFO',
-        'Conciliación',
-        '/bpo/conciliacion',
-      ],
-      [
-        'v5',
-        'Preparar la reunión con Gestión Austral',
-        '15:00 · rentabilidad de agosto y root EUR',
-        'Agenda',
-        '#',
-      ],
-    ]
+    const T0 = D.ACCIONES.slice(0, 5).map((a, k) => ['v' + (k + 1), a.t, a.cli + ' · ' + a.d.slice(0, 70), 'Cola', '/bpo/qa'])
     const done = L.done || {}
     const tasks = T0.map((t) => ({
       id: t[0],
@@ -419,22 +292,15 @@ class Component extends DCLogic {
     const addTd = () => {
       const n = String(st.tdN || '').trim()
       if (!n) return
-      save({ own: (L.own || []).concat([{ id: 'o' + Date.now(), t: n }]) })
-      this.setState({ tdN: '' })
+      avisarAccion()
     }
     const addEv = () => {
       const n = String(st.evN || '').trim()
       if (!n) return
-      save({ ev: (L.ev || []).concat([{ t: st.evT || p2(hh) + ':' + p2(mm), n: n }]) })
-      this.setState({ evN: '', evT: '' })
+      avisarAccion()
     }
     /* clientes */
-    const CL = [
-      ['Patrimonial Lima', 7, 2, 10],
-      ['Advisors del Sur', 5, 1, 9],
-      ['Gestión Austral', 6, 3, 10],
-      ['Capital Regata MFO', 4, 2, 7],
-    ]
+    const CL = D.AVANCE.map((x) => [x.n, x.liberadas, x.enProceso, x.total])
     const cli = CL.map((c) => ({
       n: c[0],
       v: c[1] + ' de ' + c[3] + ' liberadas',
@@ -463,32 +329,21 @@ class Component extends DCLogic {
       n: x[1],
       s: x[2],
       v: x[3],
-      d: fp(x[4]),
-      c: x[4] > 0 ? 'up' : x[4] < 0 ? 'dn' : 'fl',
-      p: spark(x[5]),
+      d: 'Sin dato',
+      c: 'fl',
+      p: '',
     }))
     /* ritmo */
-    const RT = [
-      [480, 0],
-      [510, 4],
-      [540, 11],
-      [570, 19],
-      [580, 22],
-    ]
+    const RT = []
     const X = (t) => 40 + ((t - 480) / 240) * 500,
       Y = (n) => 150 - (n / 36) * 130
-    const rtPts = RT.concat(nowMin > 580 ? [[Math.min(720, nowMin), 22]] : [])
+    const rtPts = RT
     const rtPath = rtPts
       .map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1))
       .join(' ')
-    const lastP = rtPts[rtPts.length - 1]
+    const lastP = [480, 0]
     /* hitos */
-    const hitos = [
-      ['25', 'sep', 'Comité de inversiones', 'Patrimonial Lima · 10:00'],
-      ['30', 'sep', 'Cierre de septiembre', 'último día hábil del mes'],
-      ['2', 'oct', 'Carga del cierre', 'archivos de fin de mes de los custodios'],
-      ['5', 'oct', 'Envío de cartolas a clientes', '36 cartolas de tus clientes'],
-    ].map((h) => ({ d: h[0], m: h[1], t: h[2], s: h[3] }))
+    const hitos = [['30', 'nov', 'Corte del ejemplo', 'Cartolas del corte ' + D.ROTULO_CORTE]].map((h) => ({ d: h[0], m: h[1], t: h[2], s: h[3] }))
     /* personalización */
     const ord = (L.ord || DEF.ord)
       .filter((k) => W.some((x) => x[0] === k))
@@ -557,7 +412,7 @@ class Component extends DCLogic {
     }))
     const val = (e) => (e && e.target ? e.target.value : e)
     return {
-      hello: hello + ', Analista 03',
+      hello: hello + ', ' + D.NOMBRE_SESION,
       helloSub:
         'Tienes ' +
         openT +
@@ -597,10 +452,10 @@ class Component extends DCLogic {
       }),
       clock: p2(hh) + ':' + p2(mm),
       sec: ':' + p2(ss),
-      date: 'Martes 22 de septiembre de 2026 · día hábil 15 de 22',
+      date: 'Lunes 30 de noviembre de 2026 · ' + D.ROTULO_CORTE,
       libN,
-      libPct: ((libN / 36) * 100).toFixed(1),
-      timePct,
+      libPct: '0',
+      timePct: '0',
       cd,
       pace,
       ev,
@@ -648,11 +503,8 @@ class Component extends DCLogic {
       rtArea: rtPath + ' L' + X(lastP[0]).toFixed(1) + ' 150 L40 150 Z',
       rtNx: X(lastP[0]).toFixed(1),
       rtNy: Y(lastP[1]).toFixed(1),
-      rtTxt:
-        'Llevas ' +
-        libN +
-        ' de 36 liberadas. La línea punteada es el ritmo parejo para llegar a las 36 a las 12:00.',
-      rtAria: 'Liberadas acumuladas: ' + libN + ' de 36. ' + pace,
+      rtTxt: 'Llevas ' + libN + ' de ' + D.TOTAL_CUENTAS + ' cuentas-día sin ítems abiertos. Sin dato de la serie horaria.',
+      rtAria: 'Liberadas: ' + libN + ' de ' + D.TOTAL_CUENTAS + '. ' + pace,
       notes: ((window.__vkNotes && window.__vkNotes.list()) || [])
         .filter((n) => !n.ar)
         .slice(0, 3)
@@ -683,7 +535,7 @@ class Component extends DCLogic {
         tab: 'res',
         jf: 'all',
         open: false,
-        sel: 'ct1',
+        sel: D.CARTOLAS[0] ? D.CARTOLAS[0].id : '',
         full: false,
         nba: 0,
         why: false,
@@ -696,223 +548,14 @@ class Component extends DCLogic {
       this._cdT0 = (window.__vkMeta && window.__vkMeta.t0()) || Date.now()
       this._cdT = setInterval(() => this.setState({ tk: Date.now() }), 1000)
     }
-    const cdLeft = Math.max(0, 140 * 60 - Math.floor((Date.now() - this._cdT0) / 1000))
+    const cdLeft = 0
     const p2 = (x) => String(x).padStart(2, '0')
-    const cd = cdLeft
-      ? 'faltan ' +
-        p2(Math.floor(cdLeft / 3600)) +
-        ':' +
-        p2(Math.floor((cdLeft % 3600) / 60)) +
-        ':' +
-        p2(cdLeft % 60)
-      : 'meta vencida'
+    const cd = 'Meta: Sin dato'
     const open = (id) => () => this.setState({ open: true, sel: id })
-    const R = [
-      {
-        id: 'ct1',
-        dia: 'lun 21 sep',
-        diaSub: 'D+0 de hoy',
-        tab: 'res',
-        p: 1,
-        acc: 'ACC-1031',
-        cust: 'Sura',
-        cli: 'Patrimonial Lima',
-        port: 'Cartera conservadora',
-        pipe: ['ok', 'warn', 'err', 'warn', 'run', ''],
-        j: '1 propuesta · 2 en curso por otros',
-        q: '+5.000 CLP',
-        v: '10:00',
-        vCls: 'neg',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        id: 'ct2',
-        dia: 'lun 21 sep',
-        diaSub: 'D+0 de hoy',
-        tab: 'res',
-        p: 2,
-        acc: 'ACC-1863',
-        cust: 'DVA',
-        cli: 'Advisors del Sur',
-        port: 'Cartera balanceada',
-        pipe: ['err', 'warn', 'ok', 'warn', '', ''],
-        j: '1 propuesta · saldos sin recibir',
-        q: '−2.000 CLP',
-        v: '11:30',
-        vCls: '',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        id: 'ct2v',
-        base: 'ct2',
-        dia: 'vie 18 sep',
-        diaSub: 'cierre del lunes',
-        tab: 'res',
-        p: 3,
-        acc: 'ACC-1863',
-        cust: 'DVA',
-        cli: 'Advisors del Sur',
-        port: 'Cartera balanceada',
-        pipe: ['err', 'warn', 'ok', 'warn', '', ''],
-        j: '1 propuesta · saldos sin recibir',
-        q: '−2.000 CLP',
-        v: '11:30',
-        vCls: '',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        id: 'ct2s',
-        base: 'ct2',
-        dia: 'sáb 19 sep',
-        diaSub: 'cierre del lunes',
-        tab: 'res',
-        p: 4,
-        acc: 'ACC-1863',
-        cust: 'DVA',
-        cli: 'Advisors del Sur',
-        port: 'Cartera balanceada',
-        pipe: ['err', 'warn', 'ok', 'warn', '', ''],
-        j: '1 propuesta · saldos sin recibir',
-        q: '−2.000 CLP',
-        v: '11:30',
-        vCls: '',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        id: 'ct2d',
-        base: 'ct2',
-        dia: 'dom 20 sep',
-        diaSub: 'cierre del lunes',
-        tab: 'res',
-        p: 5,
-        acc: 'ACC-1863',
-        cust: 'DVA',
-        cli: 'Advisors del Sur',
-        port: 'Cartera balanceada',
-        pipe: ['err', 'warn', 'ok', 'warn', '', ''],
-        j: '1 propuesta · saldos sin recibir',
-        q: '−2.000 CLP',
-        v: '11:30',
-        vCls: '',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        id: 'ct3',
-        dia: 'lun 21 sep',
-        diaSub: 'D+0 de hoy',
-        tab: 'res',
-        p: 6,
-        acc: 'ACC-6050',
-        cust: 'Sura',
-        cli: 'Gestión Austral',
-        port: 'Cartera renta fija',
-        pipe: ['ok', 'warn', 'warn', 'warn', 'ok', ''],
-        j: '1 propuesta · 1 con Head del BPO',
-        q: '−750 CLP',
-        v: '10:30',
-        vCls: '',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        id: 'ct4',
-        dia: 'lun 21 sep',
-        diaSub: 'D+0 de hoy',
-        tab: 'res',
-        p: 7,
-        acc: 'ACC-7615',
-        cust: 'Ameris',
-        cli: 'Capital Regata MFO',
-        port: 'Cartera global',
-        pipe: ['ok', 'warn', 'ok', 'err', 'warn', ''],
-        j: 'sin causa · precio desfasado',
-        q: '−219,45 EUR',
-        v: '12:00',
-        vCls: '',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        id: 'ct5',
-        dia: 'lun 21 sep',
-        diaSub: 'D+0 de hoy',
-        tab: 'res',
-        p: 8,
-        acc: '77001122%:90:EUR',
-        cust: 'Sura',
-        cli: 'Gestión Austral',
-        port: 'sin portafolio',
-        pipe: ['ok', 'ok', 'err', 'warn', 'ok', ''],
-        j: 'portafolio nuevo',
-        q: '+3.400,00 EUR',
-        v: '12:00',
-        vCls: '',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        id: 'ct6',
-        dia: 'lun 21 sep',
-        diaSub: 'D+0 de hoy',
-        tab: 'esp',
-        p: 9,
-        acc: 'ACC-2210',
-        cust: 'Sura',
-        cli: 'Patrimonial Lima',
-        port: 'Cartera crecimiento',
-        pipe: ['ok', 'ok', 'ok', 'warn', 'ok', ''],
-        j: 'falta fecha valor del cliente',
-        q: '+250.000 CLP',
-        v: 'sin plazo',
-        vCls: '',
-        who: 'Cliente',
-        mine: true,
-      },
-      {
-        id: 'ct7',
-        dia: 'lun 21 sep',
-        diaSub: 'D+0 de hoy',
-        tab: 'esp',
-        p: 10,
-        acc: 'ACC-8012',
-        cust: 'BTG Pactual',
-        cli: 'AGF Cordillera',
-        port: 'Fondo mixto',
-        pipe: ['ok', 'warn', 'ok', 'warn', 'ok', ''],
-        j: 'duplicado · con Head del BPO',
-        q: '+48.210,10 USD',
-        v: '12:00',
-        vCls: '',
-        who: 'Analista 01',
-        mine: false,
-      },
-      {
-        id: 'ct8',
-        dia: 'lun 21 sep',
-        diaSub: 'D+0 de hoy',
-        tab: 'lib',
-        p: '—',
-        acc: 'ACC-1044',
-        cust: 'Ameris',
-        cli: 'Capital Regata MFO',
-        port: 'Cartera dólar',
-        pipe: ['ok', 'ok', 'ok', 'ok', 'ok', 'ok'],
-        j: '1 aplicada',
-        q: '0,00 USD',
-        v: '08:47',
-        vCls: '',
-        who: 'Tú',
-        mine: true,
-      },
-    ]
+    const R = D.CARTOLAS
     const okCli = (r) => st.cli === 'all' || r.cli === st.cli
     const vis = R.filter((r) => (all || r.mine) && okCli(r))
-    const libN = all ? 31 : 17
+    const libN = vis.filter((r) => r.tab === 'lib').length
     const T = [
       ['res', 'Por resolver'],
       ['esp', 'Esperando a otros'],
@@ -920,7 +563,7 @@ class Component extends DCLogic {
     ]
     const tabs = T.map((t) => ({
       lbl: t[1],
-      n: t[0] === 'lib' ? libN : vis.filter((r) => r.tab === t[0]).length,
+      n: vis.filter((r) => r.tab === t[0]).length,
       on: st.tab === t[0],
       pick: () => this.setState({ tab: t[0] }),
     }))
@@ -941,140 +584,7 @@ class Component extends DCLogic {
         pipeLbl: r.pipe.map((d, i) => K[i] + ' ' + SL[d]).join(', '),
         pick: open(r.id),
       }))
-    const J = [
-      {
-        tipo: 'Sin equivalencia',
-        t: 'Abono X29 como aporte',
-        r: 'MOV-003 · certeza 91 %',
-        cid: 'ct1',
-        m: '+5.000 CLP',
-        st: 'Propuesta',
-        sc: 'run',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        tipo: 'Activo o portafolio nuevo',
-        t: 'Alta mínima de CFIRENTAPRIV-B',
-        r: 'MOV-001',
-        cid: 'ct1',
-        m: '+1.250 cuotas',
-        st: 'En curso',
-        sc: 'run',
-        who: 'Analista 05',
-        mine: true,
-      },
-      {
-        tipo: 'Precio incoherente',
-        t: 'COPEC +12,40 % sobre umbral',
-        r: 'QC-04 · afecta 38 cartolas',
-        cid: 'ct1',
-        m: '+2.050.464 CLP',
-        st: 'En curso',
-        sc: 'run',
-        who: 'Analista 02',
-        mine: true,
-      },
-      {
-        tipo: 'Falta movimiento',
-        t: 'Comisión de custodia de septiembre',
-        r: 'CON-002 · certeza 88 %',
-        cid: 'ct2',
-        m: '−2.000 CLP',
-        st: 'Propuesta',
-        sc: 'run',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        tipo: 'Archivo no recibido',
-        t: 'Saldos DVA · esperado 08:30',
-        r: 'ARC-006 · afecta 12 cartolas',
-        cid: 'ct2',
-        m: '50 registros',
-        st: 'Pendiente',
-        sc: 'err',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        tipo: 'Sin equivalencia',
-        t: 'Cargo X29 como ajuste de caja',
-        r: 'MOV-003 · escalado 09:05',
-        cid: 'ct3',
-        m: '−1.200 CLP',
-        st: 'Escalada',
-        sc: 'warn',
-        who: 'Head del BPO',
-        mine: true,
-      },
-      {
-        tipo: 'Falta movimiento',
-        t: 'Interés de caja de septiembre',
-        r: 'CON-002 · certeza 72 %',
-        cid: 'ct3',
-        m: '+450 CLP',
-        st: 'Propuesta',
-        sc: 'run',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        tipo: 'Saldo sin justificar',
-        t: 'Diferencia de caja sin causa',
-        r: 'QC-03',
-        cid: 'ct4',
-        m: '−219,45 EUR',
-        st: 'Pendiente',
-        sc: 'err',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        tipo: 'Precio desfasado',
-        t: 'FIPASEATTLE · último precio 17-09',
-        r: 'PRE-004 · política pendiente',
-        cid: 'ct4',
-        m: '3 días',
-        st: 'Pendiente',
-        sc: 'err',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        tipo: 'Activo o portafolio nuevo',
-        t: 'Alta del root 77001122%:90:EUR',
-        r: 'MOV-002 · ALT-003',
-        cid: 'ct5',
-        m: '+3.400,00 EUR',
-        st: 'Pendiente',
-        sc: 'err',
-        who: 'Tú',
-        mine: true,
-      },
-      {
-        tipo: 'Falta dato del cliente',
-        t: 'Fecha valor del aporte',
-        r: 'ALT-006 · pregunta 08:12',
-        cid: 'ct6',
-        m: '+250.000 CLP',
-        st: 'Esperando cliente',
-        sc: 'mut',
-        who: 'Cliente',
-        mine: true,
-      },
-      {
-        tipo: 'Duplicado',
-        t: 'Segunda línea de 88120-44',
-        r: 'QC-07 · escalado 08:30',
-        cid: 'ct7',
-        m: '+48.210,10 USD',
-        st: 'Escalada',
-        sc: 'warn',
-        who: 'Head del BPO',
-        mine: false,
-      },
-    ]
+    const J = D.COLA
     const accOf = (id) => R.find((r) => r.id === id) || R[0]
     /* cola de casos: las cartolas de la pestaña abierta, en orden de prioridad, con el filtro de cliente */
     const nextOf = () => {
@@ -1113,224 +623,14 @@ class Component extends DCLogic {
         cli: accOf(j.cid).cli,
         pick: open(j.cid),
       }))
-    const N = [
-      {
-        cid: 'ct1',
-        t: 'Aprueba el X29 de ACC-1031 como aporte.',
-        d: 'Sura informó un abono de 5.000 CLP con un código sin equivalencia. varenne propone Aporte con certeza 91 %.',
-        why: [
-          'Patrimonial Lima · D+0 a las 10:00',
-          'Vence en 20 min',
-          'Retiene 13,0 M CLP',
-          'Propuesta lista',
-        ],
-        ba: [
-          { k: 'Caja de la cartola', v: '+5.000 → 0 CLP' },
-          { k: 'Después de ti', v: '2 en curso por otros' },
-          { k: 'Tiempo estimado', v: '2 min' },
-        ],
-      },
-      {
-        cid: 'ct2',
-        t: 'Aprueba la comisión de ACC-1863 y pide los saldos a DVA.',
-        d: 'La caja cuadra con la comisión de custodia propuesta. Los saldos de DVA no llegaron y retienen 12 cartolas de Advisors del Sur.',
-        why: [
-          'Advisors del Sur · D+0 a las 12:00',
-          '12 cartolas esperan',
-          'Archivo atrasado 70 min',
-        ],
-        ba: [
-          { k: 'Caja de la cartola', v: '−2.000 → 0 CLP' },
-          { k: 'Saldos', v: 'sin recibir' },
-          { k: 'Tiempo estimado', v: '5 min' },
-        ],
-      },
-      {
-        cid: 'ct3',
-        t: 'Aprueba el interés de caja de ACC-6050.',
-        d: 'De la diferencia de −750 CLP, el X29 explica −1.200 y espera a Head del BPO. El interés de caja explica +450.',
-        why: ['Gestión Austral · vence 10:30', 'Propuesta lista'],
-        ba: [
-          { k: 'Caja de la cartola', v: '−750 → −1.200 CLP' },
-          { k: 'Falta', v: 'decisión de Head' },
-          { k: 'Tiempo estimado', v: '1 min' },
-        ],
-      },
-      {
-        cid: 'ct4',
-        t: 'Justifica −219,45 EUR en ACC-7615.',
-        d: 'varenne no encontró una causa con certeza suficiente. Revisa el archivo original o escala con el pre-análisis.',
-        why: ['Capital Regata MFO · D+0 a las 12:00', 'Sin causa propuesta'],
-        ba: [
-          { k: 'Caja de la cartola', v: '−219,45 EUR' },
-          { k: 'Precio', v: 'FIPASEATTLE desfasado' },
-          { k: 'Tiempo estimado', v: '15 min' },
-        ],
-      },
-      {
-        cid: 'ct5',
-        t: 'Propón el alta del portafolio 77001122%:90:EUR.',
-        d: 'Sura envió una cuenta en EUR sin portafolio. varenne preparó el alta con los datos mínimos; al aprobarla se avisa al cliente.',
-        cli: 'Gestión Austral',
-        v: '12:00',
-      },
-      {
-        cid: 'ct1',
-        t: 'Aprueba el dividendo de SQM-B en ACC-1188.',
-        d: 'BTG informó un abono de 1.240.000 CLP. varenne lo cruzó con el dividendo anunciado y propone Dividendo.',
-        cli: 'Patrimonial Lima',
-        v: '10:00',
-      },
-      {
-        cid: 'ct2',
-        t: 'Pide a DVA la cartola de saldos de ACC-1871.',
-        d: 'El archivo de saldos no llegó al corte de las 09:30. Sin él no se puede cuadrar la caja.',
-        cli: 'Advisors del Sur',
-        v: '11:30',
-      },
-      {
-        cid: 'ct3',
-        t: 'Revisa el precio de FIPASEATTLE en ACC-6062.',
-        d: 'El último valor cuota es del 17 sep. Usa el último precio informado o espera a la CMF.',
-        cli: 'Gestión Austral',
-        v: '10:30',
-      },
-      {
-        cid: 'ct4',
-        t: 'Justifica 1.250,00 USD por tipo de cambio en ACC-7620.',
-        d: 'El custodio usó el dólar del día anterior. varenne propone la glosa JUS-004 con el detalle del cálculo.',
-        cli: 'Capital Regata MFO',
-        v: '12:00',
-      },
-      {
-        cid: 'ct1',
-        t: 'Aprueba la comisión de custodia K11 de ACC-1045.',
-        d: 'Sura cobró 18.400 CLP de comisión. La equivalencia K11 ya está aprobada y cuadra la caja.',
-        cli: 'Patrimonial Lima',
-        v: '10:00',
-      },
-      {
-        cid: 'ct2',
-        t: 'Clasifica el abono de 3.200.000 CLP en ACC-1902.',
-        d: 'Llegó un abono sin glosa. varenne propone Aporte por la referencia de la transferencia.',
-        cli: 'Advisors del Sur',
-        v: '11:30',
-      },
-      {
-        cid: 'ct3',
-        t: 'Revisa la diferencia de 0,40 CLP por redondeo en ACC-6071.',
-        d: 'Está dentro de la tolerancia, pero la cartola no cerró sola. Confirma la glosa JUS-005.',
-        cli: 'Gestión Austral',
-        v: '10:30',
-      },
-      {
-        cid: 'ct4',
-        t: 'Confirma el cupón del BTP0450330 en ACC-7633.',
-        d: 'El cupón llegó un día después de la fecha de la tabla de desarrollo. varenne propone Interés.',
-        cli: 'Capital Regata MFO',
-        v: '12:00',
-      },
-      {
-        cid: 'ct1',
-        t: 'Aprueba el rescate de MONRENTA-I en ACC-1210.',
-        d: 'Sura informó un rescate de 85 cuotas. Cuadra con la orden del cliente del 21 sep.',
-        cli: 'Patrimonial Lima',
-        v: '10:00',
-      },
-      {
-        cid: 'ct2',
-        t: 'Justifica el movimiento informado con retraso en ACC-1915.',
-        d: 'La venta del 19 sep apareció hoy en la cartola. varenne propone JUS-003.',
-        cli: 'Advisors del Sur',
-        v: '11:30',
-      },
-    ]
+    const N = D.ACCIONES
     const Nf = N.filter((x) => okCli({ cli: x.cli || accOf(x.cid).cli }))
     const NN = Nf.length ? Nf : N
     const i0 = st.nba % NN.length
     const nb = NN[i0]
     const nba = { ...nb, go: open(nb.cid) }
     /* abiertos: el resto de acciones pendientes, en orden de prioridad; cerrados: lo resuelto hoy */
-    const CL = [
-      {
-        cid: 'ct6',
-        t: 'Enviaste a Patrimonial Lima la pregunta por la fecha valor de ACC-2210.',
-        cli: 'Patrimonial Lima',
-        s: 'cerrado a las 09:18',
-      },
-      {
-        cid: 'ct5',
-        t: 'Propusiste el alta del portafolio 77001122%:90:EUR.',
-        cli: 'Gestión Austral',
-        s: 'cerrado a las 08:58',
-      },
-      {
-        cid: 'ct1',
-        t: 'Aprobaste el aporte de 2.000.000 CLP en ACC-1031.',
-        cli: 'Patrimonial Lima',
-        s: 'cerrado a las 09:36',
-      },
-      {
-        cid: 'ct2',
-        t: 'Pediste a DVA el reenvío de la cartola de ACC-1863.',
-        cli: 'Advisors del Sur',
-        s: 'cerrado a las 09:29',
-      },
-      {
-        cid: 'ct3',
-        t: 'Justificaste −320 CLP por redondeo en ACC-6050.',
-        cli: 'Gestión Austral',
-        s: 'cerrado a las 09:22',
-      },
-      {
-        cid: 'ct4',
-        t: 'Aprobaste el precio de FIPASEATTLE con el último valor informado.',
-        cli: 'Capital Regata MFO',
-        s: 'cerrado a las 09:14',
-      },
-      {
-        cid: 'ct1',
-        t: 'Liberaste la cartola de ACC-1022.',
-        cli: 'Patrimonial Lima',
-        s: 'cerrado a las 09:09',
-      },
-      {
-        cid: 'ct2',
-        t: 'Aprobaste el dividendo de CHILE en ACC-1880.',
-        cli: 'Advisors del Sur',
-        s: 'cerrado a las 09:01',
-      },
-      {
-        cid: 'ct3',
-        t: 'Escalaste al Head del BPO la equivalencia X29 de Sura.',
-        cli: 'Gestión Austral',
-        s: 'cerrado a las 08:55',
-      },
-      {
-        cid: 'ct4',
-        t: 'Justificaste 45,10 USD por fuente de precio distinta en ACC-7604.',
-        cli: 'Capital Regata MFO',
-        s: 'cerrado a las 08:51',
-      },
-      {
-        cid: 'ct1',
-        t: 'Liberaste la cartola de ACC-1015.',
-        cli: 'Patrimonial Lima',
-        s: 'cerrado a las 08:44',
-      },
-      {
-        cid: 'ct2',
-        t: 'Clasificaste un retiro de 500.000 CLP en ACC-1874.',
-        cli: 'Advisors del Sur',
-        s: 'cerrado a las 08:38',
-      },
-      {
-        cid: 'ct8',
-        t: 'Liberaste la cartola de ACC-1044.',
-        cli: 'Capital Regata MFO',
-        s: 'cerrado a las 08:47',
-      },
-    ].filter((x) => st.cli === 'all' || x.cli === st.cli)
+    const CL = D.CERRADOS.filter((x) => st.cli === 'all' || x.cli === st.cli)
     const afOpen = NN.length > 1 ? NN.map((x, k) => NN[(i0 + k) % NN.length]).slice(1) : []
     const afShow = st.af === 'cl' ? 'cl' : 'op'
     const after =

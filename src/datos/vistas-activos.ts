@@ -313,7 +313,7 @@ export function fichaDe(id: string): FichaActivo | null {
     isin: conDato(i.isin, (x) => x),
     nemo: conDato(i.nemotecnico, (x) => x),
     dcv: SIN_DATO,
-    moneda3: `${etiquetaMoneda(i.moneda)} · liquidación y indexación: ${SIN_DATO}`,
+    moneda3: `${etiquetaMoneda(i.moneda)} · liquidación e indexación: ${SIN_DATO}`,
     regla: pr ? `máx. ${numero(String(pr.politica.maxEdad))} d de edad · ${pr.politica.version}` : SIN_DATO,
     hechos,
     esFondo: f !== null,

@@ -31,6 +31,8 @@ export default function CierreSLA(props: any) {
     slaCols,
     slaTitle,
     slas,
+    tickets,
+    notaPie,
   } = dc_
   return (
     <>
@@ -881,8 +883,8 @@ export default function CierreSLA(props: any) {
             <section className="vx-s" aria-labelledby="c-t">
               <div className="vx-sh">
                 <div>
-                  <h2 id="c-t">4 tickets esperan a tu equipo; uno vence hoy a las 18:00.</h2>
-                  <p>Lo que varenne Ops necesita de Quillay para terminar de cerrar</p>
+                  <h2 id="c-t">{tickets?.titulo}</h2>
+                  <p>{tickets?.sub}</p>
                 </div>
                 <a className="vx-ib" href="/cliente/clivalidar">
                   Responder tickets
@@ -893,11 +895,11 @@ export default function CierreSLA(props: any) {
                 <div
                   className="vx-g"
                   data-vk="ux-cierresla-4"
-                  data-vk-name="4 tickets esperan a tu equipo; uno vence hoy a las 18:00."
+                  data-vk-name={tickets?.titulo}
                   data-vk-h=".vx-r.h"
                   data-vk-r=".vx-r:not(.h):not(.t)"
                   role="table"
-                  aria-label="4 tickets esperan a tu equipo; uno vence hoy a las 18:00."
+                  aria-label={tickets?.titulo}
                 >
                   <div
                     className="vx-r h"
@@ -907,78 +909,30 @@ export default function CierreSLA(props: any) {
                     <span>Qué necesita varenne</span>
                     <span>Vence</span>
                   </div>{' '}
-                  <a
-                    className="vx-r"
-                    href="/cliente/clivalidar"
-                    style={{
-                      gridTemplateColumns: '86px minmax(0,1fr) 120px',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <span>VAL-0205</span>
-                    <span>
-                      Movimiento sin clasificar del 16 sep
-                      <small>Familia Cifuentes · frena la publicación de la familia</small>
-                    </span>
-                    <span className="vx-warn">hoy 18:00</span>
-                  </a>{' '}
-                  <a
-                    className="vx-r"
-                    href="/cliente/clivalidar"
-                    style={{
-                      gridTemplateColumns: '86px minmax(0,1fr) 120px',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <span>VAL-0206</span>
-                    <span>
-                      Dos movimientos con la misma referencia
-                      <small>Familia Donoso · la diferencia queda sin explicar</small>
-                    </span>
-                    <span>mañana 18:00</span>
-                  </a>{' '}
-                  <a
-                    className="vx-r"
-                    href="/cliente/clisolic"
-                    style={{
-                      gridTemplateColumns: '86px minmax(0,1fr) 120px',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <span>SUP-0414</span>
-                    <span>
-                      Benchmark con IPSA total return
-                      <small>Mejora · varenne espera tu respuesta desde el 18 sep</small>
-                    </span>
-                    <span>sin límite</span>
-                  </a>{' '}
-                  <a
-                    className="vx-r"
-                    href="/cliente/clisolic"
-                    style={{
-                      gridTemplateColumns: '86px minmax(0,1fr) 120px',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <span>SUP-0412</span>
-                    <span>
-                      Base de días de los bonos chilenos
-                      <small>Consulta · varenne espera tu respuesta</small>
-                    </span>
-                    <span>sin límite</span>
-                  </a>
+                  {(tickets?.filas ?? []).map((t: any, i82: number) => (
+                    <a
+                      key={i82}
+                      className="vx-r"
+                      href={t?.href}
+                      style={{
+                        gridTemplateColumns: '86px minmax(0,1fr) 120px',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      <span>{t?.id}</span>
+                      <span>
+                        {t?.t}
+                        <small>{t?.s}</small>
+                      </span>
+                      <span className={t?.warn ? 'vx-warn' : ''}>{t?.vence}</span>
+                    </a>
+                  ))}
                 </div>
               </div>{' '}
-              <p className="vx-note">
-                Tu equipo responde en 1,4 días hábiles en promedio. Mientras un ticket espera, el
-                plazo de varenne se detiene y la familia queda fuera del cierre publicado.
-              </p>
+              <p className="vx-note">{tickets?.nota}</p>
             </section>
           </div>{' '}
-          <p className="vx-note">
-            Datos de ejemplo de Quillay, 22 sep 2026 · 10:42. El cierre diario compromete publicar
-            antes de las 09:30 de cada día hábil. El 18 sep fue feriado en Chile.
-          </p>
+          <p className="vx-note">{notaPie}</p>
         </div>
       </div>
     </>
