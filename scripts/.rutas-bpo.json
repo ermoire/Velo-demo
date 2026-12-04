@@ -1,0 +1,131 @@
+{
+  "rutas": [
+    {
+      "lado": "bpo",
+      "nombre": "Activos",
+      "slug": "activos",
+      "titulo": "D2 · Datos · activos",
+      "orden": 10
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Ajustes",
+      "slug": "ajustes",
+      "titulo": "Ajustes",
+      "orden": 1
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Carteras",
+      "slug": "carteras",
+      "titulo": "C1 · Vista cliente · Carteras y cartola por cartera",
+      "orden": 14
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Cartola",
+      "slug": "cartola",
+      "titulo": "Slide de cartola",
+      "orden": 8
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Cartola360",
+      "slug": "cartola360",
+      "titulo": "Cartola 360 completa",
+      "orden": 15
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Conciliacion",
+      "slug": "conciliacion",
+      "titulo": "4b · Conciliación · control del proceso y resultado por posición",
+      "orden": 6
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Cubo",
+      "slug": "cubo",
+      "titulo": "Cubo explorador · equipo BPO",
+      "orden": 16
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Equivalencias",
+      "slug": "equivalencias",
+      "titulo": "D4 · Datos · Equivalencias",
+      "orden": 12
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Flujo",
+      "slug": "flujo",
+      "titulo": "4 · Motor de ingesta · Flujo de ingesta",
+      "orden": 5
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Gerencial",
+      "slug": "gerencial",
+      "titulo": "2 · Head del BPO · Monitor de la operación",
+      "orden": 3
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Login",
+      "slug": "login",
+      "titulo": "Acceso · consola del equipo",
+      "orden": 17
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Main",
+      "slug": "main",
+      "titulo": "1 · Asistente · Mi día",
+      "orden": 0
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Movimientos",
+      "slug": "movimientos",
+      "titulo": "D3 · Datos · movimientos",
+      "orden": 11
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Posiciones",
+      "slug": "posiciones",
+      "titulo": "D5 · Datos · Posiciones",
+      "orden": 13
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Precios",
+      "slug": "precios",
+      "titulo": "D1 · Datos · precios",
+      "orden": 9
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Proceso",
+      "slug": "proceso",
+      "titulo": "0 · Asistente · Proceso del día",
+      "orden": 2
+    },
+    {
+      "lado": "bpo",
+      "nombre": "QA",
+      "slug": "qa",
+      "titulo": "4c · QA · precios, rentabilidades y posiciones",
+      "orden": 7
+    },
+    {
+      "lado": "bpo",
+      "nombre": "Riesgos",
+      "slug": "riesgos",
+      "titulo": "3 · Vista gerencial · Riesgos e insights",
+      "orden": 4
+    }
+  ],
+  "anotaciones": []
+}

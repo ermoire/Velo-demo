@@ -1,0 +1,161 @@
+{
+  "rutas": [
+    {
+      "lado": "cliente",
+      "nombre": "Activos",
+      "slug": "activos",
+      "titulo": "D2 · Datos · activos",
+      "orden": 19
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Ajustes",
+      "slug": "ajustes",
+      "titulo": "Ajustes",
+      "orden": 1
+    },
+    {
+      "lado": "cliente",
+      "nombre": "CRM",
+      "slug": "crm",
+      "titulo": "G3 · Gerencial · CRM (en construcción)",
+      "orden": 5
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Carteras",
+      "slug": "carteras",
+      "titulo": "O2 · Ops · Carteras",
+      "orden": 11
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Cartola",
+      "slug": "cartola",
+      "titulo": "O3 · Operación · Cartolas · Cartola 360 completa",
+      "orden": 12
+    },
+    {
+      "lado": "cliente",
+      "nombre": "CierreSLA",
+      "slug": "cierresla",
+      "titulo": "O0 · Operación · Cierre · Calidad y SLA",
+      "orden": 10
+    },
+    {
+      "lado": "cliente",
+      "nombre": "CliEstado",
+      "slug": "cliestado",
+      "titulo": "O9 · Ops · Estado del servicio",
+      "orden": 17
+    },
+    {
+      "lado": "cliente",
+      "nombre": "CliSolic",
+      "slug": "clisolic",
+      "titulo": "O8 · Ops · Mis solicitudes",
+      "orden": 16
+    },
+    {
+      "lado": "cliente",
+      "nombre": "CliValidar",
+      "slug": "clivalidar",
+      "titulo": "O7 · Ops · Tickets",
+      "orden": 15
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Cubo",
+      "slug": "cubo",
+      "titulo": "G3 · Grow · Cubo explorador",
+      "orden": 6
+    },
+    {
+      "lado": "cliente",
+      "nombre": "CuboOps",
+      "slug": "cuboops",
+      "titulo": "O7 · Ops · Cubo explorador",
+      "orden": 14
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Head",
+      "slug": "head",
+      "titulo": "H1 · Head o socio · Hoy",
+      "orden": 8
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Home",
+      "slug": "home",
+      "titulo": "G0 · Grow · Inicio y Ask varenne",
+      "orden": 3
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Insights",
+      "slug": "insights",
+      "titulo": "G0 · Gerencia · Insights (visión general + insights)",
+      "orden": 2
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Login",
+      "slug": "login",
+      "titulo": "Acceso · portal de clientes",
+      "orden": 23
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Main",
+      "slug": "main",
+      "titulo": "O1 · Ops · Hoy",
+      "orden": 0
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Movimientos",
+      "slug": "movimientos",
+      "titulo": "D3 · Datos · movimientos",
+      "orden": 20
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Operacion",
+      "slug": "operacion",
+      "titulo": "O0 · Operación · Operación en vivo",
+      "orden": 9
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Posiciones",
+      "slug": "posiciones",
+      "titulo": "O4 · Operación · Cartolas · Posiciones",
+      "orden": 13
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Precios",
+      "slug": "precios",
+      "titulo": "D1 · Datos · precios",
+      "orden": 18
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Preguntas",
+      "slug": "preguntas",
+      "titulo": "G1 · Grow · Mensajes",
+      "orden": 4
+    },
+    {
+      "lado": "cliente",
+      "nombre": "Propuestas",
+      "slug": "propuestas",
+      "titulo": "G4 · Gerencial · Propuestas (en construcción)",
+      "orden": 7
+    }
+  ],
+  "anotaciones": [
+    "cliente/Home: enlace a OpsHome.dc.html (no existe en cliente) → «#»"
+  ]
+}
