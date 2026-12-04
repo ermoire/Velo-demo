@@ -2246,7 +2246,7 @@ export default function Activos(props: any) {
                             {f?.req ? <>{' *'}</> : null}
                           </label>{' '}
                           {f?.isSel ? (
-                            <select className="ma-in" onChange={f?.set} disabled={ma?.ro}>
+                            <select className="ma-in" value={f?.v} onChange={f?.set} disabled={ma?.ro}>
                               {(f?.opts ?? []).map((o: any, i39: number) => (
                                 <option key={i39} value={o?.v} data-sel={o?.sel || undefined}>
                                   {o?.v}
