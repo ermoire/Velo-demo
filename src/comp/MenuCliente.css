@@ -1,0 +1,19 @@
+/* Menú único del cliente: lo que no todas las pantallas traían en su CSS. Las reglas de las filas (.vk-r, .vk-dot…)
+   siguen en el CSS de cada pantalla; aquí solo lo común para un menú más largo que el de antes. */
+.gbar .vk {
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+/* sangría de las filas hijas; el color lo pone velo.css (html body .vk-c) */
+.vk .vk-r.vk-c {
+  padding-left: 62px;
+  font-size: 15px;
+}
+/* Pantallas que no están en el menú (Ajustes, Head): sin fila activa, el punto solo aparece al pasar por una fila. */
+.vk-list:not(:has(.vk-r.cur)) .vk-dot {
+  opacity: 0;
+  transition: opacity var(--m-fast);
+}
+.vk-list:not(:has(.vk-r.cur)):has(.vk-r:is(:hover, :focus-visible)) .vk-dot {
+  opacity: 1;
+}

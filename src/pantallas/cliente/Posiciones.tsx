@@ -2,6 +2,7 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Posiciones.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
+import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { Fragment } from 'react'
 import Component from './Posiciones.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
@@ -50,159 +51,9 @@ export default function Posiciones(props: any) {
       <div className="shell">
         <div className="gbar">
           <div className="gb-l">
-            <input type="checkbox" id="gmt" className="gmt" tabIndex={-1} aria-hidden="true" />
-            <label
-              className="gv"
-              htmlFor="gmt"
-              role="button"
-              tabIndex={0}
-              aria-label="Abrir el menú de varenne"
-            >
-              <img src={import.meta.env.BASE_URL + 'recursos/wordmark-negro.svg'} alt="varenne" />
-              <svg className="gchev" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M6 8l4 4 4-4" />
-              </svg>
-            </label>
-            <label className="gveil" htmlFor="gmt" aria-hidden="true" />
-            <nav className="vk" aria-label="Menú principal">
-              <div className="vk-list" style={{ '--y0': '319px' }}>
-                <i className="vk-dot" aria-hidden="true" />
-                <a
-                  data-i="0"
-                  style={{ '--i': '0' }}
-                  className="vk-r"
-                  href="/cliente/operacion"
-                  data-n="1"
-                >
-                  <span className="vk-l">Cierre</span>
-                  <span className="vk-s vk-d">cómo trabaja varenne Ops</span>
-                </a>
-                <a
-                  data-i="1"
-                  style={{ '--i': '1' }}
-                  className="vk-r vk-c"
-                  href="/cliente/operacion"
-                >
-                  <span className="vk-l">Operación en vivo</span>
-                  <span className="vk-s vk-d">hoy, paso a paso</span>
-                </a>
-                <a
-                  data-i="2"
-                  style={{ '--i': '2' }}
-                  className="vk-r vk-c"
-                  href="/cliente/cierresla"
-                >
-                  <span className="vk-l">Calidad y SLA</span>
-                </a>
-                <a data-i="3" style={{ '--i': '3' }} className="vk-r vk-c" href="/cliente/main">
-                  <span className="vk-l">Cierre de hoy</span>
-                  <span className="vk-s">
-                    <b>3</b>
-                    {' por revisar'}
-                  </span>
-                </a>
-                <a
-                  data-i="4"
-                  style={{ '--i': '4' }}
-                  className="vk-r vk-c"
-                  href="/cliente/clivalidar"
-                >
-                  <span className="vk-l">Tickets</span>
-                  <span className="vk-s">
-                    <b>2</b>
-                    {' esperan tu respuesta'}
-                  </span>
-                </a>
-                <a
-                  data-i="5"
-                  style={{ '--i': '5' }}
-                  className="vk-r"
-                  href="/cliente/cartola"
-                  data-n="2"
-                >
-                  <span className="vk-l">Cartolas</span>
-                  <span className="vk-s vk-d">reporting de clientes</span>
-                </a>
-                <a data-i="6" style={{ '--i': '6' }} className="vk-r vk-c" href="/cliente/cartola">
-                  <span className="vk-l">Cartola 360</span>
-                </a>
-                <a
-                  data-i="7"
-                  style={{ '--i': '7' }}
-                  className="vk-r vk-c cur"
-                  href="/cliente/posiciones"
-                  aria-current="page"
-                >
-                  <span className="vk-l">Posiciones</span>
-                </a>
-                <a data-i="8" style={{ '--i': '8' }} className="vk-r vk-c" href="/cliente/carteras">
-                  <span className="vk-l">Carteras</span>
-                </a>
-                <a
-                  data-i="9"
-                  style={{ '--i': '9' }}
-                  className="vk-r"
-                  href="/cliente/precios"
-                  data-n="3"
-                >
-                  <span className="vk-l">Datos</span>
-                  <span className="vk-s vk-d">lo que varenne recibe</span>
-                </a>
-                <a
-                  data-i="10"
-                  style={{ '--i': '10' }}
-                  className="vk-r vk-c"
-                  href="/cliente/precios"
-                >
-                  <span className="vk-l">Precios</span>
-                </a>
-                <a
-                  data-i="11"
-                  style={{ '--i': '11' }}
-                  className="vk-r vk-c"
-                  href="/cliente/activos"
-                >
-                  <span className="vk-l">Activos</span>
-                </a>
-                <a
-                  data-i="12"
-                  style={{ '--i': '12' }}
-                  className="vk-r vk-c"
-                  href="/cliente/movimientos"
-                >
-                  <span className="vk-l">Movimientos</span>
-                </a>
-                <a
-                  data-i="13"
-                  style={{ '--i': '13' }}
-                  className="vk-r"
-                  href="/cliente/cuboops"
-                  data-n="4"
-                >
-                  <span className="vk-l">Cubo</span>
-                </a>
-                <a
-                  data-i="14"
-                  style={{ '--i': '14' }}
-                  className="vk-r"
-                  href="/cliente/clisolic"
-                  data-n="5"
-                >
-                  <span className="vk-l">Soporte</span>
-                  <span className="vk-s vk-d">tus pedidos a varenne</span>
-                </a>
-              </div>
-              <div className="vk-f">
-                <a href="/cliente/ajustes">Ajustes</a>
-                <a href="#ayuda">Ayuda</a>
-                <span className="vk-h">Teclas 1 a 5 abren una opción</span>
-              </div>
-            </nav>
+            <MenuCliente />
           </div>
-          <div className="crumbs gx">
-            {'Operación › Cartolas › '}
-            <b>Posiciones</b>
-          </div>
+          <MigasCliente />
           <i className="gsp" />
           <div className="gb-r gx-keep">
             <div className="gi gask">
@@ -251,71 +102,7 @@ export default function Posiciones(props: any) {
                 </span>
               </div>
               <div className="gres" role="listbox" aria-label="Resultados">
-                <div className="gh">Pantallas</div>
-                <a className="gr" href="/cliente/cierresla" data-k="pantallas ir a">
-                  <b>Cierre</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/cierresla" data-k="pantallas ir a">
-                  <b>Calidad y SLA</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="pantallas ir a">
-                  <b>Cierre de hoy</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="pantallas ir a">
-                  <b>Tickets</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/cartola" data-k="pantallas ir a">
-                  <b>Cartolas</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/cartola" data-k="pantallas ir a">
-                  <b>Cartola 360</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/posiciones" data-k="pantallas ir a">
-                  <b>Posiciones</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="pantallas ir a">
-                  <b>Carteras</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/precios" data-k="pantallas ir a">
-                  <b>Datos</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/precios" data-k="pantallas ir a">
-                  <b>Precios</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="pantallas ir a">
-                  <b>Activos</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="pantallas ir a">
-                  <b>Movimientos</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/cuboops" data-k="pantallas ir a">
-                  <b>Cubo</b>
-                  <span>Pantalla</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="pantallas ir a">
-                  <b>Soporte</b>
-                  <span>Pantalla</span>
-                </a>
-                <a
-                  className="gr"
-                  href="/cliente/ajustes"
-                  data-k="pantallas ajustes apariencia color"
-                >
-                  <b>Ajustes</b>
-                  <span>Tu cuenta y tu color</span>
-                </a>
+                <PaletaPantallas />
                 <div className="gh">Clientes</div>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
                   <b>Familia Altamira</b>
