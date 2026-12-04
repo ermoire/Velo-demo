@@ -1121,7 +1121,7 @@ export default function Activos(props: any) {
                     <span>Riesgo</span>
                     <span className="n">Var. 12 m</span>
                     <span className="n">Vol. 3 años</span>
-                    <span className="n">Valor, M CLP</span>
+                    <span className="n">Valor, MM CLP</span>
                     <span className="n">Peso</span>
                     <span>Estado de precio</span>
                   </div>{' '}

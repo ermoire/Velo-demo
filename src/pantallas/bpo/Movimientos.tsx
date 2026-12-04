@@ -967,7 +967,7 @@ export default function Movimientos(props: any) {
                             {r?.big ? (
                               <span className="mv-big" data-vk-sub="">
                                 <i className="sq dif" />
-                                Grande · sobre 20 M
+                                Grande · sobre 20 MM
                               </span>
                             ) : null}
                           </span>
@@ -1006,7 +1006,7 @@ export default function Movimientos(props: any) {
                   </h2>
                   <span className="pg-meta">
                     {rangeShort}
-                    {' · M CLP'}
+                    {' · MM CLP'}
                   </span>
                 </div>{' '}
                 <div className="lg" aria-label="Leyenda del flujo">
@@ -1045,7 +1045,7 @@ export default function Movimientos(props: any) {
               </section>{' '}
               <section className="panel" style={{ padding: '20px', display: 'grid', gap: '10px' }}>
                 <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>
-                  Próximos 30 días: entran 1.574,1 M y salen 245,0 M.
+                  Próximos 30 días: entran 1.574,1 MM y salen 245,0 MM.
                 </h2>{' '}
                 <div className="mv-ev">
                   <span className="d">25 sep</span>
@@ -1072,7 +1072,7 @@ export default function Movimientos(props: any) {
                 </div>{' '}
                 <span className="mini">
                   Desde hoy, 22 sep. Eventos conocidos por mandato, tabla de desarrollo y calendario
-                  del fondo · M CLP · dato de ejemplo. No depende del período elegido.
+                  del fondo · MM CLP · dato de ejemplo. No depende del período elegido.
                 </span>
               </section>
             </div>
@@ -1250,7 +1250,7 @@ export default function Movimientos(props: any) {
                       Grande · informativo
                     </span>
                     <span>
-                      Supera los 20 M CLP del umbral de la firma: la registra una persona y la firma
+                      Supera los 20 MM CLP del umbral de la firma: la registra una persona y la firma
                       otra. No es un error.
                     </span>
                   </div>

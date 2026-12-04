@@ -852,9 +852,9 @@ export default function Ajustes(props: any) {
                   </div>
                   <div className="aj-r">
                     <div className="aj-l">
-                      <b>Cifras en millones (M)</b>
+                      <b>Cifras en millones (MM)</b>
                       <span>
-                        Muestra los montos en M con un decimal; al pasar el cursor ves la cifra
+                        Muestra los montos en MM con un decimal; al pasar el cursor ves la cifra
                         completa.
                       </span>
                     </div>
@@ -865,7 +865,7 @@ export default function Ajustes(props: any) {
                         role="switch"
                         data-vk-switch="1"
                         aria-checked="true"
-                        aria-label="Cifras en millones (M)"
+                        aria-label="Cifras en millones (MM)"
                       >
                         <i />
                       </button>
@@ -2371,7 +2371,7 @@ export default function Ajustes(props: any) {
                         </div>
                         <div>
                           <b>Asesoría preferente</b>
-                          <span>0,25 % anual sobre 10.000 M · cobro trimestral</span>
+                          <span>0,25 % anual sobre 10.000 MM · cobro trimestral</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
@@ -3225,7 +3225,7 @@ export default function Ajustes(props: any) {
                         <b
                           style={{ font: '500 22px/1.2 var(--font-sans)', letterSpacing: '-.4px' }}
                         >
-                          El patrimonio creció a 48.213,6 M CLP.
+                          El patrimonio creció a 46.912,0 MM CLP.
                         </b>{' '}
                         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                           <span

@@ -230,7 +230,7 @@ html body .vxt .n{text-align:right;font-variant-numeric:tabular-nums}
 html body .app.dk .gbar::before{background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 1px 0 rgba(11,11,12,.06)}
 html body .app.dk .gbar .crumbs{color:var(--p-n-600)!important}
 html body .app.dk .gbar .crumbs b{color:var(--p-n-900)!important}
-/* cifras en M: el interruptor dice qué hace */
+/* cifras en MM: el interruptor dice qué hace */
 html body .gbar .vk-un-l{opacity:1!important;color:var(--p-n-900)!important;font:500 12px/1 var(--font-sans)}
 
 /* controles nativos dentro de menús y paneles: negro, nunca el azul del navegador */

@@ -701,7 +701,7 @@ export default function Home(props: any) {
                       <span className="v">+141,6</span>
                       <span>Utilidad</span>
                       <span className="v">+560,7</span>
-                      <span className="tot">Valor final, M CLP</span>
+                      <span className="tot">Valor final, MM CLP</span>
                       <span className="v tot">9.732,9</span>
                       <span>TWR 2026</span>
                       <span className="v">+8,12 %</span>
@@ -729,13 +729,13 @@ export default function Home(props: any) {
                     </div>
                     <div className="ch-mini">
                       <span>Familia Altamira · CTA-001</span>
-                      <span className="v">−4,4 M</span>
+                      <span className="v">−4,4 MM</span>
                       <span>Familia Donoso · CTA-013</span>
-                      <span className="v">+0,7 M</span>
+                      <span className="v">+0,7 MM</span>
                       <span className="tot">Esperan respuesta</span>
                       <span className="v tot">1</span>
                       <span>Familia Cifuentes · CTA-009</span>
-                      <span className="v">−1,2 M</span>
+                      <span className="v">−1,2 MM</span>
                     </div>
                     <a className="btn btn-secondary" href="/cliente/main">
                       Abrir Hoy
@@ -799,7 +799,7 @@ export default function Home(props: any) {
                   <>
                     <div style={{ display: 'grid', gap: '4px' }}>
                       <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        En octubre hay un llamado de capital por 140,0 M CLP, con fecha 7 oct.
+                        En octubre hay un llamado de capital por 140,0 MM CLP, con fecha 7 oct.
                       </b>
                       <span
                         style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
@@ -809,9 +809,9 @@ export default function Home(props: any) {
                     </div>
                     <div className="ch-mini">
                       <span>Fondo privado infraestructura · Beltrán y Cifuentes</span>
-                      <span className="v">−140,0 M</span>
+                      <span className="v">−140,0 MM</span>
                       <span>Caja disponible CTA-005-02</span>
-                      <span className="v">212,4 M</span>
+                      <span className="v">212,4 MM</span>
                       <span className="tot">Cubierto con caja</span>
                       <span className="v tot">sí</span>
                     </div>

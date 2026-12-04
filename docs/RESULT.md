@@ -23,6 +23,7 @@ coherentes con Quillay. «Parcial» = parte de la pantalla quedó en «Sin dato�
 5. **Un enlace** de Home apuntaba a `OpsHome.dc.html` (no existe): queda como `#`.
 6. **Fechas sin rehacer.** `cliente/Home`, `Operacion`, `CliValidar` y `CliEstado` conservan fechas y cifras del 15–22 sep; solo se cambiaron nombres y acciones. No están en la lista de Quillay.
 7. **Avatar.** El menú de cuenta usa a Carla Ibáñez (P-10 de Quillay).
+8. **D-08, unidad de millones.** Se usa «MM CLP» / «MM USD» (p. ej. «46.912,0 MM CLP», encabezados «Valor, MM CLP», interruptor «MM») en lugar de «M CLP» de la spec §4.3, porque en Chile «M$» se lee como miles. Solo cambia el rótulo, no las cifras. Pendiente ajustar la spec.
 
 ## Cifras que quedaron en «Sin dato» (no existen en el JSON de Quillay)
 

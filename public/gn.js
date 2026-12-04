@@ -807,16 +807,16 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-/* ==== vk-units · cifras en M o completas ====
-   Regla de la casa: en monedas de cifras muy grandes (CLP y parecidas) toda cifra se puede ver en millones redondeados ("9.353,0 M")
-   o completa con 2 decimales ("9.353.012.345,67"), con un solo interruptor para toda la app. En M, pasar el cursor por una cifra muestra
+/* ==== vk-units · cifras en MM (millones) o completas ====
+   Regla de la casa: en monedas de cifras muy grandes (CLP y parecidas) toda cifra se puede ver en millones redondeados ("9.353,0 MM"; en Chile «M» se lee como miles, D-08)
+   o completa con 2 decimales ("9.353.012.345,67"), con un solo interruptor para toda la app. En MM, pasar el cursor por una cifra muestra
    la cifra completa; en completo, muestra los millones.
    Cómo funciona: lee el texto ya dibujado y cambia solo el valor de los nodos de texto (nunca mueve ni envuelve nodos de la página):
-     1) números con unidad pegada  "2.540,0 M" / "44.153,0 M CLP"
-     2) número suelto seguido de su unidad en otro elemento  (<b>44.153,0</b> <small>M CLP</small>)
-     3) columnas de tabla (data-vk) cuyo encabezado termina en ", M CLP" / ", M" o que se listan en data-vk-money="Patrimonio|Aporte"
-     4) cualquier elemento con data-m="<valor exacto en M>" (si la página conoce el valor sin redondear, se usa ese)
-   Al volver a M se restaura el texto original. El estado se guarda en localStorage (varenne-units) y se comparte entre pantallas. */
+     1) números con unidad pegada  "2.540,0 MM" / "44.153,0 MM CLP" (acepta también la «M» suelta antigua)
+     2) número suelto seguido de su unidad en otro elemento  (<b>44.153,0</b> <small>MM CLP</small>)
+     3) columnas de tabla (data-vk) cuyo encabezado termina en ", MM CLP" / ", MM" o que se listan en data-vk-money="Patrimonio|Aporte"
+     4) cualquier elemento con data-m="<valor exacto en millones>" (si la página conoce el valor sin redondear, se usa ese)
+   Al volver a MM se restaura el texto original. El estado se guarda en localStorage (varenne-units) y se comparte entre pantallas. */
 (function () {
   if (window.__vkUnits) return;
   var W = window, D = document, KEY = 'varenne-units', MODE = 'M', CUR = 'CLP';
@@ -824,12 +824,12 @@
 
   var UN = '(?:CLP|USD|COP|PEN|UF|EUR)';
   var NUM = '[+\\u2212\\-]?(?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:,\\d+)?';
-  var INL = new RegExp('(?<![\\p{L}\\d.,])(' + NUM + ')(\\s?)M(?:(\\s)(' + UN + '))?(?![\\p{L}\\d])', 'gu');
+  var INL = new RegExp('(?<![\\p{L}\\d.,])(' + NUM + ')(\\s?)MM?(?:(\\s)(' + UN + '))?(?![\\p{L}\\d])', 'gu');
   var PURE = new RegExp('^\\s*(' + NUM + ')\\s*$');
-  var UNIT_SIB = new RegExp('^(\\s*)M(?:\\s+(' + UN + '))?(?![\\p{L}\\d])(?=\\s*$|\\s*[\u00b7,;)\u2014\u2013])', 'u');
-  var UNITONLY = new RegExp('(^|[\\s,(\u00b7])M(\\s+)(' + UN + ')(?![\\p{L}\\d])', 'gu');
-  var HDRM = new RegExp('(?:^|,\\s*|\\s)M(?:\\s+' + UN + ')?\\s*$');
-  var HDRSUB = new RegExp('(^|,\\s*|\\s)M(?:(\\s+)(' + UN + '))?(\\s*)$');
+  var UNIT_SIB = new RegExp('^(\\s*)MM?(?:\\s+(' + UN + '))?(?![\\p{L}\\d])(?=\\s*$|\\s*[\u00b7,;)\u2014\u2013])', 'u');
+  var UNITONLY = new RegExp('(^|[\\s,(\u00b7])MM?(\\s+)(' + UN + ')(?![\\p{L}\\d])', 'gu');
+  var HDRM = new RegExp('(?:^|,\\s*|\\s)MM?(?:\\s+' + UN + ')?\\s*$');
+  var HDRSUB = new RegExp('(^|,\\s*|\\s)MM?(?:(\\s+)(' + UN + '))?(\\s*)$');
 
   var ORIG = new WeakMap(), CLAIM = new WeakMap(), LIVE = new Set(), PEND = new Set(), MC = new Map(), HAS = false, PATH = W.location.pathname, RO = null, ROSET = new WeakSet(), FITT = 0, RAF2 = 0;
   var raf = W.requestAnimationFrame ? W.requestAnimationFrame.bind(W) : function (f) { return setTimeout(f, 16); };
@@ -925,7 +925,7 @@
 
   /* qué haría falta cambiar en este nodo: {to, tm, tf, sib:{node,to}} o null */
   function analyze(node) {
-    var t = origOf(node); if (!/\d|\bM\b/.test(t)) return null;
+    var t = origOf(node); if (!/\d|\bMM?\b/.test(t)) return null;
     var p = node.parentElement, pm = PURE.exec(t), cx = ctxCell(node), v, a, CU = curOf(p);
     /* encabezados de tablas con columnas en M */
     if (cx && cx.isHead) {
@@ -936,7 +936,7 @@
     var dm = p.getAttribute && p.getAttribute('data-m');
     if (pm && dm != null && dm !== '' && isFinite(parseFloat(dm))) {
       v = parseFloat(dm); var s0 = signOf(t);
-      return { to: lead(t) + fmtFull(v, s0) + trail(t), tm: t.trim() + ' M ' + CU, tf: fmtFull(v, '') + ' ' + CU };
+      return { to: lead(t) + fmtFull(v, s0) + trail(t), tm: t.trim() + ' MM ' + CU, tf: fmtFull(v, '') + ' ' + CU };
     }
     if (pm) {
       v = toM(pm[1]); if (!isFinite(v.v)) return null;
@@ -945,18 +945,18 @@
       var sn = cx && cx.cell ? null : unitSibNode(node);
       if (sn) {
         var st = origOf(sn), um = UNIT_SIB.exec(st);
-        if (um) return { to: lead(t) + full + trail(t), tm: tm + ' M ' + (um[2] || CU), tf: fmtFull(v.v, '') + ' ' + (um[2] || CU), sib: { node: sn, to: um[1] + (um[2] || CU) + st.slice(um[0].length) } };
+        if (um) return { to: lead(t) + full + trail(t), tm: tm + ' MM ' + (um[2] || CU), tf: fmtFull(v.v, '') + ' ' + (um[2] || CU), sib: { node: sn, to: um[1] + (um[2] || CU) + st.slice(um[0].length) } };
       }
       /* 5) lista marcada con data-vk-munit: todo número suelto está en M */
-      if (!(cx && cx.cell) && p.closest('[data-vk-munit]') && !p.closest('.sub,.mini,[data-vk-sub]')) return { to: lead(t) + full + trail(t), tm: tm + ' M ' + CU, tf: fmtFull(v.v, '') + ' ' + CU };
+      if (!(cx && cx.cell) && p.closest('[data-vk-munit]') && !p.closest('.sub,.mini,[data-vk-sub]')) return { to: lead(t) + full + trail(t), tm: tm + ' MM ' + CU, tf: fmtFull(v.v, '') + ' ' + CU };
       /* 3) columna de tabla en M */
-      if (cx && cx.cell && cx.isMoney && !p.closest('.sub,.mini,[data-vk-sub]')) return { to: lead(t) + full + trail(t), tm: tm + ' M ' + CU, tf: fmtFull(v.v, '') + ' ' + CU };
+      if (cx && cx.cell && cx.isMoney && !p.closest('.sub,.mini,[data-vk-sub]')) return { to: lead(t) + full + trail(t), tm: tm + ' MM ' + CU, tf: fmtFull(v.v, '') + ' ' + CU };
       return null;
     }
     /* 1) número con la M pegada, dentro de una frase */
     INL.lastIndex = 0; var n = 0, first = null;
     var to = t.replace(INL, function (m, num, sp, sp2, cur) {
-      n++; var q = toM(num); if (!first) first = { tm: num.replace(/^\+/, '') + ' M ' + (cur || CU), tf: fmtFull(q.v, '') + ' ' + (cur || CU) };
+      n++; var q = toM(num); if (!first) first = { tm: num.replace(/^\+/, '') + ' MM ' + (cur || CU), tf: fmtFull(q.v, '') + ' ' + (cur || CU) };
       return fmtFull(q.v, q.sg) + (cur ? sp2 + cur : '');
     });
     var to2 = to.replace(UNITONLY, '$1$3');
@@ -1063,8 +1063,8 @@
   /* ---------- interruptor ---------- */
   function toggleHTML() {
     var on = MODE === 'M';
-    return '<button type="button" class="vk-un" role="switch" data-vk-un-sw="1" aria-checked="' + on + '" data-on="' + MODE + '" aria-label="Cifras en millones (M)" title="' + (on ? 'Cifras en millones (M). Apágalo para ver la cifra completa con 2 decimales' : 'Cifra completa con 2 decimales. Enciéndelo para ver en millones (M)') + '">' +
-      '<span class="vk-un-l">M</span><i class="vk-un-tr" aria-hidden="true"><i class="vk-un-th"></i></i></button>';
+    return '<button type="button" class="vk-un" role="switch" data-vk-un-sw="1" aria-checked="' + on + '" data-on="' + MODE + '" aria-label="Cifras en millones (MM)" title="' + (on ? 'Cifras en millones (MM). Apágalo para ver la cifra completa con 2 decimales' : 'Cifra completa con 2 decimales. Enciéndelo para ver en millones (MM)') + '">' +
+      '<span class="vk-un-l">MM</span><i class="vk-un-tr" aria-hidden="true"><i class="vk-un-th"></i></i></button>';
   }
   function paintHosts() {
     $$('[data-vk-un-host]').forEach(function (h) {
@@ -1072,7 +1072,7 @@
       if (h.getAttribute('data-vk-un-sig') === want) return;
       h.setAttribute('data-vk-un-sig', want); h.innerHTML = HAS ? toggleHTML() : '';
     });
-    $$('.vk-un').forEach(function (g) { if (g.getAttribute('data-on') !== MODE) { g.setAttribute('data-on', MODE); g.setAttribute('aria-checked', String(MODE === 'M')); g.setAttribute('title', MODE === 'M' ? 'Cifras en millones (M). Apágalo para ver la cifra completa con 2 decimales' : 'Cifra completa con 2 decimales. Enciéndelo para ver en millones (M)'); } });
+    $$('.vk-un').forEach(function (g) { if (g.getAttribute('data-on') !== MODE) { g.setAttribute('data-on', MODE); g.setAttribute('aria-checked', String(MODE === 'M')); g.setAttribute('title', MODE === 'M' ? 'Cifras en millones (MM). Apágalo para ver la cifra completa con 2 decimales' : 'Cifra completa con 2 decimales. Enciéndelo para ver en millones (MM)'); } });
   }
   function setMode(m, fromStorage) {
     m = m === 'full' ? 'full' : 'M'; if (m === MODE && fromStorage !== 'force') return;
