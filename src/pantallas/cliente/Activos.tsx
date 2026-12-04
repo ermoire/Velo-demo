@@ -475,8 +475,8 @@ export default function Activos() {
                   </span>
                 </div>{' '}
                 <span className="mini">
-                  {'Posiciones '}
-                  {asof}: el valor y el peso son un factor de ejemplo por fecha. Datos de ejemplo.
+                  {'Mayor posición de cada activo '}
+                  {asof}: valor en la moneda base de su cartera, sin sumar monedas. Dato de ejemplo.
                 </span>
               </div>{' '}
               <div className="vk-w" data-vk-w="ac-d">
@@ -987,10 +987,8 @@ export default function Activos() {
                         <b>{sel?.pct}</b>
                         <span>
                           {sel?.pctSub}
-                          {' · definido por '}
+                          {' · definido por: '}
                           {sel?.by}
-                          {', '}
-                          {sel?.bySub}
                         </span>
                       </div>
                     </div>{' '}

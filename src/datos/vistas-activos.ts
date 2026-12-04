@@ -195,7 +195,7 @@ function activoDe(i: Instrumento): Activo {
     peso: mayor ? porcentaje(mayor.peso, 1) : '—',
     posSub: mayor ? `${porcentaje(mayor.peso, 1)} de ${nombreCartera(mayor.carteraId)}` : 'sin posición',
     fuente: pr?.fuente ?? SIN_DATO,
-    fuenteSub: pr ? `precio del ${fecha(pr.fecha)} · ${numero(String(pr.edad))} d de edad` : SIN_DATO,
+    fuenteSub: pr ? `${fecha(pr.fecha)} · ${numero(String(pr.edad))} d` : SIN_DATO,
     pct: `${numero(String(d.ok))} de ${numero(String(d.total))}`,
     pctSub: d.faltan.length === 0 ? 'completo' : d.faltan.length > 2 ? `faltan ${d.faltan.length}` : `falta ${d.faltan.join(', ')}`,
     // Ancho de la barra: conteo de requisitos cumplidos sobre los aplicables (geometría, no una cifra mostrada).

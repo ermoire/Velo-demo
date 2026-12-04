@@ -2706,7 +2706,7 @@ body .as-qt[aria-pressed='true']::after {
 }
 .ac-acc {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) 100px 100px 80px 1fr 90px;
+  grid-template-columns: minmax(0, 1.6fr) 100px 140px 80px 1fr 90px;
   gap: 10px;
   align-items: center;
   padding: 9px 0;

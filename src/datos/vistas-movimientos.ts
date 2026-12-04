@@ -221,10 +221,10 @@ export function vistaLista(f: Filtro): VistaLista {
   const preg = ms.filter((m) => m.estado === 'pendiente_confirmar')
   const abiertos = ms.filter((m) => m.estado === 'diferencia_revision')
   const partes = [
-    `${numero(String(cuentaPorTipo(ms, 'aporte')))} aportes`,
-    `${numero(String(cuentaPorTipo(ms, 'retiro')))} retiros`,
-    `${numero(String(cuentaPorTipo(ms, 'dividendo', 'cupon')))} dividendos e intereses`,
-    `${numero(String(cuentaPorTipo(ms, 'comision')))} comisiones`,
+    plural(cuentaPorTipo(ms, 'aporte'), 'aporte', 'aportes'),
+    plural(cuentaPorTipo(ms, 'retiro'), 'retiro', 'retiros'),
+    plural(cuentaPorTipo(ms, 'dividendo', 'cupon'), 'dividendo o interés', 'dividendos e intereses'),
+    plural(cuentaPorTipo(ms, 'comision'), 'comisión', 'comisiones'),
   ]
   const unico = uncl.length === 1 ? uncl[0] : undefined
   return {
@@ -475,7 +475,7 @@ const COLUMNAS: readonly { k: ColumnaHist; label: string; num: boolean; w: strin
   { k: 'liquidacion', label: 'Liquidación', num: true, w: 'w2' },
   { k: 'cuenta', label: 'Cuenta', num: false, w: 'w3' },
   { k: 'tipo', label: 'Tipo', num: false, w: 'w2' },
-  { k: 'instrumento', label: 'Instrumento', num: false, w: 'w5' },
+  { k: 'instrumento', label: 'Instrumento', num: false, w: 'w4' },
   { k: 'cantidad', label: 'Cantidad', num: true, w: 'w2' },
   { k: 'monto', label: 'Monto', num: true, w: 'w2' },
   { k: 'moneda', label: 'Moneda', num: false, w: 'w1' },

@@ -67,10 +67,11 @@ export default function Movimientos() {
     setTipos(new Set(TODOS_LOS_TIPOS))
   }
   const alternarTipo = (t: TipoMovimiento) => {
+    if (todosLosTiposOn) return setTipos(new Set([t]))
     const sig = new Set(tipos)
     if (sig.has(t)) sig.delete(t)
     else sig.add(t)
-    setTipos(sig)
+    setTipos(sig.size === 0 ? new Set(TODOS_LOS_TIPOS) : sig)
   }
   const elegirFicha = (e: ClaveEstado | 'all') => setEstado(estado === e ? 'all' : e)
   const cambiarFamilia = (v: string) => {

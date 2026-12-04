@@ -2595,7 +2595,7 @@ body .as-qt[aria-pressed='true']::after {
   align-items: start;
 }
 .mv-wf .wf-row {
-  grid-template-columns: 190px 1fr 96px;
+  grid-template-columns: 190px 1fr 128px;
 }
 .mv-wf .wf-row.plum .wf-bar {
   background: var(--s-resp);

@@ -63,7 +63,7 @@ class Component extends DCLogic {
       ss = secs % 60
     const nowMin = hh * 60 + mm
     const left = Math.max(0, 12 * 60 - nowMin)
-    const cd = 'Meta: Sin dato'
+    const cd = 'Sin dato'
     const libN = D.LIBERADAS
     const timePct = Math.min(100, Math.max(0, ((nowMin - 480) / 240) * 100)).toFixed(1)
     const pace = 'Sin dato: el ejemplo no trae la meta de liberación ni la serie horaria.'
@@ -500,7 +500,8 @@ class Component extends DCLogic {
         ['12:00', 720],
       ].map((x) => ({ t: x[0], x: X(x[1]).toFixed(1) })),
       rtPath,
-      rtArea: rtPath + ' L' + X(lastP[0]).toFixed(1) + ' 150 L40 150 Z',
+      rtArea: '',
+      libTot: String(D.TOTAL_CUENTAS),
       rtNx: X(lastP[0]).toFixed(1),
       rtNy: Y(lastP[1]).toFixed(1),
       rtTxt: 'Llevas ' + libN + ' de ' + D.TOTAL_CUENTAS + ' cuentas-día sin ítems abiertos. Sin dato de la serie horaria.',
@@ -550,7 +551,7 @@ class Component extends DCLogic {
     }
     const cdLeft = 0
     const p2 = (x) => String(x).padStart(2, '0')
-    const cd = 'Meta: Sin dato'
+    const cd = 'Sin dato'
     const open = (id) => () => this.setState({ open: true, sel: id })
     const R = D.CARTOLAS
     const okCli = (r) => st.cli === 'all' || r.cli === st.cli
@@ -626,9 +627,9 @@ class Component extends DCLogic {
     const N = D.ACCIONES
     const Nf = N.filter((x) => okCli({ cli: x.cli || accOf(x.cid).cli }))
     const NN = Nf.length ? Nf : N
-    const i0 = st.nba % NN.length
+    const i0 = NN.length ? st.nba % NN.length : 0
     const nb = NN[i0]
-    const nba = { ...nb, go: open(nb.cid) }
+    const nba = { ...(nb || { t: 'No hay acciones pendientes para ti.', d: '', why: [], ba: [], cid: '' }), go: open(nb ? nb.cid : '') }
     /* abiertos: el resto de acciones pendientes, en orden de prioridad; cerrados: lo resuelto hoy */
     const CL = D.CERRADOS.filter((x) => st.cli === 'all' || x.cli === st.cli)
     const afOpen = NN.length > 1 ? NN.map((x, k) => NN[(i0 + k) % NN.length]).slice(1) : []
@@ -669,17 +670,11 @@ class Component extends DCLogic {
     const afEmptyTxt =
       afShow === 'op' ? 'No quedan otras acciones abiertas.' : 'Todavía no cierras nada hoy.'
     const tiles = (
-      all
-        ? [
-            ['Archivos recibidos', '50 de 52', 'saldos de DVA sin recibir', 'neu', '/bpo/flujo'],
-            ['Equivalencias', '43 de 52', 'validadas y homologadas', 'neu', '/bpo/equivalencias'],
-            ['Conciliados', '35 de 52', '17 por conciliar', 'neu', '/bpo/flujo'],
-          ]
-        : [
-            ['Archivos recibidos', '35 de 36', 'saldos de DVA sin recibir', 'neu', '/bpo/flujo'],
-            ['Equivalencias', '29 de 36', 'validadas y homologadas', 'neu', '/bpo/equivalencias'],
-            ['Conciliados', '22 de 36', '14 por conciliar', 'neu', '/bpo/flujo'],
-          ]
+      [
+        ['Archivos recibidos', D.RECIBIDAS + ' de ' + D.ESPERADAS, D.CUSTODIOS_SIN_ARCHIVO ? 'sin recibir: ' + D.CUSTODIOS_SIN_ARCHIVO : 'todos recibidos', 'neu', '/bpo/flujo'],
+        ['Equivalencias', D.MAPEOS_TOTAL - D.MAPEOS_PENDIENTES + ' de ' + D.MAPEOS_TOTAL, D.MAPEOS_PENDIENTES + ' por resolver', 'neu', '/bpo/equivalencias'],
+        ['Conciliados', D.CONCILIADAS + ' de ' + D.TOTAL_CUENTAS, D.POR_CONCILIAR + ' por conciliar', 'neu', '/bpo/flujo'],
+      ]
     ).map((t) => ({
       name: t[0],
       n: t[1],
@@ -745,8 +740,8 @@ class Component extends DCLogic {
       toggleFlow: () => this.setState({ flow: !st.flow }),
       onCli: (e) => this.setState({ cli: e.target.value, nba: 0, jf: 'all' }),
       sumSub: all
-        ? 'Toda la operación: 6 clientes y 52 cartolas. Las cartolas de otros se ven en solo lectura.'
-        : 'Tus clientes asignados: 4 clientes y 36 cartolas.',
+        ? 'Toda la operación: ' + D.FAMILIAS_DEL_CORTE + ' familias y ' + D.TOTAL_CUENTAS + ' cuentas-día del corte. Dato de ejemplo.'
+        : 'Tus casos: ' + D.MIS_FAMILIAS + ' familias y ' + D.MIS_CARTOLAS + ' cuentas-día. Dato de ejemplo.',
       scopes: [
         { lbl: 'Mi cartera', on: !all, pick: () => this.setState({ scope: 'mine', cli: 'all' }) },
         {
@@ -756,21 +751,14 @@ class Component extends DCLogic {
         },
       ],
       scopeTxt: all
-        ? 'toda la operación: 6 clientes, 52 cartolas · solo lectura en cartolas de otros'
-        : 'Tus clientes asignados: 4 clientes, 36 cartolas',
-      stg: all
-        ? {
-            r: '50 de 52 · DVA saldos sin recibir',
-            v: '43 de 52',
-            c: '35 de 52',
-            l: '31 de 52 · meta 12:00',
-          }
-        : {
-            r: '35 de 36 · DVA saldos sin recibir',
-            v: '29 de 36',
-            c: '22 de 36',
-            l: '17 de 36 · meta 12:00',
-          },
+        ? 'toda la operación: ' + D.FAMILIAS_DEL_CORTE + ' familias, ' + D.TOTAL_CUENTAS + ' cuentas-día · ' + D.ROTULO_CORTE
+        : 'Tus casos: ' + D.MIS_FAMILIAS + ' familias, ' + D.MIS_CARTOLAS + ' cuentas-día · ' + D.ROTULO_CORTE,
+      stg: {
+        r: D.RECIBIDAS + ' de ' + D.ESPERADAS + (D.CUSTODIOS_SIN_ARCHIVO ? ' · sin recibir: ' + D.CUSTODIOS_SIN_ARCHIVO : ''),
+        v: D.MAPEOS_TOTAL - D.MAPEOS_PENDIENTES + ' de ' + D.MAPEOS_TOTAL,
+        c: D.CONCILIADAS + ' de ' + D.TOTAL_CUENTAS,
+        l: D.LIBERADAS + ' de ' + D.TOTAL_CUENTAS + ' · meta: Sin dato',
+      },
       nba,
       after,
       skip: () => this.setState({ nba: (i0 + 1) % NN.length }),

@@ -570,7 +570,7 @@ export default function Main(props: any) {
               <h1>Mi día</h1>{' '}
               <div className="pg-meta">
                 {scopeTxt}
-                {' · meta de liberación 12:00 · '}
+                {' · meta de liberación: '}
                 <span
                   className="ed-cd"
                   role="timer"
@@ -690,10 +690,11 @@ export default function Main(props: any) {
                       <span>
                         {'Liberadas '}
                         {w?.libN}
-                        {' de 36'}
+                        {' de '}
+                        {w?.libTot}
                       </span>
                       <span>
-                        {'Meta 12:00 · '}
+                        {'Meta · '}
                         {w?.cd}
                       </span>
                     </div>
@@ -953,7 +954,7 @@ export default function Main(props: any) {
               >
                 <div className="wd-h">
                   <b>Mercado</b>
-                  <span>cierre 21 sep · ejemplo</span>
+                  <span>corte 30-11-2026 · dato de ejemplo</span>
                 </div>{' '}
                 <div className="wd-mk">
                   {(w?.mkt ?? []).map((m: any, i262: number) => (
@@ -992,7 +993,7 @@ export default function Main(props: any) {
                       0
                     </text>
                     <text x="34" y="24" textAnchor="end">
-                      36
+                      {w?.libTot}
                     </text>
                     <text x="40" y="170" textAnchor="middle">
                       08:00
@@ -1009,10 +1010,9 @@ export default function Main(props: any) {
                     <text x="540" y="170" textAnchor="middle">
                       12:00
                     </text>
-                    <path className="need" d="M40 150 L540 20" />
                     <path className="ar" d={w?.rtArea} />
                     <path className="act" d={w?.rtPath} />
-                    <circle className="dot" cx={w?.rtNx} cy={w?.rtNy} r="5" />
+                    {w?.rtPath ? <circle className="dot" cx={w?.rtNx} cy={w?.rtNy} r="5" /> : null}
                   </svg>{' '}
                   <div className="wd-rs">{w?.rtTxt}</div>
                 </div>

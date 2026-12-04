@@ -211,6 +211,7 @@ class Component extends DCLogic {
       t2: 0,
       created: HOY_SOLICITUDES,
       creadaCuando: '',
+      plazo: { sq: 'none', txt: '', sub: '', bar: false },
       need: '',
       met: null,
       acts: [],

@@ -218,3 +218,9 @@ export const MERCADO: Mercado[] = [
   { id: 'tpm', n: 'Tasa de política', s: 'Banco Central', v: SIN_DATO },
   { id: 'btp', n: 'BTP 10 años', s: 'tasa', v: SIN_DATO },
 ]
+
+export const MAPEOS_TOTAL = DATOS.cola.filter((i) => i.tipo === 'mapping_required' || i.tipo === 'mapping_ambiguous').length
+export const POR_CONCILIAR = DATOS.cuentasDia.filter((c) => c.veredicto !== 'CUADRA_SIN_TOQUE' && c.veredicto !== 'CUADRA_CON_TOQUE').length
+export const CONCILIADAS = DATOS.cuentasDia.filter((c) => c.veredicto === 'CUADRA_SIN_TOQUE' || c.veredicto === 'CUADRA_CON_TOQUE').length
+export const MIS_CARTOLAS = CARTOLAS.filter((c) => c.mine).length
+export const MIS_FAMILIAS = new Set(CARTOLAS.filter((c) => c.mine).map((c) => c.cli)).size
