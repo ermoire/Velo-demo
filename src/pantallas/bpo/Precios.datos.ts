@@ -106,7 +106,7 @@ export const titular = (): string => {
 }
 
 export const meta = (): string =>
-  `${DATOS.precios.length} instrumentos de ejemplo · política ${DATOS.precios[0]?.politica.version ?? SIN_DATO} · ${rotuloCorte()}`
+  `${DATOS.precios.length} instrumentos · política ${DATOS.precios[0]?.politica.version ?? SIN_DATO} · ${rotuloCorte()}`
 
 export const tiposDeClase = (): { clase: ClaseRaiz; nombre: string; n: number }[] => {
   const orden: ClaseRaiz[] = ['renta_fija', 'renta_variable', 'alternativos', 'caja', 'multiactivo', 'derivados', 'otros']
@@ -138,7 +138,7 @@ export const ficha = (id: string): FichaPrecio | null => {
     chartTitle: 'Serie de precios al cierre de cada mes',
     nota,
     obsTitle: `Precio al ${fecha(p.fecha)}`,
-    histTitle: 'Cierres mensuales · dato de ejemplo',
+    histTitle: 'Cierres mensuales',
     linea: `${ins ? ETIQUETA_CLASE[ins.clase] : SIN_DATO} · ${ins?.mercado ?? SIN_DATO} · ${p.politica.version}`,
     hist: serie
       .slice(-12)

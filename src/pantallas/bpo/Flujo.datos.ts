@@ -1,5 +1,5 @@
 // Flujo de ingesta · entregas del corte leídas de Quillay Patrimonial (una por cuenta, tipo de archivo y período).
-// La ventana de entrega (inicio, hora límite, hora de corte) sale de @/datos/ventanas (única fuente, dato propio de ejemplo).
+// La ventana de entrega (inicio, hora límite, hora de corte) sale de @/datos/ventanas (única fuente, dato propio).
 // El JSON no trae duración de etapas, responsables ni historial: eso se muestra como «Sin dato». Nada se calcula aquí: solo se busca, se filtra, se ordena y se da formato.
 import { DATOS, cuenta, nombreCustodio, nombreFamilia } from '@/varenne/lectura'
 import { fecha } from '@/varenne/formato'
@@ -147,8 +147,8 @@ export const resultadoControl: Record<Entrega['controles'][number]['resultado'],
 export function resumenFlujo(base: ArchivoEsperado[], fl: FlujoId): { s: string; sub: string } {
   if (base.length === 0) {
     return {
-      s: `El ejemplo no trae archivos de ${FLUJO_NOMBRE[fl]}.`,
-      sub: `Corte ${fecha(CORTE)} · dato de ejemplo. Sin dato.`,
+      s: `La fuente no trae archivos de ${FLUJO_NOMBRE[fl]}.`,
+      sub: `Corte ${fecha(CORTE)}. Sin dato.`,
     }
   }
   const llegaron = base.filter((a) => a.archivo !== null).length
@@ -162,6 +162,6 @@ export function resumenFlujo(base: ArchivoEsperado[], fl: FlujoId): { s: string;
   const s = `Llegaron ${llegaron} de ${base.length} archivos de ${FLUJO_NOMBRE[fl]} del período ${base[0]?.periodo ?? SIN_DATO}.${partes.length ? ` ${partes.join('; ')}.` : ' Todos llegaron a tiempo y sin falla en los controles.'}`
   return {
     s,
-    sub: `Corte ${fecha(CORTE)} · dato de ejemplo. ${ROTULO_VENTANAS}, ${DIA_VENTANA}.`,
+    sub: `Corte ${fecha(CORTE)}. ${ROTULO_VENTANAS}, ${DIA_VENTANA}.`,
   }
 }

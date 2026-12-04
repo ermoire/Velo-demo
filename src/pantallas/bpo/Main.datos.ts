@@ -99,7 +99,7 @@ function filaDe(cd: CuentaDia): FilaCartola {
   return {
     id: cd.id,
     dia: fecha(cd.corte),
-    diaSub: 'corte del ejemplo',
+    diaSub: 'corte',
     tab,
     p: mc.prio,
     acc: mc.acc,
@@ -211,7 +211,7 @@ export const MAPEOS_PENDIENTES = DATOS.cola.filter(
   (i) => (i.tipo === 'mapping_required' || i.tipo === 'mapping_ambiguous') && i.estado !== 'resuelto',
 ).length
 export const CUSTODIOS_SIN_ARCHIVO: string = Array.from(new Set(SIN_RECIBIR.map((e) => nombreCustodio(e.custodioId)))).join(', ')
-export const ROTULO_CORTE = `corte ${fecha(CORTE)} · dato de ejemplo`
+export const ROTULO_CORTE = `corte ${fecha(CORTE)}`
 
 /** Mercado: solo lo que trae el JSON (USD/CLP y UF al cierre del corte). */
 export interface Mercado {

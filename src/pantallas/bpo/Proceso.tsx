@@ -487,7 +487,7 @@ export default function Proceso(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30-11-2026</div>
+                <div className="gres-f">Resultados · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -578,7 +578,7 @@ export default function Proceso(props: any) {
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30-11-2026</span>
+                  <span className="gp-ft">Corte 30-11-2026</span>
                 </div>
               </div>
             </div>
@@ -598,7 +598,7 @@ export default function Proceso(props: any) {
                     <b>Josefa Muñoz · Asistente de inversiones</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Ves tu cartera y, en solo lectura, la del resto del equipo.
+                    Ves tu cartera y, en solo lectura, la del resto del equipo.
                   </span>
                 </div>
                 <div className="gp-list">
@@ -1212,7 +1212,7 @@ export default function Proceso(props: any) {
                       </button>
                     ))}
                     <span className="mini cp-pf-h">
-                      El ejemplo no trae plazos de liberación: la columna Vence queda en Sin dato.
+                      La fuente no trae plazos de liberación: la columna Vence queda en Sin dato.
                     </span>
                   </div>{' '}
                   <div className="vk-w" data-vk-w="cn-cart">
@@ -1981,7 +1981,7 @@ export default function Proceso(props: any) {
                             <b>{k?.sug}</b>
                             <span className="chip chip-info">{k?.cert}</span>
                             <span className="mini">
-                              Certeza de ejemplo, en banda. La aprueba una persona.
+                              Certeza en banda. La aprueba una persona.
                             </span>
                           </div>{' '}
                           {k?.doubt ? (

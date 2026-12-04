@@ -458,7 +458,7 @@ export default function Precios(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
+                <div className="gres-f">Resultados · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -562,7 +562,6 @@ export default function Precios(props: any) {
                   <span className="gp-h">
                     <b>{b.analista.nombre} · {b.analista.funcion}</b>
                   </span>
-                  <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
                 <div className="gp-list">
                   <a className="gp-s" role="menuitem" href="/bpo/ajustes">

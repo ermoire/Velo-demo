@@ -178,8 +178,8 @@ class Component extends DCLogic {
     const irTab = (fl) => () => self.setState({ fl, ...IR_A_FLUJO })
 
     const V = {
-      meta: `Corte ${fecha(CORTE)} · lo que llegó, lo que falta y cómo se revisó cada archivo · dato de ejemplo`,
-      live: { cls: 'none', txt: 'Corte del ejemplo · dato de ejemplo' },
+      meta: `Corte ${fecha(CORTE)} · lo que llegó, lo que falta y cómo se revisó cada archivo`,
+      live: { cls: 'none', txt: 'Corte' },
       sum: sm.s,
       sumSub: sm.sub,
       ventanaLeyenda: `Inicio, Límite y Corte: ventana de cada custodio, ${DIA_VENTANA} (${fecha(FECHA_ENTREGA)}). ${ROTULO_VENTANAS}`,
@@ -232,7 +232,7 @@ class Component extends DCLogic {
       noRowsAction: base.length > 0 && hayFiltros,
       noRowsMsg:
         base.length === 0
-          ? `Sin dato: el ejemplo no trae archivos de ${FLUJO_NOMBRE[s.fl]}.`
+          ? `Sin dato: la fuente no trae archivos de ${FLUJO_NOMBRE[s.fl]}.`
           : 'Ningún archivo cumple los filtros.',
       emptyT: '',
       emptyD: '',
@@ -276,7 +276,7 @@ class Component extends DCLogic {
         ...hitos(a),
         vNote: `${DIA_VENTANA} (${fecha(FECHA_ENTREGA)}) · ${ROTULO_VENTANAS}`,
         arrT: llegada(a),
-        arrNote: sinArchivo ? (a.rec === 'miss' ? 'no llegó' : SIN_DATO) : `estado según el ejemplo: ${r.l.toLowerCase()}`,
+        arrNote: sinArchivo ? (a.rec === 'miss' ? 'no llegó' : SIN_DATO) : `estado según la fuente: ${r.l.toLowerCase()}`,
         art: a.id,
         cuenta: a.cuentaRef,
         periodo: a.periodo,
@@ -284,9 +284,9 @@ class Component extends DCLogic {
         rows: a.filas === null ? SIN_DATO : numero(String(a.filas)),
         fmt: a.fmt,
         sha: a.sha === null ? SIN_DATO : `${a.sha.slice(0, 12)}…${a.sha.slice(-6)}`,
-        noEventsMsg: `Sin dato: el ejemplo no trae eventos de procesamiento (hora, duración ni responsable de cada etapa). Los controles del archivo están en la pestaña Validaciones.`,
+        noEventsMsg: `Sin dato: la fuente no trae eventos de procesamiento (hora, duración ni responsable de cada etapa). Los controles del archivo están en la pestaña Validaciones.`,
         evSub: 'Sin dato',
-        pie: `Dato de ejemplo · corte ${fecha(CORTE)}. Lo que el ejemplo no trae se muestra como «${SIN_DATO}».`,
+        pie: `Corte ${fecha(CORTE)}. Lo que la fuente no trae se muestra como «${SIN_DATO}».`,
         tDet: String(dt === 'det'),
         tVal: String(dt === 'val'),
         isDet: dt === 'det',

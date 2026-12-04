@@ -30,7 +30,7 @@ export function LineaSerie({
   moneda: string
   etiqueta: string
 }) {
-  if (puntos.length < 2) return <SinDatoBloque texto="El ejemplo no trae una serie para este alcance." />
+  if (puntos.length < 2) return <SinDatoBloque texto="La fuente no trae una serie para este alcance." />
   const W = 820
   const H = 260
   const x0 = 56

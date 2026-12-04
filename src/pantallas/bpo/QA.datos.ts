@@ -45,14 +45,14 @@ export const CONTROLES: Record<Pestana, Control[]> = {
       id: 'QA-P01',
       name: 'Variación fuera de banda',
       rule: 'variación del cierre sobre la tolerancia de la clase del instrumento',
-      th: 'según la política de la clase (POL-05 v3, ejemplo)',
+      th: 'según la política de la clase (POL-05 v3)',
       ran: DATOS.precios.length,
     },
     {
       id: 'QA-P02',
       name: 'Precio sin actualizar',
       rule: 'edad del precio sobre el máximo o el arrastre de la política',
-      th: 'según la política de la clase (POL-05 v3, ejemplo)',
+      th: 'según la política de la clase (POL-05 v3)',
       ran: DATOS.precios.length,
     },
     {
@@ -345,5 +345,5 @@ export const ENTRADA: Record<Pestana, string> = {
 }
 
 export const CORRIDA = DATOS.snapshot.runId
-export const META = `Corte ${fecha(DATOS.firma.corte)} · controles de calidad sobre precios, rentabilidades y posiciones antes de liberar · dato de ejemplo`
+export const META = `Corte ${fecha(DATOS.firma.corte)} · controles de calidad sobre precios, rentabilidades y posiciones antes de liberar`
 export const TOTAL_CARTERAS = DATOS.carteras.length

@@ -35,7 +35,7 @@ class Component extends DCLogic {
     }))
     const pick = (k) => () => this.setState({ filter: s.filter === k ? 'todos' : k })
     const pillList = [
-      { sq: 'ok', t: `${T.total} activos de ejemplo`, s: `${T.listos} listos para lo que aplica`, onStr: String(s.filter === 'todos'), pick: pick('todos') },
+      { sq: 'ok', t: `${T.total} activos`, s: `${T.listos} listos para lo que aplica`, onStr: String(s.filter === 'todos'), pick: pick('todos') },
       { sq: 'resp', t: `${T.imp} con un impedimento`, s: 'falta un término o la identidad está en conflicto: el propósito afectado queda bloqueado', onStr: String(s.filter === 'imp'), pick: pick('imp') },
       { sq: 'stale', t: `${T.desf} con precio desfasado`, s: 'el precio llega con atraso · detalle en Precios', onStr: String(s.filter === 'desf'), pick: pick('desf') },
     ]

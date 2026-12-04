@@ -419,7 +419,7 @@ export default function Riesgos(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30-11-2026</div>
+                <div className="gres-f">Resultados · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -510,7 +510,7 @@ export default function Riesgos(props: any) {
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30-11-2026</span>
+                  <span className="gp-ft">Corte 30-11-2026</span>
                 </div>
               </div>
             </div>
@@ -530,7 +530,7 @@ export default function Riesgos(props: any) {
                     <b>Gerencia varenne</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Vista gerencial de riesgos e insights.
+                    Vista gerencial de riesgos e insights.
                   </span>
                 </div>
                 <div className="gp-list">
@@ -564,7 +564,7 @@ export default function Riesgos(props: any) {
               <h1>Riesgos e insights</h1>{' '}
               <div className="pg-meta">
                 Corte 30-11-2026 · cartolas de noviembre recibidas el 01 y el 02-12-2026 · 12
-                familias · 30 carteras · 42 cuentas · 3 custodios · dato de ejemplo
+                familias · 30 carteras · 42 cuentas · 3 custodios
               </div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -585,7 +585,7 @@ export default function Riesgos(props: any) {
             Dos riesgos altos requieren atención en el cierre de noviembre.
             <small>
               Insights preparados por varenne a partir de las entregas, la cola de casos, los precios y
-              la conciliación del corte. Datos de ejemplo.
+              la conciliación del corte.
             </small>
           </p>{' '}
           <div className="ed-tiles" role="group" aria-label="Indicadores del corte">
@@ -786,8 +786,7 @@ export default function Riesgos(props: any) {
               ))}
             </div>{' '}
             <p className="tk-note">
-              Fuentes: entregas, cola de casos, precios y conciliación de Quillay al corte 30-11-2026
-              (dato de ejemplo).
+              Fuentes: entregas, cola de casos, precios y conciliación de Quillay al corte 30-11-2026.
             </p>
           </section>{' '}
           <section className="eq-sec" aria-label="Cumplimiento D+0 por cliente">

@@ -440,7 +440,7 @@ export default function Movimientos(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
+                <div className="gres-f">Resultados · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -544,7 +544,6 @@ export default function Movimientos(props: any) {
                   <span className="gp-h">
                     <b>{b.analista.nombre} · {b.analista.funcion}</b>
                   </span>
-                  <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
                 <div className="gp-list">
                   <a className="gp-s" role="menuitem" href="/bpo/ajustes">
@@ -1058,7 +1057,7 @@ export default function Movimientos(props: any) {
                   <span>Cupón BTP-0450-03-30 · 4 carteras</span>
                   <span className="v">+24,9</span>
                   <span className="d">2 oct</span>
-                  <span>Vencimiento DPF Banco de ejemplo · Garcés</span>
+                  <span>Vencimiento DPF Banco · Garcés</span>
                   <span className="v">+1.509,5</span>
                   <span className="d">7 oct</span>
                   <span>Llamado de capital FIP CHL · Hidalgo, Irarrázaval</span>
@@ -1072,7 +1071,7 @@ export default function Movimientos(props: any) {
                 </div>{' '}
                 <span className="mini">
                   Desde hoy, 22 sep. Eventos conocidos por mandato, tabla de desarrollo y calendario
-                  del fondo · MM CLP · dato de ejemplo. No depende del período elegido.
+                  del fondo · MM CLP. No depende del período elegido.
                 </span>
               </section>
             </div>

@@ -94,7 +94,7 @@ function casoDe(i: ItemCola): CasoCola {
     prop: { canon, dom: 'money', sign: 'preserve', instr: null, cash: null, fee: SIN_DATO, price: null },
     rows: filas,
     imp: [i.carteraId ? 1 : 0, 0, 0, 0],
-    impNote: `La cuenta-día ${i.cuentaDia ?? SIN_DATO} de ${nombreCartera(i.carteraId)} queda bloqueada hasta resolver este caso. Corte ${fecha(DATOS.firma.corte)} · dato de ejemplo.`,
+    impNote: `La cuenta-día ${i.cuentaDia ?? SIN_DATO} de ${nombreCartera(i.carteraId)} queda bloqueada hasta resolver este caso. Corte ${fecha(DATOS.firma.corte)}.`,
     hist: i.actividad.map((a) => [`${a.que} · ${a.quien}`, fechaHora(a.en)] as [string, string]),
     codigoCola: i.codigo,
   }
@@ -110,4 +110,4 @@ export const REGISTROS_SIN_RESOLVER = DATOS.movimientos.filter((m) => m.estado =
 export const CORTE_ROTULO = fecha(DATOS.firma.corte)
 export const PERSONA_SESION = nombreDe('P-01')
 export const PERSONA_HEAD = nombreDe('P-02')
-export const META = `Corte ${CORTE_ROTULO} · cómo se traduce cada texto de los archivos al maestro y qué falta aprobar · dato de ejemplo`
+export const META = `Corte ${CORTE_ROTULO} · cómo se traduce cada texto de los archivos al maestro y qué falta aprobar`

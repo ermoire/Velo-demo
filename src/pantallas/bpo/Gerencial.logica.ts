@@ -227,7 +227,7 @@ class Component extends DCLogic {
       hours: HRS,
       rows: tlRows,
       noRows: tlRows.length === 0,
-      sub: '06:00 a 12:00 · hora de recepción registrada en el dato de ejemplo. ' + ROTULO_VENTANAS + ', ' + DIA_VENTANA + ' (' + fecha(FECHA_ENTREGA) + ')' + '.',
+      sub: '06:00 a 12:00 · hora de recepción registrada en la fuente. ' + ROTULO_VENTANAS + ', ' + DIA_VENTANA + ' (' + fecha(FECHA_ENTREGA) + ')' + '.',
       vent: 'Ventana de entrega, ' + DIA_VENTANA + ': ' + listaCustodios().map((c) => c.nombre + ' ' + textoVentana(c.id)).join(' · ') + '. ' + ROTULO_VENTANAS + '.',
       isRec: tlv === 'rec',
       isEx: tlv === 'ex',
@@ -283,7 +283,7 @@ class Component extends DCLogic {
       events: frEv,
       noEvents: frEv.length === 0,
       noEventsMsg: 'Sin archivo no hay ejecución. La conciliación que depende de él no se declara finalizada y no se completa con saldo cero.',
-      evSub: n(frEv.length) + ' eventos · etapa, estado y referencia (la hora de cada control no está en el dato de ejemplo)',
+      evSub: n(frEv.length) + ' eventos · etapa, estado y referencia (la hora de cada control no está en la fuente)',
       hist: histDays,
     }
 

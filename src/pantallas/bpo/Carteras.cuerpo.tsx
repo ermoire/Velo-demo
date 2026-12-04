@@ -1,5 +1,5 @@
 // Cuerpo de Carteras (BPO): alcance, período y moneda; todo sale de modeloCartola360() (datos de Quillay).
-// Lo que el ejemplo no trae (benchmark, atribución, riesgo, rangos de política) se muestra como «Sin dato».
+// Lo que la fuente no trae (benchmark, atribución, riesgo, rangos de política) se muestra como «Sin dato».
 import { useState } from 'react'
 import { avisarAccion } from '@/comp/Aviso'
 import { DATOS, SIN_DATO, rotuloCorte } from '@/datos/vistas'
@@ -55,7 +55,6 @@ export default function CarterasCuerpo() {
           </select>
         </div>
         <div className="ca-topr">
-          <span className="tag">Datos de ejemplo</span>
           <button className="btn btn-secondary ca-b" type="button" onClick={avisarAccion}>
             Exportar PDF
           </button>
@@ -96,7 +95,7 @@ export default function CarterasCuerpo() {
             <div className="ca-sc" role="listitem">
               <span className="eyebrow">Benchmark</span>
               <b>{SIN_DATO}</b>
-              <small>el ejemplo no trae benchmark</small>
+              <small>la fuente no trae benchmark</small>
             </div>
           </div>
           <div className="ca-kpis">
@@ -132,7 +131,7 @@ export default function CarterasCuerpo() {
                     </div>
                   </div>
                   <LineaSerie puntos={m.evolucion.puntos} moneda={m.moneda} etiqueta="Patrimonio al cierre de cada mes" />
-                  <span className="ca-nn">Benchmark: {SIN_DATO} (el ejemplo no trae su serie).</span>
+                  <span className="ca-nn">Benchmark: {SIN_DATO} (la fuente no trae su serie).</span>
                 </section>
                 <section className="card" aria-labelledby="ca-t2">
                   <div className="card-h">
@@ -171,7 +170,7 @@ export default function CarterasCuerpo() {
                     </div>
                   ))}
                 </div>
-                <span className="ca-nn">Atribución por clase de activo: {SIN_DATO} (el ejemplo no la trae).</span>
+                <span className="ca-nn">Atribución por clase de activo: {SIN_DATO} (la fuente no la trae).</span>
               </section>
             </div>
           ) : null}
@@ -203,7 +202,7 @@ export default function CarterasCuerpo() {
                     </div>
                   ))}
                 </div>
-                <span className="ca-nn">Rangos de la política: {SIN_DATO} (el ejemplo solo trae el peso objetivo).</span>
+                <span className="ca-nn">Rangos de la política: {SIN_DATO} (la fuente solo trae el peso objetivo).</span>
               </section>
               <section className="card" aria-labelledby="ca-t5">
                 <div className="card-h">
@@ -311,7 +310,7 @@ export default function CarterasCuerpo() {
                   </div>
                 </div>
                 <span className="ca-nn">{m.metodo}</span>
-                <span className="ca-nn">Datos de ejemplo de Quillay Patrimonial. {rotuloCorte()}.</span>
+                <span className="ca-nn">Quillay Patrimonial. {rotuloCorte()}.</span>
               </section>
             </div>
           ) : null}

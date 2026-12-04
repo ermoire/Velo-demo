@@ -469,7 +469,7 @@ export default function Gerencial(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
+                <div className="gres-f">Resultados · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -574,7 +574,7 @@ export default function Gerencial(props: any) {
                     <b>{b.head.nombre} · {b.head.funcion}</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Supervisas toda la operación y decides lo escalado.
+                    Supervisas toda la operación y decides lo escalado.
                   </span>
                 </div>
                 <div className="gp-list">
@@ -617,7 +617,7 @@ export default function Gerencial(props: any) {
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt" />{' '}
           <p className="ed-sum">
             {txt.titular}
-            <small>Dato de ejemplo: no se actualiza solo; refleja el corte indicado arriba.</small>
+            <small>No se actualiza solo; refleja el corte indicado arriba.</small>
           </p>{' '}
           <div className="fl-fl" role="group" aria-label="Filtros">
             <select className="mv-sel" aria-label="Cliente" value={fCli} onChange={setCli}>
@@ -670,7 +670,7 @@ export default function Gerencial(props: any) {
                   Tu siguiente mejor acción
                 </h2>
                 <p className="eq-lead">
-                  Propuesta de varenne sobre el dato de ejemplo ({txt.corte}). Lo escalado a ti va primero.
+                  Propuesta de varenne sobre el dato del corte ({txt.corte}). Lo escalado a ti va primero.
                 </p>
               </div>
             </div>{' '}
@@ -1213,7 +1213,7 @@ export default function Gerencial(props: any) {
                         </div>
                       </div>{' '}
                       <p className="tk-note">
-                        Una cuenta cuadra o no cuadra contra la cartola del custodio; lo que no cuadra o no se evaluó queda en el control del proceso y nunca se completa con cero. Cantidad, precio y valor por posición del lado del custodio: Sin dato en este ejemplo. Tolerancias del contrato de ejemplo.
+                        Una cuenta cuadra o no cuadra contra la cartola del custodio; lo que no cuadra o no se evaluó queda en el control del proceso y nunca se completa con cero. Cantidad, precio y valor por posición del lado del custodio: Sin dato al corte. Tolerancias del contrato.
                       </p>
                     </section>
                   </>
@@ -1668,7 +1668,7 @@ export default function Gerencial(props: any) {
               </div>
             </div>{' '}
             <p className="tk-note">
-              Horas de llegada registradas en el dato de ejemplo (hora de Santiago). {tl?.vent}
+              Horas de llegada registradas en la fuente (hora de Santiago). {tl?.vent}
             </p>
           </section>{' '}
           <div className="eq-two">
@@ -2778,7 +2778,7 @@ export default function Gerencial(props: any) {
                         <section className="fl-bk full">
                           <div className="fl-bt">
                             Historial de recepción
-                            <small>días hábiles disponibles en el ejemplo</small>
+                            <small>días hábiles disponibles en la fuente</small>
                           </div>{' '}
                           <div className="fl-hist" role="list">
                             {(fd?.hist ?? []).map((x: any, i245: number) => (
@@ -2795,7 +2795,7 @@ export default function Gerencial(props: any) {
                           </div>{' '}
                           <span className="mini">
                             El incumplimiento de un día queda registrado aunque el archivo se
-                            procese después. Datos de ejemplo.
+                            procese después.
                           </span>
                         </section>
                       </div>
@@ -3048,7 +3048,7 @@ export default function Gerencial(props: any) {
                           Abrir en Conciliación
                         </a>
                         <span className="mini">
-                          Datos de ejemplo. Justificado no es un ajuste: la diferencia sigue ahí,
+                          Justificado no es un ajuste: la diferencia sigue ahí,
                           con su causa y su evidencia.
                         </span>
                       </div>

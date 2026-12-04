@@ -470,7 +470,7 @@ export default function Activos(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
+                <div className="gres-f">Resultados · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -574,7 +574,6 @@ export default function Activos(props: any) {
                   <span className="gp-h">
                     <b>{b.analista.nombre} · {b.analista.funcion}</b>
                   </span>
-                  <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
                 <div className="gp-list">
                   <a className="gp-s" role="menuitem" href="/bpo/ajustes">
@@ -998,7 +997,7 @@ export default function Activos(props: any) {
                 </div>{' '}
                 <span className="mini">
                   {'Estado de preparación '}
-                  {asof}. La posición por activo no existe en Quillay (Sin dato). Datos de ejemplo.
+                  {asof}. La posición por activo no existe en Quillay (Sin dato).
                 </span>
               </div>{' '}
               <div className="vk-w" data-vk-w="ac-d">
@@ -1796,7 +1795,7 @@ export default function Activos(props: any) {
                       {ma?.atOk ? (
                         <label className="am-nom">
                           <span>
-                            {'Nominal de ejemplo, '}
+                            {'Nominal, '}
                             {ma?.at?.unit}
                           </span>
                           <input

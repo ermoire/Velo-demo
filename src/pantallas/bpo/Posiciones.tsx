@@ -435,7 +435,7 @@ export default function Posiciones(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30-11-2026</div>
+                <div className="gres-f">Resultados · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -526,7 +526,7 @@ export default function Posiciones(props: any) {
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30-11-2026</span>
+                  <span className="gp-ft">Corte 30-11-2026</span>
                 </div>
               </div>
             </div>
@@ -545,7 +545,6 @@ export default function Posiciones(props: any) {
                   <span className="gp-h">
                     <b>Josefa Muñoz · Asistente de inversiones</b>
                   </span>
-                  <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
                 <div className="gp-list">
                   <a className="gp-s" role="menuitem" href="/bpo/ajustes">
@@ -1103,7 +1102,7 @@ export default function Posiciones(props: any) {
           <p className="mini" style={{ margin: '0', maxWidth: '980px' }}>
             Cada fila es una posición de una cuenta, con su valor en la moneda base de la cartera: no
             se suman monedas distintas ni se consolidan. Las cifras son los cierres mensuales del
-            conjunto de ejemplo de Quillay Patrimonial, con corte al 30-11-2026 (dato de ejemplo).
+            conjunto de Quillay Patrimonial, con corte al 30-11-2026.
           </p>
         </div>{' '}
         {hasToast ? (

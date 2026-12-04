@@ -176,7 +176,7 @@ export function titularD0(): { t: string; sub: string } {
   const rango = dias.length > 0 ? `Del ${dias[0]} al ${dias[dias.length - 1]} de ${mesLargo(CORTE)}` : SIN_DATO
   return {
     t,
-    sub: `${rango} · días hábiles de Chile${enProceso ? ` · el ${dias[dias.length - 1]} (día del corte ${fecha(CORTE)}) sigue en proceso` : ''} · registro de cierre del día: dato propio de ejemplo, Quillay no trae el cierre diario.`,
+    sub: `${rango} · días hábiles de Chile${enProceso ? ` · el ${dias[dias.length - 1]} (día del corte ${fecha(CORTE)}) sigue en proceso` : ''} · registro de cierre del día: dato propio, Quillay no trae el cierre diario.`,
   }
 }
 

@@ -1,7 +1,7 @@
 {
- "rotulo": "Dato de ejemplo · propio de la pantalla",
+ "rotulo": "Dato propio de la pantalla",
  "corte": "2026-11-30",
- "nota": "Las incidencias citan Quillay al corte 30-11-2026. La grilla de cumplimiento D+0 por día es dato propio de ejemplo: Quillay no trae el cierre diario.",
+ "nota": "Las incidencias citan Quillay al corte 30-11-2026. La grilla de cumplimiento D+0 por día es dato propio: Quillay no trae el cierre diario.",
  "incidencias": [
   {
    "id": "i1",
@@ -13,7 +13,7 @@
    "since": "02-12",
    "t": "Puerto Valores no envió la cartola de movimientos de noviembre de Familia Beltrán y entregó 2 saldos con retraso.",
    "e": "La cuenta •••• 5676 (PRT-4128 · Beltrán · Largo plazo) sigue sin movimientos: el caso INC-20261202-0009 está abierto y se pidió la cartola a la firma (INC-20261202-0013). Andes Custodia entregó con retraso los saldos de Familia Garcés. Atlas Global Custody entregó sus 34 archivos a tiempo.",
-   "m": "4 de 84 archivos fuera de plazo · 3 familias · fuente: entregas del corte 30-11-2026 · dato de ejemplo",
+   "m": "4 de 84 archivos fuera de plazo · 3 familias · fuente: entregas del corte 30-11-2026",
    "bars": [
     {
      "d": "Puerto Valores",
@@ -35,7 +35,7 @@
     }
    ],
    "chartLbl": "Archivos fuera de plazo por custodio",
-   "src": "Archivos del corte 30-11-2026, recibidos el 01 y el 02-12-2026 · dato de ejemplo",
+   "src": "Archivos del corte 30-11-2026, recibidos el 01 y el 02-12-2026",
    "ba": [
     {
      "k": "Fuera de plazo",
@@ -88,7 +88,7 @@
    "since": "01-12",
    "t": "5 de 42 cuentas no se pueden dar por cuadradas: 2 no cuadran y 3 aún no se evalúan.",
    "e": "No cuadran Andes Custodia •••• 9271 de Cifuentes (+384.000 CLP, espera la aprobación del Head del BPO) y Atlas Global Custody •••• 6757 de Altamira (−96,30 USD, sin responsable). Sin evaluar: Altamira •••• 7838, Beltrán •••• 5676 (falta la cartola de movimientos) y Donoso •••• 3866 (abono sin clasificar). Ninguna se completa con cero.",
-   "m": "5 cuentas · 4 familias · fuente: conciliación del corte 30-11-2026 · dato de ejemplo",
+   "m": "5 cuentas · 4 familias · fuente: conciliación del corte 30-11-2026",
    "bars": [
     {
      "d": "Cuadran",
@@ -110,7 +110,7 @@
     }
    ],
    "chartLbl": "Cuentas por resultado del cuadre",
-   "src": "Cuentas del corte 30-11-2026 · dato de ejemplo",
+   "src": "Cuentas del corte 30-11-2026",
    "ba": [
     {
      "k": "Cuadran",
@@ -169,7 +169,7 @@
    "since": "01-12",
    "t": "Josefa Muñoz tiene 5 de los 14 casos abiertos, y 4 casos siguen sin responsable.",
    "e": "Valentina Soto tiene 4 y Martín Rivas 1. De los 5 de Josefa, 3 esperan respuesta de la firma, 1 espera la aprobación del Head del BPO y 1 está en investigación.",
-   "m": "14 casos abiertos · fuente: cola de casos al corte 30-11-2026 · dato de ejemplo",
+   "m": "14 casos abiertos · fuente: cola de casos al corte 30-11-2026",
    "bars": [
     {
      "d": "Josefa Muñoz",
@@ -197,7 +197,7 @@
     }
    ],
    "chartLbl": "Casos abiertos por persona",
-   "src": "Casos abiertos de la cola (sin resueltos ni borradores) · dato de ejemplo",
+   "src": "Casos abiertos de la cola (sin resueltos ni borradores)",
    "ba": [
     {
      "k": "Casos abiertos",
@@ -256,7 +256,7 @@
    "since": "01-12",
    "t": "La glosa «DIV ETF DIVID GLOB» de Atlas Global Custody calza con dos reglas y el caso no tiene responsable.",
    "e": "El caso INC-20261201-0005 (Familia Altamira, •••• 7838, ETF dividendos globales) está abierto desde el 01-12-2026. Mientras no se elija la regla, el movimiento no se clasifica. El otro caso de equivalencias, «ABONO VARIOS REF 4471» de Puerto Valores, espera al cliente.",
-   "m": "2 casos de equivalencias abiertos · fuente: cola de casos al corte 30-11-2026 · dato de ejemplo",
+   "m": "2 casos de equivalencias abiertos · fuente: cola de casos al corte 30-11-2026",
    "bars": [
     {
      "d": "Calza con dos reglas",
@@ -272,7 +272,7 @@
     }
    ],
    "chartLbl": "Casos de equivalencias abiertos por tipo",
-   "src": "Casos de equivalencias de la cola · dato de ejemplo",
+   "src": "Casos de equivalencias de la cola",
    "ba": [
     {
      "k": "Casos abiertos",
@@ -313,7 +313,7 @@
    "since": "01-12",
    "t": "4 de 40 precios del corte tienen una observación; el más antiguo es del 30-09-2026.",
    "e": "Fondo de inversión rentas inmobiliarias usa un último valor de hace 42 días y supera el arrastre de la política. Fondo privado capital de crecimiento II arrastra el valor del 25-11. Forestal Lenga salta +18,6 % y espera la aprobación del Head del BPO. La nota estructurada no tiene una segunda fuente.",
-   "m": "4 instrumentos · fuente: precios del corte 30-11-2026 · dato de ejemplo",
+   "m": "4 instrumentos · fuente: precios del corte 30-11-2026",
    "bars": [
     {
      "d": "Desfasado",
@@ -341,7 +341,7 @@
     }
    ],
    "chartLbl": "Precios con observación por categoría",
-   "src": "Precios del corte 30-11-2026 · política POL-05 v3 (ejemplo) · dato de ejemplo",
+   "src": "Precios del corte 30-11-2026 · política POL-05 v3",
    "ba": [
     {
      "k": "Con observación",
@@ -394,7 +394,7 @@
    "since": "02-12",
    "t": "Una cuenta cuadra pero su dato sigue provisional: 37 cuadran y 36 tienen dato definitivo.",
    "e": "Puerto Valores •••• 3514 (Familia Beltrán · Previsional) cuadra con la cartola, pero su valorización usa un último valor disponible (INC-20261202-0010). Se cuenta como cuadrada, no como definitiva.",
-   "m": "1 cuenta · fuente: conciliación del corte 30-11-2026 · dato de ejemplo",
+   "m": "1 cuenta · fuente: conciliación del corte 30-11-2026",
    "bars": [
     {
      "d": "Cuadran",
@@ -410,7 +410,7 @@
     }
    ],
    "chartLbl": "Cuentas que cuadran y cuentas con dato definitivo",
-   "src": "Cuentas del corte 30-11-2026 · dato de ejemplo",
+   "src": "Cuentas del corte 30-11-2026",
    "ba": [
     {
      "k": "Cuadran",
