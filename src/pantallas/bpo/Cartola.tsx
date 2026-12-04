@@ -40,6 +40,7 @@ export default function Cartola(props: any) {
     primary,
     primaryL,
     primaryOff,
+    primaryTip,
     prios,
     rv,
     secs,
@@ -195,6 +196,7 @@ export default function Cartola(props: any) {
                 type="button"
                 onClick={primary}
                 disabled={primaryOff}
+                title={primaryTip}
               >
                 <svg className="pc-ic">
                   <use href="#c-aprobar" />

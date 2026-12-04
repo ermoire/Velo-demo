@@ -5,6 +5,7 @@ import { DATOS, cartera, nombreCustodio, nombreFamilia, nombrePersona, persona }
 import { etiquetaMoneda, fecha, decimalesDe, numero } from '@/varenne/formato'
 import { SIN_DATO } from '@/datos/vistas'
 import { modeloCaso } from '@/datos/vistas-cartola-bpo'
+import { conteoCuadre } from '@/datos/vistas-bpo'
 import type { CuentaDia, EstadoItem, ItemCola } from '@/varenne/tipos'
 
 export const SESION = 'P-01'
@@ -46,6 +47,8 @@ export interface FilaCola {
 
 export interface Accion {
   cid: string
+  /** Pantalla donde se trabaja el caso, según su tipo. */
+  destino: { tg: string; href: string }
   t: string
   d: string
   why: string[]
@@ -134,8 +137,23 @@ export const COLA: FilaCola[] = DATOS.cola
     mine: i.asignadoA === SESION,
   }))
 
+/** Pantalla donde se trabaja cada tipo de caso de la cola. */
+const DESTINO: Record<ItemCola['tipo'], { tg: string; href: string }> = {
+  reconciliation_break: { tg: 'Conciliación', href: '/bpo/conciliacion' },
+  mapping_required: { tg: 'Equivalencias', href: '/bpo/equivalencias' },
+  mapping_ambiguous: { tg: 'Equivalencias', href: '/bpo/equivalencias' },
+  price_stale_over_policy: { tg: 'QA', href: '/bpo/qa' },
+  quality_control_failed: { tg: 'QA', href: '/bpo/qa' },
+  valuation_blocked: { tg: 'QA', href: '/bpo/qa' },
+  file_missing: { tg: 'Flujo', href: '/bpo/flujo' },
+  client_question: { tg: 'Preguntas', href: '/bpo/proceso' },
+  client_data_request: { tg: 'Preguntas', href: '/bpo/proceso' },
+}
+export const destinoDe = (tipo: ItemCola['tipo']): { tg: string; href: string } => DESTINO[tipo]
+
 const accionDe = (i: ItemCola): Accion => ({
   cid: i.cuentaDia ?? '',
+  destino: destinoDe(i.tipo),
   t: i.titulo,
   d: i.detalle,
   why: [
@@ -220,7 +238,8 @@ export const MERCADO: Mercado[] = [
 ]
 
 export const MAPEOS_TOTAL = DATOS.cola.filter((i) => i.tipo === 'mapping_required' || i.tipo === 'mapping_ambiguous').length
-export const POR_CONCILIAR = DATOS.cuentasDia.filter((c) => c.veredicto !== 'CUADRA_SIN_TOQUE' && c.veredicto !== 'CUADRA_CON_TOQUE').length
-export const CONCILIADAS = DATOS.cuentasDia.filter((c) => c.veredicto === 'CUADRA_SIN_TOQUE' || c.veredicto === 'CUADRA_CON_TOQUE').length
+/** Cuadre al corte con la definición compartida (conteoCuadre): cuadran = sin ajuste + con ajuste. */
+export const POR_CONCILIAR = conteoCuadre().porRevisar
+export const CONCILIADAS = conteoCuadre().cuadran
 export const MIS_CARTOLAS = CARTOLAS.filter((c) => c.mine).length
 export const MIS_FAMILIAS = new Set(CARTOLAS.filter((c) => c.mine).map((c) => c.cli)).size

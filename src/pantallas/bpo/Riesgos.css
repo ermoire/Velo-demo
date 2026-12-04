@@ -10,3 +10,14 @@ a {
 a:hover {
   color: var(--accent-ink);
 }
+/* El botón flotante «Abrir este bloque a pantalla completa» (gn.js) se ubica 40 px dentro de la esquina superior
+   derecha del bloque: se reserva ese espacio para que no tape las pestañas de nivel de riesgo. */
+.pg .eq-sec[aria-label='Insights'] > .eq-h {
+  padding-right: 44px;
+}
+/* Recepción: una marca por cuenta (11 a 17 por fila); las marcas se reparten en el ancho de la columna. */
+.pg .eqr .vmk {
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+  gap: 2px;
+  justify-items: center;
+}

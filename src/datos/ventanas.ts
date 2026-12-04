@@ -1,0 +1,26 @@
+// Ventanas de entrega por custodio: única fuente en src/datos/extra/ventanas.json (dato propio de ejemplo).
+// Quillay trae la hora de llegada y si llegó a tiempo, pero no la ventana pactada.
+import VENTANAS from '@/datos/extra/ventanas.json'
+import { SIN_DATO } from '@/datos/vistas'
+
+export interface Ventana {
+  custodioId: string
+  canal: string
+  desde: string
+  hasta: string
+  corte: string
+  requerido: boolean
+}
+
+export const ROTULO_VENTANAS: string = VENTANAS.rotulo
+export const DIA_VENTANA: string = VENTANAS.dia
+/** Día en que se esperan los archivos del corte vigente (AAAA-MM-DD). */
+export const FECHA_ENTREGA: string = VENTANAS.fechaEntrega
+
+export const ventanaDe = (custodioId: string): Ventana | undefined => VENTANAS.custodios.find((v) => v.custodioId === custodioId)
+
+/** «SFTP · 06:00 a 09:00 · corte 10:00», o «Sin dato». */
+export function textoVentana(custodioId: string): string {
+  const v = ventanaDe(custodioId)
+  return v ? `${v.canal} · ${v.desde} a ${v.hasta} · corte ${v.corte}` : SIN_DATO
+}

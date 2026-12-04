@@ -1,8 +1,10 @@
 // @ts-nocheck
-// Riesgos · estado de la interfaz. Las cifras salen de src/datos/extra/riesgos.json (dato de ejemplo propio de la pantalla,
-// coherente con Quillay Patrimonial); ya vienen precalculadas, esta pantalla no calcula.
+// Riesgos · estado de la interfaz. Recepción, indicadores y motor se cuentan desde Quillay (./Riesgos.datos);
+// las incidencias y la grilla diaria del D+0 vienen de src/datos/extra/riesgos.json.
 import { DCLogic } from '@/comp/dc'
 import DATOS_RIESGOS from '@/datos/extra/riesgos.json'
+import * as D from './Riesgos.datos'
+import { DIA_VENTANA, ROTULO_VENTANAS } from '@/datos/ventanas'
 
 class Component extends DCLogic {
   renderVals() {
@@ -43,14 +45,13 @@ class Component extends DCLogic {
       on: st.per === p[0],
       pick: () => this.setState({ per: p[0] }),
     }))
-    const wf2 = DATOS_RIESGOS.flujo
-    const rec = DATOS_RIESGOS.recepcion
-    const kpis = DATOS_RIESGOS.kpis
     const DD = DATOS_RIESGOS.dias
     return {
-      wf: wf2,
-      rec,
-      kpis,
+      wf: D.motor(),
+      rec: D.recepcion(),
+      kpis: D.indicadores(),
+      d0: D.titularD0(),
+      ventanaNota: ROTULO_VENTANAS + ', ' + DIA_VENTANA,
       days: DD,
       tabs,
       rows,

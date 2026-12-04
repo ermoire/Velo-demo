@@ -58,6 +58,7 @@ export default function Flujo(props: any) {
     vEx,
     vExB,
     vRec,
+    ventanaLeyenda,
     vRecB,
   } = dc_
   return (
@@ -902,7 +903,7 @@ export default function Flujo(props: any) {
                             <i className="fl-mk static late" />
                             Tarde
                           </span>
-                          <span>Ventana, tolerancia y hora de corte: Sin dato en el ejemplo</span>
+                          <span>{ventanaLeyenda}</span>
                         </>
                       ) : null}{' '}
                       {vExB ? (
@@ -987,13 +988,13 @@ export default function Flujo(props: any) {
                         <div className="fl-hit">
                           <span>Inicio de ventana</span>
                           <b>{d?.ini}</b>
-                          <em>el ejemplo no trae ventanas de recepción</em>
+                          <em>{d?.vNote}</em>
                           <span>Hora límite de recepción</span>
                           <b>{d?.lim}</b>
-                          <em>el ejemplo no trae este hito</em>
+                          <em>{d?.vNote}</em>
                           <span>Hora de corte</span>
                           <b>{d?.cor}</b>
-                          <em>el ejemplo no trae este hito</em>
+                          <em>{d?.vNote}</em>
                           <span>Llegada registrada</span>
                           <b>{d?.arrT}</b>
                           <em>{d?.arrNote}</em>

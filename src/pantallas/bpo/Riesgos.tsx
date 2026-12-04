@@ -17,6 +17,7 @@ export default function Riesgos(props: any) {
   const dc_ = useDC(Component, props)
   const {
     close,
+    d0,
     days,
     drCls,
     full,
@@ -31,6 +32,7 @@ export default function Riesgos(props: any) {
     s,
     tabs,
     toggleFull,
+    ventanaNota,
     wf,
   } = dc_
   return (
@@ -493,8 +495,8 @@ export default function Riesgos(props: any) {
                   </span>
                   <div className="gp-list">
                     <span className="gp-s">
-                      <b>INC-20261201-0001 · caja de Altamira</b>
-                      <span>La caja no cuadra con el libro</span>
+                      <b>INC-20261201-0008 · Forestal Lenga</b>
+                      <span>Familia Altamira · salto de +18,6 % en el cierre</span>
                     </span>
                     <span className="gp-s">
                       <b>INC-20261202-0002 · Familia Cifuentes</b>
@@ -561,8 +563,8 @@ export default function Riesgos(props: any) {
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>Riesgos e insights</h1>{' '}
               <div className="pg-meta">
-                Semana del 24 al 30 nov 2026 · 5 días hábiles · corte 30-11-2026 · 12 familias · 30
-                carteras · 3 custodios · dato de ejemplo
+                Corte 30-11-2026 · cartolas de noviembre recibidas el 01 y el 02-12-2026 · 12
+                familias · 30 carteras · 42 cuentas · 3 custodios · dato de ejemplo
               </div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -580,38 +582,31 @@ export default function Riesgos(props: any) {
           </div>{' '}
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt" />{' '}
           <p className="ed-sum">
-            Tres riesgos altos requieren atención esta semana.
+            Dos riesgos altos requieren atención en el cierre de noviembre.
             <small>
-              Insights preparados por varenne a partir del registro de recepción, la ejecución real,
-              la cola de casos y la conciliación. Datos de ejemplo.
+              Insights preparados por varenne a partir de las entregas, la cola de casos, los precios y
+              la conciliación del corte. Datos de ejemplo.
             </small>
           </p>{' '}
-          <div className="ed-tiles" role="group" aria-label="Indicadores de la semana">
+          <div className="ed-tiles" role="group" aria-label="Indicadores del corte">
             {(kpis ?? []).map((k: any, i377: number) => (
               <div key={i377} className="eq-t">
                 <span className="k">{k?.k}</span>
                 <span className="vrow">
                   <span className="v">{k?.v}</span>
-                  <span className="vspark" role="img" aria-label={k?.lbl}>
-                    {(k?.sp ?? []).map((b: any, i378: number) => (
-                      <i key={i378} className={b?.c} style={{ height: b?.h }} />
-                    ))}
-                  </span>
                 </span>
-                <span className="s">
-                  <span className={k?.dCls}>{k?.d}</span> {k?.s}
-                </span>
+                <span className="s">{k?.s}</span>
               </div>
             ))}
           </div>{' '}
-          <section className="eq-sec" aria-label="Motor de ingesta de la semana">
+          <section className="eq-sec" aria-label="Motor de ingesta al corte">
             <div className="eq-h">
               <div>
                 <h2 className="card-t" style={{ margin: '0' }}>
-                  Motor de ingesta · semana
+                  Motor de ingesta · corte 30-11-2026
                 </h2>
                 <p className="eq-lead">
-                  % de días en que cada etapa terminó a tiempo y sin bloqueo. Recepción,
+                  Cuántos archivos, precios y cuentas del corte pasaron cada etapa. Recepción,
                   procesamiento y conciliación se miden por separado. Clic en una fila abre el
                   monitor.
                 </p>
@@ -623,9 +618,9 @@ export default function Riesgos(props: any) {
                 className="eqt"
                 style={{ '--cols': '170px repeat(6,minmax(0,1fr))', '--w': '1180px' }}
                 role="table"
-                aria-label="Motor de ingesta de la semana"
+                aria-label="Motor de ingesta al corte"
                 data-vk="ri-wf"
-                data-vk-name="Motor de ingesta · semana"
+                data-vk-name="Motor de ingesta · corte"
                 data-vk-h=".eqh"
                 data-vk-r=".eqr"
               >
@@ -673,7 +668,7 @@ export default function Riesgos(props: any) {
             <div className="eq-h">
               <div>
                 <h2 className="card-t" style={{ margin: '0' }}>
-                  Cumplimiento de recepción por archivo · últimos 5 días hábiles
+                  Cumplimiento de recepción por archivo · cartolas de noviembre
                 </h2>
                 <p className="eq-lead">
                   El incumplimiento queda registrado aunque el archivo se procese después. El
@@ -686,29 +681,21 @@ export default function Riesgos(props: any) {
               <div className="vk-tt" data-vk-for="ri-rec" />{' '}
               <div
                 className="eqt dense"
-                style={{ '--cols': 'minmax(0,1.3fr) 210px 120px minmax(0,1.4fr)', '--w': '940px' }}
+                style={{ '--cols': 'minmax(0,1.2fr) 280px 90px minmax(0,1.4fr)', '--w': '980px' }}
                 role="table"
                 aria-label="Cumplimiento de recepción por archivo"
                 data-vk="ri-rec"
-                data-vk-name="Cumplimiento de recepción · semana"
+                data-vk-name="Cumplimiento de recepción · corte"
                 data-vk-h=".eqh"
                 data-vk-r=".eqr"
               >
                 <div className="eqh" role="row">
                   <span role="columnheader">Archivo esperado</span>
-                  <span role="columnheader">
-                    <span className="vmk" style={{ '--n': '5' }}>
-                      <b>24</b>
-                      <b>25</b>
-                      <b>26</b>
-                      <b>27</b>
-                      <b>30</b>
-                    </span>
-                  </span>
+                  <span role="columnheader">Una marca por cuenta</span>
                   <span role="columnheader" className="n">
                     En plazo
                   </span>
-                  <span role="columnheader">Procesamiento en la semana</span>
+                  <span role="columnheader">Fuera de plazo y controles</span>
                 </div>{' '}
                 {(rec ?? []).map((r: any, i381: number) => (
                   <a key={i381} className="eqr" role="row" href="/bpo/gerencial">
@@ -716,13 +703,11 @@ export default function Riesgos(props: any) {
                       <span className="cm">{r?.n}</span>
                       <span className="sub">
                         {r?.cli}
-                        {' · límite '}
-                        {r?.lim}
-                        {' · corte '}
-                        {r?.cor}
+                        {' · '}
+                        {r?.ventana}
                       </span>
                     </span>
-                    <span className="vmk" style={{ '--n': '5' }} role="img" aria-label={r?.lbl}>
+                    <span className="vmk" style={{ '--n': String(r?.d?.length ?? 0) }} role="img" aria-label={r?.lbl}>
                       {(r?.d ?? []).map((d: any, i382: number) => (
                         <i key={i382} className={`fl-mk static ${d?.c ?? ''}`} title={d?.t} />
                       ))}
@@ -738,24 +723,17 @@ export default function Riesgos(props: any) {
             <div className="fl-lg" style={{ padding: '0' }} aria-label="Leyenda">
               <span>
                 <i className="fl-mk static ok" />
-                Recibido oportunamente
+                Recibido a tiempo
               </span>
               <span>
                 <i className="fl-mk static late" />
                 Recibido con retraso
               </span>
               <span>
-                <i className="fl-mk static after" />
-                Recibido después del corte
-              </span>
-              <span>
                 <i className="fl-mk static miss" />
-                No recibido al corte
+                No recibido
               </span>
-              <span>
-                <i className="fl-mk static delay" />
-                Atrasado (hoy)
-              </span>
+              <span>{ventanaNota}</span>
             </div>
           </section>{' '}
           <section className="eq-sec" aria-label="Insights">
@@ -765,7 +743,7 @@ export default function Riesgos(props: any) {
                   Insights
                 </h2>
                 <p className="eq-lead">
-                  Ordenados por impacto en el D+0. Clic abre el detalle en el panel al 75 %.
+                  Del corte 30-11-2026, ordenados por riesgo. Clic abre el detalle en el panel al 75 %.
                 </p>
               </div>{' '}
               <div className="tabs" role="tablist" aria-label="Nivel de riesgo">
@@ -808,20 +786,17 @@ export default function Riesgos(props: any) {
               ))}
             </div>{' '}
             <p className="tk-note">
-              Fuentes: registro de recepción (MEJ-001), ejecución real, cola de casos, historial de
-              decisiones y catálogo de reglas SDD v0.3.
+              Fuentes: entregas, cola de casos, precios y conciliación de Quillay al corte 30-11-2026
+              (dato de ejemplo).
             </p>
           </section>{' '}
           <section className="eq-sec" aria-label="Cumplimiento D+0 por cliente">
             <div className="eq-h">
               <div>
                 <h2 className="card-t" style={{ margin: '0' }}>
-                  Beltrán no cumplió el D+0 en 3 de los últimos 10 días hábiles.
+                  {d0?.t}
                 </h2>
-                <p className="eq-lead">
-                  Septiembre de 2026 · días hábiles de Chile · hoy (22) sigue en proceso · fuente:
-                  registro de cierre del día.
-                </p>
+                <p className="eq-lead">{d0?.sub}</p>
               </div>{' '}
               <div className="fl-lg" style={{ padding: '0' }}>
                 <span>

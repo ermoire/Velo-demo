@@ -5,6 +5,7 @@ import { avisarAccion } from '@/comp/Aviso'
 import { DATOS } from '@/varenne/lectura'
 import { fecha, fechaHora, numero } from '@/varenne/formato'
 import * as D from './Gerencial.datos'
+import { DIA_VENTANA, FECHA_ENTREGA, ROTULO_VENTANAS, textoVentana, ventanaDe } from '@/datos/ventanas'
 import {
   ETIQUETA_RECEPCION,
   ETIQUETA_TIPO_ARCHIVO,
@@ -138,7 +139,7 @@ class Component extends DCLogic {
     const itCart = openCart(itemCuenta && itemCuenta.cuentaId ? cartPorCuenta(itemCuenta.cuentaId) : CT[0].id)
     const esCart = openCart(es && es.cartera ? cartPorCartera(es.cartera) : CT[0].id)
     const jt = D.justificaciones()
-    const hAfter = D.siguientes().map((a) => ({
+    const hAfter = D.siguientes(es ? es.id : undefined).map((a) => ({
       n: a.n,
       t: a.t,
       s: a.s,
@@ -164,7 +165,7 @@ class Component extends DCLogic {
       ? 'Filtros activos: ' + [fCli !== 'all' ? fCli : '', fCus !== 'all' ? fCus : '', fCcy !== 'all' ? fCcy : '', fGl !== 'all' ? fGl : ''].filter(Boolean).join(' · ') + '. Se conservan al abrir y cerrar paneles.'
       : 'Los filtros se conservan al abrir y cerrar los paneles.'
 
-    /* ===== recepción de archivos por día (controles de recepción, sin ventanas: el contrato de ejemplo no declara horas de corte) ===== */
+    /* ===== recepción de archivos por día · ventanas de entrega desde @/datos/ventanas (única fuente) ===== */
     const dayIso = dias.indexOf(st.day) >= 0 ? st.day : dias[dias.length - 1]
     const di = dias.indexOf(dayIso)
     const RSC = { ok: ['c-ok', 'ok'], late: ['c-wait', 'late'], miss: ['c-err', 'miss'], none: ['c-pend', 'pend'] }
@@ -226,7 +227,8 @@ class Component extends DCLogic {
       hours: HRS,
       rows: tlRows,
       noRows: tlRows.length === 0,
-      sub: '06:00 a 12:00 · hora de recepción registrada en el dato de ejemplo. Ventana y hora de corte: Sin dato (el contrato de ejemplo no las declara).',
+      sub: '06:00 a 12:00 · hora de recepción registrada en el dato de ejemplo. ' + ROTULO_VENTANAS + ', ' + DIA_VENTANA + ' (' + fecha(FECHA_ENTREGA) + ')' + '.',
+      vent: 'Ventana de entrega, ' + DIA_VENTANA + ': ' + listaCustodios().map((c) => c.nombre + ' ' + textoVentana(c.id)).join(' · ') + '. ' + ROTULO_VENTANAS + '.',
       isRec: tlv === 'rec',
       isEx: tlv === 'ex',
       stateHead: tlv === 'rec' ? 'Recepción' : 'Procesamiento',
@@ -260,14 +262,15 @@ class Component extends DCLogic {
       const f = fr ? D.archivosDelDia(d).find((x) => x.id === fr.id) : null
       return { d: fecha(d), cur: d === dayIso ? 'cur' : '', cls: f ? RSC[f.rs][1] : 'pend', tip: fecha(d) + ' · ' + (f ? f.estado : SIN_DATO) }
     })
+    const fv = fr ? ventanaDe(fr.f.cusId) : undefined
     const fd = {
       dayLong: fecha(dayIso),
-      ini: SIN_DATO,
-      lim: SIN_DATO,
-      cor: SIN_DATO,
+      ini: fv ? fv.desde : SIN_DATO,
+      lim: fv ? fv.hasta : SIN_DATO,
+      cor: fv ? fv.corte : SIN_DATO,
       arrT: fr && fr.f.arr ? fr.f.arr : 'Sin llegada',
-      limNote: 'la hora límite no está declarada en el contrato de ejemplo',
-      corNote: 'la hora de corte no está declarada en el contrato de ejemplo',
+      limNote: fv ? DIA_VENTANA + ' (' + fecha(FECHA_ENTREGA) + ') · ' + ROTULO_VENTANAS : SIN_DATO,
+      corNote: fv ? ROTULO_VENTANAS : SIN_DATO,
       arrNote: fr ? fr.chipSub : SIN_DATO,
       mk: fr ? fr.mk : { show: false, cls: 'pend', x: '0', tip: '' },
       art: fr ? fr.id : SIN_DATO,
@@ -370,7 +373,7 @@ class Component extends DCLogic {
       g: l0 ? l0.g : 'Sin dato',
       gNote: cuadra(cdDia.veredicto) ? 'Un ajuste del equipo no borra la diferencia: sigue ahí, con su causa y su evidencia.' : '',
       cmp: [{ k: 'Saldo de caja (' + cdDia.moneda + ')', c: SIN_DATO, v: SIN_DATO, d: diferenciaTexto(cdDia), dCls: diferenciaTexto(cdDia).charAt(0) === '−' ? 'neg' : '' }],
-      ev: [`Etapa del proceso: ${cdDia.etapa}.`, `Estado del dato: ${cdDia.estadoDato === 'reconciled' ? 'reconciliado' : 'provisional'}.`, `Tolerancia del contrato: ${toleranciaTexto(cdDia)}.`],
+      ev: [`Etapa del proceso: ${cdDia.etapa}.`, `Estado del dato: ${cdDia.estadoDato === 'reconciled' ? 'definitivo' : 'provisional'}.`, `Tolerancia del contrato: ${toleranciaTexto(cdDia)}.`],
       mov: movs.slice(0, 6).map((m) => ({ op: fecha(m.fecha), t: m.glosaOrigen, q: numero(m.monto, m.moneda === 'CLP' ? 0 : 2, true) + ' ' + m.moneda, ref: m.id, rec: SIN_DATO, liq: m.liquidacion ? fecha(m.liquidacion) : SIN_DATO })),
       noMov: movs.length === 0,
       noMovMsg: 'Sin movimientos de la cuenta en el período.',

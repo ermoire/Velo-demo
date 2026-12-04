@@ -3,6 +3,7 @@
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { avisarAccion } from '@/comp/Aviso'
+import { DIA_VENTANA, ROTULO_VENTANAS, textoVentana } from '@/datos/ventanas'
 import Component from './Ajustes.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -1713,27 +1714,27 @@ export default function Ajustes(props: any) {
                   <div className="aj-r wide">
                     <div className="aj-l">
                       <b>Entregas por custodio</b>
-                      <span>Canal · ventana esperada · corte</span>
+                      <span>Canal · ventana esperada ({DIA_VENTANA}) · corte. {ROTULO_VENTANAS}.</span>
                     </div>
                     <div className="aj-c">
                       <div className="aj-li">
                         <div>
                           <b>Andes Custodia</b>
-                          <span>SFTP · 07:00 a 07:30 · corte 08:30 · requerido</span>
+                          <span>{textoVentana('CUS-AND')} · requerido</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
                           <b>Puerto Valores</b>
-                          <span>correo · 07:30 a 08:15 · corte 09:15 · requerido</span>
+                          <span>{textoVentana('CUS-PUE')} · requerido</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
                           <b>Atlas Global Custody</b>
-                          <span>SFTP · 08:00 a 08:30 · corte 09:30 · requerido</span>
+                          <span>{textoVentana('CUS-ATL')} · requerido</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>

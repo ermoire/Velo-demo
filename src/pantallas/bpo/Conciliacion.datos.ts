@@ -7,6 +7,7 @@ import {
   ETIQUETA_ESTADO_ITEM,
   ETIQUETA_VEREDICTO,
   SIN_DATO,
+  conteoCuadre,
   cuadra,
   cuentasPorPrioridad,
   diferenciaTexto,
@@ -73,7 +74,7 @@ export function filas(): FilaCon[] {
       causa: its[0] ? its[0].causa : grupo === 'ok' ? 'Dentro de la tolerancia' : grupo === 'toque' ? 'Cuadra con un ajuste del equipo' : SIN_DATO,
       causaSub: its.length > 1 ? `${n(its.length)} ítems abiertos` : its[0] ? its[0].codigo : 'Sin ítems',
       etapa: c.etapa,
-      dato: c.estadoDato === 'reconciled' ? 'Reconciliado' : 'Provisional',
+      dato: c.estadoDato === 'reconciled' ? 'Definitivo' : 'Provisional',
     }
   })
 }
@@ -126,13 +127,10 @@ export function controles(): Control[] {
 }
 
 export function titular(): { sum: string; sub: string } {
-  const cds = DATOS.cuentasDia
-  const ok = cds.filter((c) => cuadra(c.veredicto)).length
-  const desc = cds.filter((c) => c.veredicto === 'DESCUADRA').length
-  const sinEv = cds.filter((c) => c.veredicto === 'SIN_EVALUAR').length
+  const k = conteoCuadre()
   return {
-    sum: `${n(ok)} de ${n(cds.length)} cuentas cuadran contra la cartola del custodio. ${n(desc)} no cuadran y ${n(sinEv)} aún no se evalúan.`,
-    sub: 'Diferencia = cartola del custodio − libro, en la moneda de la cuenta. «Cuadra con ajuste» no borra la diferencia: sigue con su causa y evidencia. Dato de ejemplo.',
+    sum: `${n(k.cuadran)} de ${n(k.total)} cuentas cuadran contra la cartola del custodio (${n(k.sinAjuste)} sin ajuste y ${n(k.conAjuste)} con ajuste). ${n(k.porRevisar)} por revisar: ${n(k.noCuadran)} no cuadran y ${n(k.sinEvaluar)} aún no se evalúan.`,
+    sub: 'Diferencia = cartola del custodio − libro, en la moneda de la cuenta. «Cuadra con ajuste» cuenta como cuadrada, pero no borra la diferencia: sigue con su causa y evidencia. Dato de ejemplo.',
   }
 }
 
@@ -187,7 +185,7 @@ export function detalle(id: string): DetalleCon | null {
     rule: it ? reglaDe(it) : 'QC-03 · Cuadre de caja',
     evid: [
       { k: 'Etapa del proceso', v: c.etapa },
-      { k: 'Estado del dato', v: c.estadoDato === 'reconciled' ? 'Reconciliado' : 'Provisional' },
+      { k: 'Estado del dato', v: c.estadoDato === 'reconciled' ? 'Definitivo' : 'Provisional' },
       { k: 'Importe residual', v: it ? residualTexto(it) : SIN_DATO },
       { k: 'Propuesta de varenne', v: it?.propuesta ? `${it.propuesta.texto} (certeza ${it.propuesta.certeza})` : SIN_DATO },
       { k: 'Se repite', v: SIN_DATO },

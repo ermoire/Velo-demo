@@ -71,8 +71,10 @@ class Component extends DCLogic {
 
     const inMain = st.mode === 'main'
     const liberable = m.pendN === 0
-    const primaryL = liberable ? 'Liberar cartola' : rq.length > 0 ? `Revisar propuestas · ${rq.length}` : 'Liberar cartola'
-    const primaryOff = false
+    // Con casos abiertos y sin propuestas que revisar no se puede liberar: el botón queda desactivado y dice por qué.
+    const primaryL = liberable || rq.length === 0 ? 'Liberar cartola' : `Revisar propuestas · ${rq.length}`
+    const primaryOff = !liberable && rq.length === 0
+    const primaryTip = primaryOff ? `No se puede liberar: ${m.pendN === 1 ? 'queda 1 caso abierto' : `quedan ${m.pendN} casos abiertos`}` : undefined
     const primary = () => {
       if (rq[0] && !liberable) set({ mode: 'rev', rev: rq[0].id, work: rq[0].id })
       else avisarAccion()
@@ -166,6 +168,7 @@ class Component extends DCLogic {
       primaryL,
       primary,
       primaryOff,
+      primaryTip,
       goAdd: () => set({ mode: 'add' }),
       goEsc: () => set({ mode: 'esc' }),
       backMain: () => set({ mode: 'main' }),

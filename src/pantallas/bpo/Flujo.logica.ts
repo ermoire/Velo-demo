@@ -1,10 +1,11 @@
 // @ts-nocheck
 // Flujo de ingesta · estado de la interfaz. Los archivos esperados salen de ./Flujo.datos (entregas de Quillay Patrimonial).
-// Los hitos (inicio, límite, corte) no existen en el ejemplo: se muestran como «Sin dato». La conciliación vive en su propia pantalla.
+// Los hitos (inicio, límite, corte) salen de @/datos/ventanas, la única fuente de ventanas de entrega. La conciliación vive en su propia pantalla.
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { fecha, numero } from '@/varenne/formato'
 import { SIN_DATO } from '@/datos/vistas'
+import { DIA_VENTANA, FECHA_ENTREGA, ROTULO_VENTANAS, ventanaDe } from '@/datos/ventanas'
 import {
   ARCHIVOS,
   CORTE,
@@ -26,6 +27,13 @@ const IR_A_FLUJO = { cli: 'all', cus: 'all', sf: 'all', sel: null, sec: '' }
 const EJE_INICIO = 360
 const EJE_LARGO = 360
 const px = (min) => Math.max(0, Math.min(100, ((min - EJE_INICIO) / EJE_LARGO) * 100))
+/** Hitos de la ventana del custodio; «Sin dato» si no está declarada. */
+const hitos = (a) => {
+  const v = ventanaDe(a.custodioId)
+  return v ? { ini: v.desde, lim: v.hasta, cor: v.corte } : { ini: SIN_DATO, lim: SIN_DATO, cor: SIN_DATO }
+}
+/** Hora de llegada; con la fecha si llegó otro día que el esperado. */
+const horaLlegada = (a) => (a.dia && a.hora ? (a.dia === FECHA_ENTREGA ? a.hora : `${fecha(a.dia).slice(0, 5)} ${a.hora}`) : '—')
 const hh = (n) => String(n).padStart(2, '0') + ':00'
 
 class Component extends DCLogic {
@@ -127,10 +135,8 @@ class Component extends DCLogic {
         name: `${a.cus} · ${a.nombre}`,
         sub: a.archivo ? `${a.cli} · ${a.fmt} · ${a.archivo}` : `${a.cli} · sin archivo`,
         cli: a.cli,
-        ini: SIN_DATO,
-        lim: SIN_DATO,
-        cor: SIN_DATO,
-        arrT: a.dia && a.hora ? a.hora : '—',
+        ...hitos(a),
+        arrT: horaLlegada(a),
         isRec,
         isEx: !isRec,
         trCls: isRec ? '' : 'x',
@@ -176,6 +182,7 @@ class Component extends DCLogic {
       live: { cls: 'none', txt: 'Corte del ejemplo · dato de ejemplo' },
       sum: sm.s,
       sumSub: sm.sub,
+      ventanaLeyenda: `Inicio, Límite y Corte: ventana de cada custodio, ${DIA_VENTANA} (${fecha(FECHA_ENTREGA)}). ${ROTULO_VENTANAS}`,
       t,
       hasFilters: base.length > 0,
       goMov: irTab('mov'),
@@ -266,9 +273,8 @@ class Component extends DCLogic {
         hlW: s.sec === 'w' ? 'hl' : '',
         hlA: s.sec === 'a' ? 'hl' : '',
         hlE: s.sec === 'e' ? 'hl' : '',
-        ini: SIN_DATO,
-        lim: SIN_DATO,
-        cor: SIN_DATO,
+        ...hitos(a),
+        vNote: `${DIA_VENTANA} (${fecha(FECHA_ENTREGA)}) · ${ROTULO_VENTANAS}`,
         arrT: llegada(a),
         arrNote: sinArchivo ? (a.rec === 'miss' ? 'no llegó' : SIN_DATO) : `estado según el ejemplo: ${r.l.toLowerCase()}`,
         art: a.id,

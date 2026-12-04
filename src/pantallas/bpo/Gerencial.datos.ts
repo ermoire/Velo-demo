@@ -15,6 +15,7 @@ import {
   TIPOS_PRECIO,
   banqueroDe,
   cantidadCarteras,
+  conteoCuadre,
   cuadra,
   cuentasDia,
   cuentasPorPrioridad,
@@ -39,6 +40,7 @@ import {
   rotuloCorte,
   toleranciaTexto,
 } from '@/datos/vistas-bpo'
+import { ventanaDe } from '@/datos/ventanas'
 
 export type Tono = 'ok' | 'warn' | 'err' | 'run' | ''
 
@@ -284,7 +286,7 @@ export function etapas(): { m: Etapa[]; s: Etapa[]; p: Etapa[] } {
       (fid) => medidaCuentas(cdsF(fid), (c) => ETAPAS.indexOf(c.etapa) > ETAPAS.indexOf('Equivalencias'), 'Al día', (x) => `${n(x)} en etapas previas`),
     ),
     etapaDe('s-esp', 'Saldo esperado', 'Cuentas-día que cuadran contra la cartola del custodio', medidaCuentas(cds, (c) => cuadra(c.veredicto), 'Cuadra', (x) => `${n(x)} sin cuadrar`)!, (fid) => medidaCuentas(cdsF(fid), (c) => cuadra(c.veredicto), 'Cuadra', (x) => `${n(x)} sin cuadrar`)),
-    etapaDe('s-lib', 'Dato reconciliado', 'Cuentas-día con dato reconciliado (los demás siguen provisionales)', medidaCuentas(cds, (c) => c.estadoDato === 'reconciled', 'Reconciliado', (x) => `${n(x)} provisionales`)!, (fid) => medidaCuentas(cdsF(fid), (c) => c.estadoDato === 'reconciled', 'Reconciliado', (x) => `${n(x)} provisionales`)),
+    etapaDe('s-lib', 'Dato definitivo', 'Cuentas-día con dato definitivo (los demás siguen provisionales aunque cuadren)', medidaCuentas(cds, (c) => c.estadoDato === 'reconciled', 'Definitivo', (x) => `${n(x)} provisionales`)!, (fid) => medidaCuentas(cdsF(fid), (c) => c.estadoDato === 'reconciled', 'Reconciliado', (x) => `${n(x)} provisionales`)),
     etapaDe('s-d0', 'Certificación', 'Cuentas-día que llegaron a la etapa de certificación', medidaCuentas(cds, (c) => c.etapa === 'Certificación', 'Certificadas', (x) => `${n(x)} en etapas previas`)!, (fid) => medidaCuentas(cdsF(fid), (c) => c.etapa === 'Certificación', 'Certificadas', (x) => `${n(x)} en etapas previas`)),
   ]
 
@@ -327,9 +329,11 @@ export interface Escalado {
   cartera: string | null
 }
 
+/** Lo que espera tu aprobación, del más antiguo al más nuevo: el primero es la tarjeta principal. */
+const porAprobarOrdenados = (): ItemCola[] => itemsPorAprobar().sort((a, b) => a.abiertoEn.localeCompare(b.abiertoEn))
+
 export function escalados(): Escalado[] {
-  return itemsPorAprobar()
-    .sort((a, b) => a.abiertoEn.localeCompare(b.abiertoEn))
+  return porAprobarOrdenados()
     .map((i) => {
       const ent = entregaDeItem(i)
       const fallas = ent ? ent.controles.filter((c) => c.resultado === 'falla').map((c) => `${c.qc} · ${c.nombre}: ${c.detalle}`) : []
@@ -362,15 +366,15 @@ function nombreFamilia(id: string | null): string {
   return DATOS.familias.find((f) => f.id === id)?.nombre ?? SIN_DATO
 }
 
-/** Lo que sigue después del escalado principal: otros por aprobar y luego lo abierto sin dueño. */
+/** Lo que sigue después del escalado principal (la tarjeta): los otros por aprobar y luego lo abierto sin dueño. */
 export interface Siguiente {
   n: number
   t: string
   s: string
   codigo: string
 }
-export function siguientes(): Siguiente[] {
-  const orden = [...itemsPorAprobar().slice(1), ...itemsAbiertos().filter((i) => i.estado !== 'esperando_aprobacion' && i.asignadoA === null)]
+export function siguientes(principal: string | undefined = porAprobarOrdenados()[0]?.codigo): Siguiente[] {
+  const orden = [...porAprobarOrdenados().filter((i) => i.codigo !== principal), ...itemsAbiertos().filter((i) => i.estado !== 'esperando_aprobacion' && i.asignadoA === null)]
   return orden.slice(0, 3).map((i, k) => ({
     n: k + 2,
     t: i.asignadoA === null ? `Asigna: ${i.titulo}` : i.titulo,
@@ -445,25 +449,21 @@ export function indicadores(): Indicador[] {
   const tardes = ents.filter((e) => e.recepcion === 'tarde').length
   const faltan = ents.filter((e) => e.recepcion === 'faltante').length
   const abiertos = itemsAbiertos()
-  const cds = cuentasDia()
-  const sin = cds.filter((c) => !cuadra(c.veredicto))
-  const desc = sin.filter((c) => c.veredicto === 'DESCUADRA').length
-  const cuadran = cds.length - sin.length
+  const k = conteoCuadre()
   const fam = clientes().filter((c) => c.risk).length
   return [
     { id: 'files', k: 'Archivos recibidos', v: n(recibidos), u: `de ${n(ents.length)}`, s: `${n(faltan)} sin recibir · ${n(tardes)} con retraso`, go: { view: 'flow', type: 's', node: 's-arch' } },
     { id: 'recs', k: 'Posiciones valorizadas', v: n(DATOS.posiciones.length), u: '', s: `al corte ${fecha(DATOS.firma.corte)}`, go: null },
     { id: 'alerts', k: 'Alertas', v: n(abiertos.length), u: '', s: `${n(itemsPorAprobar().length)} esperan tu aprobación`, go: { view: 'flow', type: 'm', node: 'm-exc' } },
-    { id: 'blk', k: 'Sin cuadrar', v: n(sin.length), u: `de ${n(cds.length)}`, s: `${n(desc)} no cuadran · ${n(sin.length - desc)} sin evaluar`, go: { view: 'cart' } },
-    { id: 'd0', k: 'Cuadran al corte', v: n(cuadran), u: `de ${n(cds.length)}`, s: `${n(fam)} familias con algo que mirar`, go: { view: 'cli' } },
+    { id: 'blk', k: 'Por revisar', v: n(k.porRevisar), u: `de ${n(k.total)}`, s: `${n(k.noCuadran)} no cuadran · ${n(k.sinEvaluar)} sin evaluar`, go: { view: 'cart' } },
+    { id: 'd0', k: 'Cuadran al corte', v: n(k.cuadran), u: `de ${n(k.total)}`, s: `${n(fam)} familias con algo que mirar`, go: { view: 'cli' } },
   ]
 }
 
 export function titular(): string {
-  const cds = cuentasDia()
-  const sin = cds.filter((c) => !cuadra(c.veredicto))
+  const k = conteoCuadre()
   const fam = clientes().filter((c) => c.risk).length
-  return `${n(cds.length - sin.length)} de ${n(cds.length)} cuentas cuadran al corte. ${n(fam)} ${fam === 1 ? 'familia' : 'familias'} con algo que mirar.`
+  return `${n(k.cuadran)} de ${n(k.total)} cuentas cuadran al corte. ${n(fam)} ${fam === 1 ? 'familia' : 'familias'} con algo que mirar.`
 }
 
 export function encabezado(): string {
@@ -550,7 +550,7 @@ export function porCustodio(): FilaCustodio[] {
         { t: falla > 0 ? `${n(falla)} con falla` : controles(es).length === 0 ? 'No aplica' : 'Superados', tono: falla > 0 ? 'warn' : controles(es).length === 0 ? '' : 'ok' },
         { t: faltan > 0 ? 'Pendiente' : 'Cargado', tono: faltan > 0 ? '' : 'ok' },
         { t: tipo === 'movimientos' ? 'No aplica' : sinCuad > 0 ? `${n(sinCuad)} sin cuadrar` : 'Cuadra', tono: tipo === 'movimientos' ? '' : sinCuad > 0 ? 'warn' : 'ok' },
-        { t: prov > 0 ? `${n(prov)} provisionales` : 'Reconciliado', tono: prov > 0 ? 'warn' : 'ok' },
+        { t: prov > 0 ? `${n(prov)} provisionales` : 'Definitivo', tono: prov > 0 ? 'warn' : 'ok' },
       ]
       return { c: cu.nombre, t: ETIQUETA_TIPO_ARCHIVO[tipo], x: x.map((y) => ({ t: y.t, chip: chipDe(y.tono) || 'chip-plain' })) }
     }),
@@ -564,6 +564,7 @@ export interface ArchivoDia {
   name: string
   cli: string
   cus: string
+  cusId: string
   type: string
   ft: 'm' | 's'
   node: string
@@ -609,6 +610,7 @@ export function archivosDelDia(diaIso: string): ArchivoDia[] {
           name: `${cu.nombre} · ${tipo === 'saldos' ? 'saldos' : 'movimientos'}`,
           cli: [...fam].filter(Boolean).map((f) => nombreFamilia(f)).join(' · ') || SIN_DATO,
           cus: cu.nombre,
+          cusId: cu.id,
           type: ETIQUETA_TIPO_ARCHIVO[tipo],
           ft: tipo === 'saldos' ? 's' : 'm',
           node: tipo === 'saldos' ? 's-arch' : 'm-arch',
@@ -618,7 +620,7 @@ export function archivosDelDia(diaIso: string): ArchivoDia[] {
           estado: LBL_RS[rs],
           detalle:
             rs === 'miss'
-              ? `${n(faltantes.length)} sin recibir; sin hora de corte declarada en el contrato (Sin dato)`
+              ? `${n(faltantes.length)} sin recibir al corte de las ${ventanaDe(cu.id)?.corte ?? SIN_DATO}`
               : rs === 'none'
                 ? 'Sin archivos recibidos ese día'
                 : `${n(delDia.length)} ${delDia.length === 1 ? 'archivo' : 'archivos'}${tarde > 0 ? ` · ${n(tarde)} con retraso` : ''} · última a las ${hora(ultima ?? null)}`,
@@ -661,7 +663,7 @@ export function lineasConciliacion(): LineaCon[] {
       dm: diferenciaTexto(c),
       tol: toleranciaTexto(c),
       etapa: c.etapa,
-      estadoDato: c.estadoDato === 'reconciled' ? 'Reconciliado' : 'Provisional',
+      estadoDato: c.estadoDato === 'reconciled' ? 'Definitivo' : 'Provisional',
       g: c.veredicto === 'CUADRA_SIN_TOQUE' ? 'Dentro de la tolerancia del contrato.' : 'Cuadra con un ajuste del equipo; la causa no está en el dato de ejemplo.',
       items: c.itemIds.length === 0 ? 'Sin ítems' : c.itemIds.join(' · '),
     }))

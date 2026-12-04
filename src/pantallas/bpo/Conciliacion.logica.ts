@@ -16,8 +16,9 @@ class Component extends DCLogic {
     const todas = D.filas()
     const pasa = (r) => (s.cli === 'all' || r.cliId === s.cli) && (s.cus === 'all' || r.cusId === s.cus)
     const base = todas.filter(pasa)
+    /* mismos grupos que conteoCuadre(): Cuadran = sin ajuste + con ajuste; Por revisar = no cuadran + sin evaluar */
     const cuenta = (g) => base.filter((r) => g.includes(r.grupo)).length
-    const grupos = { all: ['sin', 'toque', 'ok'], J: ['sin', 'toque'], C: ['ok'] }
+    const grupos = { all: ['sin', 'toque', 'ok'], J: ['sin'], C: ['ok', 'toque'], A: ['toque'] }
     const visibles = base.filter((r) => grupos[s.rs].includes(r.grupo))
     const nSel = visibles.filter((r) => s.chk[r.id]).length
     const lines = visibles.map((r) => ({
@@ -57,13 +58,15 @@ class Component extends DCLogic {
       lines,
       noLines: lines.length === 0,
       tblSub: lines.length + ' de ' + todas.length + ' cuentas · primero las que no cuadran · corte ' + fecha(DATOS.firma.corte) + (nSel ? ' · ' + nSel + ' seleccionadas' : ''),
-      cn: { all: base.length, J: cuenta(grupos.J), C: cuenta(grupos.C) },
+      cn: { all: base.length, J: cuenta(grupos.J), C: cuenta(grupos.C), A: cuenta(grupos.A) },
       rsAll: s.rs === 'all',
       rsJ: s.rs === 'J',
       rsC: s.rs === 'C',
+      rsA: s.rs === 'A',
       rsSetAll: () => this.setState({ rs: 'all' }),
       rsSetJ: () => this.setState({ rs: 'J' }),
       rsSetC: () => this.setState({ rs: 'C' }),
+      rsSetA: () => this.setState({ rs: 'A' }),
       cliOpts: [{ v: 'all', l: 'Cliente: todos', sel: sel('all', s.cli) }].concat(D.opcionesFamilia().map((f) => ({ v: f.id, l: f.nombre, sel: sel(f.id, s.cli) }))),
       cusOpts: [{ v: 'all', l: 'Custodio: todos', sel: sel('all', s.cus) }].concat(D.opcionesCustodio().map((c) => ({ v: c.id, l: c.nombre, sel: sel(c.id, s.cus) }))),
       onCli: (e) => this.setState({ cli: ev(e) }),

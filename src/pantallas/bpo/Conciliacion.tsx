@@ -63,9 +63,11 @@ export default function Conciliacion(props: any) {
     prevOff,
     rows,
     rsAll,
+    rsA,
     rsC,
     rsJ,
     rsSetAll,
+    rsSetA,
     rsSetC,
     rsSetJ,
     sf,
@@ -1042,6 +1044,10 @@ export default function Conciliacion(props: any) {
                       <button className="mv-pill" type="button" aria-pressed={rsC} onClick={rsSetC}>
                         {'Cuadran '}
                         <b>{cn?.C}</b>
+                      </button>{' '}
+                      <button className="mv-pill" type="button" aria-pressed={rsA} onClick={rsSetA}>
+                        {'Cuadran con ajuste '}
+                        <b>{cn?.A}</b>
                       </button>{' '}
                       <select className="mv-sel" aria-label="Cliente" onChange={onCli}>
                         {(cliOpts ?? []).map((o: any, i130: number) => (

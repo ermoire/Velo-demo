@@ -251,7 +251,7 @@ class Component extends DCLogic {
       dl = new Date(y, m, st.wday)
     const dayEv = (HOL[dk] || []).map((h) => 'Feriado · ' + h).concat(MKS[dk] || [])
     /* pendientes */
-    const T0 = D.ACCIONES.slice(0, 5).map((a, k) => ['v' + (k + 1), a.t, a.cli + ' · ' + a.d.slice(0, 70), 'Cola', '/bpo/qa'])
+    const T0 = D.ACCIONES.slice(0, 5).map((a, k) => ['v' + (k + 1), a.t, a.cli + ' · ' + a.d, a.destino.tg, a.destino.href])
     const done = L.done || {}
     const tasks = T0.map((t) => ({
       id: t[0],
@@ -451,7 +451,8 @@ class Component extends DCLogic {
       sec: ':' + p2(ss),
       date: 'Lunes 30 de noviembre de 2026 · ' + D.ROTULO_CORTE,
       libN,
-      libPct: '0',
+      /* barra de avance: cuentas liberadas sobre el total (conteo, no importes) */
+      libPct: D.TOTAL_CUENTAS ? ((100 * libN) / D.TOTAL_CUENTAS).toFixed(1) : '0',
       timePct: '0',
       cd,
       pace,
@@ -670,7 +671,7 @@ class Component extends DCLogic {
       [
         ['Archivos recibidos', D.RECIBIDAS + ' de ' + D.ESPERADAS, D.CUSTODIOS_SIN_ARCHIVO ? 'sin recibir: ' + D.CUSTODIOS_SIN_ARCHIVO : 'todos recibidos', 'neu', '/bpo/flujo'],
         ['Equivalencias', D.MAPEOS_TOTAL - D.MAPEOS_PENDIENTES + ' de ' + D.MAPEOS_TOTAL, D.MAPEOS_PENDIENTES + ' por resolver', 'neu', '/bpo/equivalencias'],
-        ['Conciliados', D.CONCILIADAS + ' de ' + D.TOTAL_CUENTAS, D.POR_CONCILIAR + ' por conciliar', 'neu', '/bpo/flujo'],
+        ['Cuadran', D.CONCILIADAS + ' de ' + D.TOTAL_CUENTAS, D.POR_CONCILIAR + ' por revisar', 'neu', '/bpo/conciliacion'],
       ]
     ).map((t) => ({
       name: t[0],

@@ -1668,7 +1668,7 @@ export default function Gerencial(props: any) {
               </div>
             </div>{' '}
             <p className="tk-note">
-              Horas de llegada registradas en el dato de ejemplo (hora de Santiago). La ventana de recepción y la hora de corte no están declaradas en el contrato de ejemplo: Sin dato.
+              Horas de llegada registradas en el dato de ejemplo (hora de Santiago). {tl?.vent}
             </p>
           </section>{' '}
           <div className="eq-two">

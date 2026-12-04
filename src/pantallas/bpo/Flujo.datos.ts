@@ -1,9 +1,10 @@
 // Flujo de ingesta · entregas del corte leídas de Quillay Patrimonial (una por cuenta, tipo de archivo y período).
-// El JSON no trae hitos (inicio de ventana, hora límite, hora de corte), duración de etapas, responsables ni historial:
-// todo eso se muestra como «Sin dato». Nada se calcula aquí: solo se busca, se filtra, se ordena y se da formato.
+// La ventana de entrega (inicio, hora límite, hora de corte) sale de @/datos/ventanas (única fuente, dato propio de ejemplo).
+// El JSON no trae duración de etapas, responsables ni historial: eso se muestra como «Sin dato». Nada se calcula aquí: solo se busca, se filtra, se ordena y se da formato.
 import { DATOS, cuenta, nombreCustodio, nombreFamilia } from '@/varenne/lectura'
 import { fecha } from '@/varenne/formato'
 import { SIN_DATO } from '@/datos/vistas'
+import { DIA_VENTANA, ROTULO_VENTANAS } from '@/datos/ventanas'
 import type { Entrega } from '@/varenne/tipos'
 
 export const CORTE: string = DATOS.firma.corte
@@ -17,6 +18,7 @@ export interface ArchivoEsperado {
   id: string
   cli: string
   cus: string
+  custodioId: string
   nombre: string
   fmt: string
   archivo: string | null
@@ -87,6 +89,7 @@ export const ARCHIVOS: ArchivoEsperado[] = DATOS.entregas.map((e) => {
     id: e.id.replace('ENT-', ''),
     cli: nombreFamilia(cta?.familiaId ?? null),
     cus: nombreCustodio(e.custodioId),
+    custodioId: e.custodioId,
     nombre: `${tipo.rotulo} · cuenta ${ref}`,
     fmt: e.archivo ? (e.archivo.nombre.split('.').pop() ?? '').toUpperCase() : SIN_DATO,
     archivo: e.archivo?.nombre ?? null,
@@ -159,6 +162,6 @@ export function resumenFlujo(base: ArchivoEsperado[], fl: FlujoId): { s: string;
   const s = `Llegaron ${llegaron} de ${base.length} archivos de ${FLUJO_NOMBRE[fl]} del período ${base[0]?.periodo ?? SIN_DATO}.${partes.length ? ` ${partes.join('; ')}.` : ' Todos llegaron a tiempo y sin falla en los controles.'}`
   return {
     s,
-    sub: `Corte ${fecha(CORTE)} · dato de ejemplo. Inicio de ventana, hora límite y hora de corte: ${SIN_DATO}.`,
+    sub: `Corte ${fecha(CORTE)} · dato de ejemplo. ${ROTULO_VENTANAS}, ${DIA_VENTANA}.`,
   }
 }

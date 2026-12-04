@@ -124,6 +124,33 @@ export const cuentasDia = (): readonly CuentaDia[] => DATOS.cuentasDia
 export const cuentasDiaDeFamilia = (familiaId: string): CuentaDia[] => DATOS.cuentasDia.filter((c) => c.familiaId === familiaId)
 export const cuentasSinCuadrar = (): CuentaDia[] => DATOS.cuentasDia.filter((c) => c.veredicto === 'DESCUADRA' || c.veredicto === 'SIN_EVALUAR')
 
+/** Conteo de cuadre al corte: la única definición que usan las pantallas BPO.
+ *  «Cuadran» = cuadra sin ajuste + cuadra con ajuste (+ residual aceptado). «Por revisar» = no cuadran + sin evaluar.
+ *  El estado del dato (definitivo o provisional) es otro concepto y no entra aquí. */
+export interface ConteoCuadre {
+  total: number
+  cuadran: number
+  sinAjuste: number
+  conAjuste: number
+  noCuadran: number
+  sinEvaluar: number
+  porRevisar: number
+}
+export function conteoCuadre(cds: readonly CuentaDia[] = DATOS.cuentasDia): ConteoCuadre {
+  const de = (v: Veredicto) => cds.filter((c) => c.veredicto === v).length
+  const cuadran = cds.filter((c) => cuadra(c.veredicto)).length
+  const sinAjuste = de('CUADRA_SIN_TOQUE')
+  return {
+    total: cds.length,
+    cuadran,
+    sinAjuste,
+    conAjuste: cuadran - sinAjuste,
+    noCuadran: de('DESCUADRA'),
+    sinEvaluar: de('SIN_EVALUAR'),
+    porRevisar: cds.length - cuadran,
+  }
+}
+
 const PESO_VEREDICTO: Record<Veredicto, number> = { DESCUADRA: 0, SIN_EVALUAR: 1, CON_RESIDUAL_ACEPTADO: 2, CUADRA_CON_TOQUE: 3, CUADRA_SIN_TOQUE: 4 }
 /** Orden de prioridad: primero lo que no cuadra, luego lo que cuadra con ajuste. Orden estable. */
 export const cuentasPorPrioridad = (): CuentaDia[] => [...DATOS.cuentasDia].sort((a, b) => PESO_VEREDICTO[a.veredicto] - PESO_VEREDICTO[b.veredicto])
