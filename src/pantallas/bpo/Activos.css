@@ -3287,6 +3287,12 @@ body .as-qt[aria-pressed='true']::after {
   display: grid;
   gap: 8px;
 }
+.ma-hist .row2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
 .ma-f2 {
   display: flex;
   align-items: center;

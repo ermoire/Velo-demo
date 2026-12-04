@@ -3,11 +3,12 @@
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import * as D from './Activos.datos'
+import { ESTADO_INICIAL_ALTA, armarAlta } from './Activos.alta'
 
 class Component extends DCLogic {
   constructor(props) {
     super(props)
-    this.state = { tab: 'def', filter: 'todos', type: 'all', pur: null, pills: true, sel: null, full: false }
+    this.state = { tab: 'def', filter: 'todos', type: 'all', pur: null, pills: true, sel: null, full: false, alta: ESTADO_INICIAL_ALTA }
   }
 
   renderVals() {
@@ -57,7 +58,6 @@ class Component extends DCLogic {
       mkt: 'Sin dato: Quillay no trae datos de mercado opcionales por activo.',
       attr: 'Sin dato: Quillay no trae atributos definidos por el cliente.',
       hist: 'Sin dato: Quillay no trae el histórico de cambios de definición.',
-      apr: 'Sin dato: Quillay no trae altas ni cambios pendientes de aprobación.',
     }
     const def = s.tab === 'def'
     return {
@@ -84,7 +84,7 @@ class Component extends DCLogic {
       isMkt: false,
       isAttr: false,
       isHist: false,
-      sinVista: def ? '' : SIN[s.tab],
+      sinVista: def ? '' : (SIN[s.tab] ?? ''),
       rows,
       empty: def && rows.length === 0,
       clearFilters: () => this.setState({ filter: 'todos', type: 'all', pur: null }),
@@ -93,16 +93,12 @@ class Component extends DCLogic {
       fullCls: s.full ? 'full' : '',
       toggleFull: () => this.setState({ full: !s.full }),
       closeAll: () => this.setState({ sel: null, full: false }),
-      ma: {
-        open: false,
-        isApr: false,
+      ma: armarAlta(s.alta, (p) => this.setState({ alta: { ...this.state.alta, ...p } }), {
         tApr: s.tab === 'apr',
-        nPend: '',
         goApr: go('apr'),
-        openNew: aviso,
-        roles: [],
-        list: [],
-      },
+        alGuardar: () => this.setState({ tab: 'apr', sel: null }),
+        aviso,
+      }),
       tk: false,
       hasToast: false,
       openTk: aviso,
