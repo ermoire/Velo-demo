@@ -1,6 +1,8 @@
 // Origen: Home.dc.html (G0 · Grow · Inicio y Ask varenne)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Home.logica.ts
+import type { FormEvent } from 'react'
 import { useDC } from '@/comp/dc'
+import { abrirAsistente } from '@/comp/Asistente'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import Component from './Home.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
@@ -23,7 +25,6 @@ export default function Home(props: any) {
     msgs,
     onDraft,
     rootCls,
-    send,
     sideAlt,
     sideCartola,
     sideCierres,
@@ -39,6 +40,12 @@ export default function Home(props: any) {
     trShow,
     waves,
   } = dc_
+  // La barra «Pregunta a varenne» abre Ask varenne (src/comp/Asistente.tsx) con la pregunta escrita.
+  const preguntar = (e: FormEvent) => {
+    e.preventDefault()
+    abrirAsistente(draft ?? '')
+    onDraft({ target: { value: '' } })
+  }
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -400,7 +407,7 @@ export default function Home(props: any) {
               <h1 className="hello">Hola, Carla.</h1>{' '}
               {idle ? (
                 <div style={{ display: 'grid', gap: '18px', justifyItems: 'center' }}>
-                  <form className="cmp" onSubmit={send}>
+                  <form className="cmp" onSubmit={preguntar}>
                     <label className="sr-only" htmlFor="ask">
                       Pregunta a varenne
                     </label>{' '}
@@ -550,7 +557,7 @@ export default function Home(props: any) {
                 </div>{' '}
                 <div className="ch-foot">
                   {idle ? (
-                    <form className="cmp" onSubmit={send}>
+                    <form className="cmp" onSubmit={preguntar}>
                       <label className="sr-only" htmlFor="ask2">
                         Escribe
                       </label>{' '}

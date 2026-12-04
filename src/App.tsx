@@ -3,6 +3,7 @@ import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import { pantallasBpo, pantallasCliente, type Pantalla } from './rutas'
 import Franja from './comp/Franja'
 import Aviso from './comp/Aviso'
+import Asistente from './comp/Asistente'
 import { useAcciones } from './comp/useAcciones'
 
 function Indice() {
@@ -71,6 +72,7 @@ export default function App() {
       </Suspense>
       <Franja />
       <Aviso />
+      <Asistente />
     </>
   )
 }
