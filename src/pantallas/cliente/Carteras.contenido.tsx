@@ -1,5 +1,5 @@
 // Contenido de «Carteras»: todo sale de src/datos/vistas-carteras-cliente.ts (lecturas del conjunto de Quillay).
-// Ningún bloque calcula. Lo que el JSON no trae se muestra como «Sin dato» con su motivo.
+// Ningún bloque calcula: todo llega armado desde vistaCarteras().
 import { Fragment, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { avisarAccion } from '@/comp/Aviso'
 import {
@@ -173,8 +173,8 @@ export default function CarterasContenido() {
           <>
             <div className="ca-g ca-ga">
               <div className="ca-col">
-                <Tarjeta id="ca-t2" titulo="Rentabilidad mes a mes" sub="TWR mensual de la cartera · benchmark: Sin dato">
-                  {v.ren.mensual ? <BarrasMensuales barras={v.ren.mensual} /> : <SinDato motivo="La rentabilidad se guarda por cartera: elige una cartera en Alcance." />}
+                <Tarjeta id="ca-t2" titulo="Rentabilidad mes a mes" sub={v.ren.subMensual}>
+                  {v.ren.mensual ? <BarrasMensuales barras={v.ren.mensual} /> : <SinDato motivo="Este alcance aún no tiene cierres mensuales." />}
                 </Tarjeta>
               </div>
               <div className="ca-col">
@@ -184,7 +184,7 @@ export default function CarterasContenido() {
                       <div className="card-t" id="ca-t3">
                         Rentabilidad por período
                       </div>
-                      <div className="card-s">TWR en CLP · benchmark y diferencia: Sin dato</div>
+                      <div className="card-s">{v.ren.subPeriodos}</div>
                     </div>
                   </div>
                   {v.ren.periodos ? (
@@ -201,13 +201,13 @@ export default function CarterasContenido() {
                             <b>{p.etiqueta}</b>
                           </span>
                           <span className={`n ${p.pct.startsWith('−') ? 'neg' : ''}`}>{p.pct}</span>
-                          <span className="n">{SIN_DATO}</span>
-                          <span className="n">{SIN_DATO}</span>
+                          <span className="n">{p.ref}</span>
+                          <span className={`n ${p.dif.startsWith('−') ? 'neg' : ''}`}>{p.dif}</span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <SinDato motivo="La rentabilidad se guarda por cartera: elige una cartera en Alcance." />
+                    <SinDato motivo="Este alcance aún no tiene cierres mensuales." />
                   )}
                 </section>
               </div>
@@ -219,7 +219,7 @@ export default function CarterasContenido() {
                     <div className="card-t" id="ca-t5">
                       Retornos por año y mes
                     </div>
-                    <div className="card-s">TWR mensual de la cartera, % · el año completo solo existe para 2026</div>
+                    <div className="card-s">TWR mensual de la cartera, % · año calendario de la cartera y de su benchmark</div>
                   </div>
                 </div>
                 <div role="table" aria-label="Retornos por año y mes">
@@ -244,7 +244,7 @@ export default function CarterasContenido() {
                         )
                       })}
                       <span className="t">{f.anual === SIN_DATO ? '—' : f.anual}</span>
-                      <span className="t">—</span>
+                      <span className="t">{f.bench === SIN_DATO ? '—' : f.bench}</span>
                     </div>
                   ))}
                 </div>
@@ -256,7 +256,7 @@ export default function CarterasContenido() {
                   <div className="card-t" id="ca-t6">
                     Rentabilidad por cartera
                   </div>
-                  <div className="card-s">TWR de cada cartera en su moneda base · de mayor a menor patrimonio · benchmark: Sin dato</div>
+                  <div className="card-s">{v.ren.subCarteras}</div>
                 </div>
               </div>
               <div role="table" aria-label="Rentabilidad por cartera" data-vk="ca-bc" data-vk-name="Rentabilidad por cartera" data-vk-inline="1" data-vk-h=".ca-th">
@@ -296,7 +296,7 @@ export default function CarterasContenido() {
                   <div className="card-t" id="ca-t10">
                     Mapa de política por cartera
                   </div>
-                  <div className="card-s">peso de cada clase al corte y, debajo, el objetivo de su perfil · rango de política y desvíos: Sin dato (el perfil solo trae el objetivo)</div>
+                  <div className="card-s">{v.expo.subMapa}</div>
                 </div>
               </div>
               <div className="pm-scroll">
@@ -320,7 +320,7 @@ export default function CarterasContenido() {
                     <span className="pm-c" role="columnheader">
                       Total
                     </span>
-                    <span className="pm-c" role="columnheader" title="Sin dato: la fuente no trae el rango de política">
+                    <span className="pm-c" role="columnheader" title="Clases fuera del rango de la política de su perfil">
                       Desvíos
                     </span>
                   </div>
@@ -334,15 +334,13 @@ export default function CarterasContenido() {
                       <span className="pm-x">{f.custodios}</span>
                       <span className="pm-c" style={{ whiteSpace: 'nowrap' }}>{f.aum}</span>
                       {f.celdas.map((c, i) => (
-                        <span className="pm-c" key={i}>
+                        <span className={`pm-c${c.fuera ? ' o' : ''}`} key={i} title={c.rango}>
                           <i>obj {c.obj}</i>
                           {c.v}
                         </span>
                       ))}
                       <span className="pm-c pm-t">{f.total}</span>
-                      <span className="pm-c pm-d z" title="Sin dato">
-                        —
-                      </span>
+                      <span className={`pm-c pm-d ${f.fuera ? 'o' : 'z'}`}>{f.desvios}</span>
                     </div>
                   ))}
                 </div>
@@ -368,7 +366,7 @@ export default function CarterasContenido() {
                     <div className="card-t" id="ca-t7">
                       Exposición por {v.expo.vistas.find((x) => x.clave === sel.exView)?.etiqueta.toLowerCase()}
                     </div>
-                    <div className="card-s">al corte · {v.pill.nombre} · rango de política: Sin dato</div>
+                    <div className="card-s">{v.expo.subExposicion}</div>
                   </div>
                   <div className="seg" role="group" aria-label="Ver la exposición por">
                     {v.expo.vistas.map((x) => (
@@ -481,7 +479,7 @@ export default function CarterasContenido() {
                   <span className="n" />
                 </div>
               </div>
-              <span className="ca-nn">El valor total es el patrimonio del cierre; la contribución a la rentabilidad no está disponible al corte (Sin dato).</span>
+              <span className="ca-nn">El valor total es el patrimonio del cierre; cinco y diez mayores suman el peso de las posiciones de mayor valor.</span>
             </section>
           </>
         ) : null}
@@ -490,12 +488,12 @@ export default function CarterasContenido() {
           <ol>
             <li>
               <span>
-                <b style={{ fontWeight: 500 }}>Rentabilidad.</b> TWR (rentabilidad ponderada por tiempo) de cada cartera en su moneda base, neta de gastos. Se guarda por cartera: el alcance de varias carteras no la promedia.
+                <b style={{ fontWeight: 500 }}>Rentabilidad.</b> TWR (rentabilidad ponderada por tiempo) de cada cartera en su moneda base, neta de gastos. Para una familia o la firma se encadena la de sus carteras, ponderada por su patrimonio al inicio de cada mes; el peso chileno y el dólar van por separado.
               </span>
             </li>
             <li>
               <span>
-                <b style={{ fontWeight: 500 }}>Benchmark.</b> La fuente no trae la serie de la referencia de cada perfil: sus cifras dicen «Sin dato».
+                <b style={{ fontWeight: 500 }}>Benchmark.</b> Cada perfil tiene una referencia por moneda (Referencia Conservador, Moderado o Agresivo, en CLP y en USD), con serie mensual. Para varias carteras se combina la de cada una, ponderada por su patrimonio. Los rangos de política son los de la versión vigente de la política de inversión.
               </span>
             </li>
             <li>

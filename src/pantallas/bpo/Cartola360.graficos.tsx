@@ -8,13 +8,13 @@ const ROJO = '#D92F38'
 const EJE = '#E8EAED'
 const TEXTO = '#6B6B70'
 
-export function SinDatoBloque({ texto }: { texto: string }) {
+export function SinDatoBloque({ texto, titulo = SIN_DATO }: { texto: string; titulo?: string }) {
   return (
     <div
       role="note"
       style={{ padding: '28px 8px', textAlign: 'center', color: 'var(--fg-muted)', font: '400 13px/1.45 var(--font-sans)' }}
     >
-      <b style={{ display: 'block', color: 'var(--fg)', font: '500 14px/1.4 var(--font-sans)', marginBottom: 4 }}>{SIN_DATO}</b>
+      <b style={{ display: 'block', color: 'var(--fg)', font: '500 14px/1.4 var(--font-sans)', marginBottom: 4 }}>{titulo}</b>
       {texto}
     </div>
   )
@@ -74,13 +74,14 @@ export function LineaSerie({
 }
 
 /** Barras mensuales de rentabilidad: positivo en tinta con su signo, negativo en el rojo de estado. */
-export function BarrasMeses({ barras }: { barras: { etiqueta: string; pct: string | null }[] }) {
+export function BarrasMeses({ barras }: { barras: { etiqueta: string; pct: string | null; ref?: string | null }[] }) {
   const n = barras.length
   const W = 560
   const H = 190
   const base = 100
   const vals = barras.map((b) => (b.pct === null ? 0 : Number(b.pct)))
-  const max = Math.max(...vals.map(Math.abs), 0.1)
+  const refs = barras.map((b) => (b.ref == null ? null : Number(b.ref)))
+  const max = Math.max(...vals.map(Math.abs), ...refs.map((r) => Math.abs(r ?? 0)), 0.1)
   const ancho = W / n
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Rentabilidad mensual de la cartera" style={{ display: 'block', overflow: 'visible' }}>
@@ -95,8 +96,11 @@ export function BarrasMeses({ barras }: { barras: { etiqueta: string; pct: strin
             {b.pct !== null ? (
               <>
                 <rect x={x} y={neg ? base : base - h} width={ancho * 0.6} height={Math.max(h, 1)} rx="3" fill={neg ? ROJO : TINTA}>
-                  <title>{`${b.etiqueta}: ${numero(b.pct, 2, true)} %`}</title>
+                  <title>{`${b.etiqueta}: ${numero(b.pct, 2, true)} %${b.ref ? ` · referencia ${numero(b.ref, 2, true)} %` : ''}`}</title>
                 </rect>
+                {refs[i] != null ? (
+                  <line x1={x - ancho * 0.08} x2={x + ancho * 0.68} y1={base - ((refs[i] ?? 0) / max) * 70} y2={base - ((refs[i] ?? 0) / max) * 70} stroke="#8393AB" strokeWidth="2" strokeLinecap="round" />
+                ) : null}
                 <text x={x + ancho * 0.3} y={neg ? base + h + 13 : base - h - 5} textAnchor="middle" fontSize="11" fill={TINTA}>
                   {numero(b.pct, 1, true)}
                 </text>

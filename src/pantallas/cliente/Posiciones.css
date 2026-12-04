@@ -3328,3 +3328,5 @@ button.vx-r:hover {
   margin-right: 6px;
   vertical-align: middle;
 }
+/* Vista por mes: la tabla ancha se desplaza dentro de su bloque, también en escritorio. */
+.vk-w[data-vk-w="ux-posiciones-1"] { max-width: 100%; overflow-x: auto; }

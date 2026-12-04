@@ -17,6 +17,7 @@ import {
 import { decimalesDe, etiquetaMoneda, fecha, fechaHora, mesCorto, mesLargo, millones, numero, porcentaje, signo } from '@/varenne/formato'
 import type { ItemCola, MonedaBase, Persona, ResumenMoneda, Veredicto } from '@/varenne/tipos'
 import { CORTE, SIN_DATO, resumenPorMoneda } from './vistas'
+import { mensualAlcance, referenciaAlcance, twrCartera } from './referencias'
 
 export type Moneda = MonedaBase
 export type ClaseChip = 'c-ok' | 'c-stale' | 'chip-err' | 'c-wait' | 'c-resp' | 'c-proc' | 'c-dif' | ''
@@ -175,7 +176,8 @@ export function graficoPatrimonio(moneda: Moneda): GraficoPatrimonio | null {
   const lastP = puntos[puntos.length - 1]!
   const area = `${trazo} L${lastP.x} ${G.yMin} L${puntos[0]!.x} ${G.yMin} Z`
 
-  const aperturas = serie.map((p) => r.ventanas[p.fecha.slice(0, 7)])
+  // Los meses que el cierre no abre en ventana traen aportes netos y resultado de la serie mensual (referencias.json).
+  const aperturas = serie.map((p) => r.ventanas[p.fecha.slice(0, 7)] ?? mensualAlcance('organizacion', moneda, p.fecha.slice(0, 7)))
   const conApertura = aperturas.filter((v) => v !== undefined)
   const magnitudes = conApertura.flatMap((v) => [v.flujosNetos, v.resultado]).map((v) => Math.abs(Number(v)))
   const tope = Math.max(0, ...magnitudes)
@@ -255,18 +257,20 @@ export function tablaRentabilidad(moneda: Moneda): TablaRentabilidad {
   const filas = ids.map((id) => {
     const c = cartera(id)
     const mes = rentabilidad(id, VENTANA_CORTE)
-    const doce = rentabilidad(id, '12m')
+    const pctMes = twrCartera(id, VENTANA_CORTE)
     return {
       id,
       cartera: c?.nombre ?? nombreCartera(id),
       perfil: c ? (perfilDe(c.perfilId)?.nombre ?? SIN_DATO) : SIN_DATO,
-      pctMes: mes?.pct ?? null,
-      twrMes: porcentaje(mes?.pct ?? null, 2, true),
-      twrMesNegativo: esNegativo(mes?.pct ?? null),
-      twr12: porcentaje(doce?.pct ?? null, 2, true),
+      pctMes,
+      twrMes: porcentaje(pctMes, 2, true),
+      twrMesNegativo: esNegativo(pctMes),
+      twr12: porcentaje(twrCartera(id, '12m'), 2, true),
       nota: mes && mes.pct === null ? `${mes.estado}: ${mes.motivo ?? 'sin motivo'}` : null,
     }
   })
+  const brechas = ids.map((id) => referenciaAlcance(`cartera:${id}`, moneda, VENTANA_CORTE)).filter((b) => b !== null)
+  const sobre = brechas.filter((b) => signo(b.exceso) > 0).length
   // Orden: mejor TWR del mes primero; las que no tienen cifra, al final.
   filas.sort((a, b) => (a.pctMes === null ? 1 : b.pctMes === null ? -1 : compararDecimal(b.pctMes, a.pctMes)))
   return {
@@ -274,7 +278,7 @@ export function tablaRentabilidad(moneda: Moneda): TablaRentabilidad {
     cuenta: cuenta(filas.length, 'cartera', 'carteras'),
     columnaMes: `TWR ${mesCorto(CORTE)}`,
     filas,
-    nota: `TWR preliminar · ${ROTULO}. Brecha frente a la referencia del perfil: ${SIN_DATO} (la referencia solo trae su composición, no una serie de rentabilidad).`,
+    nota: `TWR preliminar · ${ROTULO}. Frente a la referencia de su perfil en ${etiquetaMoneda(moneda)}, ${sobre} de ${brechas.length} carteras rindieron más en ${mesCorto(CORTE)}.`,
   }
 }
 

@@ -1,5 +1,6 @@
 // Vista de la Cartola 360 del cliente (cliente/Cartola) armada solo con lecturas del conjunto de ejemplo de Quillay.
-// Regla de la pantalla: no calcula. Busca, filtra, ordena y da formato; lo que el JSON no trae es «Sin dato».
+// Regla de la pantalla: no calcula. Busca, filtra, ordena y da formato. Referencia, riesgo, política, costos, renta fija
+// y flujos esperados vienen de src/datos/referencias (los mismos de Carteras y de la Cartola 360 del equipo).
 import {
   DATOS,
   ETIQUETA_CLASE,
@@ -18,8 +19,23 @@ import {
   rentabilidad,
 } from '@/varenne/lectura'
 import { etiquetaMoneda, fecha, fechaHora, mesCorto, millones, montoConMoneda, monto, numero, plural, porcentaje, precio, signo } from '@/varenne/formato'
-import type { Alcance, CategoriaPrecio, Posicion, PuenteLinea, ResumenMoneda } from '@/varenne/tipos'
+import type { Alcance, CategoriaPrecio, ClaseRaiz, Posicion, PuenteLinea, ResumenMoneda } from '@/varenne/tipos'
 import { SIN_DATO, conDato, rotuloCorte } from './vistas'
+import {
+  CONCEPTOS_COSTO,
+  fondoPrivado,
+  nombreReferencia,
+  pctMesCartera,
+  politicaDe,
+  puenteCompleto,
+  rangoPolitica,
+  refAlcance,
+  referenciaAlcance,
+  twrAlcance,
+  twrMesesAlcance,
+  type AlcanceRef,
+  type RentaFija,
+} from './referencias'
 
 export { SIN_DATO }
 
@@ -88,6 +104,8 @@ export interface FilaCelda {
   anio: string
   celdas: { mes: string; pct: string | null }[]
   anual: string
+  /** Año calendario de la referencia del perfil. */
+  bench: string
 }
 
 export interface Senal {
@@ -128,15 +146,25 @@ export interface VistaCartola {
   kpis2: Kpi[]
   evo: { titulo: string; sub: string; puntos: { fecha: string; valor: string }[] }
   puente: { sub: string; lineas: LineaPuente[]; cuadra: string }
-  mensual: { sub: string; barras: { fecha: string; pct: string }[] } | null
-  periodos: { etiqueta: string; pct: string; estado: string }[] | null
+  mensual: { sub: string; barras: { fecha: string; pct: string; ref: string | null }[] } | null
+  periodos: { etiqueta: string; pct: string; ref: string; exceso: string }[] | null
+  subPeriodos: string
   mapa: FilaCelda[] | null
-  composicion: { titulo: string; sub: string; filas: (Parte & { objetivo: string; indice: number })[] }
-  exposicion: { moneda: Parte[]; custodio: Parte[]; cartera: Parte[] | null }
+  composicion: { titulo: string; sub: string; filas: (Parte & { objetivo: string; rango: string; indice: number })[] }
+  exposicion: { moneda: Parte[]; region: Parte[]; custodio: Parte[]; cartera: Parte[] | null }
+  capitalAportado: string
+  atribucion: { titulo: string; sub: string; filas: { clase: ClaseRaiz; puntos: string }[] }
+  caida: { titulo: string; sub: string; puntos: AlcanceRef['riesgo']['caidas'] } | null
+  liquidez: { titulo: string; plazos: AlcanceRef['liquidez']['plazos'] } | null
+  limiteEmisor: string
+  esperados: { titulo: string; sub: string; meses: AlcanceRef['flujosEsperados']['meses'] } | null
+  rentaFija: { titulo: string; sub: string; rf: RentaFija } | null
+  costosRef: { titulo: string; lineas: { concepto: string; como: string; monto: string; pct: string }[]; total: string; pct: string } | null
+  ter: string
   mayoresPorPeso: { etiqueta: string; peso: string }[]
   movedores: { etiqueta: string; pct: string }[]
   flujos: { mes: string; cartera: string; aportes: string; retiros: string; ingresos: string; gastos: string; caja: string }[]
-  alternativos: { nombre: string; sub: string; compromiso: string; llamado: string; distribuido: string; nav: string }[]
+  alternativos: { nombre: string; sub: string; compromiso: string; llamado: string; distribuido: string; nav: string; tvpi: string; tir: string }[]
   costos: { concepto: string; fecha: string; monto: string; sub: string }[]
   gastosPeriodo: string
   posiciones: { fila: FilaPosicion[]; total: string; carteraFilas: number }
@@ -204,12 +232,47 @@ function filaPosicion(p: Posicion, pesos: Readonly<Record<string, string>>): Fil
     clase: ETIQUETA_CLASE[p.clase],
     valor: monto(p.valor, p.monedaBase),
     peso: conDato(pesos[p.id], (x) => porcentaje(x, 1)),
-    variacion: conDato(p.variacionPrecioPct, (x) => porcentaje(x, 2, true)),
+    variacion: p.variacionPrecioPct === null ? '—' : porcentaje(p.variacionPrecioPct, 2, true),
     variacionPct: p.variacionPrecioPct,
     noRealizadoPct: conDato(p.noRealizadoPct, (x) => porcentaje(x, 2, true)),
     estado: ETIQUETA_CATEGORIA[p.categoriaPrecio],
     estadoOk: p.categoriaPrecio === 'OK',
   }
+}
+
+/** Contribución de cada clase a la TWR de la ventana; la suma es la TWR. */
+export function atribucionDe(extra: AlcanceRef | undefined, ventana: string, rotulo: string, twr: string | null): VistaCartola['atribucion'] {
+  const filas = Object.entries(extra?.atribucion[ventana] ?? {}).map(([clase, puntos]) => ({ clase: clase as ClaseRaiz, puntos: puntos ?? '0' }))
+  const orden = [...filas].sort((x, y) => compararDecimal(y.puntos.replace('-', ''), x.puntos.replace('-', '')))
+  const mayor = orden[0]
+  return {
+    titulo: mayor ? `${ETIQUETA_CLASE[mayor.clase]} explica ${numero(mayor.puntos, 2, true)} puntos del resultado.` : 'Atribución por clase de activo.',
+    sub: `Contribución a la rentabilidad por clase · ${rotulo.toLowerCase()} · suma ${twr === null ? SIN_DATO : numero(twr, 2, true)} puntos`,
+    filas,
+  }
+}
+
+/** Gastos del puente por concepto, más la administración implícita de los fondos, y el costo total sobre el patrimonio medio. */
+export function costosDe(extra: AlcanceRef | undefined, ventana: string, moneda: string): VistaCartola['costosRef'] {
+  const c = extra?.costos[ventana]
+  if (!c) return null
+  return {
+    titulo: `El costo total es ${porcentaje(c.pct, 2)} del patrimonio en el período.`,
+    lineas: CONCEPTOS_COSTO.map((k, i) => ({ concepto: k.concepto, como: k.como, monto: cifra(c.montos[i] ?? '0', moneda), pct: porcentaje(c.pcts[i] ?? '0', 2) })),
+    total: cifra(c.total, moneda),
+    pct: porcentaje(c.pct, 2),
+  }
+}
+
+/** Cumplimiento de la política: clases dentro del rango (una cartera) o carteras dentro del rango (varias). */
+export function cumplimiento(a: Alcance, moneda: string): { v: string; s: string } {
+  if (a.tipo === 'cartera') {
+    const fuera = Number(refAlcance(a.clave, moneda)?.fueraDeRango ?? '0')
+    return { v: `${7 - fuera} de 7`, s: fuera === 0 ? 'clases dentro del rango del perfil' : `clases en rango · ${plural(fuera, 'clase fuera', 'clases fuera')}` }
+  }
+  const ids = a.monedas.find((m) => m.moneda === moneda)?.carterasIds ?? []
+  const dentro = ids.filter((id) => refAlcance(`cartera:${id}`, moneda)?.fueraDeRango === '0').length
+  return { v: `${dentro} de ${ids.length}`, s: 'carteras con todas sus clases en rango' }
 }
 
 function partirPct(t: string): { v: string; u: string } {
@@ -225,18 +288,18 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
   const car = a.tipo === 'cartera' && a.id !== null ? cartera(a.id) : undefined
   const ven = DATOS.ventanas.find((v) => v.id === sel.ventana) ?? DATOS.ventanas[0]!
   const w = r.ventanas[ven.id]
-  const puente = w?.puente ?? []
+  const puente = puenteCompleto(w?.puente ?? [], a.clave, moneda, ven.id)
   const rent = car ? rentabilidad(car.id, ven.id) : undefined
+  const twr = twrAlcance(a.clave, moneda, ven.id)
+  const ref = referenciaAlcance(a.clave, moneda, ven.id)
+  const extra = refAlcance(a.clave, moneda)
   const perfil = car ? perfilDe(car.perfilId) : undefined
   const snap = DATOS.snapshot
   const posiciones = posicionesDe(r)
   const rotulo = rotuloCorte()
 
-  const titulo = car
-    ? rent?.pct != null
-      ? `${car.nombre} rindió ${porcentaje(rent.pct, 2, true)} en ${ven.rotulo.toLowerCase()}.`
-      : `${car.nombre} tiene un patrimonio de ${cifra(r.patrimonio, moneda)}.`
-    : `${a.nombre} tiene un patrimonio de ${cifra(r.patrimonio, moneda)}.`
+  const titulo =
+    twr !== null ? `${car?.nombre ?? a.nombre} rindió ${porcentaje(twr, 2, true)} en ${ven.rotulo.toLowerCase()}.` : `${car?.nombre ?? a.nombre} tiene un patrimonio de ${cifra(r.patrimonio, moneda)}.`
 
   const meta = [
     a.nombre,
@@ -259,11 +322,13 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
 
   const kpis: Kpi[] = [
     kpiMM(`Patrimonio al ${fecha(snap.corte)}`, r.patrimonio, moneda, `inicial ${montoPuente(inicial, moneda, false)}`),
-    rent?.pct != null
-      ? { l: `Rentabilidad ${ven.rotulo.toLowerCase()} (TWR)`, ...partirPct(porcentaje(rent.pct, 2, true)), s: `${rent.estado.toLowerCase()} · neta de gastos` }
-      : sinDato(`Rentabilidad ${ven.rotulo.toLowerCase()} (TWR)`, car ? (rent?.motivo ?? 'sin cierre suficiente') : 'se calcula por cartera: elige una cartera'),
-    sinDato('Frente a la referencia', 'la fuente no trae la serie de la referencia'),
-    sinDato('Rentabilidad del dinero (TIR)', 'sin cálculo firmado al corte'),
+    twr !== null
+      ? { l: `Rentabilidad ${ven.rotulo.toLowerCase()} (TWR)`, ...partirPct(porcentaje(twr, 2, true)), s: `${(rent?.estado ?? 'Preliminar').toLowerCase()} · neta de gastos` }
+      : sinDato(`Rentabilidad ${ven.rotulo.toLowerCase()} (TWR)`, 'sin cierre suficiente'),
+    ref ? { l: 'Frente a la referencia', v: numero(ref.exceso, 2, true), u: 'pts', s: `${ref.nombre} ${porcentaje(ref.pct, 2, true)}` } : sinDato('Frente a la referencia', 'sin cierre suficiente'),
+    extra?.tirDinero[ven.id] !== undefined
+      ? { l: 'Rentabilidad del dinero (TIR)', ...partirPct(porcentaje(extra.tirDinero[ven.id]!, 2, true)), s: 'pondera los aportes y retiros · sin anualizar' }
+      : sinDato('Rentabilidad del dinero (TIR)', 'sin cierre suficiente'),
     kpiMM(`Resultado, ${ven.rotulo.toLowerCase()}`, w?.resultado ?? null, moneda, resumenPuente, true),
     kpiMM(
       'Aportes netos',
@@ -274,16 +339,19 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
     ),
   ]
 
-  const nada = 'sin cálculo firmado al corte'
+  const nada = 'sin cierre suficiente'
+  const pctK = (l: string, v: string | undefined, s: string, dp = 2): Kpi => (v === undefined ? sinDato(l, nada) : { l, ...partirPct(porcentaje(v, dp)), s })
+  const rg = extra?.riesgo
+  const enRango = cumplimiento(a, moneda)
   const kpis2: Kpi[] = [
-    sinDato('Volatilidad anualizada', nada),
-    sinDato('Máxima caída', nada),
-    sinDato('Sharpe', nada),
-    sinDato('Beta frente a la referencia', nada),
-    sinDato('Liquidez a 7 días', nada),
-    sinDato('Rentas próximas 12 meses', nada),
-    sinDato('Costo total (TER)', nada),
-    sinDato('Cumplimiento de política', perfil ? 'el perfil solo trae el peso objetivo, sin rango' : 'se evalúa por cartera'),
+    pctK('Volatilidad anualizada', rg?.volatilidad, '12 meses, mensual'),
+    pctK('Máxima caída', rg?.maximaCaida, rg ? `desde el máximo previo · ${plural(Number(rg.mesesCaida), 'mes', 'meses')}` : ''),
+    rg ? { l: 'Sharpe', v: numero(rg.sharpe, 2), u: '', s: `12 meses · tasa libre ${porcentaje(rg.tasaLibre, 2)}` } : sinDato('Sharpe', nada),
+    rg ? { l: 'Beta frente a la referencia', v: numero(rg.beta, 2), u: '', s: '12 meses, mensual' } : sinDato('Beta frente a la referencia', nada),
+    pctK('Liquidez a 7 días', extra?.liquidez.sieteDias, 'del patrimonio puede ser caja en una semana', 1),
+    extra ? kpiMM('Rentas próximas 12 meses', extra.flujosEsperados.rentas, moneda, 'cupones, intereses y dividendos esperados') : sinDato('Rentas próximas 12 meses', nada),
+    pctK('Costo total (TER)', extra?.ter ?? undefined, '12 meses, sobre el patrimonio medio'),
+    { l: 'Cumplimiento de política', v: enRango.v, u: '', s: enRango.s },
   ]
 
   const evo = {
@@ -300,19 +368,26 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
     motivo: l.motivo,
   }))
 
-  // Serie mensual de la cartera (rentabilidad por mes, persistida).
+  // TWR mensual del alcance (las familias y la firma encadenan la de sus carteras) y su referencia.
   const serie = car ? DATOS.series.find((s) => s.carteraId === car.id) : undefined
-  const meses = serie ? serie.meses.filter((m) => m.pct !== null) : []
-  const mensual = serie
-    ? { sub: `TWR mensual neta de gastos · últimos ${Math.min(12, meses.length)} meses`, barras: meses.slice(-12).map((m) => ({ fecha: m.fecha, pct: m.pct as string })) }
-    : null
+  const refMeses = extra?.referenciaMeses ?? {}
+  const meses = twrMesesAlcance(a.clave, moneda)
+  const nombreRef = nombreReferencia(a.clave, moneda)
+  const mensual =
+    meses.length > 0
+      ? { sub: `TWR mensual neta de gastos · últimos ${meses.length} meses · la marca es ${nombreRef}`, barras: meses.map((m) => ({ fecha: m.mes, pct: m.pct, ref: refMeses[m.mes] ?? null })) }
+      : null
 
-  const periodos = car
-    ? DATOS.ventanas.map((v) => {
-        const x = rentabilidad(car.id, v.id)
-        return { etiqueta: x?.rotulo ?? v.rotulo, pct: conDato(x?.pct ?? null, (t) => porcentaje(t, 2, true)), estado: x?.estado ?? SIN_DATO }
-      })
-    : null
+  const periodos = DATOS.ventanas.map((v) => {
+    const x = car ? rentabilidad(car.id, v.id) : undefined
+    const rv = referenciaAlcance(a.clave, moneda, v.id)
+    return {
+      etiqueta: x?.rotulo ?? v.rotulo,
+      pct: conDato(twrAlcance(a.clave, moneda, v.id), (t) => porcentaje(t, 2, true)),
+      ref: conDato(rv?.pct, (t) => porcentaje(t, 2, true)),
+      exceso: conDato(rv?.exceso, (t) => numero(t, 2, true)),
+    }
+  })
 
   const anios = ['2024', '2025', '2026']
   const mapa: FilaCelda[] | null = serie
@@ -321,26 +396,35 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
         celdas: Array.from({ length: 12 }, (_, i) => {
           const mm = String(i + 1).padStart(2, '0')
           const m = serie.meses.find((x) => x.fecha.startsWith(`${anio}-${mm}`))
-          return { mes: mm, pct: m?.pct ?? null }
+          return { mes: mm, pct: m ? pctMesCartera(car!.id, m.fecha) : null }
         }),
-        anual: anio === '2026' ? conDato(rentabilidad(car!.id, 'ytd')?.pct ?? null, (t) => porcentaje(t, 1, true)) : SIN_DATO,
+        anual: conDato(extra?.anual?.[anio]?.twr, (t) => porcentaje(t, 1, true)),
+        bench: conDato(extra?.anual?.[anio]?.referencia, (t) => porcentaje(t, 1, true)),
       }))
     : null
 
   const composicion = {
     titulo: perfil ? `Peso actual frente al objetivo del perfil ${perfil.nombre.toLowerCase()}.` : 'Peso actual por clase de activo.',
-    sub: perfil ? 'Peso al corte y peso objetivo del perfil · el rango de política no está en la fuente' : 'El objetivo es por cartera: elige una cartera para compararlo',
-    filas: r.asignacion.clase.map((l, i) => ({
-      clave: l.clave,
-      etiqueta: l.etiqueta,
-      peso: l.peso,
-      objetivo: perfil ? conDato(perfil.objetivo[l.clave as keyof typeof perfil.objetivo], (x) => porcentaje(x, 0)) : SIN_DATO,
-      indice: i,
-    })),
+    sub: perfil
+      ? `Peso al corte, peso objetivo y rango del perfil · política ${politicaDe(perfil.id)?.version ?? ''}`
+      : 'El objetivo y el rango son de cada cartera: elige una cartera para compararlos',
+    filas: r.asignacion.clase.map((l, i) => {
+      const rgo = perfil ? rangoPolitica(perfil.id, l.clave as ClaseRaiz) : undefined
+      const est = extra?.desvios?.[l.clave as ClaseRaiz]?.estado
+      return {
+        clave: l.clave,
+        etiqueta: l.etiqueta,
+        peso: l.peso,
+        objetivo: perfil ? conDato(perfil.objetivo[l.clave as keyof typeof perfil.objetivo], (x) => porcentaje(x, 0)) : SIN_DATO,
+        rango: rgo ? `rango ${rgo.min}–${rgo.max} %${est === 'sobre' ? ' · sobre el máximo' : est === 'bajo' ? ' · bajo el mínimo' : ''}` : 'según el perfil de cada cartera',
+        indice: i,
+      }
+    }),
   }
 
   const exposicion = {
     moneda: r.asignacion.moneda.map((l) => ({ clave: l.clave, etiqueta: l.etiqueta, peso: l.peso })),
+    region: (extra?.region ?? []).map((l) => ({ clave: l.etiqueta, etiqueta: l.etiqueta, peso: l.peso })),
     custodio: r.asignacion.custodio.map((l) => ({ clave: l.clave, etiqueta: l.etiqueta, peso: l.peso })),
     cartera: a.tipo === 'cartera' ? null : r.componentes.map((c) => ({ clave: c.clave, etiqueta: nombreCartera(c.clave.replace('cartera:', '')), peso: c.peso })),
   }
@@ -379,6 +463,8 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
         llamado: conDato(f.llamado, (x) => monto(x, mon)),
         distribuido: conDato(f.distribuido, (x) => monto(x, mon)),
         nav: conDato(f.nav, (x) => monto(x, mon)),
+        tvpi: conDato(fondoPrivado(ins!.id)?.tvpi, (x) => `${numero(x, 2)}×`),
+        tir: conDato(fondoPrivado(ins!.id)?.tir, (x) => porcentaje(x, 1, true)),
       }
     })
 
@@ -457,7 +543,35 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
     puente: { sub: `Puente del patrimonio · ${ven.rotulo.toLowerCase()} · ${etiquetaMoneda(moneda)}`, lineas, cuadra: w ? (w.cuadra ? 'El puente cuadra con el patrimonio final.' : 'El puente no cuadra con el patrimonio final.') : SIN_DATO },
     mensual,
     periodos,
+    subPeriodos: `TWR neta de gastos · referencia: ${nombreRef} · exceso en puntos`,
     mapa,
+    capitalAportado: extra ? cifra(extra.capitalAportado, moneda) : SIN_DATO,
+    atribucion: atribucionDe(extra, ven.id, ven.rotulo, twr),
+    caida: rg
+      ? {
+          titulo: `La mayor caída fue de ${porcentaje(rg.maximaCaida.replace('-', ''), 2)} y duró ${plural(Number(rg.mesesCaida), 'mes', 'meses')}.`,
+          sub: 'Caída desde el máximo previo · últimos doce cierres',
+          puntos: rg.caidas,
+        }
+      : null,
+    liquidez: extra ? { titulo: `El ${porcentaje(extra.liquidez.sieteDias, 1)} puede ser caja en una semana.`, plazos: extra.liquidez.plazos } : null,
+    limiteEmisor: car ? `${politicaDe(car.perfilId)?.limiteEmisor ?? ''} % por emisor (la Tesorería no tiene límite)` : 'según el perfil de cada cartera, de 10 % a 20 %',
+    esperados: extra
+      ? {
+          titulo: `Se esperan ${cifra(extra.flujosEsperados.total, moneda)} de caja en los próximos doce meses.`,
+          sub: `Cupones, dividendos y vencimientos proyectados · ${moneda === 'CLP' ? 'MM CLP' : etiquetaMoneda(moneda)} · proyectado no es caja disponible`,
+          meses: extra.flujosEsperados.meses,
+        }
+      : null,
+    rentaFija: extra?.rentaFija
+      ? {
+          titulo: `La renta fija rinde ${porcentaje(extra.rentaFija.tir, 2)} con duración ${numero(extra.rentaFija.duracion, 1)}.`,
+          sub: `Renta fija · ${cifra(extra.rentaFija.valor, moneda)} · ${porcentaje(extra.rentaFija.peso, 1)} del patrimonio`,
+          rf: extra.rentaFija,
+        }
+      : null,
+    costosRef: costosDe(extra, ven.id, moneda),
+    ter: extra?.ter ? porcentaje(extra.ter, 2) : SIN_DATO,
     composicion,
     exposicion,
     mayoresPorPeso,

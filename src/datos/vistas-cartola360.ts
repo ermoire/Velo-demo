@@ -1,5 +1,6 @@
-// Vista «Cartola 360» del lado BPO. Solo busca, ordena y da formato lo que ya trae src/datos/quillay.json:
-// ninguna cifra se suma, pondera ni convierte aquí. Lo que el JSON no trae queda en «Sin dato» (nunca 0).
+// Vista «Cartola 360» del lado BPO. Solo busca, ordena y da formato lo que ya trae src/datos/quillay.json y, para la
+// rentabilidad frente a la referencia, la política, el riesgo, los costos, la renta fija y los flujos esperados,
+// src/datos/referencias: ninguna cifra se suma, pondera ni convierte aquí.
 import { DATOS, SIN_DATO, alcance, conDato, rotuloCorte } from '@/datos/vistas'
 import {
   ETIQUETA_CLASE,
@@ -25,6 +26,21 @@ import {
   signo,
 } from '@/varenne/formato'
 import { CLASES_RAIZ } from '@/varenne/tipos'
+import {
+  fondoPrivado,
+  nombreReferencia,
+  pctMesCartera,
+  politicaDe,
+  puenteCompleto,
+  rangoPolitica,
+  refAlcance,
+  referenciaAlcance,
+  twrAlcance,
+  twrMesesAlcance,
+  type AlcanceRef,
+  type RentaFija,
+} from '@/datos/referencias'
+import { atribucionDe, cifra, costosDe, cumplimiento, type VistaCartola } from '@/datos/vistas-cartola-cliente'
 import type { Alcance, CategoriaPrecio, ClaseRaiz, Posicion, ResumenMoneda } from '@/varenne/tipos'
 
 export interface OpcionAlcance {
@@ -100,6 +116,8 @@ export interface FilaClase {
   etiqueta: string
   peso: string | null
   objetivo: string | null
+  /** «rango 25–55 %», o «» si el alcance no tiene un perfil único. */
+  rango: string
   /** Posición (0–100) para dibujar la marca, a una escala de 0 a 70 %. */
   posPeso: number
   posObjetivo: number
@@ -131,6 +149,8 @@ export interface FilaAlternativo {
   distribuido: string
   nav: string
   valor: string
+  tvpi: string
+  tir: string
 }
 
 export interface Senal {
@@ -160,15 +180,25 @@ export interface ModeloCartola360 {
   kpis2: Kpi[]
   evolucion: { titulo: string; sub: string; puntos: { etiqueta: string; valor: string }[] }
   puente: { sub: string; lineas: { etiqueta: string; monto: string | null; motivo: string | null; total: boolean }[] }
-  meses: { titulo: string; sub: string; barras: { etiqueta: string; pct: string | null }[] } | null
+  meses: { titulo: string; sub: string; barras: { etiqueta: string; pct: string | null; ref: string | null }[] } | null
   periodos: { titulo: string; sub: string; col1: string; filas: FilaPeriodo[] }
   calor: { anios: { anio: string; celdas: CeldaCalor[]; total: string }[] } | null
   composicion: { titulo: string; sub: string; filas: FilaClase[]; perfil: string | null }
-  exposicion: { moneda: TramoApilado[]; custodio: TramoApilado[]; cartera: TramoApilado[] }
+  exposicion: { moneda: TramoApilado[]; region: TramoApilado[]; custodio: TramoApilado[]; cartera: TramoApilado[] }
   movedores: { titulo: string; sub: string; filas: { nombre: string; pct: string; positivo: boolean }[] }
-  concentracion: { titulo: string; sub: string; filas: { nombre: string; peso: string }[] }
+  concentracion: { titulo: string; sub: string; filas: { nombre: string; peso: string }[]; cinco: string; diez: string }
   alternativos: FilaAlternativo[]
+  alternativosSub: string
   costos: { gastos: string; ingresos: string }
+  costosRef: VistaCartola['costosRef']
+  ter: string
+  capitalAportado: string
+  benchmark: { nombre: string; s: string }
+  atribucion: VistaCartola['atribucion']
+  caida: { titulo: string; sub: string; puntos: AlcanceRef['riesgo']['caidas'] } | null
+  liquidez: { titulo: string; plazos: AlcanceRef['liquidez']['plazos'] } | null
+  esperados: { titulo: string; sub: string; meses: AlcanceRef['flujosEsperados']['meses'] } | null
+  rentaFija: { titulo: string; sub: string; rf: RentaFija } | null
   posiciones: { total: number; filas: FilaPosicion[] }
   senales: Senal[]
   calidad: Calidad[]
@@ -213,6 +243,14 @@ const HREF_TIPO: Record<string, [string, string]> = {
   valuation_blocked: ['/bpo/precios', 'Ver precios'],
 }
 
+/** «rango 25–55 %» del perfil, con la marca si la clase está fuera; sin perfil único, el rango es de cada cartera. */
+function rangoTexto(perfilId: string | undefined, c: ClaseRaiz, extra: AlcanceRef | undefined): string {
+  const rgo = perfilId ? rangoPolitica(perfilId, c) : undefined
+  if (!rgo) return 'rango de cada cartera'
+  const est = extra?.desvios?.[c]?.estado
+  return `rango ${rgo.min}–${rgo.max} %${est === 'sobre' ? ' · sobre el máximo' : est === 'bajo' ? ' · bajo el mínimo' : ''}`
+}
+
 export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda: string): ModeloCartola360 | null {
   const a = alcance(claveAlcance)
   if (!a) return null
@@ -230,10 +268,15 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
   const perfil = cartera ? perfilDe(cartera.perfilId) : undefined
   const ref = perfil ? DATOS.referencias.find((x) => x.id === perfil.referenciaId) : undefined
   const hasta = hastaDe(a, r, vId)
-  const pu = (clave: string) => w?.puente.find((p) => p.clave === clave)
+  const puenteC = puenteCompleto(w?.puente ?? [], a.clave, mon, vId)
+  const pu = (clave: string) => puenteC.find((p) => p.clave === clave)
+  const twr = twrAlcance(a.clave, mon, vId)
+  const refV = referenciaAlcance(a.clave, mon, vId)
+  const extra = refAlcance(a.clave, mon)
+  const rg = extra?.riesgo
 
-  const titulo = rent && rent.pct !== null
-    ? `${a.nombre} rindió ${porcentaje(rent.pct, 2, true)} en ${vRot.toLowerCase()}.`
+  const titulo = twr !== null
+    ? `${a.nombre} rindió ${porcentaje(twr, 2, true)} en ${vRot.toLowerCase()}.`
     : `${a.nombre}: patrimonio de ${millones(r.patrimonio, mon)} al corte.`
   const nCart = r.carteras
   const meta = [
@@ -268,16 +311,22 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     },
     {
       l: `Rentabilidad (TWR) · ${vRot.toLowerCase()}`,
-      n: esCartera ? conDato(rent?.pct, (x) => numero(x, 2, true)) : SIN_DATO,
-      u: esCartera && rent?.pct != null ? '%' : '',
-      s: esCartera ? `${rent?.estado ?? SIN_DATO} · pondera por tiempo` : 'se calcula por cartera: elige una en Alcance',
+      n: conDato(twr, (x) => numero(x, 2, true)),
+      u: twr !== null ? '%' : '',
+      s: esCartera ? `${rent?.estado ?? 'Preliminar'} · pondera por tiempo` : 'encadena sus carteras, ponderadas por patrimonio',
     },
     {
       l: 'Frente a la referencia',
-      n: SIN_DATO,
-      s: ref ? `${ref.nombre}: la fuente no trae su rentabilidad` : 'la fuente no trae la rentabilidad de la referencia',
+      n: conDato(refV?.exceso, (x) => numero(x, 2, true)),
+      u: refV ? 'pts' : '',
+      s: refV ? `${refV.nombre} ${porcentaje(refV.pct, 2, true)}` : 'sin cierre suficiente',
     },
-    { l: 'Rentabilidad del dinero (TIR)', n: SIN_DATO, s: 'el cierre no la calcula' },
+    {
+      l: 'Rentabilidad del dinero (TIR)',
+      n: conDato(extra?.tirDinero[vId], (x) => numero(x, 2, true)),
+      u: extra?.tirDinero[vId] !== undefined ? '%' : '',
+      s: 'pondera aportes y retiros · sin anualizar',
+    },
     {
       l: 'Resultado del período',
       n: res.n,
@@ -292,17 +341,17 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     },
   ]
   const kpis2: Kpi[] = [
-    { l: 'Volatilidad anualizada', n: SIN_DATO, s: 'no está en el cierre' },
-    { l: 'Máxima caída', n: SIN_DATO, s: 'no está en el cierre' },
-    { l: 'Sharpe', n: SIN_DATO, s: 'no está en el cierre' },
-    { l: 'Beta frente a la referencia', n: SIN_DATO, s: 'no está en el cierre' },
-    { l: 'Liquidez a 7 días', n: SIN_DATO, s: 'no está en el cierre' },
+    { l: 'Volatilidad anualizada', n: conDato(rg?.volatilidad, (x) => porcentaje(x, 2)), s: '12 meses, mensual' },
+    { l: 'Máxima caída', n: conDato(rg?.maximaCaida, (x) => porcentaje(x, 2)), s: rg ? `desde el máximo previo · ${numero(rg.mesesCaida)} ${rg.mesesCaida === '1' ? 'mes' : 'meses'}` : '' },
+    { l: 'Sharpe', n: conDato(rg?.sharpe, (x) => numero(x, 2)), s: rg ? `12 meses · tasa libre ${porcentaje(rg.tasaLibre, 2)}` : '' },
+    { l: 'Beta frente a la referencia', n: conDato(rg?.beta, (x) => numero(x, 2)), s: '12 meses, mensual' },
+    { l: 'Liquidez a 7 días', n: conDato(extra?.liquidez.sieteDias, (x) => porcentaje(x, 1)), s: 'del patrimonio, en una semana' },
     {
       l: 'Dividendos del período',
       n: millones(r.dividendosPeriodo, mon),
       s: `${numero(String(r.posiciones))} posiciones`,
     },
-    { l: 'Costo total (TER)', n: SIN_DATO, s: 'no está en el cierre' },
+    { l: 'Costo total (TER)', n: conDato(extra?.ter, (x) => porcentaje(x, 2)), s: '12 meses, sobre el patrimonio medio' },
     {
       l: 'No realizado',
       n: mmConSigno(r.noRealizado, mon),
@@ -324,7 +373,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
 
   const puente = {
     sub: `Puente del patrimonio · ${vRot} · ${etiquetaMoneda(mon)} · ${rotuloCorte()}`,
-    lineas: (w?.puente ?? []).map((p) => ({
+    lineas: puenteC.map((p) => ({
       etiqueta: p.etiqueta,
       monto: p.monto,
       motivo: p.motivo,
@@ -333,42 +382,46 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
   }
 
   const serieCartera = idCartera ? DATOS.series.find((s) => s.carteraId === idCartera) : undefined
-  const meses = serieCartera
-    ? {
-        titulo: 'Rentabilidad mes a mes.',
-        sub: 'TWR mensual de la cartera, últimos 12 cierres · la referencia no está en la fuente',
-        barras: serieCartera.meses.slice(-12).map((m) => ({ etiqueta: mesCorto(m.fecha).slice(0, 3), pct: m.pct })),
-      }
-    : null
+  const tm = twrMesesAlcance(a.clave, mon)
+  const nombreRef = nombreReferencia(a.clave, mon)
+  const meses =
+    tm.length > 0
+      ? {
+          titulo: 'Rentabilidad mes a mes.',
+          sub: `TWR mensual${esCartera ? ' de la cartera' : ''}, últimos ${numero(String(tm.length))} cierres · la marca es ${nombreRef}`,
+          barras: tm.map((m) => ({ etiqueta: mesCorto(`${m.mes}-01`).slice(0, 3), pct: m.pct, ref: extra?.referenciaMeses[m.mes] ?? null })),
+        }
+      : null
 
   // Tabla de períodos: una cartera → sus ventanas; una familia o la firma → sus carteras en la ventana elegida.
   const periodos = esCartera
     ? {
         titulo: 'Rentabilidad por período.',
-        sub: 'TWR de la cartera · la referencia no está en la fuente',
+        sub: `TWR de la cartera · referencia: ${nombreRef}`,
         col1: 'Período',
         filas: DATOS.ventanas.map((v) => {
           const x = rentabilidad(a.id ?? '', v.id)
+          const rv = referenciaAlcance(a.clave, mon, v.id)
           return {
             etiqueta: x?.rotulo ?? v.rotulo,
-            cartera: porcentaje(x?.pct ?? null, 2, true),
-            referencia: SIN_DATO,
-            exceso: SIN_DATO,
+            cartera: porcentaje(twrAlcance(a.clave, mon, v.id), 2, true),
+            referencia: conDato(rv?.pct, (t) => porcentaje(t, 2, true)),
+            exceso: conDato(rv?.exceso, (t) => numero(t, 2, true)),
           }
         }),
       }
     : {
         titulo: 'Rentabilidad por cartera.',
-        sub: `TWR de cada cartera · ${vRot} · la referencia no está en la fuente`,
+        sub: `TWR de cada cartera · ${vRot} · referencia del perfil de cada una`,
         col1: 'Cartera',
         filas: r.carterasIds.map((id) => {
           const c = DATOS.carteras.find((x) => x.id === id)
-          const x = rentabilidad(id, vId)
+          const rv = referenciaAlcance(`cartera:${id}`, mon, vId)
           return {
             etiqueta: c?.nombre ?? id,
-            cartera: porcentaje(x?.pct ?? null, 2, true),
-            referencia: SIN_DATO,
-            exceso: SIN_DATO,
+            cartera: porcentaje(twrAlcance(`cartera:${id}`, mon, vId), 2, true),
+            referencia: conDato(rv?.pct, (t) => porcentaje(t, 2, true)),
+            exceso: conDato(rv?.exceso, (t) => numero(t, 2, true)),
           }
         }),
       }
@@ -380,13 +433,12 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     for (const m of serieCartera.meses) {
       const anio = m.fecha.slice(0, 4)
       const mes = Number(m.fecha.slice(5, 7)) - 1
-      if (m.pct === null) continue
+      const pct = pctMesCartera(serieCartera.carteraId, m.fecha)
+      if (pct === null) continue
       const fila = porAnio.get(anio) ?? new Map<number, string | null>()
-      fila.set(mes, m.pct)
+      fila.set(mes, pct)
       porAnio.set(anio, fila)
     }
-    const ytd = rentabilidad(idCartera ?? '', 'ytd')
-    const cur = DATOS.firma.corte.slice(0, 4)
     calor = {
       anios: [...porAnio.keys()]
         .sort()
@@ -401,7 +453,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
             const mag = Math.min(Math.abs(Number(pct)) * 14, 46)
             return { texto: numero(pct, 1, true), tipo: s < 0 ? ('n' as const) : ('p' as const), intensidad: mag }
           })
-          return { anio, celdas, total: anio === cur ? porcentaje(ytd?.pct ?? null, 1, true) : SIN_DATO }
+          return { anio, celdas, total: porcentaje(extra?.anual?.[anio]?.twr ?? null, 1, true) }
         }),
     }
   }
@@ -414,14 +466,15 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     etiqueta: ETIQUETA_CLASE[c],
     peso: pesoClase(r, c),
     objetivo: objetivo ? (objetivo[c] ?? null) : null,
+    rango: rangoTexto(perfil?.id, c, extra),
     posPeso: pos(pesoClase(r, c)),
     posObjetivo: pos(objetivo ? (objetivo[c] ?? null) : null),
   }))
   const composicion = {
     titulo: perfil ? `Peso por clase frente al objetivo del perfil ${perfil.nombre.toLowerCase()}.` : 'Peso por clase de activo.',
     sub: perfil
-      ? `Peso actual y objetivo del perfil · la fuente no trae rangos de política · ${rotuloCorte()}`
-      : `Peso actual · el objetivo es del perfil de cada cartera: elige una cartera · ${rotuloCorte()}`,
+      ? `Peso actual, objetivo y rango del perfil · política ${politicaDe(perfil.id)?.version ?? ''} · ${cumplimiento(a, mon).v} ${cumplimiento(a, mon).s} · ${rotuloCorte()}`
+      : `Peso actual · objetivo y rango son del perfil de cada cartera · ${cumplimiento(a, mon).v} ${cumplimiento(a, mon).s} · ${rotuloCorte()}`,
     filas,
     perfil: perfil?.nombre ?? null,
   }
@@ -430,6 +483,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     lineas.map((l) => ({ etiqueta: l.etiqueta, peso: l.peso }))
   const exposicion = {
     moneda: tramos(r.asignacion.moneda),
+    region: (extra?.region ?? []).map((l) => ({ etiqueta: l.etiqueta, peso: l.peso })),
     custodio: tramos(r.asignacion.custodio),
     cartera: r.componentes.map((c) => ({
       etiqueta: alcancePorClave(c.clave)?.nombre ?? c.clave,
@@ -459,8 +513,10 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     titulo: mayor
       ? `El instrumento mayor pesa ${porcentaje(mayor.peso, 1)}.`
       : 'Peso por posición.',
-    sub: 'Peso por posición dentro del alcance · siete mayores · la fuente no trae límites por emisor',
+    sub: `Peso por posición dentro del alcance · siete mayores · límite por emisor: ${cartera ? `${politicaDe(cartera.perfilId)?.limiteEmisor ?? ''} % (la Tesorería no tiene límite)` : 'según el perfil de cada cartera, de 10 % a 20 %'}`,
     filas: porPeso.map((p) => ({ nombre: nombreI(p), peso: r.pesoPosicion[p.id] ?? SIN_DATO })),
+    cinco: conDato(extra?.concentracion.cinco, (x) => porcentaje(x, 1)),
+    diez: conDato(extra?.concentracion.diez, (x) => porcentaje(x, 1)),
   }
 
   const alternativos: FilaAlternativo[] = pos0
@@ -477,6 +533,8 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
         distribuido: conDato(f?.distribuido, (x) => monto(x, mi)),
         nav: conDato(f?.nav, (x) => monto(x, mi)),
         valor: monto(p.valor, mon),
+        tvpi: conDato(fondoPrivado(p.instrumentoId)?.tvpi, (x) => `${numero(x, 2)}×`),
+        tir: conDato(fondoPrivado(p.instrumentoId)?.tir, (x) => porcentaje(x, 1, true)),
       }
     })
 
@@ -497,7 +555,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
       clase: ETIQUETA_CLASE[p.clase],
       valor: monto(p.valor, p.monedaBase),
       peso: porcentaje(r.pesoPosicion[p.id] ?? null, 1),
-      variacion: porcentaje(p.variacionPrecioPct, 2, true),
+      variacion: p.variacionPrecioPct === null ? '—' : porcentaje(p.variacionPrecioPct, 2, true),
       noRealizado: conDato(p.noRealizado, (x) => monto(x, p.monedaBase)),
       estado: ETIQUETA_CATEGORIA[p.categoriaPrecio],
       estadoOk: p.categoriaPrecio === 'OK',
@@ -547,7 +605,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     {
       tono: 'info',
       titulo: 'Pendiente de confirmar.',
-      detalle: pu('pendiente')?.motivo ?? (pu('pendiente')?.monto != null ? millones(pu('pendiente')?.monto ?? '0', mon) : SIN_DATO),
+      detalle: w?.puente.find((p) => p.clave === 'pendiente')?.motivo ?? millones(pu('pendiente')?.monto ?? '0', mon),
     },
   ]
 
@@ -572,12 +630,40 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     movedores,
     concentracion,
     alternativos,
+    alternativosSub: 'Fondos privados del alcance · cada cifra en la moneda del fondo · TVPI y TIR del informe trimestral',
     costos,
+    costosRef: costosDe(extra, vId, mon),
+    ter: conDato(extra?.ter, (x) => porcentaje(x, 2)),
+    capitalAportado: extra ? cifra(extra.capitalAportado, mon) : SIN_DATO,
+    benchmark: { nombre: nombreRef, s: refV ? `${porcentaje(refV.pct, 2, true)} en ${vRot.toLowerCase()}` : '' },
+    atribucion: atribucionDe(extra, vId, vRot, twr),
+    caida: rg
+      ? {
+          titulo: `La mayor caída fue de ${porcentaje(rg.maximaCaida.replace('-', ''), 2)} y duró ${numero(rg.mesesCaida)} ${rg.mesesCaida === '1' ? 'mes' : 'meses'}.`,
+          sub: 'Caída desde el máximo previo · últimos doce cierres',
+          puntos: rg.caidas,
+        }
+      : null,
+    liquidez: extra ? { titulo: `El ${porcentaje(extra.liquidez.sieteDias, 1)} puede ser caja en una semana.`, plazos: extra.liquidez.plazos } : null,
+    esperados: extra
+      ? {
+          titulo: `Se esperan ${cifra(extra.flujosEsperados.total, mon)} de caja en los próximos doce meses.`,
+          sub: `Cupones, dividendos y vencimientos proyectados · ${mon === 'CLP' ? 'MM CLP' : etiquetaMoneda(mon)} · proyectado no es caja disponible`,
+          meses: extra.flujosEsperados.meses,
+        }
+      : null,
+    rentaFija: extra?.rentaFija
+      ? {
+          titulo: `La renta fija rinde ${porcentaje(extra.rentaFija.tir, 2)} con duración ${numero(extra.rentaFija.duracion, 1)}.`,
+          sub: `Renta fija · ${cifra(extra.rentaFija.valor, mon)} · ${porcentaje(extra.rentaFija.peso, 1)} del patrimonio`,
+          rf: extra.rentaFija,
+        }
+      : null,
     posiciones: { total: pos0.length, filas: filasPos },
     senales,
     calidad,
     metodo: snap.metodo,
-    referencia: ref ? `${ref.nombre}: ${ref.composicion}.` : SIN_DATO,
+    referencia: ref ? `${ref.nombre}: ${ref.composicion}.` : `${nombreReferencia(a.clave, mon)}: la referencia del perfil de cada cartera, ponderada por su patrimonio al inicio de cada mes.`,
   }
 }
 

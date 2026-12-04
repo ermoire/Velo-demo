@@ -1,5 +1,5 @@
 // Contenido de la Cartola 360: todo sale de src/datos/vistas-cartola-cliente.ts (lecturas del conjunto de Quillay).
-// Ningún bloque calcula: busca, ordena, formatea y dice «Sin dato» cuando el JSON no trae la cifra.
+// Ningún bloque calcula: busca, ordena y formatea lo que ya viene armado.
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { avisarAccion } from '@/comp/Aviso'
 import {
@@ -13,7 +13,9 @@ import {
   type Kpi,
   type SelCartola,
 } from '@/datos/vistas-cartola-cliente'
-import { etiquetaMoneda, mesCorto, numero } from '@/varenne/formato'
+import { etiquetaMoneda, fecha, mesCorto, numero } from '@/varenne/formato'
+import { BarrasContribucion, BarrasLiquidez, CurvaCaida, FlujosEsperados, RentaFijaBloque } from '@/comp/GraficosRendimiento'
+import { CORTE as CORTE_CARTOLA } from '@/datos/vistas'
 import { BarraApilada, BarrasConSigno, BarrasMensuales, BarrasPeso, LineaPatrimonio, PuenteBarras, intensidad, mayorAbsoluto } from './Cartola.graficos'
 
 const SECCIONES: [string, string][] = [
@@ -155,7 +157,7 @@ export default function CartolaContenido() {
               <i style={{ background: 'var(--p-d-1)' }} />
               Patrimonio
             </span>
-            <span>Capital aportado: {SIN_DATO}</span>
+            <span>Capital aportado: {v.capitalAportado}</span>
           </div>
         </Tarjeta>{' '}
         <Tarjeta id="s-pte" ancho="c5" titulo="De dónde viene el cambio." sub={v.puente.sub}>
@@ -165,19 +167,19 @@ export default function CartolaContenido() {
           </p>
         </Tarjeta>{' '}
         {v.mensual ? (
-          <Tarjeta id="s-ren" ancho="c7" titulo="Rentabilidad mes a mes." sub={`${v.mensual.sub} · referencia: ${SIN_DATO}`}>
+          <Tarjeta id="s-ren" ancho="c7" titulo="Rentabilidad mes a mes." sub={v.mensual.sub}>
             <BarrasMensuales barras={v.mensual.barras} />
           </Tarjeta>
         ) : (
-          <BloqueSinDato id="s-ren" ancho="c7" titulo="Rentabilidad mes a mes." sub="TWR neta de gastos" motivo="La rentabilidad se calcula por cartera: elige una cartera en Alcance." />
+          <BloqueSinDato id="s-ren" ancho="c7" titulo="Rentabilidad mes a mes." sub="TWR neta de gastos" motivo="Este alcance aún no tiene cierres mensuales." />
         )}{' '}
-        <Tarjeta id="s-per" ancho="c5" titulo="Rentabilidad por período." sub={`TWR neta de gastos · referencia y exceso: ${SIN_DATO}`}>
+        <Tarjeta id="s-per" ancho="c5" titulo="Rentabilidad por período." sub={v.subPeriodos}>
           {v.periodos ? (
             <div className="vk-w" data-vk-w="ct-per">
               <div className="vk-tt" data-vk-for="ct-per" />
               <div
                 className="x-t"
-                style={{ '--cols': 'minmax(0,1.6fr) repeat(2,minmax(0,.8fr))' } as CSSProperties}
+                style={{ '--cols': 'minmax(0,1.5fr) repeat(3,minmax(0,.8fr))' } as CSSProperties}
                 role="table"
                 aria-label="Rentabilidad por período"
                 data-vk="ct-per"
@@ -187,26 +189,28 @@ export default function CartolaContenido() {
               >
                 <div className="x-th" role="row">
                   <span>Período</span>
-                  <span className="r">Cartera</span>
-                  <span>Estado</span>
+                  <span className="r">TWR</span>
+                  <span className="r">Referencia</span>
+                  <span className="r">Exceso, pts</span>
                 </div>
                 {v.periodos.map((p) => (
                   <div className="x-tr" role="row" key={p.etiqueta}>
                     <span>{p.etiqueta}</span>
                     <span className="r">{p.pct}</span>
-                    <span>{p.estado}</span>
+                    <span className="r">{p.ref}</span>
+                    <span className="r">{p.exceso}</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
             <p className="sd-b">
-              <b>{SIN_DATO}</b>
-              <span>La rentabilidad se calcula por cartera: elige una cartera en Alcance.</span>
+              <b>Sin cierres</b>
+              <span>Este alcance aún no tiene cierres mensuales.</span>
             </p>
           )}
         </Tarjeta>{' '}
-        <Tarjeta id="s-hm" ancho="c12" titulo="Tres años, mes a mes." sub="Rentabilidad mensual · el tono crece con el tamaño del resultado · el año completo solo existe para 2026">
+        <Tarjeta id="s-hm" ancho="c12" titulo="Tres años, mes a mes." sub={v.mapa ? 'Rentabilidad mensual · el tono crece con el tamaño del resultado · año calendario de la cartera' : 'Rentabilidad mensual de cada cartera'}>
           {v.mapa ? (
             <div className="hm" role="table" aria-label="Rentabilidad mensual por año">
               <div className="hr hh" role="row">
@@ -241,8 +245,8 @@ export default function CartolaContenido() {
             </div>
           ) : (
             <p className="sd-b">
-              <b>{SIN_DATO}</b>
-              <span>La serie mensual se guarda por cartera: elige una cartera en Alcance.</span>
+              <b>Por cartera</b>
+              <span>El mapa de tres años es de una cartera: elige una cartera en Alcance para verlo.</span>
             </p>
           )}
         </Tarjeta>{' '}
@@ -259,8 +263,8 @@ export default function CartolaContenido() {
                   <i className="ac" style={{ left: `${f.peso}%` }} />
                 </div>
                 <b className="num">{numero(f.peso, 1)} %</b>
-                <span className="mini num">objetivo {f.objetivo}</span>
-                <span className="mini">rango: {SIN_DATO}</span>
+                <span className="mini num">{f.objetivo !== SIN_DATO ? `objetivo ${f.objetivo}` : 'objetivo por cartera'}</span>
+                <span className="mini">{f.rango}</span>
               </div>
             ))}
           </div>
@@ -276,7 +280,7 @@ export default function CartolaContenido() {
             <div className="sp-h">
               <b>Por región</b>
             </div>
-            <p className="mini">{SIN_DATO}: la fuente no clasifica por región.</p>
+            <BarraApilada partes={v.exposicion.region} />
           </div>
           <div className="sp">
             <div className="sp-h">
@@ -293,16 +297,31 @@ export default function CartolaContenido() {
             </div>
           ) : null}
         </Tarjeta>{' '}
-        <BloqueSinDato id="s-atr" ancho="c6" titulo="Atribución por clase de activo." sub="Contribución a la rentabilidad · puntos" motivo="La fuente no guarda la contribución por clase; no se estima en pantalla." />{' '}
+        <Tarjeta id="s-atr" ancho="c6" titulo={v.atribucion.titulo} sub={v.atribucion.sub}>
+          <BarrasContribucion filas={v.atribucion.filas} />
+        </Tarjeta>{' '}
         <Tarjeta id="s-top" ancho="c6" titulo="Qué subió y qué bajó." sub="Variación de precio del mes por posición · las cuatro que más subieron y las cuatro que más bajaron">
           {v.movedores.length > 0 ? <BarrasConSigno filas={v.movedores} rotulo="Posiciones con mayor variación de precio" /> : <p className="mini">{SIN_DATO}</p>}
         </Tarjeta>{' '}
-        <BloqueSinDato id="s-rie" ancho="c4" titulo="Mayor caída." sub="Caída desde el máximo previo" motivo="Sin cálculo firmado al corte (volatilidad, máxima caída, Sharpe y beta)." />{' '}
-        <Tarjeta id="s-con" ancho="c4" titulo="Mayores posiciones por peso." sub={`Peso dentro del alcance · límite por emisor: ${SIN_DATO}`}>
+        {v.caida ? (
+          <Tarjeta id="s-rie" ancho="c4" titulo={v.caida.titulo} sub={v.caida.sub}>
+            <CurvaCaida puntos={v.caida.puntos} />
+          </Tarjeta>
+        ) : null}{' '}
+        <Tarjeta id="s-con" ancho="c4" titulo="Mayores posiciones por peso." sub={`Peso dentro del alcance · límite por emisor: ${v.limiteEmisor}`}>
           <BarrasPeso filas={v.mayoresPorPeso} rotulo="Peso por instrumento" />
         </Tarjeta>{' '}
-        <BloqueSinDato id="s-liq" ancho="c4" titulo="Liquidez." sub="Plazo para convertir en caja" motivo="La fuente no declara el plazo de liquidación de cada instrumento." />{' '}
-        <Tarjeta id="s-fl" ancho="c7" titulo="Flujos de caja de los últimos meses." sub={`Por cartera · ${etiquetaMoneda(v.moneda)} · proyección de caja a doce meses: ${SIN_DATO}`}>
+        {v.liquidez ? (
+          <Tarjeta id="s-liq" ancho="c4" titulo={v.liquidez.titulo} sub="Plazo para convertir cada posición en caja">
+            <BarrasLiquidez plazos={v.liquidez.plazos} />
+          </Tarjeta>
+        ) : null}{' '}
+        {v.esperados ? (
+          <Tarjeta id="s-fe" ancho="c12" titulo={v.esperados.titulo} sub={v.esperados.sub}>
+            <FlujosEsperados meses={v.esperados.meses} moneda={v.moneda} />
+          </Tarjeta>
+        ) : null}{' '}
+        <Tarjeta id="s-fl" ancho="c7" titulo="Flujos de caja de los últimos meses." sub={`Por cartera · ${etiquetaMoneda(v.moneda)} · la proyección a doce meses está arriba`}>
           <div className="vk-w" data-vk-w="ct-fl">
             <div className="vk-tt" data-vk-for="ct-fl" />
             <div
@@ -338,14 +357,22 @@ export default function CartolaContenido() {
             </div>
           </div>
         </Tarjeta>{' '}
-        <BloqueSinDato id="s-rf" ancho="c5" titulo="Renta fija." sub="TIR, duración, DV01 y clasificación de riesgo" motivo="La fuente no trae TIR, duración ni DV01; no se estiman en pantalla." />{' '}
+        {v.rentaFija ? (
+          <Tarjeta id="s-rf" ancho="c5" titulo={v.rentaFija.titulo} sub={v.rentaFija.sub}>
+            <RentaFijaBloque rf={v.rentaFija.rf} moneda={v.moneda} corte={fecha(CORTE_CARTOLA)} />
+          </Tarjeta>
+        ) : (
+          <Tarjeta id="s-rf" ancho="c5" titulo="Renta fija." sub="TIR, duración, DV01 y clasificación de riesgo">
+            <p className="mini">Este alcance no tiene renta fija.</p>
+          </Tarjeta>
+        )}{' '}
         <Tarjeta id="s-alt" ancho="c7" titulo="Alternativos." sub="Compromiso, llamado, distribuido y valor (NAV) en la moneda de cada fondo · sin totales entre monedas">
           {v.alternativos.length > 0 ? (
             <div className="vk-w" data-vk-w="ct-alt">
               <div className="vk-tt" data-vk-for="ct-alt" />
               <div
                 className="x-t"
-                style={{ '--cols': 'minmax(0,1.6fr) repeat(4,minmax(0,.8fr))' } as CSSProperties}
+                style={{ '--cols': 'minmax(0,1.6fr) repeat(6,minmax(0,.7fr))' } as CSSProperties}
                 role="table"
                 aria-label="Alternativos"
                 data-vk="ct-alt"
@@ -359,6 +386,8 @@ export default function CartolaContenido() {
                   <span className="r">Llamado</span>
                   <span className="r">Distribuido</span>
                   <span className="r">Valor (NAV)</span>
+                  <span className="r">TVPI</span>
+                  <span className="r">TIR</span>
                 </div>
                 {v.alternativos.map((f) => (
                   <div className="x-tr" role="row" key={f.nombre}>
@@ -370,6 +399,8 @@ export default function CartolaContenido() {
                     <span className="r">{f.llamado}</span>
                     <span className="r">{f.distribuido}</span>
                     <span className="r">{f.nav}</span>
+                    <span className="r">{f.tvpi}</span>
+                    <span className="r">{f.tir}</span>
                   </div>
                 ))}
               </div>
@@ -378,8 +409,43 @@ export default function CartolaContenido() {
             <p className="mini">Este alcance no tiene fondos privados con compromiso de capital.</p>
           )}
         </Tarjeta>{' '}
-        <Tarjeta id="s-fee" ancho="c5" titulo="Gastos y comisiones." sub={`Gastos del período en el puente: ${v.gastosPeriodo} · costo total (TER): ${SIN_DATO}`}>
-          {v.costos.length > 0 ? (
+        <Tarjeta id="s-fee" ancho="c5" titulo={v.costosRef?.titulo ?? 'Gastos y comisiones.'} sub={`Gastos del período en el puente: ${v.gastosPeriodo} · costo total (TER) a 12 meses: ${v.ter}`}>
+          {v.costosRef ? (
+            <div className="vk-w" data-vk-w="ct-fee">
+              <div className="vk-tt" data-vk-for="ct-fee" />
+              <div
+                className="x-t"
+                style={{ '--cols': 'minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.6fr)' } as CSSProperties}
+                role="table"
+                aria-label="Comisiones y gastos"
+                data-vk="ct-fee"
+                data-vk-name="Comisiones y gastos"
+                data-vk-h=".x-th"
+                data-vk-r=".x-tr"
+              >
+                <div className="x-th" role="row">
+                  <span>Concepto</span>
+                  <span className="r">Monto</span>
+                  <span className="r">% patrim.</span>
+                </div>
+                {v.costosRef.lineas.map((c) => (
+                  <div className="x-tr" role="row" key={c.concepto}>
+                    <span>
+                      {c.concepto}
+                      <small>{c.como}</small>
+                    </span>
+                    <span className="r">{c.monto}</span>
+                    <span className="r">{c.pct}</span>
+                  </div>
+                ))}
+                <div className="x-tr tot" role="row">
+                  <span>Total</span>
+                  <span className="r">{v.costosRef.total}</span>
+                  <span className="r">{v.costosRef.pct}</span>
+                </div>
+              </div>
+            </div>
+          ) : v.costos.length > 0 ? (
             <div className="vk-w" data-vk-w="ct-fee">
               <div className="vk-tt" data-vk-for="ct-fee" />
               <div
