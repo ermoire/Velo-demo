@@ -2816,7 +2816,7 @@ body .as-qt[aria-pressed='true']::after {
   fill: var(--surface-2);
 }
 .cb-bf svg .f0 {
-  fill: var(--accent);
+  fill: var(--p-d-1);
 }
 .cb-bf svg .f1 {
   fill: var(--chart-gray-1);

@@ -57,7 +57,7 @@ export default function Login(props: any) {
                   <h1>Consola del equipo</h1>
                   <p>Solo equipo varenne y BPO autorizado. Cada ingreso queda registrado.</p>
                 </div>
-                <button className="btn btn-accent lg-b" type="button" onClick={sso}>
+                <button className="btn btn-primary lg-b" type="button" onClick={sso}>
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                     <path fill="#F25022" d="M2 2h7.500v7.500H2z" />
                     <path fill="#7FBA00" d="M10.500 2H18v7.500h-7.500z" />
@@ -186,7 +186,7 @@ export default function Login(props: any) {
                     <span>{err}</span>
                   </div>
                 ) : null}
-                <button className="btn btn-accent lg-b" type="button" onClick={verify}>
+                <button className="btn btn-primary lg-b" type="button" onClick={verify}>
                   Verificar y entrar
                 </button>
                 <button className="btn btn-secondary lg-b" type="button" onClick={verify}>
@@ -223,7 +223,7 @@ export default function Login(props: any) {
                   </h1>
                   <p>Entrando a Mi día. Tu sesión vence en 8 horas o al cerrar el navegador.</p>
                 </div>
-                <a className="btn btn-accent lg-b" href="/bpo/main">
+                <a className="btn btn-primary lg-b" href="/bpo/main">
                   Continuar
                 </a>
                 <button className="lg-lnk" type="button" onClick={back}>

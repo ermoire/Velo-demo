@@ -33,6 +33,7 @@ import {
   nombreCustodio,
   nombrePersona,
   objetoDeItem,
+  referenciaCuenta,
   reglaDe,
   residualTexto,
   rotuloCorte,
@@ -232,7 +233,7 @@ function medidaControles(es: Entrega[]): Medida | null {
   const fallan = cs.filter((c) => c.resultado === 'falla').length
   return { a: ok, b: cs.length, cls: fallan > 0 ? 'warn' : 'ok', st: fallan > 0 ? `${n(fallan)} con falla` : 'Superados', sub: fallan > 0 ? `${n(fallan)} controles con falla` : 'sin fallas' }
 }
-function medidaCuentas(cds: CuentaDia[], f: (c: CuentaDia) => boolean, ok: string, mal: (x: number) => string): Medida | null {
+function medidaCuentas(cds: readonly CuentaDia[], f: (c: CuentaDia) => boolean, ok: string, mal: (x: number) => string): Medida | null {
   if (cds.length === 0) return null
   const a = cds.filter(f).length
   return { a, b: cds.length, cls: a === cds.length ? 'ok' : 'warn', st: a === cds.length ? ok : mal(cds.length - a), sub: a === cds.length ? ok : mal(cds.length - a) }
@@ -411,7 +412,7 @@ export function filasCuenta(): FilaCuenta[] {
       id: c.id,
       cid: c.carteraId,
       p: cuadra(c.veredicto) && c.veredicto === 'CUADRA_SIN_TOQUE' ? '—' : k + 1,
-      acc: etiquetaCuenta(c.cuentaId),
+      acc: referenciaCuenta(c.cuentaId),
       cust: nombreCustodio(c.custodioId),
       cli: nombreFamilia(c.familiaId),
       port: nombreCartera(c.carteraId),
@@ -654,7 +655,7 @@ export function lineasConciliacion(): LineaCon[] {
       r: c.veredicto === 'CUADRA_SIN_TOQUE' ? 'C' : 'J',
       cli: nombreFamilia(c.familiaId),
       cus: nombreCustodio(c.custodioId),
-      acc: etiquetaCuenta(c.cuentaId),
+      acc: referenciaCuenta(c.cuentaId),
       port: nombreCartera(c.carteraId),
       ccy: c.moneda,
       dm: diferenciaTexto(c),

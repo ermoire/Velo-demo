@@ -1263,7 +1263,7 @@
   var TODAY = new Date(2026, 8, 22);
   var MON = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11 };
   var MN = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  var CLI = ['Patrimonial Lima', 'Advisors del Sur', 'Gestión Austral', 'Capital Regata MFO', 'AGF Cordillera', 'Pondera', 'Familia Rojas', 'Fundación Lirquén', 'Familia Aliaga', 'Familia Undurraga', 'Familia Bravo Contreras', 'Inversiones Pehuén', 'Agrícola Nahuelbuta', 'Familia Echeverria', 'Inmobiliaria Cuncumén'];
+  var CLI = ['Familia Altamira', 'Familia Beltrán', 'Familia Cifuentes', 'Familia Donoso', 'Familia Echeverría', 'Familia Fuenzalida', 'Familia Garcés', 'Familia Hidalgo', 'Familia Irarrázaval', 'Familia Jaramillo', 'Familia Larraín', 'Familia Montalva'];
   var POR = [
     ['ACC-1031', 'Cartera conservadora', 'Patrimonial Lima'], ['ACC-2210', 'Cartera crecimiento', 'Patrimonial Lima'],
     ['ACC-1863', 'Cartera balanceada', 'Advisors del Sur'], ['ACC-6050', 'Cartera renta fija', 'Gestión Austral'],

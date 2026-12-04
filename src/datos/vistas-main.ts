@@ -1,6 +1,6 @@
 // Selectores de «Cierre de hoy» (cliente/Main). Solo buscan, filtran, cuentan y dan formato: ninguna cifra de
 // dinero se suma ni se convierte aquí. Todo sale de Quillay Patrimonial (cuentasDia, entregas, cola, snapshot).
-import { DATOS, custodio, nombreFamilia, nombreCustodio, itemPara, colaPara, instrumento } from '@/varenne/lectura'
+import { DATOS, custodio, nombreFamilia, nombreCustodio, itemPara, colaPara } from '@/varenne/lectura'
 import { fecha, fechaHora, fechaCorta, mesLargo, millones, monto, plural, etiquetaMoneda } from '@/varenne/formato'
 import { patrimonioFamilia, SIN_DATO, CORTE } from '@/datos/vistas'
 import type { CuentaDia, Entrega, ItemCola, Familia } from '@/varenne/tipos'
@@ -193,7 +193,7 @@ export interface CustodioDia {
   cuadros: string[]
   cuenta: string
 }
-export function custodiosDia(xs: FilaCliente[]): CustodioDia[] {
+export function custodiosDia(): CustodioDia[] {
   return DATOS.custodios.map((c) => {
     const es = DATOS.entregas.filter((e) => e.custodioId === c.id)
     const rec = es.filter(recibida)
@@ -207,7 +207,6 @@ export function custodiosDia(xs: FilaCliente[]): CustodioDia[] {
       ),
     ]
     const ultima = mayor(rec.map((e) => e.recibidoEn ?? ''))
-    void xs
     return {
       nombre: custodio(c.id)?.nombre ?? c.nombre,
       sub: falta.length ? `faltan ${falta.length} · ${famsFalta.join(', ')}` : `completo${ultima ? ` · última ${fechaHora(ultima).slice(11)}` : ''}`,
@@ -331,4 +330,3 @@ export const rotuloCorrida = (): string => `Corrida ${DATOS.snapshot.runId} · g
 export const tituloDia = (): string => 'Cierre del corte'
 export const subDia = (): string => `Cartolas del corte ${fecha(CORTE)} · recibidas hasta el ${fechaCorta(DATOS.snapshot.generadoEn.slice(0, 10))}`
 export const nombreItem = (c: string | null) => itemPara('equipo', c)
-void instrumento

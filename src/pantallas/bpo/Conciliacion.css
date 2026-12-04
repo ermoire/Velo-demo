@@ -3494,11 +3494,8 @@ body .as-qt[aria-pressed='true']::after {
 .cn-h,
 .cn-r {
   display: grid;
-  grid-template-columns: 44px 124px 78px 98px 172px 150px 58px 110px 110px 84px 118px 118px 92px 140px 140px 116px minmax(
-      360px,
-      1fr
-    ) 176px 96px;
-  min-width: 2278px;
+  grid-template-columns: 44px 136px 150px 140px 190px 70px 140px 120px minmax(260px, 1fr) 160px 110px;
+  min-width: 1500px;
   align-items: center;
 }
 .cn-h > *,

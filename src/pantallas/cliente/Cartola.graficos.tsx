@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { compararDecimal } from '@/varenne/lectura'
 import { anchoBarra, mesCorto, numero, signo } from '@/varenne/formato'
-import { cifra, partirMM, type LineaPuente } from '@/datos/vistas-cartola'
+import { cifra, partirMM, type LineaPuente } from '@/datos/vistas-cartola-cliente'
 
 const px = (v: string): number => Number(v)
 const absoluto = (v: string): string => (v.startsWith('-') ? v.slice(1) : v)

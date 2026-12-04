@@ -1,5 +1,5 @@
 // Origen: Cartola.dc.html (O3 · Operación · Cartolas · Cartola 360 completa)
-// Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; el contenido vive en ./Cartola.contenido.tsx y lee src/datos/vistas-cartola.ts
+// Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; el contenido vive en ./Cartola.contenido.tsx y lee src/datos/vistas-cartola-cliente.ts
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import CartolaContenido from './Cartola.contenido'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'

@@ -621,7 +621,7 @@ export default function Cubo(props: any) {
                 {saveLbl}
               </button>{' '}
               <button
-                className="btn btn-accent"
+                className="btn btn-primary"
                 type="button"
                 aria-disabled={repStr}
                 onClick={doRep}
@@ -684,7 +684,7 @@ export default function Cubo(props: any) {
               <span className="cb-zone">
                 {'Métricas: '}
                 <span className="tag">{valTag}</span> <span className="tag">Peso</span>{' '}
-                <span className="tag">peso_rf_cliente · propia</span>{' '}
+                <span className="tag">peso_rf_familia · propia</span>{' '}
                 {(extraTags ?? []).map((x: any, i145: number) => (
                   <span key={i145} className="tag cb-x">
                     {x?.l}
@@ -756,7 +756,14 @@ export default function Cubo(props: any) {
                         title={c?.title}
                       >
                         {c?.hasBar ? (
-                          <svg className="bar" width={c?.bw} height="6" aria-hidden="true">
+                          <svg
+                            className="bar"
+                            width="56"
+                            height="6"
+                            viewBox="0 0 100 6"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                          >
                             <rect width={c?.bw} height="6" rx="3" />
                           </svg>
                         ) : null}
@@ -948,7 +955,7 @@ export default function Cubo(props: any) {
                   >
                     <div className="rc-h" role="row">
                       <span>Instrumento</span>
-                      <span>Cliente · cuenta</span>
+                      <span>Familia · cuenta</span>
                       <span className="n">{rc?.valK}</span>
                     </div>{' '}
                     {(rc?.lines ?? []).map((l: any, i153: number) => (

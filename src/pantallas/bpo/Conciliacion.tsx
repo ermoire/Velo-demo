@@ -1,6 +1,7 @@
 // Origen: Conciliacion.dc.html (4b · Conciliación · control del proceso y resultado por posición)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Conciliacion.logica.ts
 import { useDC } from '@/comp/dc'
+import { barraBpo } from '@/datos/vistas-bpo'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { Fragment } from 'react'
 import Component from './Conciliacion.logica'
@@ -14,6 +15,7 @@ import css from './Conciliacion.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Conciliacion(props: any) {
+  const b = barraBpo()
   const dc_ = useDC(Component, props)
   const {
     allChk,
@@ -108,8 +110,8 @@ export default function Conciliacion(props: any) {
                 <a className="vk-r" href="/bpo/main" data-i="0" data-n="1" style={{ '--i': '0' }}>
                   <span className="vk-l">Mi día</span>
                   <span className="vk-s">
-                    <b>4</b>
-                    {' bloquean D+0'}
+                    <b>{b.sinCuadrar}</b>
+                    {' sin cuadrar'}
                   </span>
                 </a>
                 <a
@@ -121,8 +123,8 @@ export default function Conciliacion(props: any) {
                 >
                   <span className="vk-l">Monitor</span>
                   <span className="vk-s">
-                    <b>3</b>
-                    {' escalados'}
+                    <b>{b.porAprobar}</b>
+                    {' por aprobar'}
                   </span>
                 </a>
                 <a className="vk-r" href="/bpo/flujo" data-i="2" data-n="3" style={{ '--i': '2' }}>
@@ -416,57 +418,41 @@ export default function Conciliacion(props: any) {
                   <span>Tu cuenta y tu color</span>
                 </a>
                 <div className="gh">Cartolas</div>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-1031 · Sura</b>
-                  <span>Patrimonial Lima · bloquea el D+0 de las 10:00</span>
-                </a>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-6050 · Sura</b>
-                  <span>Gestión Austral · espera al Head del BPO</span>
-                </a>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-7615 · Ameris</b>
-                  <span>Capital Regata MFO · −219,45 EUR sin causa</span>
-                </a>
+                {(b.cartolas ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="cartolas">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gh">Clientes</div>
-                <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Patrimonial Lima</b>
-                  <span>12 portafolios · 2 bloquean D+0</span>
-                </a>
-                <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Advisors del Sur</b>
-                  <span>12 portafolios · saldos DVA sin recibir</span>
-                </a>
+                {(b.clientes ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="clientes">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <a className="gr" href="/bpo/carteras" data-k="carteras">
                   <b>Carteras y cartola</b>
                   <span>Vista del cliente de operaciones</span>
                 </a>
                 <div className="gh">Archivos</div>
-                <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Saldos de DVA</b>
-                  <span>No recibido · esperado 08:30</span>
-                </a>
-                <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Movimientos de Sura</b>
-                  <span>Recibido con retraso · 08:52</span>
-                </a>
+                {(b.archivos ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="archivos">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gh">Datos</div>
-                <a className="gr" href="/bpo/precios" data-k="precios">
-                  <b>FIPASEATTLE</b>
-                  <span>Precio desfasado · último 17-09</span>
-                </a>
-                <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>X29 · Sura</b>
-                  <span>Sin equivalencia aprobada · 2 registros hoy</span>
-                </a>
-                <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>RET.DIV.EN DINERO · BTG</b>
-                  <span>Equivalencia ambigua · bloquea 3 registros</span>
-                </a>
+                {(b.datos ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k={x.clave}>
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · 22 sep 2026</div>
+                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -527,37 +513,31 @@ export default function Conciliacion(props: any) {
                   type="button"
                   aria-haspopup="menu"
                   aria-expanded="false"
-                  aria-label="Por vencer, 3 casos antes de las 10:30"
+                  aria-label={`Por aprobar, ${b.porAprobar} casos`}
                 >
                   <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M3.5 6.5h13v2.2a1.3 1.3 0 0 0 0 2.6v2.2h-13v-2.2a1.3 1.3 0 0 0 0-2.6z" />
                     <path d="M8.5 7.2v5.6" />
                   </svg>
-                  <span className="gb">3</span>
+                  <span className="gb">{b.porAprobar}</span>
                 </button>
                 <div className="gp gp-R gp-w" role="menu">
                   <span className="gp-h">
                     <b>Por vencer</b>
-                    <em>3 casos antes de las 10:30</em>
+                    <em>{b.porAprobar} casos esperan tu aprobación</em>
                   </span>
                   <div className="gp-list">
-                    <span className="gp-s">
-                      <b>ACC-1031 · aporte X29</b>
-                      <span>D+0 de Patrimonial Lima a las 10:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Equivalencia X29 · Sura</b>
-                      <span>Escalada al Head del BPO · vence 10:30</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Saldos de DVA</b>
-                      <span>No llegaron · retienen 12 cartolas</span>
-                    </span>
+                    {(b.porVencer ?? []).map((x: any, i: number) => (
+                      <span key={i} className="gp-s">
+                        <b>{x.titulo}</b>
+                        <span>{x.detalle}</span>
+                      </span>
+                    ))}
                   </div>
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · 22 sep 2026</span>
+                  <span className="gp-ft">{b.corte}</span>
                 </div>
               </div>
             </div>
@@ -567,14 +547,14 @@ export default function Conciliacion(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Analista 03 · Asistente de inversiones · menú de tu cuenta"
+                aria-label={`${b.analista.nombre} · ${b.analista.funcion} · menú de tu cuenta`}
               >
-                <span className="gm">A3</span>
+                <span className="gm">{b.analista.iniciales}</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Analista 03 · Asistente de inversiones</b>
+                    <b>{b.analista.nombre} · {b.analista.funcion}</b>
                   </span>
                   <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
@@ -999,8 +979,7 @@ export default function Conciliacion(props: any) {
                 <div>
                   <div className="card-t">Control del proceso</div>
                   <div className="card-s">
-                    Aquí se ve lo que impide cerrar: un archivo que falta o una diferencia sin causa
-                    sustentada. Un problema así nunca aparece como resultado de una posición.
+                    Aquí se ve lo que impide cerrar: una cuenta que no cuadra o que aún no se evalúa. Un problema así nunca aparece como resultado cuadrado ni se completa con cero.
                   </div>
                 </div>{' '}
                 <div>
@@ -1040,10 +1019,10 @@ export default function Conciliacion(props: any) {
                 </div>
               </section>{' '}
               {hasLines ? (
-                <section className="cn-sec" aria-label="Resultado por posición">
+                <section className="cn-sec" aria-label="Resultado por cuenta">
                   <div className="cn-sh">
                     <div>
-                      <div className="card-t">Resultado por posición</div>
+                      <div className="card-t">Resultado por cuenta</div>
                       <div className="card-s">{tblSub}</div>
                     </div>{' '}
                     <div className="fl-fl" role="group" aria-label="Filtros de la conciliación">
@@ -1057,11 +1036,11 @@ export default function Conciliacion(props: any) {
                         <b>{cn?.all}</b>
                       </button>{' '}
                       <button className="mv-pill" type="button" aria-pressed={rsJ} onClick={rsSetJ}>
-                        {'Justificadas '}
+                        {'Por revisar '}
                         <b>{cn?.J}</b>
                       </button>{' '}
                       <button className="mv-pill" type="button" aria-pressed={rsC} onClick={rsSetC}>
-                        {'Cuadradas '}
+                        {'Cuadran '}
                         <b>{cn?.C}</b>
                       </button>{' '}
                       <select className="mv-sel" aria-label="Cliente" onChange={onCli}>
@@ -1085,9 +1064,9 @@ export default function Conciliacion(props: any) {
                     <div
                       className="cn-t"
                       role="table"
-                      aria-label="Resultado de la conciliación por posición"
+                      aria-label="Resultado de la conciliación por cuenta"
                       data-vk="cn-t"
-                      data-vk-name="Conciliación por posición"
+                      data-vk-name="Conciliación por cuenta"
                       data-vk-h=".cn-h"
                       data-vk-r=".cn-r"
                       data-vk-sel="1"
@@ -1113,20 +1092,12 @@ export default function Conciliacion(props: any) {
                         <span>Resultado</span>
                         <span>Cliente</span>
                         <span>Custodio</span>
-                        <span>Portafolio y cuenta</span>
-                        <span>Activo</span>
+                        <span>Cuenta y cartera</span>
                         <span>Moneda</span>
-                        <span className="n">Cantidad custodio</span>
-                        <span className="n">Cantidad varenne</span>
-                        <span className="n">Delta cantidad</span>
-                        <span className="n">Precio custodio</span>
-                        <span className="n">Precio varenne</span>
-                        <span className="n">Delta precio</span>
-                        <span className="n">Valor custodio</span>
-                        <span className="n">Valor varenne</span>
-                        <span className="n">Delta monetario</span>
-                        <span>Glosa</span>
-                        <span>Regla aplicada</span>
+                        <span className="n">Diferencia</span>
+                        <span className="n">Tolerancia</span>
+                        <span>Causa</span>
+                        <span>Etapa y dato</span>
                         <span className="vk-skip">Detalle</span>
                       </div>{' '}
                       {(lines ?? []).map((r: any, i132: number) => (
@@ -1137,7 +1108,7 @@ export default function Conciliacion(props: any) {
                               type="button"
                               role="checkbox"
                               aria-checked={r?.chkStr}
-                              aria-label={`Seleccionar ${r?.asset ?? ''}`}
+                              aria-label={`Seleccionar ${r?.cuenta ?? ''}`}
                               onClick={r?.toggle}
                             >
                               <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
@@ -1150,29 +1121,22 @@ export default function Conciliacion(props: any) {
                           </span>{' '}
                           <span>{r?.cli}</span>
                           <span>{r?.cus}</span>
-                          <span>{r?.port}</span>{' '}
                           <span>
                             <button className="cn-nm" type="button" onClick={r?.open}>
-                              {r?.asset}
+                              {r?.cuenta}
                             </button>
-                            <span className="sub">{r?.name}</span>
+                            <span className="sub">{r?.port}</span>
                           </span>{' '}
-                          <span>{r?.ccy}</span> <span className="n">{r?.qC}</span>
-                          <span className="n">{r?.qV}</span>
-                          <span className={`n ${r?.dqCls ?? ''}`}>{r?.dq}</span>{' '}
-                          <span className="n">{r?.pC}</span>
-                          <span className="n">{r?.pV}</span>
-                          <span className={`n ${r?.dpCls ?? ''}`}>{r?.dp}</span>{' '}
-                          <span className="n">{r?.mC}</span>
-                          <span className="n">{r?.mV}</span>
-                          <span className={`n ${r?.dmCls ?? ''}`}>{r?.dm}</span>{' '}
+                          <span>{r?.ccy}</span>
+                          <span className={`n ${r?.dmCls ?? ''}`}>{r?.dm}</span>
+                          <span className="n">{r?.tol}</span>
                           <span>
-                            <b>{r?.gType}</b>
-                            <span className="sub">{r?.gSub}</span>
+                            <b>{r?.causa}</b>
+                            <span className="sub">{r?.causaSub}</span>
                           </span>{' '}
                           <span>
-                            {r?.rule}
-                            <span className="sub">{r?.ruleSub}</span>
+                            {r?.etapa}
+                            <span className="sub">{r?.dato}</span>
                           </span>{' '}
                           <span>
                             <button
@@ -1187,7 +1151,7 @@ export default function Conciliacion(props: any) {
                       ))}{' '}
                       {noLines ? (
                         <div className="fl-none2">
-                          <span>Ninguna posición cumple los filtros.</span>
+                          <span>Ninguna cuenta cumple los filtros.</span>
                           <button
                             className="btn btn-secondary tk-sm"
                             type="button"
@@ -1200,10 +1164,7 @@ export default function Conciliacion(props: any) {
                     </div>
                   </div>{' '}
                   <div className="cn-foot">
-                    Delta = custodio − varenne. Las tolerancias y las fuentes de precio son valores
-                    de ejemplo: salen del contrato del custodio y de la política de la organización.
-                    «Justificado» no es un ajuste: la diferencia sigue ahí, con su causa y su
-                    evidencia. Datos de ejemplo.
+                    Diferencia = cartola del custodio − libro, en la moneda de la cuenta. La tolerancia sale del contrato de la fuente. «Cuadra con ajuste» no borra la diferencia: sigue con su causa y su evidencia. Cantidad y precio del lado del custodio: Sin dato en este ejemplo. Datos de ejemplo.
                   </div>
                 </section>
               ) : null}
@@ -1395,7 +1356,7 @@ export default function Conciliacion(props: any) {
         {hasLn ? (
           <>
             <div className="dv" onClick={closeLn} />{' '}
-            <aside className="dr fl-dr cn-dr" aria-label="Detalle de la posición">
+            <aside className="dr fl-dr cn-dr" aria-label="Detalle de la cuenta">
               <div className="dr-head">
                 <div className="top">
                   <div
@@ -1420,7 +1381,7 @@ export default function Conciliacion(props: any) {
                 <div className="fl-dg">
                   <section className="fl-bk full">
                     <div className="fl-bt">
-                      Custodio frente a varenne<small>Delta = custodio − varenne</small>
+                      Custodio frente al libro<small>Diferencia = cartola − libro</small>
                     </div>{' '}
                     <div
                       className="cn-cmp"
@@ -1608,7 +1569,7 @@ export default function Conciliacion(props: any) {
                   <section className="fl-bk">
                     <div className="fl-bt">
                       Resultados históricos
-                      <small>mismo activo y cuenta, últimos 5 días hábiles</small>
+                      <small>la cuenta en los cierres disponibles</small>
                     </div>{' '}
                     <div className="cn-hist" role="list">
                       {(ln?.hist ?? []).map((x: any, i142: number) => (
@@ -1624,7 +1585,7 @@ export default function Conciliacion(props: any) {
                       ))}
                     </div>{' '}
                     <span className="mini">
-                      Círculo lleno: cuadrado. Círculo hueco: justificado.
+                      Círculo lleno: cuadra. Círculo hueco: cuadra con ajuste o no cuadra.
                     </span>
                   </section>{' '}
                   <section className="fl-bk">

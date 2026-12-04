@@ -393,7 +393,7 @@ class Component extends DCLogic {
               ? [
                   {
                     lbl: 'Aprobar',
-                    cls: 'btn-accent',
+                    cls: 'btn-primary',
                     off: true,
                     tip: 'Cuatro ojos: no puedes aprobar lo que propusiste',
                     go: () => {},
@@ -419,7 +419,7 @@ class Component extends DCLogic {
                 ? [
                     {
                       lbl: 'Aprobar',
-                      cls: 'btn-accent',
+                      cls: 'btn-primary',
                       off: true,
                       tip: 'La aprueba el Head del BPO',
                       go: () => {},
@@ -428,7 +428,7 @@ class Component extends DCLogic {
                 : [
                     {
                       lbl: 'Aprobar',
-                      cls: 'btn-accent',
+                      cls: 'btn-primary',
                       off: false,
                       tip: '',
                       go: () => {
@@ -597,7 +597,7 @@ class Component extends DCLogic {
       else if (waits) {
         acts.push({
           lbl: x.isAsset ? 'Aprobar alta' : 'Aprobar',
-          cls: 'btn-accent',
+          cls: 'btn-primary',
           off: !canApprove || mine,
           tip: mine
             ? 'Quien propone no aprueba: la decide otra persona (regla 28)'
@@ -624,7 +624,7 @@ class Component extends DCLogic {
         if (s === 'amb')
           acts.push({
             lbl: 'Proponer cierre de R-0151 para este overlay',
-            cls: 'btn-accent',
+            cls: 'btn-primary',
             off: false,
             tip: 'Deja una sola regla vigente; la aprueba otra persona',
             go: propose,
@@ -636,7 +636,7 @@ class Component extends DCLogic {
               : x.isAcc
                 ? 'Proponer alta de portafolio'
                 : 'Proponer homologación',
-            cls: 'btn-accent',
+            cls: 'btn-primary',
             off: false,
             tip: 'Deja la propuesta en la cola; ninguna acción aprueba en el mismo paso',
             go: propose,
@@ -827,7 +827,7 @@ class Component extends DCLogic {
         qActs = [
           {
             lbl: qx.isAsset ? 'Aprobar alta' : 'Aprobar',
-            cls: 'btn-accent',
+            cls: 'btn-primary',
             off: !canApprove || qMine,
             tip: qMine
               ? 'Quien propone no aprueba: la decide otra persona'
@@ -878,7 +878,7 @@ class Component extends DCLogic {
                 : qs === 'amb'
                   ? 'Proponer la regla que queda'
                   : 'Proponer para aprobación',
-            cls: 'btn-accent',
+            cls: 'btn-primary',
             off: !String(nf.ev).trim(),
             tip: '',
             go: () =>

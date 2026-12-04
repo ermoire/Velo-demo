@@ -10,3 +10,18 @@ a {
 a:hover {
   color: var(--accent-ink);
 }
+
+/* Fase 2 · el botón principal es negro; «tu color» nunca rellena un botón (DESIGN.md). */
+.btn-accent,
+.btn-commit {
+  background: var(--p-n-900);
+  color: var(--p-n-0);
+}
+.btn-accent:hover,
+.btn-commit:hover {
+  background: var(--p-n-700);
+}
+.btn-accent:disabled {
+  background: var(--p-n-300);
+  color: var(--p-n-600);
+}

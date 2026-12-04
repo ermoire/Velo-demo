@@ -23,7 +23,6 @@ export default function Posiciones(props: any) {
     custs,
     exp,
     firms,
-    from,
     goCta,
     goDet,
     goDia,
@@ -42,15 +41,12 @@ export default function Posiciones(props: any) {
     onCcy,
     onCust,
     onFirm,
-    onFrom,
     onQ,
-    onTo,
     onType,
     pers,
     pf,
     q,
     tiles,
-    to,
     toast,
     types,
     vw,
@@ -540,14 +536,14 @@ export default function Posiciones(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Analista 03 · Asistente de inversiones · menú de tu cuenta"
+                aria-label="Josefa Muñoz · Asistente de inversiones · menú de tu cuenta"
               >
-                <span className="gm">A3</span>
+                <span className="gm">JM</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Analista 03 · Asistente de inversiones</b>
+                    <b>Josefa Muñoz · Asistente de inversiones</b>
                   </span>
                   <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
@@ -584,7 +580,7 @@ export default function Posiciones(props: any) {
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
               <div className="seg" role="group" aria-label="Vista">
                 <button type="button" aria-pressed={vw?.d} onClick={goDia}>
-                  Día a día
+                  Mes a mes
                 </button>
                 <button type="button" aria-pressed={vw?.t} onClick={goDet}>
                   Detalle
@@ -610,8 +606,8 @@ export default function Posiciones(props: any) {
                 </div>
               </div>{' '}
               <div className="hx-f">
-                <span>Rango</span>
-                <div className="ps-chips" role="group" aria-label="Rango de fechas">
+                <span>Cierres</span>
+                <div className="ps-chips" role="group" aria-label="Rango de cierres">
                   {(pers ?? []).map((p: any, i281: number) => (
                     <button
                       key={i281}
@@ -625,52 +621,30 @@ export default function Posiciones(props: any) {
                   ))}
                 </div>
               </div>{' '}
-              <label className="hx-f">
-                <span>Desde</span>
-                <input
-                  className="input"
-                  type="date"
-                  value={from}
-                  min="2025-01-02"
-                  max="2026-09-21"
-                  onChange={onFrom}
-                />
-              </label>{' '}
-              <label className="hx-f">
-                <span>Hasta</span>
-                <input
-                  className="input"
-                  type="date"
-                  value={to}
-                  min="2025-01-02"
-                  max="2026-09-21"
-                  onChange={onTo}
-                />
-              </label>
             </div>{' '}
             <div className="ps-row">
               <label className="hx-f">
-                <span>Cliente</span>
-                <select className="input" onChange={onFirm}>
+                <span>Familia</span>
+                <select className="input" value={firms.find((o: any) => o.sel)?.v} onChange={onFirm}>
                   {(firms ?? []).map((o: any, i282: number) => (
-                    <option key={i282} value={o?.v} data-sel={o?.sel || undefined}>
+                    <option key={i282} value={o?.v}>
                       {o?.n}
                     </option>
                   ))}
                 </select>
               </label>{' '}
               <div className="hx-f">
-                <span>Portafolios</span>{' '}
+                <span>Carteras</span>{' '}
                 <details className="ms">
-                  <summary className="input ms-sum" aria-label="Elegir portafolios">
+                  <summary className="input ms-sum" aria-label="Elegir carteras">
                     {pf?.sum}
                   </summary>{' '}
-                  <div className="ms-pop" role="group" aria-label="Portafolios">
+                  <div className="ms-pop" role="group" aria-label="Carteras">
                     <input
                       className="input ms-q"
                       type="search"
-                      placeholder="Buscar portafolio"
-                      aria-label="Buscar portafolio"
+                      placeholder="Buscar cartera"
+                      aria-label="Buscar cartera"
                       value={pf?.q}
                       onChange={pf?.onQ}
                     />{' '}
@@ -700,7 +674,7 @@ export default function Posiciones(props: any) {
                     ))}{' '}
                     {pf?.empty ? (
                       <span className="mini" style={{ padding: '8px 10px' }}>
-                        Ningún portafolio coincide.
+                        Ninguna cartera coincide.
                       </span>
                     ) : null}
                   </div>
@@ -755,7 +729,7 @@ export default function Posiciones(props: any) {
                   </details>
                 </div>
               ) : null}{' '}
-              <div className="ps-chips ps-tags" aria-label="Portafolios elegidos">
+              <div className="ps-chips ps-tags" aria-label="Carteras elegidas">
                 {(pf?.tags ?? []).map((t: any, i285: number) => (
                   <button
                     key={i285}
@@ -779,9 +753,9 @@ export default function Posiciones(props: any) {
             <div className="ps-row">
               <label className="hx-f">
                 <span>Tipo de instrumento</span>
-                <select className="input" onChange={onType}>
+                <select className="input" value={types.find((o: any) => o.sel)?.v} onChange={onType}>
                   {(types ?? []).map((o: any, i286: number) => (
-                    <option key={i286} value={o?.v} data-sel={o?.sel || undefined}>
+                    <option key={i286} value={o?.v}>
                       {o?.n}
                     </option>
                   ))}
@@ -789,9 +763,9 @@ export default function Posiciones(props: any) {
               </label>{' '}
               <label className="hx-f">
                 <span>Moneda del instrumento</span>
-                <select className="input" onChange={onCcy}>
+                <select className="input" value={ccys.find((o: any) => o.sel)?.v} onChange={onCcy}>
                   {(ccys ?? []).map((o: any, i287: number) => (
-                    <option key={i287} value={o?.v} data-sel={o?.sel || undefined}>
+                    <option key={i287} value={o?.v}>
                       {o?.n}
                     </option>
                   ))}
@@ -799,9 +773,9 @@ export default function Posiciones(props: any) {
               </label>{' '}
               <label className="hx-f">
                 <span>Custodio</span>
-                <select className="input" onChange={onCust}>
+                <select className="input" value={custs.find((o: any) => o.sel)?.v} onChange={onCust}>
                   {(custs ?? []).map((o: any, i288: number) => (
-                    <option key={i288} value={o?.v} data-sel={o?.sel || undefined}>
+                    <option key={i288} value={o?.v}>
                       {o?.n}
                     </option>
                   ))}
@@ -861,18 +835,18 @@ export default function Posiciones(props: any) {
             </figure>
           ) : null}{' '}
           {isDia ? (
-            <section className="hx" aria-label="Posiciones día a día">
+            <section className="hx" aria-label="Posiciones mes a mes">
               <div className="hx-top">
                 <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
-                  <h2>Posiciones día a día</h2>
+                  <h2>Posiciones mes a mes</h2>
                   <p>
                     {mx?.unitNote}
                     {
-                      ' El punto azul marca el día en que cambió la cantidad. Clic en un día para ordenar por ese día.'
+                      ' El punto azul marca el cierre en que cambió la cantidad (vista Cantidad). Clic en un cierre para ordenar por ese cierre.'
                     }
                   </p>
                 </div>{' '}
-                <div className="seg" role="group" aria-label="Qué mostrar en cada día">
+                <div className="seg" role="group" aria-label="Qué mostrar en cada cierre">
                   {(metrics ?? []).map((m: any, i292: number) => (
                     <button key={i292} type="button" aria-pressed={m?.on} onClick={m?.pick}>
                       {m?.n}
@@ -897,7 +871,7 @@ export default function Posiciones(props: any) {
                     disabled={mx?.noNew}
                     onClick={mx?.newer}
                   >
-                    ← 10 días
+                    ← 10 cierres
                   </button>
                   <button
                     className="btn btn-secondary"
@@ -905,7 +879,7 @@ export default function Posiciones(props: any) {
                     disabled={mx?.noOld}
                     onClick={mx?.older}
                   >
-                    10 días →
+                    10 cierres →
                   </button>
                   <button
                     className="btn btn-secondary"
@@ -923,9 +897,9 @@ export default function Posiciones(props: any) {
                   <div
                     className="hx-t"
                     role="table"
-                    aria-label="Posiciones día a día"
+                    aria-label="Posiciones mes a mes"
                     data-vk="ux-posiciones-1"
-                    data-vk-name="Posiciones día a día"
+                    data-vk-name="Posiciones mes a mes"
                     data-vk-h=".hx-hd"
                     data-vk-r=".hx-r:not(.hx-hd)"
                     data-vk-off="sort"
@@ -990,7 +964,7 @@ export default function Posiciones(props: any) {
             <section className="hx" aria-label="Detalle de posiciones">
               <div className="hx-top">
                 <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
-                  <h2>Detalle: una fila por posición y día</h2>
+                  <h2>Detalle: una fila por posición y cierre</h2>
                   <p>
                     Usa los filtros de arriba para el rango y la selección; aquí puedes acotar más y
                     ordenar por cualquier columna.
@@ -1008,9 +982,9 @@ export default function Posiciones(props: any) {
                 {(ht?.sels ?? []).map((fl: any, i297: number) => (
                   <label key={i297} className="hx-f">
                     <span>{fl?.label}</span>
-                    <select className="input" onChange={fl?.on}>
+                    <select className="input" value={fl?.opts.find((o: any) => o.sel)?.v} onChange={fl?.on}>
                       {(fl?.opts ?? []).map((o: any, i298: number) => (
-                        <option key={i298} value={o?.v} data-sel={o?.sel || undefined}>
+                        <option key={i298} value={o?.v}>
                           {o?.n}
                         </option>
                       ))}
@@ -1033,7 +1007,7 @@ export default function Posiciones(props: any) {
                     role="table"
                     aria-label="Detalle de posiciones"
                     data-vk="ux-posiciones-2"
-                    data-vk-name="Detalle: una fila por posición y día"
+                    data-vk-name="Detalle: una fila por posición y cierre"
                     data-vk-h=".hx-hd"
                     data-vk-r=".hx-r:not(.hx-hd)"
                     data-vk-off="sort"
@@ -1076,9 +1050,9 @@ export default function Posiciones(props: any) {
               <div className="hx-pg">
                 <label>
                   Filas
-                  <select className="input" aria-label="Filas por página" onChange={ht?.onSize}>
+                  <select className="input" aria-label="Filas por página" value={ht?.sizes.find((o: any) => o.sel)?.v} onChange={ht?.onSize}>
                     {(ht?.sizes ?? []).map((o: any, i302: number) => (
-                      <option key={i302} value={o?.v} data-sel={o?.sel || undefined}>
+                      <option key={i302} value={o?.v}>
                         {o?.n}
                       </option>
                     ))}
@@ -1127,10 +1101,9 @@ export default function Posiciones(props: any) {
             </section>
           ) : null}{' '}
           <p className="mini" style={{ margin: '0', maxWidth: '980px' }}>
-            Por portafolio, cada instrumento se suma entre las cuentas del portafolio y se consolida
-            en CLP con el dólar y la UF de cada día. Por cuenta, cada cuenta muestra su custodio y
-            su propia moneda. Las posiciones son las de cierre de cada día hábil. Todo es dato de
-            ejemplo con corte al 21 sep 2026.
+            Cada fila es una posición de una cuenta, con su valor en la moneda base de la cartera: no
+            se suman monedas distintas ni se consolidan. Las cifras son los cierres mensuales del
+            conjunto de ejemplo de Quillay Patrimonial, con corte al 30-11-2026 (dato de ejemplo).
           </p>
         </div>{' '}
         {hasToast ? (

@@ -12,7 +12,7 @@ import {
   nombrePersona,
   precioDe,
 } from '@/varenne/lectura'
-import { decimalesDe, etiquetaMoneda, fecha, fechaCorta, fechaHora, monto, numero, precio } from '@/varenne/formato'
+import { decimalesDe, etiquetaMoneda, fecha, fechaCorta, fechaHora, numero, precio } from '@/varenne/formato'
 import type { CuentaDia, EstadoItem, ItemCola, Movimiento } from '@/varenne/tipos'
 
 /** Casos que el equipo trabaja hoy: todas las cuentas-día que no cuadran «sin toque», en el orden del modelo. */
@@ -291,7 +291,7 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
     id: cd.id,
     prio,
     cust: cus?.nombre ?? 'Custodio no encontrado',
-    acc: referencia,
+    acc: cd.cuentaId,
     cli: fam?.nombre ?? 'Familia no encontrada',
     port: cart?.nombre ?? 'Cartera no encontrada',
     who,
@@ -313,4 +313,3 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
   }
 }
 
-export { monto }

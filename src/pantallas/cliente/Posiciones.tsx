@@ -772,10 +772,10 @@ export default function Posiciones(props: any) {
                                 >
                                   <span>{r?.detFirst}</span>
                                   <span className="n">Valor</span>
-                                  <span className="n">Parte de la posición</span>
+                                  <span className="n">Peso en la cartera</span>
                                   <span className="n">Costo</span>
                                   <span className="n">No realizado</span>
-                                  <span className="n">Rentabilidad</span>
+                                  <span className="n">Variación de precio</span>
                                 </div>{' '}
                                 {(r?.det ?? []).map((d: any, i159: number) => (
                                   <div
@@ -833,11 +833,10 @@ export default function Posiciones(props: any) {
             </div>
           </section>{' '}
           <p className="vx-note">
-            Valor de mercado al cierre del 21 sep 2026, consolidado en la moneda elegida con el
-            dólar y la UF de cada día. Costo: precio medio ponderado de compra. No realizado: valor
-            menos costo. Realizado: resultado de las ventas y vencimientos del período.
-            Rentabilidad: TWR de la posición en el período; la contribución es su aporte en puntos a
-            la rentabilidad del alcance. Datos de ejemplo.
+            Valor de mercado al corte, en la moneda base de cada cartera: el peso chileno y el dólar no se
+            suman. Costo: costo de adquisición. No realizado: valor menos costo. Los subtotales y el
+            total son los del cierre; si el cierre no trae uno para la combinación de filtros, dice
+            «Sin dato». Realizado, TIR y duración no están en el cierre de ejemplo. Datos de ejemplo.
           </p>{' '}
           {hasToast ? (
             <div className="toast">

@@ -1,75 +1,88 @@
-// Origen: Movimientos.dc.html (D3 · Datos · movimientos)
-// Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Movimientos.logica.ts
-import { useDC } from '@/comp/dc'
+// Origen: Movimientos.dc.html (D3 · Datos · movimientos). Fase 2: la pantalla lee Quillay Patrimonial por
+// src/datos/vistas-movimientos.ts y no calcula. Clasificar, preguntar y recordar responden con el aviso del prototipo.
+import { useState } from 'react'
 import EstilosPantalla from '@/comp/EstilosPantalla'
-import RawSelect from '@/comp/RawSelect'
+import { avisarAccion } from '@/comp/Aviso'
 import { Fragment } from 'react'
-import Component from './Movimientos.logica'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { contadoresMenu } from '@/datos/vistas-barra'
+import { fecha } from '@/varenne/formato'
+import { CORTE } from '@/datos/vistas'
+import {
+  MESES,
+  MES_INICIAL,
+  PARAMS_HIST,
+  TIPOS,
+  TODAS,
+  TODOS,
+  agruparPorDia,
+  clientes,
+  cuentasDe,
+  detalleMov,
+  filtrarLista,
+  vistaFlujo,
+  vistaHistorico,
+  vistaLista,
+  type ClaveEstado,
+  type ColumnaHist,
+  type ParamsHist,
+} from '@/datos/vistas-movimientos'
+import type { TipoMovimiento } from '@/varenne/tipos'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import css from './Movimientos.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
+type Vista = 'lista' | 'flujo' | 'hist'
+const TODOS_LOS_TIPOS: readonly TipoMovimiento[] = TIPOS.map((t) => t.clave)
 
-export default function Movimientos(props: any) {
-  const dc_ = useDC(Component, props)
-  const {
-    accts,
-    clearFilters,
-    clients,
-    close,
-    clsOpts,
-    empty,
-    emptyClear,
-    emptyMsg,
-    f,
-    fAll,
-    fBig,
-    fOpen,
-    fQ,
-    fUncl,
-    fl,
-    goFlujo,
-    goHist,
-    goLista,
-    groups,
-    hasSel,
-    hasToast,
-    headline,
-    ht,
-    isFlujo,
-    isHist,
-    isLista,
-    markPend,
-    meta,
-    notHist,
-    notify,
-    onAcct,
-    onClient,
-    onCls,
-    pills,
-    pillsLabel,
-    rangeShort,
-    register,
-    remind,
-    sel,
-    tAll,
-    tBig,
-    tOpen,
-    tQ,
-    tUncl,
-    toast,
-    toastUndo,
-    togglePills,
-    types,
-    typesAll,
-    typesAllOn,
-    undo,
-    vFlujo,
-    vHist,
-    vLista,
-  } = dc_
+export default function Movimientos() {
+  const [vista, setVista] = useState<Vista>('lista')
+  const [pills, setPills] = useState(true)
+  const [mes, setMes] = useState(MES_INICIAL)
+  const [familia, setFamilia] = useState(TODOS)
+  const [cuenta, setCuenta] = useState(TODAS)
+  const [estado, setEstado] = useState<ClaveEstado | 'all'>('all')
+  const [tipos, setTipos] = useState<ReadonlySet<TipoMovimiento>>(new Set(TODOS_LOS_TIPOS))
+  const [sel, setSel] = useState<string | null>(null)
+  const [registrarComo, setRegistrarComo] = useState('')
+  const [hist, setHist] = useState<ParamsHist>(PARAMS_HIST)
+
+  const contadores = contadoresMenu()
+  const filtro = { mes, familiaId: familia, cuentaId: cuenta }
+  const lista = vistaLista(filtro)
+  const filas = filtrarLista(lista.filas, estado, tipos)
+  const grupos = agruparPorDia(filas)
+  const flujo = vistaFlujo(filtro)
+  const h = vistaHistorico(hist)
+  const det = sel === null ? null : detalleMov(sel)
+  const esHist = vista === 'hist'
+  const f = lista.fichas
+  const setH = (p: Partial<ParamsHist>) => setHist((x) => ({ ...x, ...p }))
+  const todosLosTiposOn = tipos.size === TODOS_LOS_TIPOS.length
+  const hayFiltrosLista = estado !== 'all' || !todosLosTiposOn
+  const quitarFiltros = () => {
+    setEstado('all')
+    setTipos(new Set(TODOS_LOS_TIPOS))
+  }
+  const alternarTipo = (t: TipoMovimiento) => {
+    const sig = new Set(tipos)
+    if (sig.has(t)) sig.delete(t)
+    else sig.add(t)
+    setTipos(sig)
+  }
+  const elegirFicha = (e: ClaveEstado | 'all') => setEstado(estado === e ? 'all' : e)
+  const cambiarFamilia = (v: string) => {
+    setFamilia(v)
+    if (!cuentasDe(v).some((c) => c.v === cuenta)) setCuenta(TODAS)
+    setSel(null)
+  }
+  const ordenar = (k: ColumnaHist) =>
+    setHist((x) => (x.orden === k ? { ...x, dir: x.dir === 'desc' ? 'asc' : 'desc', pagina: 1 } : { ...x, orden: k, dir: k === 'cuenta' || k === 'tipo' || k === 'instrumento' || k === 'moneda' || k === 'custodio' || k === 'estado' ? 'asc' : 'desc', pagina: 1 }))
+  const titular = esHist ? h.titular : lista.titular
+  const meta = esHist ? h.meta : lista.meta
+
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -123,7 +136,7 @@ export default function Movimientos(props: any) {
                 <a data-i="3" style={{ '--i': '3' }} className="vk-r vk-c" href="/cliente/main">
                   <span className="vk-l">Cierre de hoy</span>
                   <span className="vk-s">
-                    <b>3</b>
+                    <b>{contadores.porRevisar}</b>
                     {' por revisar'}
                   </span>
                 </a>
@@ -135,7 +148,7 @@ export default function Movimientos(props: any) {
                 >
                   <span className="vk-l">Tickets</span>
                   <span className="vk-s">
-                    <b>2</b>
+                    <b>{contadores.tickets}</b>
                     {' esperan tu respuesta'}
                   </span>
                 </a>
@@ -342,92 +355,7 @@ export default function Movimientos(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Rojas</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Fundación Lirquén</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Aliaga</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Undurraga</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
-                  <span>Cartera</span>
-                </a>
-                <div className="gh">Cuentas</div>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-4471</b>
-                  <span>Familia Aliaga · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-2210</b>
-                  <span>Fundación Lirquén · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-3310</b>
-                  <span>Inversiones Pehuén · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>ACC-1180-02</b>
-                  <span>Caja disponible</span>
-                </a>
-                <div className="gh">Activos</div>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Bono BCU-0300-01-28</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>FIP CHL Infraestructura</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo Inmobiliario Rentas IV</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <div className="gh">Movimientos</div>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Transferencias entre custodios</b>
-                  <span>Por clasificar</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Comisiones</b>
-                  <span>Por clasificar</span>
-                </a>
-                <div className="gh">Tickets</div>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Aliaga · vence hoy 18:00</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Inversiones Pehuén · vence mañana 18:00</span>
-                </a>
-                <div className="gh">Solicitudes</div>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del FIP CHL Infraestructura con atraso</b>
-                  <span>Dato · en curso</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0414 · Benchmark con IPSA total return</b>
-                  <span>Mejora · esperamos tu respuesta</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
-                  <span>Consulta · esperamos tu respuesta</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -481,246 +409,166 @@ export default function Movimientos(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Pendientes, 4 esperan tu respuesta"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M10 6.5V10l2.2 1.6" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Pendientes</b>
-                    <em>4 esperan tu respuesta</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Aliaga</b>
-                      <span>Pregunta de varenne · vence hoy 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
-                      <span>Pregunta de varenne · vence mañana 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>SUP-0414 · Benchmark IPSA</b>
-                      <span>varenne espera tu respuesta desde el 18 sep</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
-                    Abrir Tickets
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Macarena Vial · Operaciones · menú de tu cuenta"
-              >
-                <span className="gm">MV</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Macarena Vial · Operaciones</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
         </div>{' '}
+
         <div className="pg">
           <div className="page-head" style={{ alignItems: 'center' }}>
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-              <h1>{headline}</h1> <div className="pg-meta">{meta}</div>
+              <h1>{titular}</h1> <div className="pg-meta">{meta}</div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div className="seg" role="group" aria-label="Vista">
-                <button type="button" aria-pressed={vLista} onClick={goLista}>
+                <button type="button" aria-pressed={vista === 'lista'} onClick={() => setVista('lista')}>
                   Lista
                 </button>
-                <button type="button" aria-pressed={vFlujo} onClick={goFlujo}>
+                <button type="button" aria-pressed={vista === 'flujo'} onClick={() => setVista('flujo')}>
                   Flujo de caja
                 </button>
-                <button type="button" aria-pressed={vHist} onClick={goHist}>
+                <button
+                  type="button"
+                  aria-pressed={esHist}
+                  onClick={() => {
+                    setVista('hist')
+                    setSel(null)
+                  }}
+                >
                   Histórico
                 </button>
               </div>{' '}
-              {notHist ? (
+              {!esHist ? (
                 <>
-                  <RawSelect className="mv-sel" aria-label="Cliente" onChange={onClient}>
-                    {(clients ?? []).map((c: any, i133: number) => (
-                      <option key={i133} value={c?.v} data-sel={c?.sel || undefined}>
-                        {c?.name}
+                  <select className="mv-sel" aria-label="Período" value={mes} onChange={(e) => setMes(e.target.value)}>
+                    {MESES.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.nombre}
                       </option>
                     ))}
-                  </RawSelect>
-                  <RawSelect className="mv-sel" aria-label="Cuenta" onChange={onAcct}>
-                    {(accts ?? []).map((c: any, i134: number) => (
-                      <option key={i134} value={c?.v} data-sel={c?.sel || undefined}>
-                        {c?.name}
+                  </select>
+                  <select className="mv-sel" aria-label="Cliente" value={familia} onChange={(e) => cambiarFamilia(e.target.value)}>
+                    {clientes().map((c) => (
+                      <option key={c.v} value={c.v}>
+                        {c.n}
                       </option>
                     ))}
-                  </RawSelect>
-                  <button className="btn btn-ghost" type="button" onClick={togglePills}>
-                    {pillsLabel}
+                  </select>
+                  <select
+                    className="mv-sel"
+                    aria-label="Cuenta"
+                    value={cuenta}
+                    onChange={(e) => {
+                      setCuenta(e.target.value)
+                      setSel(null)
+                    }}
+                  >
+                    {cuentasDe(familia).map((c) => (
+                      <option key={c.v} value={c.v}>
+                        {c.n}
+                      </option>
+                    ))}
+                  </select>
+                  <button className="btn btn-ghost" type="button" onClick={() => setPills(!pills)}>
+                    {pills ? 'Ocultar indicadores' : 'Mostrar indicadores'}
                   </button>
                 </>
               ) : null}
             </div>
           </div>{' '}
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt cli por dt" />{' '}
-          {pills ? (
+          {pills && !esHist ? (
             <div className="mv-tiles">
-              <button className="mv-tile" type="button" aria-pressed={f?.all} onClick={fAll}>
+              <button className="mv-tile" type="button" aria-pressed={estado === 'all'} onClick={() => setEstado('all')}>
                 <b>
                   <i className="sq ok" />
-                  {tAll?.t}
+                  {f.todos.t}
                 </b>
-                <span className="s">{tAll?.s}</span>
+                <span className="s">{f.todos.s}</span>
               </button>{' '}
-              <button className="mv-tile" type="button" aria-pressed={f?.uncl} onClick={fUncl}>
+              <button className="mv-tile" type="button" aria-pressed={estado === 'uncl'} onClick={() => elegirFicha('uncl')}>
                 <b>
                   <i className="sq resp" />
-                  {tUncl?.t}
+                  {f.sinClasificar.t}
                 </b>
-                <span className="s">{tUncl?.s}</span>
+                <span className="s">{f.sinClasificar.s}</span>
               </button>{' '}
-              <button className="mv-tile" type="button" aria-pressed={f?.q} onClick={fQ}>
+              <button className="mv-tile" type="button" aria-pressed={estado === 'q'} onClick={() => elegirFicha('q')}>
                 <b>
                   <i className="sq wait" />
-                  {tQ?.t}
+                  {f.enPregunta.t}
                 </b>
-                <span className="s">{tQ?.s}</span>
+                <span className="s">{f.enPregunta.s}</span>
               </button>{' '}
-              <button className="mv-tile" type="button" aria-pressed={f?.open} onClick={fOpen}>
+              <button className="mv-tile" type="button" aria-pressed={estado === 'open'} onClick={() => elegirFicha('open')}>
                 <b>
                   <i className="sq err" />
-                  {tOpen?.t}
+                  {f.noCuadra.t}
                 </b>
-                <span className="s">{tOpen?.s}</span>
+                <span className="s">{f.noCuadra.s}</span>
               </button>{' '}
-              <button className="mv-tile" type="button" aria-pressed={f?.big} onClick={fBig}>
+              <button className="mv-tile" type="button" aria-pressed={false} disabled>
                 <b>
                   <i className="sq dif" />
-                  {tBig?.t}
+                  {f.grande.t}
                 </b>
-                <span className="s">{tBig?.s}</span>
+                <span className="s">{f.grande.s}</span>
               </button>
             </div>
           ) : null}{' '}
-          {isHist ? (
-            <section className="hx" aria-label={ht?.title}>
+          {esHist ? (
+            <section className="hx" aria-label={h.titulo}>
               <div className="hx-top">
                 <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
-                  <h2>{ht?.title}</h2>
-                  <p>{ht?.sub}</p>
+                  <h2>{h.titulo}</h2>
+                  <p>{h.sub}</p>
                 </div>{' '}
                 <div className="hx-acts">
-                  {ht?.hasClear ? (
-                    <button className="btn btn-ghost" type="button" onClick={ht?.clear}>
+                  {h.hayFiltros ? (
+                    <button className="btn btn-ghost" type="button" onClick={() => setHist({ ...PARAMS_HIST, orden: hist.orden, dir: hist.dir, tamano: hist.tamano })}>
                       Quitar filtros
                     </button>
                   ) : null}
-                  <button className="btn btn-secondary" type="button" onClick={ht?.exp}>
+                  <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                     Exportar
                   </button>
                 </div>
               </div>{' '}
               <div className="hx-fb" role="group" aria-label="Filtros del histórico">
-                {ht?.hasDates ? (
-                  <>
-                    <label className="hx-f">
-                      <span>Desde</span>
-                      <input
-                        className="input"
-                        type="date"
-                        value={ht?.from}
-                        min={ht?.min}
-                        max={ht?.max}
-                        onChange={ht?.onFrom}
-                      />
-                    </label>
-                    <label className="hx-f">
-                      <span>Hasta</span>
-                      <input
-                        className="input"
-                        type="date"
-                        value={ht?.to}
-                        min={ht?.min}
-                        max={ht?.max}
-                        onChange={ht?.onTo}
-                      />
-                    </label>
-                  </>
-                ) : null}{' '}
-                {(ht?.sels ?? []).map((fl: any, i135: number) => (
-                  <label key={i135} className="hx-f">
-                    <span>{fl?.label}</span>
-                    <RawSelect className="input" onChange={fl?.on}>
-                      {(fl?.opts ?? []).map((o: any, i136: number) => (
-                        <option key={i136} value={o?.v} data-sel={o?.sel || undefined}>
-                          {o?.n}
+                <label className="hx-f">
+                  <span>Desde</span>
+                  <input className="input" type="date" value={hist.desde || h.min} min={h.min} max={h.max} onChange={(e) => setH({ desde: e.target.value, pagina: 1 })} />
+                </label>
+                <label className="hx-f">
+                  <span>Hasta</span>
+                  <input className="input" type="date" value={hist.hasta || h.max} min={h.min} max={h.max} onChange={(e) => setH({ hasta: e.target.value, pagina: 1 })} />
+                </label>{' '}
+                {h.selectores.map((s) => (
+                  <label key={s.clave} className="hx-f">
+                    <span>{s.label}</span>
+                    <select
+                      className="input"
+                      value={s.valor}
+                      onChange={(e) => setH(s.clave === 'familia' ? { familia: e.target.value, cuenta: TODAS, pagina: 1 } : { [s.clave]: e.target.value, pagina: 1 })}
+                    >
+                      {s.opciones.map((o) => (
+                        <option key={o.v} value={o.v}>
+                          {o.n}
                         </option>
                       ))}
-                    </RawSelect>
+                    </select>
                   </label>
                 ))}{' '}
-                {ht?.hasQ ? (
-                  <label className="hx-f hx-q">
-                    <span>Buscar</span>
-                    <input
-                      className="input"
-                      type="search"
-                      value={ht?.q}
-                      placeholder={ht?.qph}
-                      onChange={ht?.onQ}
-                    />
-                  </label>
-                ) : null}
+                <label className="hx-f hx-q">
+                  <span>Buscar</span>
+                  <input className="input" type="search" value={hist.q} placeholder="Instrumento, ISIN, cuenta o cliente" onChange={(e) => setH({ q: e.target.value, pagina: 1 })} />
+                </label>
               </div>{' '}
               <div className="hx-sum" role="status">
-                <b>{ht?.count}</b>
-                <span>{ht?.order}</span>
-                <span className="hx-tip">
-                  Clic en el título de una columna para ordenar; otro clic invierte el orden.
-                </span>
+                <b>{h.conteo}</b>
+                <span>{h.orden}</span>
+                <span className="hx-tip">Clic en el título de una columna para ordenar; otro clic invierte el orden.</span>
               </div>{' '}
               <div className="hx-box">
                 <div className="vk-w" data-vk-w="ux-movimientos-1">
@@ -728,49 +576,41 @@ export default function Movimientos(props: any) {
                   <div
                     className="hx-t"
                     role="table"
-                    aria-label={ht?.title}
+                    aria-label={h.titulo}
                     data-vk="ux-movimientos-1"
-                    data-vk-name={ht?.title}
+                    data-vk-name={h.titulo}
                     data-vk-h=".hx-hd"
                     data-vk-r=".hx-r:not(.hx-hd)"
                     data-vk-off="sort"
                   >
                     <div className="hx-r hx-hd" role="row">
-                      {(ht?.cols ?? []).map((c: any, i137: number) => (
-                        <div key={i137} className={c?.cls} role="columnheader" aria-sort={c?.aria}>
-                          <button
-                            className="hx-sb"
-                            type="button"
-                            title={c?.title}
-                            onClick={c?.sort}
-                          >
-                            {c?.label}
+                      {h.columnas.map((c) => (
+                        <div key={c.k} className={c.cls} role="columnheader" aria-sort={c.aria}>
+                          <button className="hx-sb" type="button" title={c.title} onClick={() => ordenar(c.k)}>
+                            {c.label}
                             <i className="hx-ar" aria-hidden="true">
-                              {c?.ar}
+                              {c.flecha}
                             </i>
                           </button>
                         </div>
                       ))}
                     </div>{' '}
-                    {(ht?.rows ?? []).map((r: any, i138: number) => (
-                      <div key={i138} className={`hx-r ${r?.cls ?? ''}`} role="row">
-                        {(r?.c ?? []).map((c: any, i139: number) => (
-                          <div key={i139} className={c?.cls} role="cell">
-                            {c?.isChip ? (
-                              <span className={`hx-chip ${c?.chip ?? ''}`}>{c?.t}</span>
-                            ) : null}
-                            {c?.isTxt ? <span className="hx-v">{c?.t}</span> : null}
-                            {c?.hasS ? <span className="hx-sub">{c?.s}</span> : null}
+                    {h.filas.map((r, i) => (
+                      <div key={i} className="hx-r" role="row">
+                        {r.map((c, j) => (
+                          <div key={j} className={c.cls} role="cell">
+                            {c.chip ? <span className={`hx-chip ${c.chip}`}>{c.t}</span> : <span className="hx-v">{c.t}</span>}
+                            {c.s ? <span className="hx-sub">{c.s}</span> : null}
                           </div>
                         ))}
                       </div>
                     ))}
                   </div>
                 </div>{' '}
-                {ht?.empty ? (
+                {h.vacio ? (
                   <div className="hx-empty">
                     <span>Ningún registro coincide con estos filtros.</span>
-                    <button className="btn btn-secondary" type="button" onClick={ht?.clear}>
+                    <button className="btn btn-secondary" type="button" onClick={() => setHist({ ...PARAMS_HIST, orden: hist.orden, dir: hist.dir, tamano: hist.tamano })}>
                       Quitar filtros
                     </button>
                   </div>
@@ -779,57 +619,37 @@ export default function Movimientos(props: any) {
               <div className="hx-pg">
                 <label>
                   Filas
-                  <RawSelect className="input" aria-label="Filas por página" onChange={ht?.onSize}>
-                    {(ht?.sizes ?? []).map((o: any, i140: number) => (
-                      <option key={i140} value={o?.v} data-sel={o?.sel || undefined}>
-                        {o?.n}
+                  <select className="input" aria-label="Filas por página" value={String(hist.tamano)} onChange={(e) => setH({ tamano: Number(e.target.value), pagina: 1 })}>
+                    {[25, 50, 100].map((z) => (
+                      <option key={z} value={String(z)}>
+                        {z} por página
                       </option>
                     ))}
-                  </RawSelect>
+                  </select>
                 </label>{' '}
                 <span>
-                  {ht?.pageTxt}
+                  {h.paginaTxt}
                   {' · '}
-                  {ht?.pgOf}
+                  {h.paginaDe}
                 </span>{' '}
                 <div className="hx-nav">
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noPrev}
-                    onClick={ht?.first}
-                  >
+                  <button className="btn btn-secondary" type="button" disabled={h.sinAnterior} onClick={() => setH({ pagina: 1 })}>
                     Primera
                   </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noPrev}
-                    onClick={ht?.prev}
-                  >
+                  <button className="btn btn-secondary" type="button" disabled={h.sinAnterior} onClick={() => setH({ pagina: hist.pagina - 1 })}>
                     Anterior
                   </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noNext}
-                    onClick={ht?.next}
-                  >
+                  <button className="btn btn-secondary" type="button" disabled={h.sinSiguiente} onClick={() => setH({ pagina: hist.pagina + 1 })}>
                     Siguiente
                   </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noNext}
-                    onClick={ht?.last}
-                  >
+                  <button className="btn btn-secondary" type="button" disabled={h.sinSiguiente} onClick={() => setH({ pagina: h.paginas })}>
                     Última
                   </button>
                 </div>
               </div>
             </section>
           ) : null}{' '}
-          {isLista ? (
+          {vista === 'lista' ? (
             <>
               <div className="mv-lg" aria-label="Leyenda de estados">
                 <span className="eyebrow" style={{ fontSize: '12px' }}>
@@ -845,8 +665,7 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq resp" />
                     <span>
-                      <b>Por clasificar</b>: entró de la cartola y falta definir qué es; varenne
-                      propone, tú registras.
+                      <b>Por clasificar</b>: entró de la cartola y falta definir qué es; varenne propone, tú registras.
                     </span>
                   </li>
                   <li>
@@ -864,13 +683,13 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq pend" />
                     <span>
-                      <b>Por liquidar</b>: operado; liquida después del corte del 21 sep.
+                      <b>Por liquidar</b>: operado; liquida después del corte del {fecha(CORTE)}.
                     </span>
                   </li>
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: sobre 20 M CLP, firma otra persona. Es solo informativo.
+                      <b>Grande</b>: sobre el umbral de la firma. Umbral: Sin dato en el ejemplo.
                     </span>
                   </li>
                 </ul>
@@ -879,20 +698,14 @@ export default function Movimientos(props: any) {
                 <button
                   className="mv-pill ghost"
                   type="button"
-                  aria-pressed={typesAllOn}
-                  onClick={typesAll}
+                  aria-pressed={todosLosTiposOn}
+                  onClick={() => setTipos(new Set(TODOS_LOS_TIPOS))}
                 >
                   Todos los tipos
                 </button>{' '}
-                {(types ?? []).map((t: any, i141: number) => (
-                  <button
-                    key={i141}
-                    className="mv-pill"
-                    type="button"
-                    aria-pressed={t?.onStr}
-                    onClick={t?.toggle}
-                  >
-                    {t?.name}
+                {TIPOS.map((t) => (
+                  <button key={t.clave} className="mv-pill" type="button" aria-pressed={tipos.has(t.clave) && !todosLosTiposOn} onClick={() => alternarTipo(t.clave)}>
+                    {t.nombre}
                   </button>
                 ))}
               </div>{' '}
@@ -910,72 +723,57 @@ export default function Movimientos(props: any) {
                 >
                   <div className="mv-h">
                     <span>Fecha</span>
-                    <span>Cuenta · titular · cliente</span>
+                    <span>Cartera · cliente</span>
                     <span>Tipo</span>
                     <span>Instrumento</span>
                     <span className="n">Cantidad</span>
-                    <span className="n">Monto, M CLP</span>
+                    <span className="n">Monto</span>
                     <span>Mon.</span>
                     <span>Estado</span>
                   </div>{' '}
-                  {(groups ?? []).map((g: any, i142: number) => (
-                    <Fragment key={i142}>
+                  {grupos.map((g) => (
+                    <Fragment key={g.dia}>
                       <div className="mv-dh">
-                        {g?.day}
+                        {g.dia}
                         {' · '}
-                        {g?.n}
-                        {' · neto '}
-                        {g?.net}
-                        {' M CLP'}
+                        {g.n}
                       </div>{' '}
-                      {(g?.rows ?? []).map((r: any, i143: number) => (
-                        <button
-                          key={i143}
-                          className="mv-r"
-                          type="button"
-                          aria-selected={r?.selStr}
-                          onClick={r?.pick}
-                        >
+                      {g.filas.map((r) => (
+                        <button key={r.id} className="mv-r" type="button" aria-selected={sel === r.id} onClick={() => setSel(sel === r.id ? null : r.id)}>
                           <span>
-                            {r?.date}
-                            <span className="sub">{r?.cust}</span>
+                            {r.fecha}
+                            <span className="sub">{r.custodio}</span>
                           </span>
                           <span>
-                            {r?.acc}
-                            <span className="sub">{r?.client}</span>
+                            {r.cuenta}
+                            <span className="sub">{r.cliente}</span>
                           </span>
                           <span>
-                            {r?.type}
-                            <span className="sub">{r?.typeSub}</span>
+                            {r.tipoRotulo}
+                            <span className="sub">{r.tipoSub}</span>
                           </span>
                           <span>
-                            {r?.inst}
-                            <span className="sub">{r?.ids}</span>
+                            {r.instrumento}
+                            <span className="sub">{r.instSub}</span>
                           </span>
-                          <span className="n">{r?.qty}</span>
-                          <span className={`n ${r?.amtCls ?? ''}`}>{r?.amt}</span>
-                          <span>{r?.ccy}</span>
+                          <span className="n">{r.cantidad}</span>
+                          <span className={`n ${r.negativo ? 'neg' : ''}`}>{r.monto}</span>
+                          <span>{r.moneda}</span>
                           <span>
                             <span className="mv-st">
-                              <i className={`sq ${r?.sq ?? ''}`} />
-                              {r?.state}
+                              <i className={`sq ${r.sq}`} />
+                              {r.rotuloEstado}
                             </span>
-                            {r?.big ? (
-                              <span className="mv-big" data-vk-sub="">
-                                <i className="sq dif" />
-                                Grande · sobre 20 M
-                              </span>
-                            ) : null}
                           </span>
                         </button>
                       ))}
                     </Fragment>
                   ))}{' '}
-                  {empty ? (
+                  {filas.length === 0 ? (
                     <div className="mv-empty">
-                      <span>{emptyMsg}</span>
-                      {emptyClear ? (
-                        <button className="btn btn-secondary" type="button" onClick={clearFilters}>
+                      <span>{lista.totalPeriodo === 0 ? 'No hay movimientos de ejemplo en este período.' : 'Ningún movimiento coincide con estos filtros.'}</span>
+                      {hayFiltrosLista ? (
+                        <button className="btn btn-secondary" type="button" onClick={quitarFiltros}>
                           Quitar filtros
                         </button>
                       ) : null}
@@ -985,25 +783,12 @@ export default function Movimientos(props: any) {
               </div>
             </>
           ) : null}{' '}
-          {isFlujo ? (
+          {vista === 'flujo' ? (
             <div className="mv-fl">
               <section className="panel" style={{ padding: '20px', display: 'grid', gap: '14px' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'baseline',
-                    gap: '12px',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>
-                    {fl?.title}
-                  </h2>
-                  <span className="pg-meta">
-                    {rangeShort}
-                    {' · M CLP'}
-                  </span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
+                  <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>{flujo.titulo}</h2>
+                  <span className="pg-meta">{flujo.rango}</span>
                 </div>{' '}
                 <div className="lg" aria-label="Leyenda del flujo">
                   <span>
@@ -1018,120 +803,90 @@ export default function Movimientos(props: any) {
                     <i className="sq resp" />
                     Ciruela = por clasificar (aparte)
                   </span>
-                  <span>
-                    <i className="sq mv-sqn" />
-                    Negro = saldo de caja
-                  </span>
                 </div>{' '}
-                <div className="wf mv-wf">
-                  {(fl?.rows ?? []).map((w: any, i144: number) => (
-                    <div key={i144} className={`wf-row ${w?.cls ?? ''}`}>
-                      <span>{w?.label}</span>
-                      <span className="track">
-                        <span
-                          className="wf-bar"
-                          style={{ left: `${w?.left ?? ''}%`, width: `${w?.width ?? ''}%` }}
-                        />
-                      </span>
-                      <span className="v">{w?.v}</span>
-                    </div>
-                  ))}
-                </div>{' '}
-                <span className="mini">{fl?.note}</span>
+                {flujo.sinDato ? <span className="mini">{flujo.sinDato}</span> : null}
+                {flujo.bloques.map((b) => (
+                  <Fragment key={b.moneda}>
+                    <span className="pg-meta">{b.titulo}</span>
+                    <div className="wf mv-wf">
+                      {b.filas.map((w) => (
+                        <div key={w.label} className={`wf-row ${w.cls}`}>
+                          <span>{w.label}</span>
+                          <span className="track">
+                            <span className="wf-bar" style={{ left: `${w.left}%`, width: `${w.width}%` }} />
+                          </span>
+                          <span className="v">{w.v}</span>
+                        </div>
+                      ))}
+                    </div>{' '}
+                    <span className="mini">{b.nota}</span>
+                  </Fragment>
+                ))}
               </section>{' '}
               <section className="panel" style={{ padding: '20px', display: 'grid', gap: '10px' }}>
-                <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>
-                  Próximos 30 días: entran 1.574,1 M y salen 245,0 M.
-                </h2>{' '}
-                <div className="mv-ev">
-                  <span className="d">25 sep</span>
-                  <span>Cupón BCU-0300-01-28 · 6 carteras</span>
-                  <span className="v">+18,4</span>
-                  <span className="d">30 sep</span>
-                  <span>Retiro programado · Sucesión Lagos</span>
-                  <span className="v neg">−25,0</span>
-                  <span className="d">1 oct</span>
-                  <span>Cupón BTP-0450-03-30 · 4 carteras</span>
-                  <span className="v">+24,9</span>
-                  <span className="d">2 oct</span>
-                  <span>Vencimiento DPF Banco Estado · Lirquén</span>
-                  <span className="v">+1.509,5</span>
-                  <span className="d">7 oct</span>
-                  <span>Llamado de capital FIP CHL · Rojas, Aliaga</span>
-                  <span className="v neg">−140,0</span>
-                  <span className="d">15 oct</span>
-                  <span>Dividendo Banco de Chile · 3 carteras</span>
-                  <span className="v">+21,3</span>
-                  <span className="d">20 oct</span>
-                  <span>Retiro programado · Familia Aliaga</span>
-                  <span className="v neg">−80,0</span>
-                </div>{' '}
+                <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>Próximos 30 días: Sin dato.</h2>{' '}
                 <span className="mini">
-                  Desde hoy, 22 sep. Eventos conocidos por mandato, tabla de desarrollo y calendario
-                  del fondo · M CLP · dato de ejemplo. No depende del período elegido.
+                  El conjunto de ejemplo no trae el calendario de eventos futuros (cupones, vencimientos, llamados de capital ni retiros programados). Cuando exista, se mostrará aquí con su fecha de corte.
                 </span>
               </section>
             </div>
           ) : null}
         </div>{' '}
-        {hasSel ? (
+        {det ? (
           <>
-            <div className="dv" onClick={close} />{' '}
+            <div className="dv" onClick={() => setSel(null)} />{' '}
             <aside className="dr mv-dr" aria-label="Detalle del movimiento">
               <div className="dr-head">
                 <div className="top">
-                  <div
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}
-                  >
-                    <span className="tag">{sel?.acc}</span>
-                    <span className={`chip ${sel?.chip ?? ''}`}>{sel?.state}</span>
-                    {sel?.big ? <span className="chip c-dif">Grande</span> : null}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <span className="tag">{det.cuenta}</span>
+                    <span className={`chip ${det.chip}`}>{det.rotuloEstado}</span>
                   </div>
-                  <button className="icon-btn" type="button" aria-label="Cerrar" onClick={close}>
+                  <button className="icon-btn" type="button" aria-label="Cerrar" onClick={() => setSel(null)}>
                     <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                       <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
                     </svg>
                   </button>
                 </div>{' '}
-                <h3>{sel?.title}</h3>{' '}
+                <h3>{det.titulo}</h3>{' '}
                 <span className="pg-meta">
-                  {sel?.client}
+                  {det.cliente}
                   {' · '}
-                  {sel?.dateFull}
+                  {det.fechaCompleta}
                 </span>{' '}
-                {sel?.isUncl ? (
+                {det.clave === 'uncl' ? (
                   <div className="dr-acts">
-                    <button className="btn btn-accent" type="button" onClick={register}>
+                    <button className="btn btn-accent" type="button" onClick={avisarAccion}>
                       Registrar
                     </button>
-                    <a className="btn btn-secondary" href="#mensajes">
+                    <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                       Preguntar al cliente
-                    </a>
+                    </button>
                   </div>
                 ) : null}{' '}
-                {sel?.isOpen ? (
+                {det.clave === 'open' ? (
                   <div className="dr-acts">
-                    <a className="btn btn-accent" href="#mensajes">
+                    <button className="btn btn-accent" type="button" onClick={avisarAccion}>
                       Preguntar al custodio
-                    </a>
-                    <button className="btn btn-secondary" type="button" onClick={markPend}>
+                    </button>
+                    <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                       Marcar por liquidar
                     </button>
                   </div>
                 ) : null}{' '}
-                {sel?.isQ ? (
+                {det.clave === 'q' ? (
                   <div className="dr-acts">
-                    <a className="btn btn-accent" href="#mensajes">
+                    <a className="btn btn-accent" href="/cliente/clivalidar">
                       Ver la pregunta
                     </a>
-                    <button className="btn btn-secondary" type="button" onClick={remind}>
+                    <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                       Recordar a la firma
                     </button>
                   </div>
                 ) : null}{' '}
-                {sel?.isPend ? (
+                {det.clave === 'pend' ? (
                   <div className="dr-acts">
-                    <button className="btn btn-accent" type="button" onClick={notify}>
+                    <button className="btn btn-accent" type="button" onClick={avisarAccion}>
                       Avisarme si no llega
                     </button>
                     <a className="btn btn-secondary" href="/cliente/cartola">
@@ -1139,7 +894,7 @@ export default function Movimientos(props: any) {
                     </a>
                   </div>
                 ) : null}{' '}
-                {sel?.isDone ? (
+                {det.clave === 'done' ? (
                   <div className="dr-acts">
                     <a className="btn btn-secondary" href="/cliente/activos">
                       Abrir el activo
@@ -1154,35 +909,36 @@ export default function Movimientos(props: any) {
                 <div className="mv-kv">
                   <span>Fecha operación · fecha valor</span>
                   <span className="v">
-                    {sel?.date}
+                    {det.fecha}
                     {' · '}
-                    {sel?.vdate}
+                    {det.liquidacion}
                   </span>
                   <span>Instrumento</span>
-                  <span className="v">{sel?.inst}</span>
+                  <span className="v">{det.instrumento}</span>
                   <span>Cantidad × precio</span>
                   <span className="v">
-                    {sel?.qty}
+                    {det.cantidad}
                     {' × '}
-                    {sel?.px}
+                    {det.precio}
                   </span>
                   <span>Monto</span>
                   <span className="v">
-                    {sel?.amt}
-                    {' M CLP'}
+                    {det.monto}
+                    {' '}
+                    {det.moneda}
                   </span>
-                  <span>Custodio · cartola · línea</span>
+                  <span>Custodio · cuenta</span>
                   <span className="v">
-                    {sel?.cust}
+                    {det.custodio}
                     {' · '}
-                    {sel?.line}
+                    {det.referencia}
                   </span>
-                  <span>Huella</span>
+                  <span>Identificador</span>
                   <span className="v tag-code" style={{ fontSize: '12px' }}>
-                    {sel?.hash}
+                    {det.id}
                   </span>
                 </div>{' '}
-                {sel?.isUncl ? (
+                {det.clave === 'uncl' ? (
                   <>
                     <div className="mv-note resp">
                       <span className="chip c-resp" style={{ justifySelf: 'start' }}>
@@ -1190,82 +946,59 @@ export default function Movimientos(props: any) {
                       </span>
                       <span>
                         {'varenne propone: '}
-                        <b style={{ fontWeight: '500' }}>{sel?.proposal}</b>
+                        <b style={{ fontWeight: '500' }}>{det.propuesta}</b>
                         {'. '}
-                        {sel?.why}
+                        {det.porque}
                       </span>
                     </div>{' '}
                     <div className="mv-fld">
                       <label htmlFor="mvCls">Registrar como</label>
-                      <RawSelect id="mvCls" className="mv-sl" onChange={onCls}>
-                        {(clsOpts ?? []).map((o: any, i145: number) => (
-                          <option key={i145} value={o?.v} data-sel={o?.sel || undefined}>
-                            {o?.n}
+                      <select id="mvCls" className="mv-sl" value={registrarComo || det.opciones[0]} onChange={(e) => setRegistrarComo(e.target.value)}>
+                        {det.opciones.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
                           </option>
                         ))}
-                      </RawSelect>
+                      </select>
                     </div>
                   </>
                 ) : null}{' '}
-                {sel?.isOpen ? (
+                {det.clave === 'open' ? (
                   <div className="mv-note err">
                     <span className="chip c-err" style={{ justifySelf: 'start' }}>
                       No cuadra con la cartola
                     </span>
-                    <span>{sel?.why}</span>
+                    <span>{det.porque}</span>
                   </div>
                 ) : null}{' '}
-                {sel?.isQ ? (
+                {det.clave === 'q' ? (
                   <div className="mv-note wait">
                     <span className="chip c-wait" style={{ justifySelf: 'start' }}>
                       varenne espera respuesta
                     </span>
-                    <span>{sel?.why}</span>
+                    <span>{det.porque}</span>
                   </div>
                 ) : null}{' '}
-                {sel?.isPend ? (
+                {det.clave === 'pend' ? (
                   <div className="mv-note pend">
                     <span className="chip c-pend" style={{ justifySelf: 'start' }}>
                       Por liquidar
                     </span>
-                    <span>{sel?.why}</span>
+                    <span>{det.porque}</span>
                   </div>
                 ) : null}{' '}
-                {sel?.isDone ? (
+                {det.clave === 'done' ? (
                   <div className="mv-note" style={{ background: 'var(--ok-bg)' }}>
                     <span className="chip c-ok" style={{ justifySelf: 'start' }}>
                       Cuadrado
                     </span>
-                    <span>{sel?.why}</span>
+                    <span>{det.porque}</span>
                   </div>
                 ) : null}{' '}
-                {sel?.big ? (
-                  <div className="mv-note dif">
-                    <span className="chip c-dif" style={{ justifySelf: 'start' }}>
-                      Grande · informativo
-                    </span>
-                    <span>
-                      Supera los 20 M CLP del umbral de la firma: la registra una persona y la firma
-                      otra. No es un error.
-                    </span>
-                  </div>
-                ) : null}{' '}
-                <span className="mini">Todo registro queda en la bitácora con autor y fecha.</span>
+                <span className="mini">Dato de ejemplo · corte {fecha(CORTE)}. Todo registro queda en la bitácora con autor y fecha.</span>
               </div>
             </aside>
           </>
-        ) : null}{' '}
-        {hasToast ? (
-          <div className="toast" role="status">
-            <div className="snackbar">
-              {toast}
-              {toastUndo ? (
-                <button type="button" onClick={undo}>
-                  Deshacer
-                </button>
-              ) : null}
-            </div>
-          </div>
         ) : null}
       </div>
     </>

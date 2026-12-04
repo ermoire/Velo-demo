@@ -652,7 +652,7 @@ export default function Proceso(props: any) {
                 </button>
               ) : null}
               <button
-                className="btn btn-accent tk-sm"
+                className="btn btn-primary tk-sm"
                 type="button"
                 onClick={next}
                 disabled={nextOff}
@@ -1657,7 +1657,7 @@ export default function Proceso(props: any) {
                   {jc?.footCase ? (
                     <>
                       <button
-                        className="btn btn-accent tk-sm"
+                        className="btn btn-primary tk-sm"
                         type="button"
                         onClick={resolve}
                         disabled={resOff}
@@ -1700,7 +1700,7 @@ export default function Proceso(props: any) {
                   {pMsg ? (
                     <>
                       {m?.canSend ? (
-                        <button className="btn btn-accent tk-sm" type="button" onClick={sendMsg}>
+                        <button className="btn btn-primary tk-sm" type="button" onClick={sendMsg}>
                           Enviar al cliente
                         </button>
                       ) : null}
@@ -2017,7 +2017,7 @@ export default function Proceso(props: any) {
                         ) : null}{' '}
                         <div className="jc-act">
                           <button
-                            className="btn btn-accent"
+                            className="btn btn-primary"
                             type="button"
                             onClick={jc?.add}
                             disabled={jc?.addOff}

@@ -269,7 +269,7 @@ export default function Cubo(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con un cliente o una pantalla.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -358,7 +358,7 @@ export default function Cubo(props: any) {
                   <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
                     Abrir Mensajes
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
+                  <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
                 </div>
               </div>
             </div>
@@ -508,7 +508,7 @@ export default function Cubo(props: any) {
               <span className="cb-zone">
                 {'Métricas: '}
                 <span className="tag">{valTag}</span> <span className="tag">Peso</span>{' '}
-                <span className="tag">peso_rf_cliente · propia</span>{' '}
+                <span className="tag">peso_rf_familia · propia</span>{' '}
                 {(extraTags ?? []).map((x: any, i101: number) => (
                   <span key={i101} className="tag cb-x">
                     {x?.l}
@@ -580,7 +580,14 @@ export default function Cubo(props: any) {
                         title={c?.title}
                       >
                         {c?.hasBar ? (
-                          <svg className="bar" width={c?.bw} height="6" aria-hidden="true">
+                          <svg
+                            className="bar"
+                            width="56"
+                            height="6"
+                            viewBox="0 0 100 6"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                          >
                             <rect width={c?.bw} height="6" rx="3" />
                           </svg>
                         ) : null}
@@ -772,7 +779,7 @@ export default function Cubo(props: any) {
                   >
                     <div className="rc-h" role="row">
                       <span>Instrumento</span>
-                      <span>Cliente · cuenta</span>
+                      <span>Familia · cuenta</span>
                       <span className="n">{rc?.valK}</span>
                     </div>{' '}
                     {(rc?.lines ?? []).map((l: any, i109: number) => (

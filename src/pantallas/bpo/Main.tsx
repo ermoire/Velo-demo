@@ -1180,7 +1180,7 @@ export default function Main(props: any) {
                 <button className="btn btn-ghost tk-sm" type="button" onClick={w?.reset}>
                   Volver a lo predeterminado
                 </button>
-                <button className="btn btn-accent tk-sm" type="button" onClick={w?.cfgClose}>
+                <button className="btn btn-primary tk-sm" type="button" onClick={w?.cfgClose}>
                   Listo
                 </button>
               </div>

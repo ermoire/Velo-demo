@@ -1466,7 +1466,7 @@ svg text {
   border-top: 1px solid var(--p-n-900);
 }
 .pos {
-  color: var(--p-st-ok-ink);
+  color: var(--p-n-900);
 }
 .neg {
   color: var(--p-st-err-ink);

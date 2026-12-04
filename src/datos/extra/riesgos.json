@@ -1,0 +1,1358 @@
+{
+ "rotulo": "Dato de ejemplo · propio de la pantalla",
+ "corte": "2026-11-30",
+ "incidencias": [
+  {
+   "id": "i1",
+   "lvl": "alto",
+   "chip": "chip-err",
+   "sev": "Riesgo alto",
+   "area": "Recepción",
+   "owner": "Martín Rivas",
+   "since": "24-11",
+   "t": "Atlas Global Custody entregó saldos con retraso en 4 de los últimos 5 días hábiles; el 27 llegó después del corte.",
+   "e": "Retraso medio de 62 min sobre la hora límite de las 07:45. El 27 llegó a las 09:48, después del corte de las 09:30: el incumplimiento queda registrado aunque el archivo se procesó sin errores. Cada atraso deja sin saldo esperado a 6 carteras de 3 familias.",
+   "m": "6 carteras · 3 familias · fuente: control de recepción esperada · dato de ejemplo",
+   "bars": [
+    {
+     "d": "24-11 · en plazo",
+     "v": "0 min",
+     "w": "0%",
+     "c": ""
+    },
+    {
+     "d": "25-11 · con retraso",
+     "v": "38 min",
+     "w": "30%",
+     "c": "w"
+    },
+    {
+     "d": "26-11 · con retraso",
+     "v": "61 min",
+     "w": "49%",
+     "c": "w"
+    },
+    {
+     "d": "27-11 · después del corte",
+     "v": "123 min",
+     "w": "98%",
+     "c": "w"
+    },
+    {
+     "d": "30-11 · con retraso",
+     "v": "87 min",
+     "w": "70%",
+     "c": "w"
+    }
+   ],
+   "chartLbl": "Minutos de atraso de Atlas Global Custody por día",
+   "src": "Minutos de atraso sobre la hora límite · últimos 5 días hábiles al corte 30-11-2026 · dato de ejemplo",
+   "ba": [
+    {
+     "k": "Atraso medio",
+     "v": "62 min"
+    },
+    {
+     "k": "Después del corte",
+     "v": "1 día"
+    },
+    {
+     "k": "Carteras",
+     "v": "6"
+    }
+   ],
+   "rec": "Acordar con Atlas Global Custody una hora de entrega y medirla. Mientras tanto, avisar a la familia desde las 08:00 cuando falte el archivo.",
+   "recs": [
+    {
+     "r": "Saldos Atlas 30-11",
+     "c": "Familia Beltrán",
+     "f": "30-11-2026",
+     "d": "recibido 09:12 · límite 07:45 · con retraso"
+    },
+    {
+     "r": "Saldos Atlas 27-11",
+     "c": "Familia Hidalgo",
+     "f": "27-11-2026",
+     "d": "recibido 09:48 · corte 09:30 · después del corte"
+    },
+    {
+     "r": "Saldos Atlas 26-11",
+     "c": "Familia Hidalgo",
+     "f": "26-11-2026",
+     "d": "recibido 08:46 · con retraso"
+    },
+    {
+     "r": "Saldos Atlas 25-11",
+     "c": "Familia Beltrán",
+     "f": "25-11-2026",
+     "d": "recibido 08:23 · con retraso"
+    }
+   ]
+  },
+  {
+   "id": "i2",
+   "lvl": "alto",
+   "chip": "chip-err",
+   "sev": "Riesgo alto",
+   "area": "Equivalencias",
+   "owner": "Valentina Soto",
+   "since": "23-11",
+   "t": "La glosa «DIV ETF DIVID GLOB» de Puerto Valores tiene dos tratamientos distintos en el mes.",
+   "e": "Concentra 23 de 61 casos de equivalencias (38 %). Se homologó 14 veces como Dividendo y 9 como Ajuste de caja: dos carteras con el mismo hecho pueden quedar registradas distinto.",
+   "m": "23 casos · 4 carteras · fuente: historial de equivalencias · dato de ejemplo",
+   "bars": [
+    {
+     "d": "Dividendo",
+     "v": "14",
+     "w": "61%",
+     "c": ""
+    },
+    {
+     "d": "Ajuste de caja",
+     "v": "9",
+     "w": "39%",
+     "c": ""
+    }
+   ],
+   "chartLbl": "Homologaciones de la glosa por tipo",
+   "src": "Homologaciones del 02-11 al 30-11-2026 · dato de ejemplo",
+   "ba": [
+    {
+     "k": "Casos de la glosa",
+     "v": "23"
+    },
+    {
+     "k": "Del total",
+     "v": "38 %"
+    },
+    {
+     "k": "Tratamientos",
+     "v": "2"
+    }
+   ],
+   "rec": "Aprobar una equivalencia única para la glosa en Puerto Valores y reutilizarla. Revisar las 9 homologaciones como Ajuste de caja.",
+   "recs": [
+    {
+     "r": "PRT-4156 · DIV ETF DIVID GLOB",
+     "c": "Familia Cifuentes",
+     "f": "30-11-2026",
+     "d": "abierto · sugerido Dividendo"
+    },
+    {
+     "r": "PRT-4170 · DIV ETF DIVID GLOB",
+     "c": "Familia Donoso",
+     "f": "30-11-2026",
+     "d": "escalado a Martín Rivas"
+    },
+    {
+     "r": "PRT-4170 · DIV ETF DIVID GLOB",
+     "c": "Familia Donoso",
+     "f": "13-11-2026",
+     "d": "homologado Ajuste de caja"
+    },
+    {
+     "r": "PRT-4156 · DIV ETF DIVID GLOB",
+     "c": "Familia Cifuentes",
+     "f": "06-11-2026",
+     "d": "homologado Dividendo"
+    }
+   ]
+  },
+  {
+   "id": "i3",
+   "lvl": "alto",
+   "chip": "chip-err",
+   "sev": "Riesgo alto",
+   "area": "Equipo",
+   "owner": "Martín Rivas",
+   "since": "30-11",
+   "t": "Josefa Muñoz concentra el 52 % de los casos abiertos del corte.",
+   "e": "12 de 23 casos, y 4 de los 6 que vencen antes de las 10:30. Su tiempo medio es de 41 min; el del equipo, 24 min.",
+   "m": "4 familias · 9 carteras · fuente: cola de casos al corte 30-11-2026 · dato de ejemplo",
+   "bars": [
+    {
+     "d": "Josefa Muñoz",
+     "v": "12",
+     "w": "100%",
+     "c": "w"
+    },
+    {
+     "d": "Valentina Soto",
+     "v": "5",
+     "w": "42%",
+     "c": ""
+    },
+    {
+     "d": "Martín Rivas",
+     "v": "3",
+     "w": "25%",
+     "c": ""
+    }
+   ],
+   "chartLbl": "Casos abiertos por persona",
+   "src": "Casos abiertos a las 09:40 del corte 30-11-2026 · dato de ejemplo",
+   "ba": [
+    {
+     "k": "Casos abiertos",
+     "v": "12 de 23"
+    },
+    {
+     "k": "Vencen 10:30",
+     "v": "4 de 6"
+    },
+    {
+     "k": "Tiempo medio",
+     "v": "41 min"
+    }
+   ],
+   "rec": "Reasignar las carteras de Familia Altamira a Valentina Soto hasta el viernes y revisar la cola el lunes.",
+   "recs": [
+    {
+     "r": "Familia Altamira",
+     "c": "Josefa Muñoz",
+     "f": "30-11-2026",
+     "d": "5 casos abiertos"
+    },
+    {
+     "r": "Familia Beltrán",
+     "c": "Josefa Muñoz",
+     "f": "30-11-2026",
+     "d": "3 casos abiertos"
+    },
+    {
+     "r": "Familia Cifuentes",
+     "c": "Josefa Muñoz",
+     "f": "30-11-2026",
+     "d": "3 casos abiertos"
+    },
+    {
+     "r": "Familia Donoso",
+     "c": "Josefa Muñoz",
+     "f": "30-11-2026",
+     "d": "1 caso abierto"
+    }
+   ]
+  },
+  {
+   "id": "i4",
+   "lvl": "medio",
+   "chip": "chip-warn",
+   "sev": "Riesgo medio",
+   "area": "Gobierno de reglas",
+   "owner": "Martín Rivas",
+   "since": "23-11",
+   "t": "Cuatro reglas se aplican a mano sin definición aprobada.",
+   "e": "Saldo esperado, corte del D+0, vigencia de precio y umbral de la sugerencia siguen pendientes de definición. Cada persona decide con su propio criterio.",
+   "m": "112 decisiones manuales en la semana · fuente: catálogo de reglas · dato de ejemplo",
+   "bars": [
+    {
+     "d": "Saldo esperado",
+     "v": "48",
+     "w": "100%",
+     "c": ""
+    },
+    {
+     "d": "Vigencia de precio",
+     "v": "31",
+     "w": "65%",
+     "c": ""
+    },
+    {
+     "d": "Corte del D+0",
+     "v": "21",
+     "w": "44%",
+     "c": ""
+    },
+    {
+     "d": "Umbral de la sugerencia",
+     "v": "12",
+     "w": "25%",
+     "c": ""
+    }
+   ],
+   "chartLbl": "Decisiones manuales por regla pendiente",
+   "src": "Decisiones manuales por regla del 24-11 al 30-11-2026 · dato de ejemplo",
+   "ba": [
+    {
+     "k": "Reglas",
+     "v": "4"
+    },
+    {
+     "k": "Decisiones",
+     "v": "112"
+    },
+    {
+     "k": "Personas",
+     "v": "3"
+    }
+   ],
+   "rec": "Llevar las 4 reglas a revisión con una propuesta de definición para cada una, empezando por el saldo esperado.",
+   "recs": [
+    {
+     "r": "Saldo esperado",
+     "c": "Saldos y posiciones",
+     "f": "PENDIENTE",
+     "d": "fórmula y fuentes por definir"
+    },
+    {
+     "r": "Corte del D+0",
+     "c": "Saldos y posiciones",
+     "f": "PENDIENTE",
+     "d": "hora de corte por definir"
+    },
+    {
+     "r": "Vigencia de precio",
+     "c": "Precios",
+     "f": "PENDIENTE",
+     "d": "política de vigencia"
+    },
+    {
+     "r": "Umbral de la sugerencia",
+     "c": "Equivalencias",
+     "f": "PENDIENTE",
+     "d": "sin aprobación automática"
+    }
+   ]
+  },
+  {
+   "id": "i5",
+   "lvl": "medio",
+   "chip": "chip-warn",
+   "sev": "Riesgo medio",
+   "area": "Uso de sugerencias",
+   "owner": "Martín Rivas",
+   "since": "27-11",
+   "t": "El 31 % de las sugerencias de varenne se aprueba en menos de 10 segundos.",
+   "e": "47 de 152 aprobaciones de la semana se hicieron sin abrir la evidencia. La sugerencia propone; si nadie revisa, la decisión deja de ser humana en la práctica.",
+   "m": "47 aprobaciones · fuente: historial de decisiones · dato de ejemplo",
+   "bars": [
+    {
+     "d": "< 10 s",
+     "v": "47",
+     "w": "69%",
+     "c": ""
+    },
+    {
+     "d": "10 a 60 s",
+     "v": "68",
+     "w": "100%",
+     "c": ""
+    },
+    {
+     "d": "> 60 s",
+     "v": "37",
+     "w": "54%",
+     "c": ""
+    }
+   ],
+   "chartLbl": "Aprobaciones por tiempo de revisión",
+   "src": "Tiempo entre abrir el caso y aprobar la sugerencia · dato de ejemplo",
+   "ba": [
+    {
+     "k": "Aprobaciones",
+     "v": "152"
+    },
+    {
+     "k": "En < 10 s",
+     "v": "31 %"
+    },
+    {
+     "k": "Sin evidencia",
+     "v": "47"
+    }
+   ],
+   "rec": "Pedir que se abra la evidencia antes de aprobar cuando la certeza sea media o baja (propuesta).",
+   "recs": [
+    {
+     "r": "PRT-4128 · mapeo de glosa",
+     "c": "Familia Beltrán",
+     "f": "30-11-2026",
+     "d": "aprobado en 4 s"
+    },
+    {
+     "r": "PRT-4191 · mapeo de glosa",
+     "c": "Familia Echeverría",
+     "f": "27-11-2026",
+     "d": "aprobado en 6 s"
+    },
+    {
+     "r": "PRT-4219 · mapeo de glosa",
+     "c": "Familia Garcés",
+     "f": "26-11-2026",
+     "d": "aprobado en 3 s"
+    }
+   ]
+  },
+  {
+   "id": "i6",
+   "lvl": "bajo",
+   "chip": "",
+   "sev": "Riesgo bajo",
+   "area": "Precios",
+   "owner": "Valentina Soto",
+   "since": "24-11",
+   "t": "Dos instrumentos difieren entre fuente y custodio solo por decimales.",
+   "e": "Bono Banco Cordillera 2028 y Fondo mutuo deuda dólar B repiten la diferencia en 5 de los últimos 10 días. No cambian el valor de mercado más de 1 unidad.",
+   "m": "2 instrumentos · 7 carteras · fuente: precios · dato de ejemplo",
+   "bars": [
+    {
+     "d": "Bono Banco Cordillera 2028",
+     "v": "5 días",
+     "w": "50%",
+     "c": ""
+    },
+    {
+     "d": "Fondo mutuo deuda dólar B",
+     "v": "5 días",
+     "w": "50%",
+     "c": ""
+    }
+   ],
+   "chartLbl": "Días con diferencia por instrumento",
+   "src": "Días con diferencia en los últimos 10 hábiles al corte 30-11-2026 · dato de ejemplo",
+   "ba": [
+    {
+     "k": "Instrumentos",
+     "v": "2"
+    },
+    {
+     "k": "Carteras",
+     "v": "7"
+    },
+    {
+     "k": "Diferencia",
+     "v": "< 1 unidad"
+    }
+   ],
+   "rec": "Definir la convención de decimales por fuente y documentarla.",
+   "recs": [
+    {
+     "r": "Bono Banco Cordillera 2028",
+     "c": "Precios comunes",
+     "f": "30-11-2026",
+     "d": "96,1820 frente a 96,18"
+    },
+    {
+     "r": "Fondo mutuo deuda dólar B",
+     "c": "Precios comunes",
+     "f": "30-11-2026",
+     "d": "0,000024 frente a 0,00002412"
+    }
+   ]
+  }
+ ],
+ "flujo": [
+  {
+   "t": "Movimientos",
+   "x": [
+    {
+     "k": "Llegada de archivos",
+     "v": "95 %",
+     "c": "warn",
+     "s": "Atlas Global Custody tarde el 27",
+     "sq": "wait"
+    },
+    {
+     "k": "Coherencia",
+     "v": "80 %",
+     "c": "warn",
+     "s": "cuadre en 4 días",
+     "sq": "wait"
+    },
+    {
+     "k": "Equivalencias",
+     "v": "60 %",
+     "c": "err",
+     "s": "glosa pendiente en 3 días",
+     "sq": "err"
+    },
+    {
+     "k": "Excepciones",
+     "v": "80 %",
+     "c": "warn",
+     "s": "9 abiertas",
+     "sq": "wait"
+    },
+    {
+     "k": "Habilitados",
+     "v": "99,4 %",
+     "c": "ok",
+     "s": "registros",
+     "sq": "ok"
+    },
+    {
+     "k": "Exportable",
+     "v": "flujo completo",
+     "c": "",
+     "s": "3 hojas por etapa",
+     "sq": "none"
+    }
+   ]
+  },
+  {
+   "t": "Saldos y posiciones",
+   "x": [
+    {
+     "k": "Archivo recibido",
+     "v": "70 %",
+     "c": "err",
+     "s": "Atlas tarde 4 de 5",
+     "sq": "err"
+    },
+    {
+     "k": "Validado y cargado",
+     "v": "96 %",
+     "c": "ok",
+     "s": "registros",
+     "sq": "ok"
+    },
+    {
+     "k": "Homologados",
+     "v": "98 %",
+     "c": "ok",
+     "s": "1 instrumento nuevo",
+     "sq": "ok"
+    },
+    {
+     "k": "Saldo esperado",
+     "v": "80 %",
+     "c": "warn",
+     "s": "regla pendiente",
+     "sq": "wait"
+    },
+    {
+     "k": "Liberado",
+     "v": "90 %",
+     "c": "warn",
+     "s": "registros",
+     "sq": "wait"
+    },
+    {
+     "k": "Mismo día D+0",
+     "v": "84 %",
+     "c": "warn",
+     "s": "−6 pp",
+     "sq": "wait"
+    }
+   ]
+  },
+  {
+   "t": "Precios",
+   "x": [
+    {
+     "k": "Fuente recibida",
+     "v": "100 %",
+     "c": "ok",
+     "s": "a tiempo",
+     "sq": "ok"
+    },
+    {
+     "k": "Validado",
+     "v": "80 %",
+     "c": "warn",
+     "s": "control en 4 días",
+     "sq": "wait"
+    },
+    {
+     "k": "Cargado",
+     "v": "100 %",
+     "c": "ok",
+     "s": "",
+     "sq": "ok"
+    },
+    {
+     "k": "Con fuente",
+     "v": "99,9 %",
+     "c": "ok",
+     "s": "1 instrumento nuevo",
+     "sq": "ok"
+    },
+    {
+     "k": "Liberado",
+     "v": "99,5 %",
+     "c": "ok",
+     "s": "",
+     "sq": "ok"
+    },
+    {
+     "k": "Para valorizar",
+     "v": "99,6 %",
+     "c": "ok",
+     "s": "4 incoherentes",
+     "sq": "ok"
+    }
+   ]
+  },
+  {
+   "t": "Conciliación",
+   "x": [
+    {
+     "k": "Cierres finalizados",
+     "v": "3 de 4",
+     "c": "warn",
+     "s": "27-11 sin saldos de Atlas · hoy en curso",
+     "sq": "wait"
+    },
+    {
+     "k": "Cuadradas",
+     "v": "97,6 %",
+     "c": "ok",
+     "s": "de las posiciones",
+     "sq": "ok"
+    },
+    {
+     "k": "Justificadas",
+     "v": "2,4 %",
+     "c": "ok",
+     "s": "con glosa, regla y evidencia",
+     "sq": "ok"
+    },
+    {
+     "k": "Sin causa sustentada",
+     "v": "3",
+     "c": "err",
+     "s": "en el control, fuera de resultados",
+     "sq": "err"
+    },
+    {
+     "k": "Glosa más frecuente",
+     "v": "JUS-001",
+     "c": "",
+     "s": "precio desfasado tras feriados",
+     "sq": "none"
+    },
+    {
+     "k": "Resultados posibles",
+     "v": "2",
+     "c": "",
+     "s": "Cuadrado o Justificado",
+     "sq": "none"
+    }
+   ]
+  }
+ ],
+ "recepcion": [
+  {
+   "n": "Fuente de precios",
+   "cli": "Precios comunes",
+   "lim": "07:30",
+   "cor": "08:30",
+   "d": [
+    {
+     "c": "ok",
+     "t": "24 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "30 nov · Recibido oportunamente"
+    }
+   ],
+   "p": "Corte 30-11 con advertencias: 2 precios sin segunda fuente",
+   "ok": "5 de 5",
+   "okCls": "",
+   "lbl": "Fuente de precios: 24 nov · Recibido oportunamente; 25 nov · Recibido oportunamente; 26 nov · Recibido oportunamente; 27 nov · Recibido oportunamente; 30 nov · Recibido oportunamente"
+  },
+  {
+   "n": "Andes Custodia · movimientos",
+   "cli": "Familia Altamira · Familia Beltrán",
+   "lim": "07:45",
+   "cor": "09:00",
+   "d": [
+    {
+     "c": "ok",
+     "t": "24 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "30 nov · Recibido oportunamente"
+    }
+   ],
+   "p": "Corte 30-11: 1 movimiento duplicado",
+   "ok": "5 de 5",
+   "okCls": "",
+   "lbl": "Andes Custodia · movimientos: 24 nov · Recibido oportunamente; 25 nov · Recibido oportunamente; 26 nov · Recibido oportunamente; 27 nov · Recibido oportunamente; 30 nov · Recibido oportunamente"
+  },
+  {
+   "n": "Andes Custodia · saldos",
+   "cli": "Familia Altamira · Familia Beltrán",
+   "lim": "07:45",
+   "cor": "09:30",
+   "d": [
+    {
+     "c": "ok",
+     "t": "24 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "30 nov · Recibido oportunamente"
+    }
+   ],
+   "p": "Sin incidencias",
+   "ok": "5 de 5",
+   "okCls": "",
+   "lbl": "Andes Custodia · saldos: 24 nov · Recibido oportunamente; 25 nov · Recibido oportunamente; 26 nov · Recibido oportunamente; 27 nov · Recibido oportunamente; 30 nov · Recibido oportunamente"
+  },
+  {
+   "n": "Puerto Valores · movimientos",
+   "cli": "Familia Cifuentes · Familia Donoso",
+   "lim": "07:45",
+   "cor": "09:00",
+   "d": [
+    {
+     "c": "ok",
+     "t": "24 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Recibido oportunamente"
+    },
+    {
+     "c": "late",
+     "t": "27 nov · Recibido con retraso"
+    },
+    {
+     "c": "ok",
+     "t": "30 nov · Recibido oportunamente"
+    }
+   ],
+   "p": "El 27 llegó tarde y se procesó sin errores",
+   "ok": "4 de 5",
+   "okCls": "",
+   "lbl": "Puerto Valores · movimientos: 24 nov · Recibido oportunamente; 25 nov · Recibido oportunamente; 26 nov · Recibido oportunamente; 27 nov · Recibido con retraso; 30 nov · Recibido oportunamente"
+  },
+  {
+   "n": "Puerto Valores · saldos",
+   "cli": "Familia Cifuentes · Familia Donoso",
+   "lim": "07:45",
+   "cor": "09:30",
+   "d": [
+    {
+     "c": "ok",
+     "t": "24 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "30 nov · Recibido oportunamente"
+    }
+   ],
+   "p": "El 26 llegó a tiempo pero vacío (0 filas); se procesó la versión 2",
+   "ok": "5 de 5",
+   "okCls": "",
+   "lbl": "Puerto Valores · saldos: 24 nov · Recibido oportunamente; 25 nov · Recibido oportunamente; 26 nov · Recibido oportunamente; 27 nov · Recibido oportunamente; 30 nov · Recibido oportunamente"
+  },
+  {
+   "n": "Atlas Global Custody · movimientos",
+   "cli": "Familia Hidalgo · Familia Beltrán",
+   "lim": "07:45",
+   "cor": "09:00",
+   "d": [
+    {
+     "c": "ok",
+     "t": "24 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Recibido oportunamente"
+    },
+    {
+     "c": "ok",
+     "t": "30 nov · Recibido oportunamente"
+    }
+   ],
+   "p": "Corte 30-11: validación abierta por 7 glosas sin equivalencia",
+   "ok": "5 de 5",
+   "okCls": "",
+   "lbl": "Atlas Global Custody · movimientos: 24 nov · Recibido oportunamente; 25 nov · Recibido oportunamente; 26 nov · Recibido oportunamente; 27 nov · Recibido oportunamente; 30 nov · Recibido oportunamente"
+  },
+  {
+   "n": "Atlas Global Custody · saldos",
+   "cli": "Familia Hidalgo · Familia Beltrán",
+   "lim": "07:45",
+   "cor": "09:30",
+   "d": [
+    {
+     "c": "ok",
+     "t": "24 nov · Recibido oportunamente"
+    },
+    {
+     "c": "late",
+     "t": "25 nov · Recibido con retraso"
+    },
+    {
+     "c": "late",
+     "t": "26 nov · Recibido con retraso"
+    },
+    {
+     "c": "after",
+     "t": "27 nov · Recibido después del corte"
+    },
+    {
+     "c": "late",
+     "t": "30 nov · Recibido con retraso"
+    }
+   ],
+   "p": "Todos se procesaron sin errores; el retraso queda registrado igual",
+   "ok": "1 de 5",
+   "okCls": "neg",
+   "lbl": "Atlas Global Custody · saldos: 24 nov · Recibido oportunamente; 25 nov · Recibido con retraso; 26 nov · Recibido con retraso; 27 nov · Recibido después del corte; 30 nov · Recibido con retraso"
+  }
+ ],
+ "kpis": [
+  {
+   "k": "D+0 cumplido",
+   "v": "84 %",
+   "sp": [
+    {
+     "h": "90%",
+     "c": ""
+    },
+    {
+     "h": "92%",
+     "c": ""
+    },
+    {
+     "h": "95%",
+     "c": ""
+    },
+    {
+     "h": "91%",
+     "c": ""
+    },
+    {
+     "h": "93%",
+     "c": ""
+    },
+    {
+     "h": "88%",
+     "c": ""
+    },
+    {
+     "h": "80%",
+     "c": ""
+    },
+    {
+     "h": "86%",
+     "c": ""
+    },
+    {
+     "h": "82%",
+     "c": ""
+    },
+    {
+     "h": "79%",
+     "c": "f"
+    }
+   ],
+   "d": "−6 pp",
+   "dCls": "neg",
+   "s": "frente a la semana anterior",
+   "lbl": "Tendencia de 10 días, a la baja"
+  },
+  {
+   "k": "Casos por 100 carteras",
+   "v": "44",
+   "sp": [
+    {
+     "h": "55%",
+     "c": ""
+    },
+    {
+     "h": "60%",
+     "c": ""
+    },
+    {
+     "h": "52%",
+     "c": ""
+    },
+    {
+     "h": "58%",
+     "c": ""
+    },
+    {
+     "h": "62%",
+     "c": ""
+    },
+    {
+     "h": "70%",
+     "c": ""
+    },
+    {
+     "h": "75%",
+     "c": ""
+    },
+    {
+     "h": "72%",
+     "c": ""
+    },
+    {
+     "h": "80%",
+     "c": ""
+    },
+    {
+     "h": "88%",
+     "c": "f"
+    }
+   ],
+   "d": "+9",
+   "dCls": "",
+   "s": "frente a la semana anterior",
+   "lbl": "Tendencia de 10 días, al alza"
+  },
+  {
+   "k": "Tiempo medio de resolución",
+   "v": "31 min",
+   "sp": [
+    {
+     "h": "50%",
+     "c": ""
+    },
+    {
+     "h": "48%",
+     "c": ""
+    },
+    {
+     "h": "55%",
+     "c": ""
+    },
+    {
+     "h": "52%",
+     "c": ""
+    },
+    {
+     "h": "60%",
+     "c": ""
+    },
+    {
+     "h": "58%",
+     "c": ""
+    },
+    {
+     "h": "66%",
+     "c": ""
+    },
+    {
+     "h": "70%",
+     "c": ""
+    },
+    {
+     "h": "68%",
+     "c": ""
+    },
+    {
+     "h": "76%",
+     "c": "f"
+    }
+   ],
+   "d": "+7 min",
+   "dCls": "",
+   "s": "frente a la semana anterior",
+   "lbl": "Tendencia de 10 días, al alza"
+  },
+  {
+   "k": "Escalados sin respuesta en 2 h",
+   "v": "3",
+   "sp": [
+    {
+     "h": "20%",
+     "c": ""
+    },
+    {
+     "h": "10%",
+     "c": ""
+    },
+    {
+     "h": "20%",
+     "c": ""
+    },
+    {
+     "h": "30%",
+     "c": ""
+    },
+    {
+     "h": "10%",
+     "c": ""
+    },
+    {
+     "h": "20%",
+     "c": ""
+    },
+    {
+     "h": "40%",
+     "c": ""
+    },
+    {
+     "h": "30%",
+     "c": ""
+    },
+    {
+     "h": "50%",
+     "c": ""
+    },
+    {
+     "h": "60%",
+     "c": "f"
+    }
+   ],
+   "d": "",
+   "dCls": "",
+   "s": "de 9 escalados en la semana",
+   "lbl": "Tendencia de 10 días"
+  }
+ ],
+ "dias": [
+  "17",
+  "18",
+  "19",
+  "20",
+  "23",
+  "24",
+  "25",
+  "26",
+  "27",
+  "30"
+ ],
+ "grilla": [
+  {
+   "n": "Familia Altamira",
+   "s": "1 sin procesar",
+   "lbl": "Familia Altamira: 1 sin procesar",
+   "d": [
+    {
+     "c": "ok",
+     "t": "17 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "18 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "19 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "20 nov · Mismo día"
+    },
+    {
+     "c": "ok2",
+     "t": "23 nov · Procesado"
+    },
+    {
+     "c": "ok",
+     "t": "24 nov · Mismo día"
+    },
+    {
+     "c": "err",
+     "t": "25 nov · Sin procesar"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Mismo día"
+    },
+    {
+     "c": "proc",
+     "t": "30 nov · En proceso"
+    }
+   ]
+  },
+  {
+   "n": "Familia Hidalgo",
+   "s": "3 sin procesar",
+   "lbl": "Familia Hidalgo: 3 sin procesar",
+   "d": [
+    {
+     "c": "ok",
+     "t": "17 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "18 nov · Mismo día"
+    },
+    {
+     "c": "ok2",
+     "t": "19 nov · Procesado"
+    },
+    {
+     "c": "ok",
+     "t": "20 nov · Mismo día"
+    },
+    {
+     "c": "err",
+     "t": "23 nov · Sin procesar"
+    },
+    {
+     "c": "ok",
+     "t": "24 nov · Mismo día"
+    },
+    {
+     "c": "err",
+     "t": "25 nov · Sin procesar"
+    },
+    {
+     "c": "err",
+     "t": "26 nov · Sin procesar"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Mismo día"
+    },
+    {
+     "c": "proc",
+     "t": "30 nov · En proceso"
+    }
+   ]
+  },
+  {
+   "n": "Familia Beltrán",
+   "s": "2 procesados fuera del día",
+   "lbl": "Familia Beltrán: 2 procesados fuera del día",
+   "d": [
+    {
+     "c": "ok",
+     "t": "17 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "18 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "19 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "20 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "23 nov · Mismo día"
+    },
+    {
+     "c": "ok2",
+     "t": "24 nov · Procesado"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Mismo día"
+    },
+    {
+     "c": "ok2",
+     "t": "26 nov · Procesado"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Mismo día"
+    },
+    {
+     "c": "proc",
+     "t": "30 nov · En proceso"
+    }
+   ]
+  },
+  {
+   "n": "Familia Cifuentes",
+   "s": "al día",
+   "lbl": "Familia Cifuentes: al día",
+   "d": [
+    {
+     "c": "ok",
+     "t": "17 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "18 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "19 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "20 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "23 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "24 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Mismo día"
+    },
+    {
+     "c": "proc",
+     "t": "30 nov · En proceso"
+    }
+   ]
+  },
+  {
+   "n": "Familia Donoso",
+   "s": "1 procesado fuera del día",
+   "lbl": "Familia Donoso: 1 procesado fuera del día",
+   "d": [
+    {
+     "c": "ok",
+     "t": "17 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "18 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "19 nov · Mismo día"
+    },
+    {
+     "c": "ok2",
+     "t": "20 nov · Procesado"
+    },
+    {
+     "c": "ok",
+     "t": "23 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "24 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Mismo día"
+    },
+    {
+     "c": "proc",
+     "t": "30 nov · En proceso"
+    }
+   ]
+  },
+  {
+   "n": "Familia Echeverría",
+   "s": "al día",
+   "lbl": "Familia Echeverría: al día",
+   "d": [
+    {
+     "c": "ok",
+     "t": "17 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "18 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "19 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "20 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "23 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "24 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "25 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "26 nov · Mismo día"
+    },
+    {
+     "c": "ok",
+     "t": "27 nov · Mismo día"
+    },
+    {
+     "c": "proc",
+     "t": "30 nov · En proceso"
+    }
+   ]
+  }
+ ]
+}

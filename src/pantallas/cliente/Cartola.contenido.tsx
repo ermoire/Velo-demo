@@ -1,4 +1,4 @@
-// Contenido de la Cartola 360: todo sale de src/datos/vistas-cartola.ts (lecturas del conjunto de Quillay).
+// Contenido de la Cartola 360: todo sale de src/datos/vistas-cartola-cliente.ts (lecturas del conjunto de Quillay).
 // Ningún bloque calcula: busca, ordena, formatea y dice «Sin dato» cuando el JSON no trae la cifra.
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { avisarAccion } from '@/comp/Aviso'
@@ -12,7 +12,7 @@ import {
   vistaCartola,
   type Kpi,
   type SelCartola,
-} from '@/datos/vistas-cartola'
+} from '@/datos/vistas-cartola-cliente'
 import { etiquetaMoneda, mesCorto, numero } from '@/varenne/formato'
 import { BarraApilada, BarrasConSigno, BarrasMensuales, BarrasPeso, LineaPatrimonio, PuenteBarras, intensidad, mayorAbsoluto } from './Cartola.graficos'
 

@@ -654,3 +654,18 @@ a:hover {
     margin-left: 0;
   }
 }
+
+/* Fase 2 · el botón principal es negro; «tu color» nunca rellena un botón (DESIGN.md). */
+.btn-accent,
+.btn-commit {
+  background: var(--p-n-900);
+  color: var(--p-n-0);
+}
+.btn-accent:hover,
+.btn-commit:hover {
+  background: var(--p-n-700);
+}
+.ms-o[aria-checked='true'] .ms-cb {
+  background: var(--p-n-900);
+  border-color: var(--p-n-900);
+}

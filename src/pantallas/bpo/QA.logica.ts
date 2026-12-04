@@ -139,7 +139,7 @@ class Component extends DCLogic {
       const H0 = H[tab]
       const acts = []
       if (s === 'open' || s === 'esc') {
-        acts.push({ lbl: 'Corregir y recalcular', cls: 'btn-accent', off: false, go: avisarAccion })
+        acts.push({ lbl: 'Corregir y recalcular', cls: 'btn-primary', off: false, go: avisarAccion })
         acts.push({ lbl: 'Aceptar con justificación', cls: 'btn-secondary', off: false, go: () => set({ jus: true }) })
         if (tab === 'pre' && x.precio)
           acts.push({

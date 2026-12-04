@@ -583,7 +583,7 @@ export default function Equivalencias(props: any) {
               <div className="pg-meta">{meta}</div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <button className="btn btn-accent tk-sm" type="button" onClick={nw?.openF}>
+              <button className="btn btn-primary tk-sm" type="button" onClick={nw?.openF}>
                 <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M10 4.5v11M4.5 10h11" />
                 </svg>
@@ -966,7 +966,7 @@ export default function Equivalencias(props: any) {
                   {nw?.notQ ? (
                     <>
                       <button
-                        className="btn btn-accent tk-sm"
+                        className="btn btn-primary tk-sm"
                         type="button"
                         onClick={nw?.submit}
                         disabled={nw?.off}
@@ -1221,7 +1221,7 @@ export default function Equivalencias(props: any) {
                       />
                       <div style={{ display: 'flex', gap: '8px' }}>
                         <button
-                          className="btn btn-accent tk-sm"
+                          className="btn btn-primary tk-sm"
                           type="button"
                           onClick={nw?.qRejGo}
                           disabled={nw?.qRejOff}

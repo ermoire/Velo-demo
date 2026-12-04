@@ -2,6 +2,7 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Riesgos.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
+import { avisarAccion } from '@/comp/Aviso'
 import Component from './Riesgos.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -560,8 +561,8 @@ export default function Riesgos(props: any) {
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>Riesgos e insights</h1>{' '}
               <div className="pg-meta">
-                Semana del 15 al 22 sep 2026 · 5 días hábiles (18 y 19 feriados en Chile) · 6
-                clientes · 52 portafolios · 4 custodios
+                Semana del 24 al 30 nov 2026 · 5 días hábiles · corte 30-11-2026 · 12 familias · 30
+                carteras · 3 custodios · dato de ejemplo
               </div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -697,11 +698,11 @@ export default function Riesgos(props: any) {
                   <span role="columnheader">Archivo esperado</span>
                   <span role="columnheader">
                     <span className="vmk" style={{ '--n': '5' }}>
-                      <b>15</b>
-                      <b>16</b>
-                      <b>17</b>
-                      <b>21</b>
-                      <b>22</b>
+                      <b>24</b>
+                      <b>25</b>
+                      <b>26</b>
+                      <b>27</b>
+                      <b>30</b>
                     </span>
                   </span>
                   <span role="columnheader" className="n">
@@ -1035,13 +1036,13 @@ export default function Riesgos(props: any) {
                 <div
                   style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}
                 >
-                  <button className="btn btn-accent tk-sm" type="button">
+                  <button className="btn btn-primary tk-sm" type="button" onClick={avisarAccion}>
                     Crear plan de acción
                   </button>
-                  <button className="btn btn-secondary tk-sm" type="button">
+                  <button className="btn btn-secondary tk-sm" type="button" onClick={avisarAccion}>
                     Asignar responsable
                   </button>
-                  <button className="btn btn-ghost" type="button">
+                  <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                     Descartar con motivo
                   </button>
                   <span className="mini">

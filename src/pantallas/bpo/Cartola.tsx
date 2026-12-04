@@ -3,6 +3,7 @@
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import Component from './Cartola.logica'
+import { avisarAccion } from '@/comp/Aviso'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -40,7 +41,6 @@ export default function Cartola(props: any) {
     primaryL,
     primaryOff,
     prios,
-    released,
     rv,
     secs,
     secs0,
@@ -62,7 +62,6 @@ export default function Cartola(props: any) {
     toggleFull,
     totN,
     types,
-    unrelease,
     vals,
   } = dc_
   return (
@@ -166,19 +165,7 @@ export default function Cartola(props: any) {
             </div>
           </div>{' '}
           <h2>{title}</h2>{' '}
-          <span className="pg-meta">
-            {'Prioridad '}
-            {c?.prio}
-            {' · '}
-            {c?.cli}
-            {' · '}
-            {c?.port}
-            {' · responsable '}
-            {c?.who}
-            {' · vence '}
-            {c?.vence}
-            {' · 22 sep 2026'}
-          </span>{' '}
+          <span className="pg-meta">{c?.meta}</span>{' '}
           <div className="vwhy" aria-label="Por qué tiene esta prioridad">
             {(c?.why ?? []).map((w: any, i105: number) => (
               <span key={i105}>{w}</span>
@@ -226,7 +213,7 @@ export default function Cartola(props: any) {
                 </button>
               ) : null}{' '}
               {isHead ? (
-                <button className="btn btn-secondary tk-sm" type="button">
+                <button className="btn btn-secondary tk-sm" type="button" onClick={avisarAccion}>
                   <svg className="pc-ic">
                     <use href="#c-reasignar" />
                   </svg>
@@ -271,17 +258,6 @@ export default function Cartola(props: any) {
                   ))}
                 </div>
               </section>{' '}
-              {released ? (
-                <div className="vnote ok">
-                  <span>
-                    <b>Cartola liberada a las 09:42.</b>
-                    {' Alimenta caja, posiciones y valorización del D+0.'}
-                  </span>
-                  <button className="btn btn-secondary tk-sm" type="button" onClick={unrelease}>
-                    Deshacer
-                  </button>
-                </div>
-              ) : null}{' '}
               {showLib ? (
                 <div className="vnote ok">
                   <span>
@@ -553,7 +529,7 @@ export default function Cartola(props: any) {
           {tFile ? (
             <section className="fl-bk full">
               <div className="fl-bt">
-                Archivo original<small>contenido sin transformar · ARC-003</small>
+                Archivo original<small>contenido sin transformar</small>
               </div>{' '}
               <div className="vnote">
                 <svg className="pc-ic">
@@ -564,7 +540,7 @@ export default function Cartola(props: any) {
                   {' · '}
                   {c?.fileM}
                 </span>
-                <button className="btn btn-secondary tk-sm" type="button">
+                <button className="btn btn-secondary tk-sm" type="button" onClick={avisarAccion}>
                   Descargar original
                 </button>
               </div>{' '}
@@ -724,7 +700,7 @@ export default function Cartola(props: any) {
                 <input
                   id="c-add-desc"
                   className="input"
-                  placeholder="Ej.: comisión de custodia de septiembre no informada"
+                  placeholder="Ej.: comisión de custodia de noviembre no informada"
                 />
               </div>{' '}
               <div className="field">

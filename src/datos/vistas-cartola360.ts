@@ -9,7 +9,6 @@ import {
   instrumento,
   nombrePersona,
   perfilDe,
-  persona,
   posicionesDe,
   rentabilidad,
 } from '@/varenne/lectura'
@@ -582,4 +581,3 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
   }
 }
 
-export { persona }

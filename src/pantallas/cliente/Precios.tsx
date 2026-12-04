@@ -1,93 +1,166 @@
-// Origen: Precios.dc.html (D1 · Datos · precios)
-// Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Precios.logica.ts
-import { useDC } from '@/comp/dc'
+// Origen: Precios.dc.html (D1 · Datos · precios). Fase 2: motor reescrito sobre precios, seriesPrecio, tiposDeCambio e
+// instrumentos de Quillay Patrimonial (src/datos/vistas-precios.ts). La pantalla no calcula; las acciones avisan.
+import { Fragment, useEffect, useState } from 'react'
 import EstilosPantalla from '@/comp/EstilosPantalla'
-import RawSelect from '@/comp/RawSelect'
-import { Fragment } from 'react'
-import Component from './Precios.logica'
+import { avisarAccion } from '@/comp/Aviso'
+import { contadoresMenu } from '@/datos/vistas-barra'
+import {
+  COLUMNAS,
+  FECHA_MAX,
+  FECHA_MIN,
+  FILAS,
+  INSTRUMENTOS_HISTORICO,
+  MONEDAS_HISTORICO,
+  PARES,
+  SIN_DATO,
+  celdaHistorico,
+  comparar,
+  consultarHistorico,
+  detalle,
+  filtrar,
+  meta,
+  miniatura,
+  miniaturaBaja,
+  nota,
+  pastillas,
+  tiposClase,
+  titular,
+  type ClaveHistorico,
+  type FiltroEstado,
+  type FiltrosHistorico,
+  type Serie,
+  type VistaPrecios,
+} from '@/datos/vistas-precios'
+import { numero } from '@/varenne/formato'
+import { MenuCuenta, MenuPendientes, ResultadosBusqueda } from './BarraCliente'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import css from './Precios.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
+const TAMANOS = [25, 50, 100, 250] as const
+const TEXTO_LEYENDA = 'más viejo que la política de su clase'
+const TEXTO_DESFASE =
+  'El desfase es la edad del precio en días hábiles del calendario del mercado del instrumento; cada clase de activo tiene su política (máximo y arrastre).'
+const PIE =
+  'Cada instrumento muestra el precio vigente al corte, su fecha de origen y su edad en días hábiles. Todo es dato de ejemplo con corte al 30-11-2026. «Sin dato»: la cartola del custodio no está en el ejemplo y no se compara aquí.'
 
-export default function Precios(props: any) {
-  const dc_ = useDC(Component, props)
-  const {
-    allChk,
-    askProvider,
-    cc,
-    clearFilters,
-    clearSel,
-    closeAll,
-    cmp,
-    cmpN,
-    cmpSub,
-    cmpWin,
-    doExport,
-    drw,
-    empty,
-    foot,
-    fullCls,
-    hasDrw,
-    hasNote,
-    hasToast,
-    headline,
-    ht,
-    ih,
-    insWin,
-    isHist,
-    isIns,
-    isMineD,
-    isMineP,
-    lgNote,
-    lgStale,
-    meta,
-    nSel,
-    notHist,
-    note,
-    onTkBody,
-    onTkTitle,
-    openCmp,
-    openTkOne,
-    openTkSel,
-    perTxt,
-    pgCls,
-    pillList,
-    pills,
-    pillsLabel,
-    refTxt,
-    rows,
-    selWord,
-    showBar,
-    tk,
-    tkBody,
-    tkChips,
-    tkErr,
-    tkId,
-    tkN,
-    tkNoun,
-    tkP,
-    tkPn,
-    tkPu,
-    tkScopes,
-    tkSend,
-    tkTitle,
-    toast,
-    toastCls,
-    toastLink,
-    toastUndo,
-    toggleAll,
-    toggleFull,
-    togglePills,
-    types,
-    undo,
-    v,
-    vHist,
-    vIns,
-    vMine,
-  } = dc_
+const FILTROS_INICIALES: FiltrosHistorico = {
+  serie: 'precios',
+  desde: FECHA_MIN,
+  hasta: FECHA_MAX,
+  instrumento: 'all',
+  moneda: 'all',
+  par: 'all',
+  q: '',
+  orden: 'fecha',
+  dir: 'desc',
+}
+
+export default function Precios() {
+  const contadores = contadoresMenu()
+  const [vista, setVista] = useState<VistaPrecios>('mine')
+  const [filtro, setFiltro] = useState<FiltroEstado>('all')
+  const [clase, setClase] = useState('all')
+  const [verPastillas, setVerPastillas] = useState(true)
+  const [marcadas, setMarcadas] = useState<readonly string[]>([])
+  const [abierto, setAbierto] = useState<string | null>(null)
+  const [ampliado, setAmpliado] = useState(false)
+  const [comparando, setComparando] = useState(false)
+  const [resaltada, setResaltada] = useState<string | null>(null)
+  const [hist, setHist] = useState<FiltrosHistorico>(FILTROS_INICIALES)
+  const [tam, setTam] = useState<number>(50)
+  const [pagina, setPagina] = useState(1)
+
+  const cierraTodo = () => {
+    setAbierto(null)
+    setComparando(false)
+    setAmpliado(false)
+    setResaltada(null)
+  }
+  useEffect(() => {
+    const alTecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cierraTodo()
+    }
+    window.addEventListener('keydown', alTecla)
+    return () => window.removeEventListener('keydown', alTecla)
+  }, [])
+
+  const esHist = vista === 'hist'
+  const filas = filtrar(filtro, clase)
+  const nMarcadas = marcadas.length
+  const marcadasVisibles = filas.filter((f) => marcadas.includes(f.id)).length
+  const todasMarcadas = filas.length > 0 && marcadasVisibles === filas.length
+  const estadoTodas = todasMarcadas ? 'true' : marcadasVisibles > 0 ? 'mixed' : 'false'
+  const alternar = (id: string) => setMarcadas((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]))
+  const alternarTodas = () =>
+    setMarcadas((xs) => (todasMarcadas ? xs.filter((x) => !filas.some((f) => f.id === x)) : [...new Set([...xs, ...filas.map((f) => f.id)])]))
+  const cambiaVista = (v: VistaPrecios) => {
+    setVista(v)
+    setFiltro('all')
+    cierraTodo()
+  }
+  const det = abierto ? detalle(abierto) : null
+  const cmp = comparando ? comparar(marcadas) : null
+
+  // histórico
+  const registros = esHist ? consultarHistorico(hist) : []
+  const total = registros.length
+  const paginas = Math.max(1, Math.ceil(total / tam))
+  const pag = Math.min(pagina, paginas)
+  const i0 = (pag - 1) * tam
+  const visibles = registros.slice(i0, i0 + tam)
+  const cols = COLUMNAS[hist.serie]
+  const ajustaHist = (cambio: Partial<FiltrosHistorico>) => {
+    setHist((h) => ({ ...h, ...cambio }))
+    setPagina(1)
+  }
+  const ordenaPor = (k: ClaveHistorico, num: boolean) =>
+    hist.orden === k
+      ? ajustaHist({ dir: hist.dir === 'desc' ? 'asc' : 'desc' })
+      : ajustaHist({ orden: k, dir: num || k === 'fecha' ? 'desc' : 'asc' })
+  const hayFiltros =
+    hist.desde !== FECHA_MIN || hist.hasta !== FECHA_MAX || hist.instrumento !== 'all' || hist.moneda !== 'all' || hist.par !== 'all' || hist.q !== ''
+  const limpiaHist = () => {
+    setHist((h) => ({ ...FILTROS_INICIALES, serie: h.serie, orden: h.orden, dir: h.dir }))
+    setPagina(1)
+  }
+  const unidad = hist.serie === 'precios' ? ['precio', 'precios'] : ['tipo de cambio', 'tipos de cambio']
+  const rotuloOrden = (() => {
+    const c = cols.find((x) => x.k === hist.orden)
+    if (hist.orden === 'fecha') return hist.dir === 'desc' ? 'del más nuevo al más antiguo' : 'del más antiguo al más nuevo'
+    return `ordenado por ${(c?.label ?? '').toLowerCase()}${c?.num ? (hist.dir === 'desc' ? ', de mayor a menor' : ', de menor a mayor') : hist.dir === 'desc' ? ', de la Z a la A' : ', de la A a la Z'}`
+  })()
+  const tituloHist = hist.serie === 'precios' ? 'Histórico de precios' : 'Histórico de tipos de cambio'
+
+  const mensajeVacio = (
+    <div className="pr-empty">
+      Ningún instrumento coincide con estos filtros.
+      <br />
+      <button
+        className="btn btn-secondary"
+        type="button"
+        onClick={() => {
+          setFiltro('all')
+          setClase('all')
+        }}
+      >
+        Quitar filtros
+      </button>
+    </div>
+  )
+  const cabeceraCasilla = (
+    <button className="pr-cb" type="button" role="checkbox" aria-checked={estadoTodas} aria-label="Seleccionar todo lo visible" onClick={alternarTodas}>
+      <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M2 6.5l2.5 2.5L10 3.5" />
+      </svg>
+      <svg className="mx" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M3 6h6" />
+      </svg>
+    </button>
+  )
+
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -141,7 +214,7 @@ export default function Precios(props: any) {
                 <a data-i="3" style={{ '--i': '3' }} className="vk-r vk-c" href="/cliente/main">
                   <span className="vk-l">Cierre de hoy</span>
                   <span className="vk-s">
-                    <b>3</b>
+                    <b>{contadores.porRevisar}</b>
                     {' por revisar'}
                   </span>
                 </a>
@@ -153,7 +226,7 @@ export default function Precios(props: any) {
                 >
                   <span className="vk-l">Tickets</span>
                   <span className="vk-s">
-                    <b>2</b>
+                    <b>{contadores.tickets}</b>
                     {' esperan tu respuesta'}
                   </span>
                 </a>
@@ -360,92 +433,7 @@ export default function Precios(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Rojas</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Fundación Lirquén</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Aliaga</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Undurraga</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
-                  <span>Cartera</span>
-                </a>
-                <div className="gh">Cuentas</div>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-4471</b>
-                  <span>Familia Aliaga · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-2210</b>
-                  <span>Fundación Lirquén · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-3310</b>
-                  <span>Inversiones Pehuén · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>ACC-1180-02</b>
-                  <span>Caja disponible</span>
-                </a>
-                <div className="gh">Activos</div>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Bono BCU-0300-01-28</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>FIP CHL Infraestructura</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo Inmobiliario Rentas IV</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <div className="gh">Movimientos</div>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Transferencias entre custodios</b>
-                  <span>Por clasificar</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Comisiones</b>
-                  <span>Por clasificar</span>
-                </a>
-                <div className="gh">Tickets</div>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Aliaga · vence hoy 18:00</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Inversiones Pehuén · vence mañana 18:00</span>
-                </a>
-                <div className="gh">Solicitudes</div>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del FIP CHL Infraestructura con atraso</b>
-                  <span>Dato · en curso</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0414 · Benchmark con IPSA total return</b>
-                  <span>Mejora · esperamos tu respuesta</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
-                  <span>Consulta · esperamos tu respuesta</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -499,148 +487,56 @@ export default function Precios(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Pendientes, 4 esperan tu respuesta"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M10 6.5V10l2.2 1.6" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Pendientes</b>
-                    <em>4 esperan tu respuesta</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Aliaga</b>
-                      <span>Pregunta de varenne · vence hoy 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
-                      <span>Pregunta de varenne · vence mañana 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>SUP-0414 · Benchmark IPSA</b>
-                      <span>varenne espera tu respuesta desde el 18 sep</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
-                    Abrir Tickets
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Macarena Vial · Operaciones · menú de tu cuenta"
-              >
-                <span className="gm">MV</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Macarena Vial · Operaciones</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
-        </div>{' '}
-        <div className={`pg ${pgCls ?? ''}`}>
+        </div>{' '}        <div className={`pg ${nMarcadas > 0 && !esHist ? 'pr-bar-pad' : ''}`}>
           <div className="page-head" style={{ alignItems: 'center' }}>
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-              <h1>{headline}</h1> <div className="pg-meta">{meta}</div>
+              <h1>{titular(vista)}</h1> <div className="pg-meta">{meta()}</div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
               <div className="seg" role="group" aria-label="Vista">
-                <button type="button" aria-pressed={v?.mine} onClick={vMine}>
+                <button type="button" aria-pressed={vista === 'mine'} onClick={() => cambiaVista('mine')}>
                   Mis precios
                 </button>
-                <button type="button" aria-pressed={v?.ins} onClick={vIns}>
+                <button type="button" aria-pressed={vista === 'ins'} onClick={() => cambiaVista('ins')}>
                   Insights
                 </button>
-                <button type="button" aria-pressed={v?.hist} onClick={vHist}>
+                <button type="button" aria-pressed={esHist} onClick={() => cambiaVista('hist')}>
                   Histórico
                 </button>
               </div>{' '}
-              {notHist ? (
-                <button className="btn btn-ghost" type="button" onClick={togglePills}>
-                  {pillsLabel}
+              {!esHist ? (
+                <button className="btn btn-ghost" type="button" onClick={() => setVerPastillas((v) => !v)}>
+                  {verPastillas ? 'Ocultar indicadores' : 'Mostrar indicadores'}
                 </button>
               ) : null}
             </div>
           </div>{' '}
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt dt" />{' '}
-          {hasNote ? <div className="pr-note">{note}</div> : null}{' '}
-          {pills ? (
+          {!esHist ? <div className="pr-note">{nota()}</div> : null}{' '}
+          {!esHist && verPastillas ? (
             <div className="pr-pills">
-              {(pillList ?? []).map((p: any, i161: number) => (
-                <button
-                  key={i161}
-                  className="pr-pill"
-                  type="button"
-                  aria-pressed={p?.onStr}
-                  onClick={p?.pick}
-                >
+              {pastillas().map((p) => (
+                <button key={p.clave} className="pr-pill" type="button" aria-pressed={filtro === p.clave} onClick={() => setFiltro((f) => (f === p.clave ? 'all' : p.clave))}>
                   <b>
-                    <i className={`sq ${p?.sq ?? ''}`} />
-                    {p?.t}
+                    <i className={`sq ${p.sq}`} />
+                    {p.titulo}
                   </b>
-                  <span className="s">{p?.s}</span>
+                  <span className="s">{p.detalle}</span>
                 </button>
               ))}
             </div>
           ) : null}{' '}
-          {notHist ? (
+          {!esHist ? (
             <>
-              <div className="pr-types" role="group" aria-label="Tipo de instrumento">
-                {(types ?? []).map((t: any, i162: number) => (
-                  <button
-                    key={i162}
-                    className="pr-ty"
-                    type="button"
-                    aria-pressed={t?.onStr}
-                    onClick={t?.pick}
-                  >
-                    {t?.name}
-                    <i>{t?.n}</i>
+              <div className="pr-types" role="group" aria-label="Clase de activo">
+                {tiposClase().map((t) => (
+                  <button key={t.clave} className="pr-ty" type="button" aria-pressed={clase === t.clave} onClick={() => setClase(t.clave)}>
+                    {t.nombre}
+                    <i>{t.n}</i>
                   </button>
                 ))}
               </div>{' '}
@@ -650,8 +546,8 @@ export default function Precios(props: any) {
                     <span>
                       <i className="sq stale" />
                       <b style={{ fontWeight: '500', color: 'var(--fg)' }}>Amarillo</b>
-                      {' = precio desfasado ('}
-                      {lgStale})
+                      {' = precio fuera de política ('}
+                      {TEXTO_LEYENDA})
                     </span>{' '}
                     <span>
                       <i className="sq ok" />
@@ -659,28 +555,25 @@ export default function Precios(props: any) {
                     </span>{' '}
                     <span>
                       <i className="sq pend" />
-                      Sin precio
+                      Sin testigo o sin precio
                     </span>{' '}
                     <span>
                       <i className="sq dif" />
-                      Difiere de la cartola (informativo)
+                      Incoherente (supera la tolerancia)
                     </span>
                   </div>{' '}
-                  <span className="mini">
-                    {lgNote}
-                    {' Amarillo significa una sola cosa en varenne: precio desfasado.'}
-                  </span>
+                  <span className="mini">{TEXTO_DESFASE}</span>
                 </div>
               </div>
             </>
           ) : null}{' '}
-          {isMineD ? (
+          {vista === 'mine' ? (
             <div className="vk-w" data-vk-w="pr-d">
               <div className="vk-tt" data-vk-for="pr-d" />
               <div
                 className="pr-tb pr-d"
                 role="table"
-                aria-label={`Precios por instrumento al ${refTxt ?? ''}`}
+                aria-label="Precios por instrumento al corte"
                 data-vk="pr-d"
                 data-vk-name="Precios por instrumento"
                 data-vk-h=".pr-h"
@@ -688,183 +581,65 @@ export default function Precios(props: any) {
                 data-vk-sel="1"
               >
                 <div className="pr-h">
-                  <button
-                    className="pr-cb"
-                    type="button"
-                    role="checkbox"
-                    aria-checked={allChk}
-                    aria-label="Seleccionar todo lo visible"
-                    onClick={toggleAll}
-                  >
-                    <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                      <path d="M2 6.5l2.5 2.5L10 3.5" />
-                    </svg>
-                    <svg className="mx" viewBox="0 0 12 12" aria-hidden="true">
-                      <path d="M3 6h6" />
-                    </svg>
-                  </button>
+                  {cabeceraCasilla}
                   <span>Instrumento</span>
                   <span>Fuente</span>
                   <span className="n">Precio</span>
                   <span>Precio al</span>
                   <span className="n">Desfase</span>
-                  <span className="n">Según cartola</span>
-                  <span className="n">Dif.</span>
-                  <span className="n">Var. día</span>
+                  <span className="n">Máx. / arrastre</span>
+                  <span className="n">Tolerancia</span>
+                  <span className="n">Var. mes</span>
                   <span>Estado</span>
                   <span className="n">Carteras</span>
                 </div>{' '}
-                {(rows ?? []).map((r: any, i163: number) => (
-                  <div key={i163} className={`pr-r ${r?.cls ?? ''}`} aria-selected={r?.chkStr}>
-                    <button
-                      className="pr-cb"
-                      type="button"
-                      role="checkbox"
-                      aria-checked={r?.chkStr}
-                      aria-label={`Seleccionar ${r?.name ?? ''}`}
-                      onClick={r?.toggle}
-                    >
-                      <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2 6.5l2.5 2.5L10 3.5" />
-                      </svg>
-                    </button>{' '}
-                    <button className="pr-nm" type="button" onClick={r?.open}>
-                      {r?.name}
-                      <span className="sub">{r?.ids}</span>
-                    </button>{' '}
-                    <span>{r?.src}</span>
-                    <span className="n">{r?.price}</span>
-                    <span>
-                      {r?.pdate}
-                      <span className="sub">{r?.pnote}</span>
-                    </span>
-                    <span className={`n ${r?.lagCls ?? ''}`}>{r?.lagTxt}</span>
-                    <span className="n">{r?.cart}</span>
-                    <span className="n">{r?.dif}</span>
-                    <span className={`n ${r?.varCls ?? ''}`}>{r?.var}</span>{' '}
-                    <span>
-                      <span className={`chip ${r?.chip ?? ''}`} title={r?.stTitle}>
-                        {r?.stText}
+                {filas.map((r) => {
+                  const marcada = marcadas.includes(r.id)
+                  return (
+                    <div key={r.id} className={`pr-r ${r.grupo === 'stale' ? 'stale' : ''}`} aria-selected={marcada}>
+                      <button className="pr-cb" type="button" role="checkbox" aria-checked={marcada} aria-label={`Seleccionar ${r.nombre}`} onClick={() => alternar(r.id)}>
+                        <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
+                          <path d="M2 6.5l2.5 2.5L10 3.5" />
+                        </svg>
+                      </button>{' '}
+                      <button className="pr-nm" type="button" onClick={() => setAbierto(r.id)}>
+                        {r.nombre}
+                        <span className="sub">{r.ids}</span>
+                      </button>{' '}
+                      <span>{r.fuente}</span>
+                      <span className="n">
+                        {r.precio}
+                        <span className="sub">{r.moneda}</span>
                       </span>
-                    </span>
-                    <span className="n">{r?.inPort}</span>
-                  </div>
-                ))}{' '}
-                {empty ? (
-                  <div className="pr-empty">
-                    Ningún instrumento coincide con estos filtros.
-                    <br />
-                    <button className="btn btn-secondary" type="button" onClick={clearFilters}>
-                      Quitar filtros
-                    </button>
-                  </div>
-                ) : null}
+                      <span>
+                        {r.fechaPrecio}
+                        <span className="sub">{r.nota}</span>
+                      </span>
+                      <span className={`n ${r.edadClase}`}>{r.edad}</span>
+                      <span className="n">{r.politica}</span>
+                      <span className="n">{r.tolerancia}</span>
+                      <span className={`n ${r.variacionClase}`}>{r.variacion}</span>{' '}
+                      <span>
+                        <span className={`chip ${r.chip}`} title={r.estadoTitulo}>
+                          {r.estado}
+                        </span>
+                      </span>
+                      <span className="n">{r.carteras}</span>
+                    </div>
+                  )
+                })}{' '}
+                {filas.length === 0 ? mensajeVacio : null}
               </div>
             </div>
           ) : null}{' '}
-          {isMineP ? (
-            <div className="vk-w" data-vk-w="pr-p">
-              <div className="vk-tt" data-vk-for="pr-p" />
-              <div
-                className="pr-tb pr-p"
-                role="table"
-                aria-label={`Precios por instrumento, ${perTxt ?? ''}`}
-                data-vk="pr-p"
-                data-vk-name="Precios por instrumento en el período"
-                data-vk-h=".pr-h"
-                data-vk-r=".pr-r"
-                data-vk-sel="1"
-              >
-                <div className="pr-h">
-                  <button
-                    className="pr-cb"
-                    type="button"
-                    role="checkbox"
-                    aria-checked={allChk}
-                    aria-label="Seleccionar todo lo visible"
-                    onClick={toggleAll}
-                  >
-                    <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                      <path d="M2 6.5l2.5 2.5L10 3.5" />
-                    </svg>
-                    <svg className="mx" viewBox="0 0 12 12" aria-hidden="true">
-                      <path d="M3 6h6" />
-                    </svg>
-                  </button>
-                  <span>Instrumento</span>
-                  <span>Fuente</span>
-                  <span className="n">Precio inicial</span>
-                  <span className="n">Precio final</span>
-                  <span className="n">Variación</span>
-                  <span className="n">Desfase máx.</span>
-                  <span>Evolución</span>
-                  <span>Estado</span>
-                  <span className="n">Carteras</span>
-                </div>{' '}
-                {(rows ?? []).map((r: any, i164: number) => (
-                  <div key={i164} className={`pr-r ${r?.cls ?? ''}`} aria-selected={r?.chkStr}>
-                    <button
-                      className="pr-cb"
-                      type="button"
-                      role="checkbox"
-                      aria-checked={r?.chkStr}
-                      aria-label={`Seleccionar ${r?.name ?? ''}`}
-                      onClick={r?.toggle}
-                    >
-                      <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2 6.5l2.5 2.5L10 3.5" />
-                      </svg>
-                    </button>{' '}
-                    <button className="pr-nm" type="button" onClick={r?.open}>
-                      {r?.name}
-                      <span className="sub">{r?.ids}</span>
-                    </button>{' '}
-                    <span>{r?.src}</span>
-                    <span className="n">
-                      {r?.ini}
-                      <span className="sub">{r?.iniNote}</span>
-                    </span>
-                    <span className="n">
-                      {r?.fin}
-                      <span className="sub">{r?.finNote}</span>
-                    </span>
-                    <span className={`n ${r?.varPCls ?? ''}`}>{r?.varP}</span>
-                    <span className={`n ${r?.lagCls ?? ''}`}>{r?.lagTxt}</span>{' '}
-                    <svg
-                      className={`pr-spk ${r?.varPCls ?? ''}`}
-                      viewBox="0 0 90 24"
-                      aria-hidden="true"
-                    >
-                      <path d={r?.spark} />
-                    </svg>{' '}
-                    <span>
-                      <span className={`chip ${r?.chip ?? ''}`} title={r?.stTitle}>
-                        {r?.stText}
-                      </span>
-                    </span>
-                    <span className="n">{r?.inPort}</span>
-                  </div>
-                ))}{' '}
-                {empty ? (
-                  <div className="pr-empty">
-                    Ningún instrumento coincide con estos filtros.
-                    <br />
-                    <button className="btn btn-secondary" type="button" onClick={clearFilters}>
-                      Quitar filtros
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          ) : null}{' '}
-          {isIns ? (
+          {vista === 'ins' ? (
             <>
               <div className="vk-w" data-vk-w="pr-i">
                 <div className="vk-tt" data-vk-for="pr-i" />
                 <div
                   className="pr-tb pr-i"
                   role="table"
-                  aria-label={`Insights de precios, ${insWin ?? ''}`}
+                  aria-label="Insights de precios, cierres mensuales"
                   data-vk="pr-i"
                   data-vk-name="Insights de precios"
                   data-vk-h=".pr-h"
@@ -872,183 +647,164 @@ export default function Precios(props: any) {
                   data-vk-sel="1"
                 >
                   <div className="pr-h">
-                    <button
-                      className="pr-cb"
-                      type="button"
-                      role="checkbox"
-                      aria-checked={allChk}
-                      aria-label="Seleccionar todo lo visible"
-                      onClick={toggleAll}
-                    >
-                      <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2 6.5l2.5 2.5L10 3.5" />
-                      </svg>
-                      <svg className="mx" viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M3 6h6" />
-                      </svg>
-                    </button>
+                    {cabeceraCasilla}
                     <span>Instrumento</span>
-                    <span>{ih?.trend}</span>
-                    <span className="n">{ih?.var}</span>
-                    <span className="n">{ih?.vol}</span>
-                    <span className="n">Rezago medio</span>
-                    <span className="n">Días con desfase</span>
-                    <span>Discrepancia</span>
-                    <span className="n">Mayor salto</span>
-                    <span>{ih?.heat}</span>
+                    <span>Últimos 12 cierres</span>
+                    <span className="n">Var. mes</span>
+                    <span className="n">Desfase</span>
+                    <span className="n">Máx. / arrastre</span>
+                    <span className="n">Tolerancia</span>
+                    <span>Ajuste propuesto</span>
+                    <span className="n">Fuentes</span>
+                    <span>Estado</span>
                   </div>{' '}
-                  {(rows ?? []).map((r: any, i165: number) => (
-                    <div key={i165} className={`pr-r ${r?.cls ?? ''}`} aria-selected={r?.chkStr}>
-                      <button
-                        className="pr-cb"
-                        type="button"
-                        role="checkbox"
-                        aria-checked={r?.chkStr}
-                        aria-label={`Seleccionar ${r?.name ?? ''}`}
-                        onClick={r?.toggle}
-                      >
-                        <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                          <path d="M2 6.5l2.5 2.5L10 3.5" />
-                        </svg>
-                      </button>{' '}
-                      <button className="pr-nm" type="button" onClick={r?.open}>
-                        {r?.name}
-                        <span className="sub">
-                          {r?.ids}
-                          {' · '}
-                          {r?.src}
+                  {filas.map((r) => {
+                    const marcada = marcadas.includes(r.id)
+                    return (
+                      <div key={r.id} className={`pr-r ${r.grupo === 'stale' ? 'stale' : ''}`} aria-selected={marcada}>
+                        <button className="pr-cb" type="button" role="checkbox" aria-checked={marcada} aria-label={`Seleccionar ${r.nombre}`} onClick={() => alternar(r.id)}>
+                          <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
+                            <path d="M2 6.5l2.5 2.5L10 3.5" />
+                          </svg>
+                        </button>{' '}
+                        <button className="pr-nm" type="button" onClick={() => setAbierto(r.id)}>
+                          {r.nombre}
+                          <span className="sub">
+                            {r.ids}
+                            {' · '}
+                            {r.fuente}
+                          </span>
+                        </button>{' '}
+                        <svg className={`pr-spk ${miniaturaBaja(r.id) ? 'neg' : ''}`} viewBox="0 0 90 24" aria-hidden="true">
+                          <path d={miniatura(r.id)} />
+                        </svg>{' '}
+                        <span className={`n ${r.variacionClase}`}>{r.variacion}</span>
+                        <span className={`n ${r.edadClase}`}>{r.edad}</span>
+                        <span className="n">{r.politica}</span>
+                        <span className="n">{r.tolerancia}</span>
+                        <span>
+                          {r.ajusteTipo}
+                          <span className="sub">{r.ajusteEstado}</span>
                         </span>
-                      </button>{' '}
-                      <svg
-                        className={`pr-spk ${r?.iVarCls ?? ''}`}
-                        viewBox="0 0 90 24"
-                        aria-hidden="true"
-                      >
-                        <path d={r?.iSpark} />
-                      </svg>{' '}
-                      <span className={`n ${r?.iVarCls ?? ''}`}>{r?.iVar}</span>
-                      <span className="n">{r?.iVol}</span>
-                      <span className="n">{r?.iLag}</span>
-                      <span className={`n ${r?.iDaysCls ?? ''}`}>{r?.iDays}</span>{' '}
-                      <span>
-                        <i className={`sq ${r?.discSq ?? ''}`} /> {r?.disc}
-                      </span>
-                      <span className={`n ${r?.jumpCls ?? ''}`}>{r?.jump}</span>{' '}
-                      <span className="pr-hm" aria-label={r?.heatLbl}>
-                        {(r?.cells ?? []).map((w: any, i166: number) => (
-                          <i key={i166} className={w?.c} title={w?.t} />
-                        ))}
-                      </span>
-                    </div>
-                  ))}{' '}
-                  {empty ? (
-                    <div className="pr-empty">
-                      Ningún instrumento coincide con estos filtros.
-                      <br />
-                      <button className="btn btn-secondary" type="button" onClick={clearFilters}>
-                        Quitar filtros
-                      </button>
-                    </div>
-                  ) : null}
+                        <span className="n">{r.fuentes}</span>{' '}
+                        <span>
+                          <span className={`chip ${r.chip}`} title={r.estadoTitulo}>
+                            {r.estado}
+                          </span>
+                        </span>
+                      </div>
+                    )
+                  })}{' '}
+                  {filas.length === 0 ? mensajeVacio : null}
                 </div>
               </div>{' '}
-              <div className="lg" aria-label="Leyenda del mapa de calor">
-                <span>{ih?.heatNote}</span>{' '}
+              <div className="lg" aria-label="Notas de los insights">
                 <span>
-                  <i className="sq ok" />
-                  al día
-                </span>
-                <span>
-                  <i className="sq stale" />
-                  precio desfasado
-                </span>
-                <span>
-                  <i className="sq pend" />
-                  sin precio
-                </span>
-                <span>
-                  <i className="sq none" />
-                  aún no existía
+                  Tendencia: cierres mensuales del ejemplo hasta el corte. Rezago medio, días con desfase y mayor salto diario: {SIN_DATO} (el ejemplo trae precios al corte y cierres mensuales, no diarios).
                 </span>
               </div>
             </>
           ) : null}{' '}
-          {isHist ? (
-            <section className="hx" aria-label={ht?.title}>
+          {esHist ? (
+            <section className="hx" aria-label={tituloHist}>
               <div className="hx-top">
                 <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
-                  <h2>{ht?.title}</h2>
-                  <p>{ht?.sub}</p>
+                  <h2>{tituloHist}</h2>
+                  <p>
+                    {hist.serie === 'precios'
+                      ? 'Precio al cierre de cada mes, en la moneda del instrumento. Dato de ejemplo.'
+                      : 'Dólar observado y UF al cierre de cada mes. Dato de ejemplo.'}
+                  </p>
                 </div>{' '}
                 <div className="hx-acts">
-                  {ht?.hasClear ? (
-                    <button className="btn btn-ghost" type="button" onClick={ht?.clear}>
+                  {hayFiltros ? (
+                    <button className="btn btn-ghost" type="button" onClick={limpiaHist}>
                       Quitar filtros
                     </button>
                   ) : null}
-                  <button className="btn btn-secondary" type="button" onClick={ht?.exp}>
+                  <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                     Exportar
                   </button>
                 </div>
               </div>{' '}
               <div className="hx-fb" role="group" aria-label="Filtros del histórico">
-                {ht?.hasDates ? (
+                <label className="hx-f">
+                  <span>Datos</span>
+                  <select
+                    className="input"
+                    value={hist.serie}
+                    onChange={(e) => {
+                      setHist({ ...FILTROS_INICIALES, serie: e.target.value as Serie })
+                      setPagina(1)
+                    }}
+                  >
+                    <option value="precios">Precios de instrumentos</option>
+                    <option value="cambio">Tipos de cambio</option>
+                  </select>
+                </label>
+                <label className="hx-f">
+                  <span>Desde</span>
+                  <input className="input" type="date" value={hist.desde} min={FECHA_MIN} max={FECHA_MAX} onChange={(e) => ajustaHist({ desde: e.target.value || FECHA_MIN })} />
+                </label>
+                <label className="hx-f">
+                  <span>Hasta</span>
+                  <input className="input" type="date" value={hist.hasta} min={FECHA_MIN} max={FECHA_MAX} onChange={(e) => ajustaHist({ hasta: e.target.value || FECHA_MAX })} />
+                </label>
+                {hist.serie === 'precios' ? (
                   <>
                     <label className="hx-f">
-                      <span>Desde</span>
-                      <input
-                        className="input"
-                        type="date"
-                        value={ht?.from}
-                        min={ht?.min}
-                        max={ht?.max}
-                        onChange={ht?.onFrom}
-                      />
+                      <span>Instrumento</span>
+                      <select className="input" value={hist.instrumento} onChange={(e) => ajustaHist({ instrumento: e.target.value })}>
+                        <option value="all">Todos</option>
+                        {INSTRUMENTOS_HISTORICO.map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.nombre}
+                          </option>
+                        ))}
+                      </select>
                     </label>
                     <label className="hx-f">
-                      <span>Hasta</span>
-                      <input
-                        className="input"
-                        type="date"
-                        value={ht?.to}
-                        min={ht?.min}
-                        max={ht?.max}
-                        onChange={ht?.onTo}
-                      />
+                      <span>Moneda</span>
+                      <select className="input" value={hist.moneda} onChange={(e) => ajustaHist({ moneda: e.target.value })}>
+                        <option value="all">Todas</option>
+                        {MONEDAS_HISTORICO.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
                     </label>
                   </>
-                ) : null}{' '}
-                {(ht?.sels ?? []).map((fl: any, i167: number) => (
-                  <label key={i167} className="hx-f">
-                    <span>{fl?.label}</span>
-                    <RawSelect className="input" onChange={fl?.on}>
-                      {(fl?.opts ?? []).map((o: any, i168: number) => (
-                        <option key={i168} value={o?.v} data-sel={o?.sel || undefined}>
-                          {o?.n}
+                ) : (
+                  <label className="hx-f">
+                    <span>Par</span>
+                    <select className="input" value={hist.par} onChange={(e) => ajustaHist({ par: e.target.value })}>
+                      <option value="all">Todos</option>
+                      {PARES.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
                         </option>
                       ))}
-                    </RawSelect>
+                    </select>
                   </label>
-                ))}{' '}
-                {ht?.hasQ ? (
-                  <label className="hx-f hx-q">
-                    <span>Buscar</span>
-                    <input
-                      className="input"
-                      type="search"
-                      value={ht?.q}
-                      placeholder={ht?.qph}
-                      onChange={ht?.onQ}
-                    />
-                  </label>
-                ) : null}
+                )}
+                <label className="hx-f hx-q">
+                  <span>Buscar</span>
+                  <input
+                    className="input"
+                    type="search"
+                    value={hist.q}
+                    placeholder={hist.serie === 'precios' ? 'Instrumento, ISIN o nemotécnico' : 'Par o fuente'}
+                    onChange={(e) => ajustaHist({ q: e.target.value })}
+                  />
+                </label>
               </div>{' '}
               <div className="hx-sum" role="status">
-                <b>{ht?.count}</b>
-                <span>{ht?.order}</span>
-                <span className="hx-tip">
-                  Clic en el título de una columna para ordenar; otro clic invierte el orden.
-                </span>
+                <b>
+                  {numero(String(total))} {total === 1 ? unidad[0] : unidad[1]}
+                </b>
+                <span>{rotuloOrden}</span>
+                <span className="hx-tip">Clic en el título de una columna para ordenar; otro clic invierte el orden.</span>
               </div>{' '}
               <div className="hx-box">
                 <div className="vk-w" data-vk-w="ux-precios-1">
@@ -1056,49 +812,47 @@ export default function Precios(props: any) {
                   <div
                     className="hx-t"
                     role="table"
-                    aria-label={ht?.title}
+                    aria-label={tituloHist}
                     data-vk="ux-precios-1"
-                    data-vk-name={ht?.title}
+                    data-vk-name={tituloHist}
                     data-vk-h=".hx-hd"
                     data-vk-r=".hx-r:not(.hx-hd)"
                     data-vk-off="sort"
                   >
                     <div className="hx-r hx-hd" role="row">
-                      {(ht?.cols ?? []).map((c: any, i169: number) => (
-                        <div key={i169} className={c?.cls} role="columnheader" aria-sort={c?.aria}>
-                          <button
-                            className="hx-sb"
-                            type="button"
-                            title={c?.title}
-                            onClick={c?.sort}
-                          >
-                            {c?.label}
-                            <i className="hx-ar" aria-hidden="true">
-                              {c?.ar}
-                            </i>
-                          </button>
-                        </div>
-                      ))}
-                    </div>{' '}
-                    {(ht?.rows ?? []).map((r: any, i170: number) => (
-                      <div key={i170} className={`hx-r ${r?.cls ?? ''}`} role="row">
-                        {(r?.c ?? []).map((c: any, i171: number) => (
-                          <div key={i171} className={c?.cls} role="cell">
-                            {c?.isChip ? (
-                              <span className={`hx-chip ${c?.chip ?? ''}`}>{c?.t}</span>
-                            ) : null}
-                            {c?.isTxt ? <span className="hx-v">{c?.t}</span> : null}
-                            {c?.hasS ? <span className="hx-sub">{c?.s}</span> : null}
+                      {cols.map((c) => {
+                        const activa = hist.orden === c.k
+                        return (
+                          <div key={c.k} className={`hx-c ${c.w}${c.num ? ' n' : ''}`} role="columnheader" aria-sort={activa ? (hist.dir === 'desc' ? 'descending' : 'ascending') : 'none'}>
+                            <button className="hx-sb" type="button" title={activa ? 'Invertir el orden' : `Ordenar por ${c.label.toLowerCase()}`} onClick={() => ordenaPor(c.k, !!c.num)}>
+                              {c.label}
+                              <i className="hx-ar" aria-hidden="true">
+                                {activa ? (hist.dir === 'desc' ? '↓' : '↑') : ''}
+                              </i>
+                            </button>
                           </div>
-                        ))}
+                        )
+                      })}
+                    </div>{' '}
+                    {visibles.map((r, i) => (
+                      <div key={`${r.refId}-${r.fecha}-${i}`} className="hx-r" role="row">
+                        {cols.map((c) => {
+                          const x = celdaHistorico(r, c.k)
+                          return (
+                            <div key={c.k} className={`hx-c ${c.w}${c.num ? ' n' : ''}`} role="cell">
+                              <span className="hx-v">{x.t === '' ? SIN_DATO : x.t}</span>
+                              {x.s ? <span className="hx-sub">{x.s}</span> : null}
+                            </div>
+                          )
+                        })}
                       </div>
                     ))}
                   </div>
                 </div>{' '}
-                {ht?.empty ? (
+                {total === 0 ? (
                   <div className="hx-empty">
                     <span>Ningún registro coincide con estos filtros.</span>
-                    <button className="btn btn-secondary" type="button" onClick={ht?.clear}>
+                    <button className="btn btn-secondary" type="button" onClick={limpiaHist}>
                       Quitar filtros
                     </button>
                   </div>
@@ -1107,249 +861,185 @@ export default function Precios(props: any) {
               <div className="hx-pg">
                 <label>
                   Filas
-                  <RawSelect className="input" aria-label="Filas por página" onChange={ht?.onSize}>
-                    {(ht?.sizes ?? []).map((o: any, i172: number) => (
-                      <option key={i172} value={o?.v} data-sel={o?.sel || undefined}>
-                        {o?.n}
+                  <select
+                    className="input"
+                    aria-label="Filas por página"
+                    value={tam}
+                    onChange={(e) => {
+                      setTam(Number(e.target.value))
+                      setPagina(1)
+                    }}
+                  >
+                    {TAMANOS.map((z) => (
+                      <option key={z} value={z}>
+                        {z} por página
                       </option>
                     ))}
-                  </RawSelect>
+                  </select>
                 </label>{' '}
                 <span>
-                  {ht?.pageTxt}
+                  {total ? `${numero(String(i0 + 1))}–${numero(String(Math.min(total, i0 + tam)))} de ${numero(String(total))}` : '0 de 0'}
                   {' · '}
-                  {ht?.pgOf}
+                  {`página ${pag} de ${numero(String(paginas))}`}
                 </span>{' '}
                 <div className="hx-nav">
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noPrev}
-                    onClick={ht?.first}
-                  >
+                  <button className="btn btn-secondary" type="button" disabled={pag <= 1} onClick={() => setPagina(1)}>
                     Primera
                   </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noPrev}
-                    onClick={ht?.prev}
-                  >
+                  <button className="btn btn-secondary" type="button" disabled={pag <= 1} onClick={() => setPagina(pag - 1)}>
                     Anterior
                   </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noNext}
-                    onClick={ht?.next}
-                  >
+                  <button className="btn btn-secondary" type="button" disabled={pag >= paginas} onClick={() => setPagina(pag + 1)}>
                     Siguiente
                   </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noNext}
-                    onClick={ht?.last}
-                  >
+                  <button className="btn btn-secondary" type="button" disabled={pag >= paginas} onClick={() => setPagina(paginas)}>
                     Última
                   </button>
                 </div>
               </div>
             </section>
           ) : null}{' '}
-          {notHist ? (
+          {!esHist ? (
             <p className="mini" style={{ margin: '0', maxWidth: '980px' }}>
-              {foot}
+              {PIE}
             </p>
           ) : null}
         </div>{' '}
-        {showBar ? (
+        {nMarcadas > 0 && !esHist ? (
           <div className="pr-selbar" role="region" aria-label="Acciones sobre la selección">
             <span className="t">
-              <b>{nSel}</b> {selWord}
+              <b>{nMarcadas}</b> {nMarcadas === 1 ? 'instrumento seleccionado' : 'instrumentos seleccionados'}
             </span>{' '}
-            <button className="btn btn-accent" type="button" onClick={openCmp}>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => {
+                setAbierto(null)
+                setComparando(true)
+              }}
+            >
               Comparar
             </button>{' '}
-            <button className="btn btn-secondary" type="button" onClick={doExport}>
+            <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
               Exportar
             </button>{' '}
-            <button className="btn btn-secondary" type="button" onClick={openTkSel}>
+            <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
               Pedir ticket a varenne
             </button>{' '}
-            <button className="btn btn-ghost" type="button" onClick={clearSel}>
+            <button className="btn btn-ghost" type="button" onClick={() => setMarcadas([])}>
               Quitar selección
             </button>
           </div>
         ) : null}{' '}
-        {hasDrw ? (
+        {det ? (
           <>
-            <div className="dv" onClick={closeAll} />{' '}
-            <aside className={`dr ${fullCls ?? ''}`} aria-label="Historial de precio">
+            <div className="dv" onClick={cierraTodo} />{' '}
+            <aside className={`dr ${ampliado ? 'full' : ''}`} aria-label="Historial de precio">
               <div className="dr-head">
                 <div className="top">
-                  <div
-                    style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}
-                  >
-                    <span className="tag">{drw?.ids}</span>
-                    <span className={`chip ${drw?.chip ?? ''}`}>{drw?.stText}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span className="tag">{det.fila.ids}</span>
+                    <span className={`chip ${det.fila.chip}`}>{det.fila.estado}</span>
                   </div>
                   <div style={{ display: 'flex', gap: '4px' }}>
-                    <button
-                      className="icon-btn"
-                      type="button"
-                      aria-label="Ampliar o restaurar"
-                      onClick={toggleFull}
-                    >
+                    <button className="icon-btn" type="button" aria-label="Ampliar o restaurar" onClick={() => setAmpliado((v) => !v)}>
                       <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M11.5 4h4.5v4.5M8.5 16H4v-4.5M16 4l-5 5M4 16l5-5" />
                       </svg>
                     </button>
-                    <button
-                      className="icon-btn"
-                      type="button"
-                      aria-label="Cerrar"
-                      onClick={closeAll}
-                    >
+                    <button className="icon-btn" type="button" aria-label="Cerrar" onClick={cierraTodo}>
                       <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
                       </svg>
                     </button>
                   </div>
                 </div>{' '}
-                <h3>{drw?.name}</h3> <span className="pg-meta">{drw?.line}</span>{' '}
+                <h3>{det.fila.nombre}</h3> <span className="pg-meta">{det.linea}</span>{' '}
                 <div className="dr-acts">
                   <a className="btn btn-secondary" href="/cliente/activos">
                     Abrir la ficha del activo
                   </a>
-                  <button className="btn btn-ghost" type="button" onClick={askProvider}>
+                  <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                     Pedir precio al proveedor
                   </button>
-                  <button className="btn btn-ghost" type="button" onClick={openTkOne}>
+                  <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                     Pedir ticket a varenne
                   </button>
                 </div>
               </div>{' '}
               <div className="dr-body">
                 <div style={{ display: 'grid', gap: '8px' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'baseline',
-                      gap: '12px',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>{drw?.chartTitle}</b>
-                    <span className="pg-meta">{drw?.chartSub}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
+                    <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
+                      {det.fila.precio} {det.fila.moneda} al {det.fila.fechaPrecio}
+                    </b>
+                    <span className="pg-meta">{det.graficoSub}</span>
                   </div>{' '}
-                  <svg
-                    className="pr-ch"
-                    viewBox="0 0 760 210"
-                    role="img"
-                    aria-label="Precio en la ventana elegida"
-                    style={{ width: '100%', height: 'auto' }}
-                  >
-                    {(drw?.grid ?? []).map((g: any, i173: number) => (
-                      <Fragment key={i173}>
-                        <line className="grid" x1="56" y1={g?.y} x2="750" y2={g?.y} />
-                        <text className="yv" x="50" y={g?.ty}>
-                          {g?.l}
-                        </text>
-                      </Fragment>
-                    ))}
-                    <path className="area" d={drw?.area} />
-                    <path className="src" d={drw?.srcPath} />
-                    <path className="focus" d={drw?.path} />
-                    {(drw?.dots ?? []).map((d: any, i174: number) => (
-                      <circle key={i174} className="dot" cx={d?.x} cy={d?.y} r="2.4" />
-                    ))}
-                    {drw?.hasAt ? (
-                      <line className="at" x1={drw?.atX} y1="14" x2={drw?.atX} y2="176" />
-                    ) : null}
-                    <text x="58" y="201">
-                      {drw?.x0}
-                    </text>
-                    <text x="750" y="201" textAnchor="end">
-                      {drw?.x1}
-                    </text>
-                  </svg>{' '}
-                  <div style={{ display: 'grid', gap: '6px' }}>
-                    <span
-                      className="pr-hm"
-                      aria-label="Estado de cada día hábil de la ventana"
-                      style={{ height: '18px' }}
-                    >
-                      {(drw?.cells ?? []).map((w: any, i175: number) => (
-                        <i key={i175} className={w?.c} title={w?.t} />
+                  {det.grafico ? (
+                    <svg className="pr-ch" viewBox="0 0 760 210" role="img" aria-label="Precio al cierre de cada mes" style={{ width: '100%', height: 'auto' }}>
+                      {det.grafico.grid.map((g) => (
+                        <Fragment key={g.y}>
+                          <line className="grid" x1="56" y1={g.y} x2="750" y2={g.y} />
+                          <text className="yv" x="50" y={g.ty}>
+                            {g.l}
+                          </text>
+                        </Fragment>
                       ))}
-                    </span>{' '}
-                    <div className="lg">
-                      <span>{drw?.cellsNote}</span>
-                      <span>
-                        <i className="sq ok" />
-                        al día
-                      </span>
-                      <span>
-                        <i className="sq stale" />
-                        precio desfasado
-                      </span>
-                      <span>
-                        <i className="sq pend" />
-                        sin precio
-                      </span>
-                      <span>
-                        <i className="sq none" />
-                        aún no existía
-                      </span>
-                    </div>
-                  </div>
+                      <path className="area" d={det.grafico.area} />
+                      <path className="focus" d={det.grafico.trazo} />
+                      {det.grafico.puntos.map((d, k) => (
+                        <circle key={k} className="dot" cx={d.x} cy={d.y} r="2.4" />
+                      ))}
+                      <text x="58" y="201">
+                        {det.grafico.x0}
+                      </text>
+                      <text x="750" y="201" textAnchor="end">
+                        {det.grafico.x1}
+                      </text>
+                    </svg>
+                  ) : (
+                    <span className="pg-meta">{SIN_DATO}: este instrumento no tiene serie de precios.</span>
+                  )}
                 </div>{' '}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
                   <div style={{ display: 'grid', gap: '10px', alignContent: 'start' }}>
                     <span className="eyebrow" style={{ fontSize: '12px' }}>
-                      {drw?.obsTitle}
+                      Lo que se observó al corte
                     </span>{' '}
                     <div className="pr-kv">
-                      <span>
-                        {'Regla de la firma · '}
-                        {drw?.src}
+                      <span>Regla de la firma · {det.fila.fuente}</span>
+                      <span className="v">
+                        {det.fila.precio} {det.fila.moneda}
                       </span>
-                      <span className="v">{drw?.price}</span>
-                      {(drw?.others ?? []).map((o: any, i176: number) => (
-                        <Fragment key={i176}>
-                          <span>{o?.src}</span>
-                          <span className="v">{o?.price}</span>
+                      {det.observacion.map((o) => (
+                        <Fragment key={o.k}>
+                          <span>{o.k}</span>
+                          <span className="v">{o.v}</span>
                         </Fragment>
                       ))}
-                      <span>Según cartola</span>
-                      <span className="v">
-                        {drw?.cart}
-                        {' · dif. '}
-                        {drw?.dif}
-                      </span>
                     </div>{' '}
-                    <p
-                      style={{
-                        margin: '0',
-                        font: '400 13px/1.5 var(--font-sans)',
-                        color: 'var(--fg-body)',
-                      }}
-                    >
-                      {drw?.note}
-                    </p>
+                    <p style={{ margin: '0', font: '400 13px/1.5 var(--font-sans)', color: 'var(--fg-body)' }}>{det.nota}</p>
                   </div>{' '}
                   <div style={{ display: 'grid', gap: '10px', alignContent: 'start' }}>
                     <span className="eyebrow" style={{ fontSize: '12px' }}>
-                      {drw?.histTitle}
+                      Últimos cierres mensuales
                     </span>{' '}
                     <div className="pr-kv">
-                      {(drw?.hist ?? []).map((h: any, i177: number) => (
-                        <Fragment key={i177}>
-                          <span>{h?.k}</span>
-                          <span className="v">{h?.v}</span>
+                      {det.recientes.map((h) => (
+                        <Fragment key={h.k}>
+                          <span>{h.k}</span>
+                          <span className="v">{h.v}</span>
                         </Fragment>
+                      ))}
+                    </div>{' '}
+                    <span className="eyebrow" style={{ fontSize: '12px' }}>
+                      Carteras que lo tienen ({det.carteras.length})
+                    </span>
+                    <div className="pr-chips">
+                      {det.carteras.map((c) => (
+                        <span key={c} className="tag">
+                          {c}
+                        </span>
                       ))}
                     </div>
                   </div>
@@ -1360,258 +1050,93 @@ export default function Precios(props: any) {
         ) : null}{' '}
         {cmp ? (
           <>
-            <div className="dv" onClick={closeAll} />{' '}
-            <aside className={`dr ${fullCls ?? ''}`} aria-label="Comparar precios">
+            <div className="dv" onClick={cierraTodo} />{' '}
+            <aside className={`dr ${ampliado ? 'full' : ''}`} aria-label="Comparar precios">
               <div className="dr-head">
                 <div className="top">
-                  <div
-                    style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}
-                  >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span className="tag">{cmp.lineas.length} instrumentos</span>
                     <span className="tag">
-                      {cmpN}
-                      {' instrumentos'}
+                      {cmp.x0} a {cmp.x1}
                     </span>
-                    <span className="tag">{cmpWin}</span>
                   </div>
                   <div style={{ display: 'flex', gap: '4px' }}>
-                    <button
-                      className="icon-btn"
-                      type="button"
-                      aria-label="Ampliar o restaurar"
-                      onClick={toggleFull}
-                    >
+                    <button className="icon-btn" type="button" aria-label="Ampliar o restaurar" onClick={() => setAmpliado((v) => !v)}>
                       <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M11.5 4h4.5v4.5M8.5 16H4v-4.5M16 4l-5 5M4 16l5-5" />
                       </svg>
                     </button>
-                    <button
-                      className="icon-btn"
-                      type="button"
-                      aria-label="Cerrar"
-                      onClick={closeAll}
-                    >
+                    <button className="icon-btn" type="button" aria-label="Cerrar" onClick={cierraTodo}>
                       <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
                       </svg>
                     </button>
                   </div>
                 </div>{' '}
-                <h3>Comparar precios · base 100</h3> <span className="pg-meta">{cmpSub}</span>
+                <h3>Comparar precios</h3>{' '}
+                <span className="pg-meta">Cierres mensuales hasta el corte · dato de ejemplo · cada línea va a su propia escala</span>
               </div>{' '}
               <div className="dr-body">
                 <div>
-                  <svg
-                    className="pr-ch"
-                    viewBox="0 0 760 310"
-                    role="img"
-                    aria-label="Precios de los instrumentos elegidos, base 100"
-                    style={{ width: '100%', height: 'auto' }}
-                  >
-                    {(cc?.grid ?? []).map((g: any, i178: number) => (
-                      <Fragment key={i178}>
-                        <line className="grid" x1="48" y1={g?.y} x2="640" y2={g?.y} />
-                        <text className="yv" x="42" y={g?.ty}>
-                          {g?.l}
-                        </text>
-                      </Fragment>
+                  <svg className="pr-ch" viewBox="0 0 760 310" role="img" aria-label="Cierres mensuales de los instrumentos elegidos" style={{ width: '100%', height: 'auto' }}>
+                    <line className="grid" x1="48" y1="30" x2="640" y2="30" />
+                    <line className="grid" x1="48" y1="280" x2="640" y2="280" />
+                    {cmp.lineas.map((l) => (
+                      <path key={l.id} className={`ln ${l.clase}${resaltada ? (resaltada === l.id ? ' foc' : ' dim') : ''}`} d={l.trazo} />
                     ))}
-                    {(cc?.lines ?? []).map((l: any, i179: number) => (
-                      <path key={i179} className={`ln ${l?.cls ?? ''}`} d={l?.d} />
-                    ))}
-                    {(cc?.labels ?? []).map((l: any, i180: number) => (
-                      <text key={i180} className={`lt ${l?.cls ?? ''}`} x="648" y={l?.y}>
-                        {l?.nemo}
+                    {cmp.lineas.map((l) => (
+                      <text key={l.id} className={`lt ${l.clase}${resaltada ? (resaltada === l.id ? ' foc' : ' dim') : ''}`} x="648" y={l.y}>
+                        {l.nemo}
                       </text>
                     ))}
                     <text x="50" y="302">
-                      {cc?.x0}
+                      {cmp.x0}
                     </text>
                     <text x="640" y="302" textAnchor="end">
-                      {cc?.x1}
+                      {cmp.x1}
                     </text>
                   </svg>
                 </div>{' '}
                 <div className="pr-cmp" role="table" aria-label="Resumen de la comparación">
                   <div className="row hd">
                     <span>Instrumento</span>
-                    <span className="n">{cc?.hIni}</span>
-                    <span className="n">{cc?.hFin}</span>
-                    <span className="n">Variación</span>
-                    <span className="n">Desfase máx.</span>
+                    <span className="n">Primer cierre</span>
+                    <span className="n">Último cierre</span>
+                    <span className="n">Var. mes</span>
+                    <span className="n">Desfase</span>
                   </div>{' '}
-                  {(cc?.rows ?? []).map((r: any, i181: number) => (
-                    <button
-                      key={i181}
-                      className="row"
-                      type="button"
-                      aria-pressed={r?.onStr}
-                      onClick={r?.pick}
-                      title="Clic para resaltar esta línea"
-                    >
+                  {cmp.lineas.map((r) => (
+                    <button key={r.id} className="row" type="button" aria-pressed={resaltada === r.id} onClick={() => setResaltada((x) => (x === r.id ? null : r.id))} title="Clic para resaltar esta línea">
                       <span className="who">
                         <svg className="pr-sw" viewBox="0 0 34 10" aria-hidden="true">
-                          <path className={`ln ${r?.cls ?? ''}`} d="M0 5H34" />
+                          <path className={`ln ${r.clase}`} d="M0 5H34" />
                         </svg>
                         <span style={{ minWidth: '0' }}>
-                          {r?.name}
-                          <span className="sub">{r?.ids}</span>
+                          {r.nombre}
+                          <span className="sub">{r.ids}</span>
                         </span>
                       </span>
-                      <span className="n">{r?.ini}</span>
-                      <span className="n">{r?.fin}</span>
-                      <span className={`n ${r?.varCls ?? ''}`}>{r?.var}</span>
-                      <span className={`n ${r?.lagCls ?? ''}`}>{r?.lag}</span>
+                      <span className="n">{r.primero}</span>
+                      <span className="n">{r.ultimo}</span>
+                      <span className={`n ${r.variacionClase}`}>{r.variacion}</span>
+                      <span className={`n ${r.edadClase}`}>{r.edad}</span>
                     </button>
                   ))}
                 </div>{' '}
                 <p className="mini" style={{ margin: '0' }}>
-                  Cada línea parte de 100 en el primer día de la ventana. Las líneas se distinguen
-                  por tono y trazo; un clic en una fila resalta su línea en azul. El desfase máximo
-                  usa el mismo criterio de la leyenda: amarillo = precio más viejo que la fecha
-                  pedida.
+                  Cada línea se dibuja entre su mínimo y su máximo del período: se compara la forma, no el nivel. Los importes de la tabla son los del cierre, cada uno en su moneda. Un clic en una fila resalta su línea.
                 </p>{' '}
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  <button className="btn btn-secondary" type="button" onClick={doExport}>
-                    {'Exportar estos '}
-                    {cmpN}
+                  <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+                    Exportar estos {cmp.lineas.length}
                   </button>
-                  <button className="btn btn-secondary" type="button" onClick={openTkSel}>
+                  <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                     Pedir ticket a varenne
                   </button>
                 </div>
               </div>
             </aside>
           </>
-        ) : null}{' '}
-        {tk ? (
-          <>
-            <div className="dv" onClick={closeAll} />{' '}
-            <aside className="dr pr-tk" aria-label="Pedir ticket a varenne">
-              <div className="dr-head">
-                <div className="top">
-                  <span className="tag">
-                    {'Nuevo ticket · '}
-                    {tkId}
-                  </span>
-                  <button className="icon-btn" type="button" aria-label="Cerrar" onClick={closeAll}>
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
-                    </svg>
-                  </button>
-                </div>{' '}
-                <h3>Pedir ticket a varenne</h3>{' '}
-                <span className="pg-meta">
-                  varenne lo lee, te avisa en Tickets y te responde ahí.
-                </span>
-              </div>{' '}
-              <div className="dr-body">
-                <div className="pr-fld">
-                  <label htmlFor="prTkT">Título</label>
-                  <input
-                    id="prTkT"
-                    className="input"
-                    value={tkTitle}
-                    onChange={onTkTitle}
-                    placeholder="Qué quieres pedir, en una línea"
-                  />
-                </div>{' '}
-                <div className="pr-fld">
-                  <label htmlFor="prTkB">Qué necesitas</label>
-                  <textarea
-                    id="prTkB"
-                    className="input pr-ta"
-                    value={tkBody}
-                    onChange={onTkBody}
-                    placeholder="Por ejemplo: el precio llega con 3 días de atraso; pide al proveedor el valor del 21 sep y avísame cuando llegue."
-                    defaultValue={tkBody}
-                  />
-                </div>{' '}
-                <div className="pr-fld">
-                  <span className="lb">Alcance</span>{' '}
-                  <div className="pr-rads" role="radiogroup" aria-label="Alcance del pedido">
-                    {(tkScopes ?? []).map((o: any, i182: number) => (
-                      <button
-                        key={i182}
-                        className="pr-rad"
-                        type="button"
-                        role="radio"
-                        aria-checked={o?.onStr}
-                        onClick={o?.pick}
-                      >
-                        <i />
-                        <span>
-                          <b>{o?.label}</b>
-                          <small>{o?.count}</small>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>{' '}
-                <div
-                  className="panel-tonal"
-                  style={{ borderRadius: '14px', display: 'grid', gap: '8px' }}
-                >
-                  <span style={{ font: '400 14px/1.4 var(--font-sans)' }}>
-                    {'Afecta a '}
-                    <b style={{ fontWeight: '500' }}>{tkN}</b> {tkNoun}
-                  </span>{' '}
-                  <div className="pr-chips">
-                    {(tkChips ?? []).map((c: any, i183: number) => (
-                      <span key={i183} className="tag">
-                        {c?.n}
-                      </span>
-                    ))}
-                  </div>
-                </div>{' '}
-                <div className="pr-fld">
-                  <span className="lb">Prioridad</span>
-                  <div
-                    className="seg"
-                    role="group"
-                    aria-label="Prioridad"
-                    style={{ justifySelf: 'start' }}
-                  >
-                    <button type="button" aria-pressed={tkP?.n} onClick={tkPn}>
-                      Normal
-                    </button>
-                    <button type="button" aria-pressed={tkP?.u} onClick={tkPu}>
-                      Urgente
-                    </button>
-                  </div>
-                </div>{' '}
-                {tkErr ? (
-                  <div className="pr-err" role="alert">
-                    Cuéntale a varenne qué necesitas antes de enviar.
-                  </div>
-                ) : null}{' '}
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  <button className="btn btn-accent" type="button" onClick={tkSend}>
-                    Enviar a varenne
-                  </button>
-                  <button className="btn btn-ghost" type="button" onClick={closeAll}>
-                    Cancelar
-                  </button>
-                </div>{' '}
-                <span className="mini">
-                  Tú sigues viendo el pedido en Tickets, con su estado y la respuesta de varenne.
-                  varenne prepara; la decisión es tuya.
-                </span>
-              </div>
-            </aside>
-          </>
-        ) : null}{' '}
-        {hasToast ? (
-          <div className={`toast ${toastCls ?? ''}`} role="status">
-            <div className="snackbar">
-              {toast}
-              {toastUndo ? (
-                <button type="button" onClick={undo}>
-                  Deshacer
-                </button>
-              ) : null}
-              {toastLink ? <a href="#solicitudes">Ver en Mis solicitudes</a> : null}
-            </div>
-          </div>
         ) : null}
       </div>
     </>

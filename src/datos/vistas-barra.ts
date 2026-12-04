@@ -3,6 +3,8 @@
 import { DATOS, colaPara, nombreFamilia, nombreCartera, persona, pendientesDeLaFirma } from '@/varenne/lectura'
 import { fecha } from '@/varenne/formato'
 import type { ItemCola } from '@/varenne/tipos'
+import { porRevisar } from '@/datos/vistas-main'
+import datosMensajes from '@/datos/extra/preguntas.json'
 
 /** Quien tiene la sesión de ejemplo: la banquera administradora de la firma (P-10). */
 export const USUARIO_ID = 'P-10'
@@ -93,8 +95,6 @@ export function pendientesBarra(): PendientesBarra {
   }
 }
 
-import { porRevisar } from '@/datos/vistas-main'
-import datosMensajes from '@/datos/extra/preguntas.json'
 
 /** Números del menú lateral: cierres por revisar, tickets que esperan a la firma y canales sin responder. */
 export function contadoresMenu(): { porRevisar: number; tickets: number; mensajes: number } {

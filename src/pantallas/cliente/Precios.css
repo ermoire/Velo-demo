@@ -2629,14 +2629,14 @@ body .as-qt[aria-pressed='true']::after {
   stroke: var(--line-1);
 }
 .pr-ch .focus {
-  stroke: var(--accent);
+  stroke: var(--fg);
   stroke-width: 2.5;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .pr-ch .area {
-  fill: var(--accent);
+  fill: var(--fg);
   fill-opacity: 0.1;
 }
 .pr-ch .src {
@@ -2646,7 +2646,7 @@ body .as-qt[aria-pressed='true']::after {
   stroke-dasharray: 4 4;
 }
 .pr-ch .dot {
-  fill: var(--accent);
+  fill: var(--fg);
 }
 .pr-ch .at {
   stroke: var(--fg);

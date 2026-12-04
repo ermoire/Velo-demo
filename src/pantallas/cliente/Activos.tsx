@@ -1,10 +1,11 @@
 // Origen: Activos.dc.html (D2 · Datos · activos)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Activos.logica.ts
-import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import RawSelect from '@/comp/RawSelect'
 import { Fragment } from 'react'
-import Component from './Activos.logica'
+import { useActivos } from './Activos.logica'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { contadoresMenu } from '@/datos/vistas-barra'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -12,98 +13,15 @@ import css from './Activos.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
-export default function Activos(props: any) {
-  const dc_ = useDC(Component, props)
+export default function Activos() {
   const {
-    allChk,
-    apply,
-    applyLabel,
-    asof,
-    attrs,
-    canDelete,
-    cancelAttr,
-    chkWord,
-    clearFilters,
-    closeAll,
-    creating,
-    cur,
-    delAttr,
-    dlFact,
-    dt,
-    dtAt,
-    dtDoc,
-    dtFs,
-    dtRes,
-    editSel,
-    empty,
-    fullCls,
-    goAttr,
-    goDef,
-    goHist,
-    goMkt,
-    hasSel,
-    hasToast,
-    headline,
-    ht,
-    isAttr,
-    isDef,
-    isHist,
-    isMkt,
-    meta,
-    missChip,
-    nAssets,
-    nAttrs,
-    nChk,
-    nHist,
-    nName,
-    nT,
-    nTLista,
-    nTSi,
-    nTTexto,
-    nVals,
-    newAttr,
-    onNName,
-    onNVals,
-    onTkBody,
-    onTkTitle,
-    onVal,
-    onValTxt,
-    openTk,
-    pillList,
-    pillsLabel,
-    posHead,
-    rows,
-    saveAttr,
-    sel,
-    selMiss,
-    selNone,
-    showPillBtn,
-    showPills,
-    t,
-    tHist,
-    tk,
-    tkBody,
-    tkChips,
-    tkErr,
-    tkId,
-    tkN,
-    tkNoun,
-    tkP,
-    tkPn,
-    tkPu,
-    tkScopes,
-    tkSend,
-    tkTitle,
-    toast,
-    toastLink,
-    toastUndo,
-    toggleAll,
-    toggleFull,
-    togglePills,
-    types,
-    undo,
-    val,
-  } = dc_
+    allChk, apply, applyLabel, asof, attrs, canDelete, cancelAttr, chkWord, clearFilters, closeAll, creating, cur,
+    delAttr, dlFact, dt, dtAt, dtDoc, dtFs, dtRes, editSel, empty, fullCls, goAttr, goDef, goHist, goMkt, hasSel,
+    headline, isAttr, isDef, isHist, isMkt, meta, missChip, nAssets, nAttrs, nChk, nHist, nName, nT, nTLista, nTSi,
+    nTTexto, nVals, newAttr, onNName, onNVals, onTkBody, onTkTitle, onVal, onValTxt, openTk, pillList, pillsLabel,
+    posHead, rows, saveAttr, sel, selMiss, selNone, showPillBtn, showPills, t, tHist, tk, tkBody, tkChips, tkErr,
+    tkId, tkN, tkNoun, tkP, tkPn, tkPu, tkScopes, tkSend, tkTitle, toggleAll, toggleFull, togglePills, types, val,
+  } = useActivos()
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -157,7 +75,7 @@ export default function Activos(props: any) {
                 <a data-i="3" style={{ '--i': '3' }} className="vk-r vk-c" href="/cliente/main">
                   <span className="vk-l">Cierre de hoy</span>
                   <span className="vk-s">
-                    <b>3</b>
+                    <b>{contadoresMenu().porRevisar}</b>
                     {' por revisar'}
                   </span>
                 </a>
@@ -169,7 +87,7 @@ export default function Activos(props: any) {
                 >
                   <span className="vk-l">Tickets</span>
                   <span className="vk-s">
-                    <b>2</b>
+                    <b>{contadoresMenu().tickets}</b>
                     {' esperan tu respuesta'}
                   </span>
                 </a>
@@ -376,92 +294,7 @@ export default function Activos(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Rojas</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Fundación Lirquén</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Aliaga</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Undurraga</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
-                  <span>Cartera</span>
-                </a>
-                <div className="gh">Cuentas</div>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-4471</b>
-                  <span>Familia Aliaga · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-2210</b>
-                  <span>Fundación Lirquén · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-3310</b>
-                  <span>Inversiones Pehuén · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>ACC-1180-02</b>
-                  <span>Caja disponible</span>
-                </a>
-                <div className="gh">Activos</div>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Bono BCU-0300-01-28</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>FIP CHL Infraestructura</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo Inmobiliario Rentas IV</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <div className="gh">Movimientos</div>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Transferencias entre custodios</b>
-                  <span>Por clasificar</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Comisiones</b>
-                  <span>Por clasificar</span>
-                </a>
-                <div className="gh">Tickets</div>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Aliaga · vence hoy 18:00</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Inversiones Pehuén · vence mañana 18:00</span>
-                </a>
-                <div className="gh">Solicitudes</div>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del FIP CHL Infraestructura con atraso</b>
-                  <span>Dato · en curso</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0414 · Benchmark con IPSA total return</b>
-                  <span>Mejora · esperamos tu respuesta</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
-                  <span>Consulta · esperamos tu respuesta</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -515,88 +348,9 @@ export default function Activos(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Pendientes, 4 esperan tu respuesta"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M10 6.5V10l2.2 1.6" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Pendientes</b>
-                    <em>4 esperan tu respuesta</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Aliaga</b>
-                      <span>Pregunta de varenne · vence hoy 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
-                      <span>Pregunta de varenne · vence mañana 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>SUP-0414 · Benchmark IPSA</b>
-                      <span>varenne espera tu respuesta desde el 18 sep</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
-                    Abrir Tickets
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Macarena Vial · Operaciones · menú de tu cuenta"
-              >
-                <span className="gm">MV</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Macarena Vial · Operaciones</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
         </div>{' '}
         <div className="pg">
@@ -639,185 +393,19 @@ export default function Activos(props: any) {
             </button>
           </div>{' '}
           {isHist ? (
-            <section className="hx" aria-label={ht?.title}>
+            <section className="hx" aria-label="Histórico de cambios de definición">
               <div className="hx-top">
                 <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
-                  <h2>{ht?.title}</h2>
-                  <p>{ht?.sub}</p>
-                </div>{' '}
-                <div className="hx-acts">
-                  {ht?.hasClear ? (
-                    <button className="btn btn-ghost" type="button" onClick={ht?.clear}>
-                      Quitar filtros
-                    </button>
-                  ) : null}
-                  <button className="btn btn-secondary" type="button" onClick={ht?.exp}>
-                    Exportar
-                  </button>
+                  <h2>Histórico de cambios de definición</h2>
+                  <p>Qué se cambió en el maestro de activos, con autor y fecha.</p>
                 </div>
               </div>{' '}
-              <div className="hx-fb" role="group" aria-label="Filtros del histórico">
-                {ht?.hasDates ? (
-                  <>
-                    <label className="hx-f">
-                      <span>Desde</span>
-                      <input
-                        className="input"
-                        type="date"
-                        value={ht?.from}
-                        min={ht?.min}
-                        max={ht?.max}
-                        onChange={ht?.onFrom}
-                      />
-                    </label>
-                    <label className="hx-f">
-                      <span>Hasta</span>
-                      <input
-                        className="input"
-                        type="date"
-                        value={ht?.to}
-                        min={ht?.min}
-                        max={ht?.max}
-                        onChange={ht?.onTo}
-                      />
-                    </label>
-                  </>
-                ) : null}{' '}
-                {(ht?.sels ?? []).map((fl: any, i0: number) => (
-                  <label key={i0} className="hx-f">
-                    <span>{fl?.label}</span>
-                    <RawSelect className="input" onChange={fl?.on}>
-                      {(fl?.opts ?? []).map((o: any, i1: number) => (
-                        <option key={i1} value={o?.v} data-sel={o?.sel || undefined}>
-                          {o?.n}
-                        </option>
-                      ))}
-                    </RawSelect>
-                  </label>
-                ))}{' '}
-                {ht?.hasQ ? (
-                  <label className="hx-f hx-q">
-                    <span>Buscar</span>
-                    <input
-                      className="input"
-                      type="search"
-                      value={ht?.q}
-                      placeholder={ht?.qph}
-                      onChange={ht?.onQ}
-                    />
-                  </label>
-                ) : null}
-              </div>{' '}
-              <div className="hx-sum" role="status">
-                <b>{ht?.count}</b>
-                <span>{ht?.order}</span>
-                <span className="hx-tip">
-                  Clic en el título de una columna para ordenar; otro clic invierte el orden.
-                </span>
-              </div>{' '}
               <div className="hx-box">
-                <div className="vk-w" data-vk-w="ux-activos-1">
-                  <div className="vk-tt" data-vk-for="ux-activos-1" />
-                  <div
-                    className="hx-t"
-                    role="table"
-                    aria-label={ht?.title}
-                    data-vk="ux-activos-1"
-                    data-vk-name={ht?.title}
-                    data-vk-h=".hx-hd"
-                    data-vk-r=".hx-r:not(.hx-hd)"
-                    data-vk-off="sort"
-                  >
-                    <div className="hx-r hx-hd" role="row">
-                      {(ht?.cols ?? []).map((c: any, i2: number) => (
-                        <div key={i2} className={c?.cls} role="columnheader" aria-sort={c?.aria}>
-                          <button
-                            className="hx-sb"
-                            type="button"
-                            title={c?.title}
-                            onClick={c?.sort}
-                          >
-                            {c?.label}
-                            <i className="hx-ar" aria-hidden="true">
-                              {c?.ar}
-                            </i>
-                          </button>
-                        </div>
-                      ))}
-                    </div>{' '}
-                    {(ht?.rows ?? []).map((r: any, i3: number) => (
-                      <div key={i3} className={`hx-r ${r?.cls ?? ''}`} role="row">
-                        {(r?.c ?? []).map((c: any, i4: number) => (
-                          <div key={i4} className={c?.cls} role="cell">
-                            {c?.isChip ? (
-                              <span className={`hx-chip ${c?.chip ?? ''}`}>{c?.t}</span>
-                            ) : null}
-                            {c?.isTxt ? <span className="hx-v">{c?.t}</span> : null}
-                            {c?.hasS ? <span className="hx-sub">{c?.s}</span> : null}
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </div>{' '}
-                {ht?.empty ? (
-                  <div className="hx-empty">
-                    <span>Ningún registro coincide con estos filtros.</span>
-                    <button className="btn btn-secondary" type="button" onClick={ht?.clear}>
-                      Quitar filtros
-                    </button>
-                  </div>
-                ) : null}
-              </div>{' '}
-              <div className="hx-pg">
-                <label>
-                  Filas
-                  <RawSelect className="input" aria-label="Filas por página" onChange={ht?.onSize}>
-                    {(ht?.sizes ?? []).map((o: any, i5: number) => (
-                      <option key={i5} value={o?.v} data-sel={o?.sel || undefined}>
-                        {o?.n}
-                      </option>
-                    ))}
-                  </RawSelect>
-                </label>{' '}
-                <span>
-                  {ht?.pageTxt}
-                  {' · '}
-                  {ht?.pgOf}
-                </span>{' '}
-                <div className="hx-nav">
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noPrev}
-                    onClick={ht?.first}
-                  >
-                    Primera
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noPrev}
-                    onClick={ht?.prev}
-                  >
-                    Anterior
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noNext}
-                    onClick={ht?.next}
-                  >
-                    Siguiente
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={ht?.noNext}
-                    onClick={ht?.last}
-                  >
-                    Última
-                  </button>
+                <div className="hx-empty">
+                  <span>
+                    Sin dato: el conjunto de ejemplo de Quillay Patrimonial no trae la bitácora de
+                    cambios de definición de los activos.
+                  </span>
                 </div>
               </div>
             </section>
@@ -976,7 +564,7 @@ export default function Activos(props: any) {
                   <b>Datos de mercado · opcional</b>
                   <span className="mini">
                     varenne no depende de esta vista para cuadrar. Es información que se busca en el
-                    mercado, al estilo RiskAmérica: rating, riesgo y rentabilidad.
+                    mercado: rating, riesgo y rentabilidad.
                   </span>
                 </div>{' '}
                 <div className="lg">
@@ -990,7 +578,7 @@ export default function Activos(props: any) {
                   </span>
                   <span>
                     <i className="sq dif" />
-                    Petróleo = informativo (difiere de la cartola, concentración)
+                    Sin testigo = una sola fuente de precio
                   </span>
                 </div>
               </div>{' '}
@@ -1010,10 +598,10 @@ export default function Activos(props: any) {
                     <span>Emisor</span>
                     <span>Rating</span>
                     <span>Riesgo</span>
-                    <span className="n">Var. 12 m</span>
+                    <span className="n">Var. 1 m</span>
                     <span className="n">Vol. 3 años</span>
-                    <span className="n">Valor, M CLP</span>
-                    <span className="n">Peso</span>
+                    <span className="n">Mayor posición</span>
+                    <span className="n">Peso en cartera</span>
                     <span>Estado de precio</span>
                   </div>{' '}
                   {(rows ?? []).map((r: any, i9: number) => (
@@ -1028,16 +616,7 @@ export default function Activos(props: any) {
                         <span className="sub">{r?.agency}</span>
                       </span>{' '}
                       <span>
-                        <span className="ac-risk">
-                          <i className={r?.r1} />
-                          <i className={r?.r2} />
-                          <i className={r?.r3} />
-                          <i className={r?.r4} />
-                          <i className={r?.r5} />
-                          <i className={r?.r6} />
-                          <i className={r?.r7} />
-                        </span>
-                        {r?.risk}
+{r?.risk}
                       </span>{' '}
                       <span className={`n ${r?.v12Cls ?? ''}`}>{r?.var12}</span>
                       <span className="n">{r?.vol}</span>
@@ -1220,11 +799,7 @@ export default function Activos(props: any) {
                 <div className="lg" aria-label="Leyenda de valores">
                   <span>
                     <i className="sq resp" />
-                    Ciruela = sin valor (por definir)
-                  </span>
-                  <span>
-                    <i className="sq ok" />
-                    Verde = aplicado en esta sesión (se puede deshacer)
+                    Ciruela = sin valor (sin dato)
                   </span>
                 </div>{' '}
                 <div className="vk-w" data-vk-w="ac-a">
@@ -1294,9 +869,9 @@ export default function Activos(props: any) {
                   </div>
                 </div>{' '}
                 <span className="mini">
-                  Un clic en el valor lo asigna de a uno con el valor elegido arriba; la casilla y
-                  «Aplicar» lo hacen en lote. Todo se puede deshacer. ¿Es un cambio grande? Usa
-                  «Pedir ticket» y varenne lo aplica por SQL, más rápido que a mano.
+                  Prototipo: asignar valores no hace nada. Subclase y mercado salen del maestro; sector
+                  de reporte y región no tienen dato en el ejemplo. ¿Es un cambio grande? Usa «Pedir
+                  ticket» y varenne lo aplica por SQL, más rápido que a mano.
                 </span>
               </div>
             </div>
@@ -1445,14 +1020,14 @@ export default function Activos(props: any) {
                           Cantidad
                         </span>
                         <span className="n" style={{ fontWeight: '400' }}>
-                          Valor, M CLP
+                          Valor
                         </span>
                         <span className="n" style={{ fontWeight: '400' }}>
                           Peso
                         </span>
                         <span>Peso en la cartera</span>
                         <span className="n" style={{ fontWeight: '400' }}>
-                          Contribución
+                          No realizado
                         </span>
                       </div>{' '}
                       {(sel?.ports ?? []).map((p: any, i13: number) => (
@@ -1471,9 +1046,9 @@ export default function Activos(props: any) {
                         </div>
                       ))}{' '}
                       <span className="mini">
-                        Peso = valor de la posición sobre el patrimonio de esa cartera a la fecha de
-                        la barra. Contribución: aporte del activo a la rentabilidad de cada cartera
-                        en 2026, en puntos. Datos de ejemplo.
+                        Peso = valor de la posición sobre el patrimonio de esa cartera al corte. Valor en
+                        la moneda base de cada cartera; no se suman monedas. No realizado = resultado
+                        sobre el costo, en %. Dato de ejemplo.
                       </span>
                     </div>{' '}
                     <div style={{ display: 'grid', gap: '8px' }}>
@@ -1486,7 +1061,8 @@ export default function Activos(props: any) {
                       >
                         <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>{sel?.chartTitle}</b>
                         <span className="pg-meta">
-                          oct 2025 a sep 2026 · precio de la regla de la firma
+                          {sel?.grafico ? `${sel.grafico.desde} a ${sel.grafico.hasta} · ` : ''}
+                          precio al cierre de cada mes · dato de ejemplo
                         </span>
                       </div>{' '}
                       <svg
@@ -1501,16 +1077,15 @@ export default function Activos(props: any) {
                         <path className="area" d={sel?.area} />
                         <path className="focus" d={sel?.path} />
                         <text x="34" y="172">
-                          oct 25
+                          {sel?.grafico?.desde}
                         </text>
                         <text x="700" y="172">
-                          sep 26
+                          {sel?.grafico?.hasta}
                         </text>
                       </svg>{' '}
                       {sel?.noPx ? (
                         <span className="mini">
-                          Sin precios todavía: la CMF publica el primer valor cuota en los próximos
-                          días y varenne lo toma de ahí.
+                          Sin dato: el ejemplo no trae la serie de precios de este activo.
                         </span>
                       ) : null}
                     </div>
@@ -1528,7 +1103,7 @@ export default function Activos(props: any) {
                       }}
                     >
                       <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        Factsheet · datos del maestro enriquecidos por scraping
+                        Factsheet · datos del maestro
                       </b>
                       {sel?.isFund ? (
                         <button
@@ -1589,12 +1164,9 @@ export default function Activos(props: any) {
                           ))}
                         </div>
                         <span className="mini">
-                          {'Fuentes: '}
+                          {'Fuente del precio: '}
                           {sel?.srcs}
-                          {' · última revisión '}
-                          {sel?.rev}
-                          {' · alta en el maestro '}
-                          {sel?.added}
+                          {' · última revisión y alta en el maestro: Sin dato'}
                         </span>
                       </div>
                     </div>
@@ -1625,24 +1197,10 @@ export default function Activos(props: any) {
                   </>
                 ) : null}{' '}
                 {dt?.isDoc ? (
-                  <div style={{ display: 'grid', gap: '8px', maxWidth: '640px' }}>
-                    <div className="doc-row">
-                      <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                        <rect x="4" y="3" width="12" height="14" rx="2" />
-                        <path d="M7 8h6M7 11h6" />
-                      </svg>
-                      {sel?.doc1}
-                      <span className="tag tag-code">{sel?.h1}</span>
-                    </div>
-                    <div className="doc-row">
-                      <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                        <rect x="4" y="3" width="12" height="14" rx="2" />
-                        <path d="M7 8h6M7 11h6" />
-                      </svg>
-                      {sel?.doc2}
-                      <span className="tag tag-code">{sel?.h2}</span>
-                    </div>
-                  </div>
+                  <span className="mini">
+                    Sin dato: el conjunto de ejemplo no trae documentos (prospecto, tabla de
+                    desarrollo, factsheet) de este activo.
+                  </span>
                 ) : null}
               </div>
             </aside>
@@ -1764,19 +1322,6 @@ export default function Activos(props: any) {
               </div>
             </aside>
           </>
-        ) : null}{' '}
-        {hasToast ? (
-          <div className="toast" role="status">
-            <div className="snackbar">
-              {toast}
-              {toastUndo ? (
-                <button type="button" onClick={undo}>
-                  Deshacer
-                </button>
-              ) : null}
-              {toastLink ? <a href="#solicitudes">Ver en Mis solicitudes</a> : null}
-            </div>
-          </div>
         ) : null}
       </div>
     </>

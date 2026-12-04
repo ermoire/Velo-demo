@@ -292,7 +292,7 @@ export default function Ajustes(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con un cliente o una pantalla.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -381,7 +381,7 @@ export default function Ajustes(props: any) {
                   <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
                     Abrir Mensajes
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
+                  <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
                 </div>
               </div>
             </div>

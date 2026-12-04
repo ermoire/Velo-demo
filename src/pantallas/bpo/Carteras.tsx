@@ -780,14 +780,14 @@ export default function Carteras(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Analista 03 · Asistente de inversiones · menú de tu cuenta"
+                aria-label="Josefa Muñoz · Asistente de inversiones · menú de tu cuenta"
               >
-                <span className="gm">A3</span>
+                <span className="gm">JM</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Analista 03 · Asistente de inversiones</b>
+                    <b>Josefa Muñoz · Asistente de inversiones</b>
                   </span>
                   <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
