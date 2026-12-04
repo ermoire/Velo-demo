@@ -831,7 +831,7 @@
   var HDRM = new RegExp('(?:^|,\\s*|\\s)M(?:\\s+' + UN + ')?\\s*$');
   var HDRSUB = new RegExp('(^|,\\s*|\\s)M(?:(\\s+)(' + UN + '))?(\\s*)$');
 
-  var ORIG = new WeakMap(), CLAIM = new WeakMap(), LIVE = new Set(), PEND = new Set(), MC = new Map(), HAS = false, RO = null, ROSET = new WeakSet(), FITT = 0, RAF2 = 0;
+  var ORIG = new WeakMap(), CLAIM = new WeakMap(), LIVE = new Set(), PEND = new Set(), MC = new Map(), HAS = false, PATH = W.location.pathname, RO = null, ROSET = new WeakSet(), FITT = 0, RAF2 = 0;
   var raf = W.requestAnimationFrame ? W.requestAnimationFrame.bind(W) : function (f) { return setTimeout(f, 16); };
 
   function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
@@ -1132,6 +1132,8 @@
 
   function flush() {
     RAF2 = 0; MC = new Map();
+    /* la app cambia de pantalla sin recargar: al cambiar de ruta se vuelve a decidir si hay cifras en M */
+    if (W.location.pathname !== PATH) { PATH = W.location.pathname; HAS = false; PEND.clear(); PEND.add(D.body); }
     var l = Array.from(PEND); PEND.clear();
     l.forEach(function (n) { if (n.isConnected) scan(n); });
     paintHosts(); if (MODE === 'full') fitSoon();
@@ -1150,25 +1152,34 @@
 
 /* ==== vk-fb · filtros globales de fecha, cliente, portafolio, custodio y moneda ====
    Se pintan en cada [data-vk-fb-host]. La selección se recuerda entre pantallas (localStorage de este navegador)
-   y oculta las filas de las tablas [data-vk] que nombran otro cliente, portafolio, custodio, moneda o fecha.
-   Las filas que no nombran nada de eso no se tocan. Datos de ejemplo. */
+   y oculta las filas de las tablas [data-vk] que nombran otro cliente, portafolio, custodio o moneda; cada filtro se aplica
+   solo en las pantallas que muestran su control. Las filas que no nombran nada de eso no se tocan. La fecha no filtra:
+   solo hay datos al corte 30-11-2026. Datos de ejemplo. */
 (function () {
   var W = window, D = document, KEY = 'vk-fb-v1';
+  /* cada lado (cliente / equipo BPO) guarda sus filtros aparte */
+  function side() { return /\/bpo(\/|$)/.test(W.location.pathname) ? 'bpo' : 'cliente'; }
+  var SIDE = side();
+  try { W.localStorage.removeItem(KEY); } catch (e) { }
   var TODAY = new Date(2026, 10, 30);
-  var MON = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11 };
   var MN = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   var CLI = ['Familia Altamira', 'Familia Beltrán', 'Familia Cifuentes', 'Familia Donoso', 'Familia Echeverría', 'Familia Fuenzalida', 'Familia Garcés', 'Familia Hidalgo', 'Familia Irarrázaval', 'Familia Jaramillo', 'Familia Larraín', 'Familia Montalva'];
-  var POR = [
-    ['ACC-1031', 'Cartera conservadora', 'Altamira'], ['ACC-2210', 'Cartera crecimiento', 'Altamira'],
-    ['ACC-1863', 'Cartera balanceada', 'Beltrán'], ['ACC-6050', 'Cartera renta fija', 'Cifuentes'],
-    ['77001122%:90:EUR', 'Root sin portafolio · EUR', 'Cifuentes'], ['ACC-7615', 'Cartera global', 'Donoso'],
-    ['ACC-1044', 'Cartera dólar', 'Donoso'], ['ACC-8012', 'Fondo mixto', 'Echeverría'], ['ACC-8015', 'Fondo mixto II', 'Echeverría'],
-    ['ACC-1180', 'Familia Hidalgo · 5 cuentas', 'Familia Hidalgo'], ['ACC-4471', 'Familia Irarrázaval · 6 cuentas', 'Familia Irarrázaval'], ['ACC-5120', 'Familia Jaramillo · 3 cuentas', 'Familia Jaramillo']
+  var POR = [ /* las 30 carteras de Quillay: código, nombre y familia */
+    ['PRT-4107', 'Altamira · Previsional', 'Familia Altamira'], ['PRT-4114', 'Altamira · Largo plazo', 'Familia Altamira'], ['PRT-4121', 'Altamira · Reserva dólar', 'Familia Altamira'],
+    ['PRT-4128', 'Beltrán · Largo plazo', 'Familia Beltrán'], ['PRT-4135', 'Beltrán · Previsional', 'Familia Beltrán'], ['PRT-4142', 'Beltrán · Global dólar', 'Familia Beltrán'],
+    ['PRT-4149', 'Cifuentes · Patrimonial pesos', 'Familia Cifuentes'], ['PRT-4156', 'Cifuentes · Crecimiento pesos', 'Familia Cifuentes'], ['PRT-4163', 'Cifuentes · Reserva dólar', 'Familia Cifuentes'],
+    ['PRT-4170', 'Donoso · Renta pesos', 'Familia Donoso'], ['PRT-4177', 'Donoso · Previsional', 'Familia Donoso'], ['PRT-4184', 'Donoso · Crecimiento pesos', 'Familia Donoso'],
+    ['PRT-4191', 'Echeverría · Herencia', 'Familia Echeverría'], ['PRT-4198', 'Echeverría · Crecimiento pesos', 'Familia Echeverría'], ['PRT-4205', 'Fuenzalida · Previsional', 'Familia Fuenzalida'],
+    ['PRT-4212', 'Fuenzalida · Patrimonial pesos', 'Familia Fuenzalida'], ['PRT-4219', 'Garcés · Patrimonial pesos', 'Familia Garcés'], ['PRT-4226', 'Garcés · Reserva dólar', 'Familia Garcés'],
+    ['PRT-4233', 'Hidalgo · Patrimonial pesos', 'Familia Hidalgo'], ['PRT-4240', 'Hidalgo · Largo plazo', 'Familia Hidalgo'], ['PRT-4247', 'Hidalgo · Global dólar', 'Familia Hidalgo'],
+    ['PRT-4254', 'Irarrázaval · Herencia', 'Familia Irarrázaval'], ['PRT-4261', 'Irarrázaval · Internacional dólar', 'Familia Irarrázaval'], ['PRT-4268', 'Jaramillo · Crecimiento pesos', 'Familia Jaramillo'],
+    ['PRT-4275', 'Jaramillo · Internacional dólar', 'Familia Jaramillo'], ['PRT-4282', 'Larraín · Renta pesos', 'Familia Larraín'], ['PRT-4289', 'Larraín · Previsional', 'Familia Larraín'],
+    ['PRT-4296', 'Larraín · Herencia', 'Familia Larraín'], ['PRT-4303', 'Montalva · Crecimiento pesos', 'Familia Montalva'], ['PRT-4310', 'Montalva · Reserva dólar', 'Familia Montalva']
   ];
   var CUS = ['Andes Custodia', 'Atlas Global Custody', 'Puerto Valores'];
   var CUSA = {};
   function cusIn(t, c) { return new RegExp('\\b' + (CUSA[c] || norm(c)) + '\\b').test(t); }
-  var CCY = ['CLP', 'USD', 'EUR', 'UF'];
+  var CCY = ['CLP', 'USD', 'UF'];
   var PRE = [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7d', 'Últimos 7 días'], ['mes', 'Mes en curso'], ['anio', 'Año en curso'], ['cust', 'Rango personalizado']];
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1177,8 +1188,9 @@
   function sh(d) { return d.getDate() + ' ' + MN[d.getMonth()] + ' ' + d.getFullYear(); }
   function blank() { return { dt: 'hoy', from: iso(TODAY), to: iso(TODAY), cli: [], por: [], cus: [], ccy: [] }; }
   var S = blank();
-  try { var raw = W.localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') S = Object.assign(blank(), o); } } catch (e) { }
-  function save() { try { W.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  function load() { S = blank(); try { var raw = W.localStorage.getItem(KEY + '-' + SIDE); if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') S = Object.assign(blank(), o, { dt: 'hoy' }); } } catch (e) { } }
+  load();
+  function save() { try { W.localStorage.setItem(KEY + '-' + SIDE, JSON.stringify(S)); } catch (e) { } }
   function range() {
     var a = new Date(TODAY), b = new Date(TODAY);
     if (S.dt === 'ayer') { a.setDate(a.getDate() - 1); b = new Date(a); }
@@ -1193,38 +1205,37 @@
     if (S.dt === 'hoy' || S.dt === 'ayer') return p[1] + ' · ' + sh(r[0]);
     return (S.dt === 'cust' ? '' : p[1] + ' · ') + r[0].getDate() + ' ' + MN[r[0].getMonth()] + ' al ' + sh(r[1]);
   }
-  /* ---- qué hay en esta pantalla: cuentas ACC-#### que no están en la lista base se agregan solas ---- */
-  function harvest(t) {
-    var out = POR.slice(), seen = {}; POR.forEach(function (p) { seen[norm(p[0])] = 1; });
-    var re = /acc-\d{4}/g, m; while ((m = re.exec(t))) if (!seen[m[0]]) { seen[m[0]] = 1; out.push([m[0].toUpperCase(), 'cuenta en esta pantalla', '']); }
-    return out;
+  /* ---- qué carteras nombra un texto: por código (PRT-4107) o por nombre (Altamira · Previsional), como las rotulan las tablas ---- */
+  function porIn(t) { return POR.filter(function (p) { return t.indexOf(norm(p[0])) >= 0 || t.indexOf(norm(p[1])) >= 0; }); }
+  /* ---- qué controles hay en esta pantalla: un filtro sin su control no se aplica ---- */
+  var SHOWN = {};
+  function shownNow() {
+    var o = {};
+    D.querySelectorAll('[data-vk-fb-host]').forEach(function (h) { var skip = (h.getAttribute('data-vk-fb-skip') || '').split(/[\s,]+/); ['cli', 'por', 'cus', 'ccy'].forEach(function (k) { if (skip.indexOf(k) < 0) o[k] = 1; }); });
+    return o;
   }
-  function pageText() { var pg = D.querySelector('.pg') || D.body; return norm(pg.textContent || ''); }
+  function on(k) { return SHOWN[k] && S[k].length; }
+  /* texto con un espacio entre celdas: textContent pega «CLP» con la celda siguiente y los \b no calzan */
+  function txt(el) { var w = D.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, a = []; while ((n = w.nextNode())) a.push(n.nodeValue); return norm(a.join(' ')); }
+  function pageText() { return txt(D.querySelector('.pg') || D.body); }
   function present() {
     var t = pageText();
     return {
       cli: CLI.filter(function (c) { return t.indexOf(norm(c)) >= 0; }),
-      por: harvest(t).filter(function (p) { return t.indexOf(norm(p[0])) >= 0; }),
+      por: porIn(t),
       cus: CUS.filter(function (c) { return cusIn(t, c); }),
       ccy: CCY.filter(function (c) { return new RegExp('\\b' + norm(c) + '\\b').test(t); })
     };
   }
   /* ---- filtrar filas ---- */
   function rowsOf(el) { var sel = el.getAttribute('data-vk-r'); if (!sel) return []; try { return Array.prototype.slice.call(el.querySelectorAll(sel)); } catch (e) { return []; } }
-  function datesIn(t) {
-    var out = [], m, re1 = /(\d{1,2})-(\d{1,2})-(\d{4})/g, re2 = /\b(\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b(?:\.? (\d{4}))?/g;
-    while ((m = re1.exec(t))) out.push(new Date(+m[3], +m[2] - 1, +m[1]));
-    while ((m = re2.exec(t))) out.push(new Date(m[3] ? +m[3] : 2026, MON[m[2]], +m[1]));
-    return out;
-  }
   function hits(t, list) { return list.filter(function (x) { return t.indexOf(norm(x)) >= 0; }); }
   function keep(r) {
-    var t = norm(r.textContent || '');
-    if (S.cli.length) { var hc = hits(t, CLI); if (hc.length && !hc.some(function (x) { return S.cli.indexOf(x) >= 0; })) return false; }
-    if (S.por.length) { var hp = harvest(t).filter(function (p) { return t.indexOf(norm(p[0])) >= 0; }).map(function (p) { return p[0]; }); if (hp.length && !hp.some(function (x) { return S.por.indexOf(x) >= 0; })) return false; }
-    if (S.cus.length) { var hu = CUS.filter(function (c) { return cusIn(t, c); }); if (hu.length && !hu.some(function (x) { return S.cus.indexOf(x) >= 0; })) return false; }
-    if (S.ccy.length) { var hy = CCY.filter(function (c) { return new RegExp('\\b' + norm(c) + '\\b').test(t); }); if (hy.length && !hy.some(function (x) { return S.ccy.indexOf(x) >= 0; })) return false; }
-    if (S.dt !== 'hoy') { var ds = datesIn(t); if (ds.length) { var rg = range(), a = rg[0].getTime(), b = rg[1].getTime() + 86399999; if (!ds.some(function (d) { var x = d.getTime(); return x >= a && x <= b; })) return false; } }
+    var t = txt(r);
+    if (on('cli')) { var hc = hits(t, CLI); if (hc.length && !hc.some(function (x) { return S.cli.indexOf(x) >= 0; })) return false; }
+    if (on('por')) { var hp = porIn(t).map(function (p) { return p[0]; }); if (hp.length && !hp.some(function (x) { return S.por.indexOf(x) >= 0; })) return false; }
+    if (on('cus')) { var hu = CUS.filter(function (c) { return cusIn(t, c); }); if (hu.length && !hu.some(function (x) { return S.cus.indexOf(x) >= 0; })) return false; }
+    if (on('ccy')) { var hy = CCY.filter(function (c) { return new RegExp('\\b' + norm(c) + '\\b').test(t); }); if (hy.length && !hy.some(function (x) { return S.ccy.indexOf(x) >= 0; })) return false; }
     return true;
   }
   var hidden = 0;
@@ -1237,7 +1248,7 @@
     });
     D.querySelectorAll('[data-vk-fb-n]').forEach(function (n) { var t = active() ? (hidden ? hidden + (hidden === 1 ? ' fila oculta' : ' filas ocultas') + ' en esta pantalla' : 'Ninguna fila oculta en esta pantalla') : ''; if (n.textContent !== t) n.textContent = t; });
   }
-  function active() { return S.dt !== 'hoy' || S.cli.length || S.por.length || S.cus.length || S.ccy.length; }
+  function active() { return on('cli') || on('por') || on('cus') || on('ccy'); }
   /* ---- dibujo ---- */
   var OPEN = null, DRAFT = null, Q = '';
   var IC = {
@@ -1264,14 +1275,14 @@
     }
     var pr = present(), opts, here;
     if (k === 'cli') { here = pr.cli; opts = CLI.map(function (c) { return { v: c, t: c, s: '' }; }); }
-    else if (k === 'por') { here = pr.por.map(function (p) { return p[0]; }); opts = harvest(pageText()).filter(function (p) { return !DRAFT.cli.length || !p[2] || DRAFT.cli.indexOf(p[2]) >= 0; }).map(function (p) { return { v: p[0], t: p[0], s: p[1] + (p[2] ? ' · ' + p[2] : '') }; }); }
+    else if (k === 'por') { here = pr.por.map(function (p) { return p[0]; }); opts = POR.filter(function (p) { return !(SHOWN.cli && DRAFT.cli.length) || !p[2] || DRAFT.cli.indexOf(p[2]) >= 0; }).map(function (p) { return { v: p[0], t: p[0], s: p[1] + (p[2] ? ' · ' + p[2] : '') }; }); }
     else if (k === 'cus') { here = pr.cus; opts = CUS.map(function (c) { return { v: c, t: c, s: '' }; }); }
     else { here = pr.ccy; opts = CCY.map(function (c) { return { v: c, t: c, s: '' }; }); }
     var q = norm(Q);
     opts = opts.filter(function (o) { return !q || norm(o.t + ' ' + o.s).indexOf(q) >= 0; });
     opts.sort(function (a, b) { return (here.indexOf(b.v) >= 0) - (here.indexOf(a.v) >= 0); });
     var sel = DRAFT[k];
-    return '<div class="vk-fb-p" role="dialog" aria-label="' + NAMES[k] + '"><div class="vk-fb-ph">' + NAMES[k] + (k === 'por' && S.cli.length ? '<small>de los clientes elegidos</small>' : '<small>primero los que aparecen en esta pantalla</small>') + '</div>' +
+    return '<div class="vk-fb-p" role="dialog" aria-label="' + NAMES[k] + '"><div class="vk-fb-ph">' + NAMES[k] + (k === 'por' && on('cli') ? '<small>de los clientes elegidos</small>' : '<small>primero los que aparecen en esta pantalla</small>') + '</div>' +
       (k === 'cli' || k === 'por' ? '<input class="vk-fb-q" type="search" placeholder="Buscar ' + NAMES[k].toLowerCase() + '" value="' + esc(Q) + '" data-vk-fb-q="1" aria-label="Buscar">' : '') +
       '<div class="vk-fb-l">' + (opts.length ? opts.map(function (o) { var h = here.indexOf(o.v) >= 0; return '<label class="vk-fb-o' + (h ? '' : ' far') + '"><input type="checkbox" value="' + esc(o.v) + '" data-vk-fb-x="' + k + '"' + (sel.indexOf(o.v) >= 0 ? ' checked' : '') + '><span>' + esc(o.t) + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + '</span>' + (h ? '<i class="vk-fb-here">en pantalla</i>' : '') + '</label>'; }).join('') : '<div class="vk-fb-none">Sin resultados</div>') + '</div>' +
       '<div class="vk-fb-pf"><button type="button" class="btn btn-ghost tk-sm" data-vk-fb-clr="' + k + '">Quitar</button><button type="button" class="btn btn-accent tk-sm" data-vk-fb-ok="' + k + '">Aplicar</button></div></div>';
@@ -1286,8 +1297,10 @@
       '<span class="vk-fb-n" data-vk-fb-n="1" aria-live="polite"></span></div>';
   }
   function paint() {
+    if (side() !== SIDE) { SIDE = side(); load(); }
+    SHOWN = shownNow();
     D.querySelectorAll('[data-vk-fb-host]').forEach(function (h) {
-      var want = JSON.stringify([S, OPEN, DRAFT, Q, h.getAttribute('data-vk-fb-skip')]);
+      var want = JSON.stringify([S, OPEN, DRAFT, Q, SHOWN, h.getAttribute('data-vk-fb-skip')]);
       if (h.getAttribute('data-vk-fb-sig') === want && h.firstChild) return;
       h.setAttribute('data-vk-fb-sig', want); h.innerHTML = html(h);
     });
@@ -1300,7 +1313,7 @@
   D.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
     var o = t.closest('[data-vk-fb-o]'); if (o) { var k = o.getAttribute('data-vk-fb-o'); if (OPEN === k) closeP(); else openP(k); return; }
-    var ok = t.closest('[data-vk-fb-ok]'); if (ok) { var k2 = ok.getAttribute('data-vk-fb-ok'); if (k2 === 'dt') { S.dt = DRAFT.dt; S.from = DRAFT.from; S.to = DRAFT.to; } else { S[k2] = DRAFT[k2].slice(); if (k2 === 'cli' && S.por.length && S.cli.length) S.por = S.por.filter(function (v) { var p = POR.filter(function (x) { return x[0] === v; })[0]; return !p || S.cli.indexOf(p[2]) >= 0; }); } save(); closeP(); return; }
+    var ok = t.closest('[data-vk-fb-ok]'); if (ok) { var k2 = ok.getAttribute('data-vk-fb-ok'); if (k2 === 'dt') { if (DRAFT.dt !== 'hoy' && W.__vkTables && W.__vkTables.toast) W.__vkTables.toast('Prototipo: solo hay datos al corte 30-11-2026'); } else { S[k2] = DRAFT[k2].slice(); if (k2 === 'cli' && S.por.length && S.cli.length) S.por = S.por.filter(function (v) { var p = POR.filter(function (x) { return x[0] === v; })[0]; return !p || S.cli.indexOf(p[2]) >= 0; }); } save(); closeP(); return; }
     var c = t.closest('[data-vk-fb-clr]'); if (c) { var k3 = c.getAttribute('data-vk-fb-clr'); if (k3 === 'dt') { S.dt = 'hoy'; } else S[k3] = []; save(); closeP(); return; }
     if (t.closest('[data-vk-fb-all]')) { S = blank(); save(); closeP(); return; }
     if (OPEN && !t.closest('.vk-fb-p')) closeP();
@@ -1454,7 +1467,7 @@
   var W = window, D = document, KEY = 'vk-notes-v1', root = null, S = null, saveT = null;
   function load() {
     var o = null; try { o = JSON.parse(W.localStorage.getItem(KEY) || 'null'); } catch (e) { }
-    if (!o || !o.notes || !o.notes.length) o = { cur: 'n1', size: 'm', pos: null, notes: [{ id: 'n1', t: 'Reunión Cifuentes · 15:00', h: '<h3>Reunión Cifuentes</h3><ul class="nt-ck"><li data-ck="1">Revisar rentabilidad de agosto</li><li data-ck="0">Explicar el root EUR sin portafolio</li><li data-ck="0">Confirmar fecha del comité</li></ul><p><b>Acuerdos:</b> </p>', at: Date.now() }, { id: 'n0b', ar: 1, t: 'Cierre de agosto · pendientes Andes Custodia', h: '<h3>Cierre de agosto · pendientes Andes Custodia</h3><p>El código X29 apareció 3 veces: pedir a Andes Custodia la glosa y proponer homologación.</p><ul class="nt-ck"><li data-ck="1">Escalar a Puerto Valores la cartola de ACC-2210</li><li data-ck="1">Revisar dividendos del FI Rentas IV</li></ul>', at: Date.now() - 86400000 * 26 }, { id: 'n0a', ar: 1, t: 'Comité Familia Hidalgo · julio', h: '<h3>Comité Familia Hidalgo · julio</h3><p><b>Acuerdos:</b> mantener el compromiso en CHL Infraestructura; revisar el NAV del 30 jun cuando llegue.</p>', at: Date.now() - 86400000 * 58 }] };
+    if (!o || !o.notes || !o.notes.length) o = { cur: 'n1', size: 'm', pos: null, notes: [{ id: 'n1', t: 'Reunión Familia Cifuentes · 15:00', h: '<h3>Reunión Familia Cifuentes</h3><ul class="nt-ck"><li data-ck="1">Revisar la rentabilidad de noviembre 2026</li><li data-ck="0">Explicar la diferencia de precio en Cifuentes · Crecimiento pesos</li><li data-ck="0">Confirmar fecha del comité</li></ul><p><b>Acuerdos:</b> </p>', at: Date.now() }, { id: 'n0b', ar: 1, t: 'Cierre de noviembre · pendientes de custodios', h: '<h3>Cierre de noviembre · pendientes de custodios</h3><p>Corte 30-11-2026: pedir a Andes Custodia la glosa de las diferencias que siguen abiertas.</p><ul class="nt-ck"><li data-ck="1">Pedir a Puerto Valores la cartola que falta de la Familia Beltrán</li><li data-ck="1">Revisar el precio del fondo de inversión rentas inmobiliarias (último: 30-09-2026)</li></ul>', at: Date.now() - 86400000 * 26 }, { id: 'n0a', ar: 1, t: 'Comité Familia Hidalgo · octubre', h: '<h3>Comité Familia Hidalgo · octubre</h3><p><b>Acuerdos:</b> mantener Hidalgo · Largo plazo; revisar las cifras al corte 30-11-2026 cuando estén liberadas.</p>', at: Date.now() - 86400000 * 58 }] };
     return o;
   }
   function save() { try { W.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
