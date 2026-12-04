@@ -4,7 +4,6 @@
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { casoDe, modeloCaso } from '@/datos/vistas-cartola-bpo'
-import { SIN_DATO } from '@/datos/vistas'
 
 interface Estado {
   tab: 'res' | 'file' | 'hist'
@@ -108,7 +107,7 @@ class Component extends DCLogic {
         ? [
             { k: 'Diferencia a explicar', v: `${m.sec.diffF} ${m.sec.unit}`.trim(), cls: '' },
             { k: 'Esta justificación', v: jj.amtF, cls: '' },
-            { k: 'Queda si la apruebas', v: SIN_DATO, cls: '' },
+            { k: 'Queda si la apruebas', v: jj.queda, cls: '' },
           ]
         : [],
       lines: rvLines,

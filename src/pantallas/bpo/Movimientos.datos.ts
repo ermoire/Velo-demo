@@ -1,8 +1,10 @@
 // Datos de Movimientos (BPO), leídos de Quillay Patrimonial. Solo busca, filtra, ordena, cuenta y da formato.
+// Umbral de movimiento grande, liquidación, huella de la línea, precio de operación y propuestas: src/datos/operacion.
 import { DATOS, cuenta, instrumento, nombreCartera, nombreCustodio, nombreFamilia } from '@/varenne/lectura'
 import { decimalesDe, fecha, fechaCorta, mesCorto, numero, plural } from '@/varenne/formato'
 import type { EstadoMovimiento, Movimiento, TipoMovimiento } from '@/varenne/tipos'
 import { SIN_DATO, rotuloCorte } from '@/datos/vistas'
+import { esGrande, liquidacionDe, movimientoOperacion, textoPropuesta, textoUmbral, textoUmbrales } from '@/datos/operacion'
 
 export const ETIQUETA_TIPO: Record<TipoMovimiento, string> = {
   aporte: 'Aporte',
@@ -58,6 +60,10 @@ export interface FilaMov {
   estado: EstadoMovimiento
   conItem: boolean
   porLiquidar: boolean
+  big: boolean
+  bigLbl: string
+  umbral: string
+  proposal: string
   vdate: string
   line: string
   hash: string
@@ -65,6 +71,16 @@ export interface FilaMov {
   title: string
   dateFull: string
 }
+
+function precioMov(m: Movimiento, moneda: string): string {
+  const p = movimientoOperacion(m.id)?.precio
+  return p ? `${numero(p, moneda === 'CLP' ? 2 : 4)} ${m.moneda}` : 'No aplica'
+}
+function propuestaMov(m: Movimiento): string {
+  const it = m.itemId ? DATOS.cola.find((i) => i.codigo === m.itemId) : undefined
+  return it ? textoPropuesta(it) : 'No requiere: el movimiento está confirmado.'
+}
+export const UMBRAL_TEXTO = textoUmbrales()
 
 const aFila = (m: Movimiento): FilaMov => {
   const ins = m.instrumentoId ? instrumento(m.instrumentoId) : undefined
@@ -95,10 +111,14 @@ const aFila = (m: Movimiento): FilaMov => {
     estado: m.estado,
     conItem: m.itemId !== null,
     porLiquidar: m.liquidacion !== null && m.liquidacion > m.fecha,
-    vdate: m.liquidacion ? fecha(m.liquidacion) : SIN_DATO,
+    big: esGrande(m.id),
+    bigLbl: `Grande · sobre ${textoUmbral(m.moneda)}`,
+    umbral: textoUmbral(m.moneda),
+    proposal: propuestaMov(m),
+    vdate: fecha(liquidacionDe(m.id, m.fecha)),
     line: m.id,
-    hash: SIN_DATO,
-    px: SIN_DATO,
+    hash: movimientoOperacion(m.id)?.hash ?? '—',
+    px: precioMov(m, ins?.moneda ?? m.moneda),
     title: m.glosaOrigen,
     dateFull: fecha(m.fecha),
   }

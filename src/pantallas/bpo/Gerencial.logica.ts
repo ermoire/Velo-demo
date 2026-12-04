@@ -5,6 +5,7 @@ import { avisarAccion } from '@/comp/Aviso'
 import { DATOS } from '@/varenne/lectura'
 import { fecha, fechaHora, numero } from '@/varenne/formato'
 import * as D from './Gerencial.datos'
+import { duracionPaso, formatoArchivoDe, historialCuentaDia, liquidacionDe, causaAjuste, saldoCartolaTexto, saldoLibroTexto, diferenciaConEstado } from '@/datos/operacion'
 import { DIA_VENTANA, FECHA_ENTREGA, ROTULO_VENTANAS, textoVentana, ventanaDe } from '@/datos/ventanas'
 import {
   ETIQUETA_RECEPCION,
@@ -242,12 +243,12 @@ class Component extends DCLogic {
     const fr = tlAll.find((r) => r.id === st.file) || tlAll[0]
     const frEv = fr
       ? [
-          { t: fr.arrT, stage: 'Recepción registrada', st: fr.rs === 'ok' ? 'ok' : fr.rs === 'late' ? 'warn' : 'err', dur: SIN_DATO, note: fr.chipLbl + ' · ' + fr.chipSub, who: 'Automatización · ingesta', ref: fr.id },
+          { t: fr.arrT, stage: 'Recepción registrada', st: fr.rs === 'ok' ? 'ok' : fr.rs === 'late' ? 'warn' : 'err', dur: duracionPaso('recepcion'), note: fr.chipLbl + ' · ' + fr.chipSub, who: 'Automatización · ingesta', ref: fr.id },
           ...fr.f.controles.map((c) => ({
             t: fr.arrT,
             stage: c.qc + ' · ' + c.nombre,
             st: c.resultado === 'falla' ? 'warn' : c.resultado === 'pasa' ? 'ok' : 'none',
-            dur: SIN_DATO,
+            dur: duracionPaso(c.qc),
             note: c.cuenta + ' · ' + c.detalle,
             who: 'Motor de reglas',
             ref: c.qc,
@@ -260,7 +261,7 @@ class Component extends DCLogic {
       : []
     const histDays = dias.map((d) => {
       const f = fr ? D.archivosDelDia(d).find((x) => x.id === fr.id) : null
-      return { d: fecha(d), cur: d === dayIso ? 'cur' : '', cls: f ? RSC[f.rs][1] : 'pend', tip: fecha(d) + ' · ' + (f ? f.estado : SIN_DATO) }
+      return { d: fecha(d), cur: d === dayIso ? 'cur' : '', cls: f ? RSC[f.rs][1] : 'pend', tip: fecha(d) + ' · ' + (f ? f.estado : 'sin archivo') }
     })
     const fv = fr ? ventanaDe(fr.f.cusId) : undefined
     const fd = {
@@ -276,14 +277,14 @@ class Component extends DCLogic {
       art: fr ? fr.id : SIN_DATO,
       ver: fr && fr.f.arr ? 'v1' : '—',
       rowsN: fr ? n(fr.f.n) + ' archivos' : SIN_DATO,
-      fmt: SIN_DATO,
+      fmt: fr ? formatoArchivoDe(fr.f.cusId) : '—',
       cal: fr ? (DATOS.custodios.find((c) => c.nombre === fr.f.cus)?.calendario ?? SIN_DATO) : SIN_DATO,
       who: 'Automatización · ingesta',
       indep: fr ? 'Recepción y procesamiento son controles independientes. Este archivo: recepción «' + fr.chipLbl + '» y procesamiento «' + fr.prcLbl + '».' : '',
       events: frEv,
       noEvents: frEv.length === 0,
       noEventsMsg: 'Sin archivo no hay ejecución. La conciliación que depende de él no se declara finalizada y no se completa con saldo cero.',
-      evSub: n(frEv.length) + ' eventos · etapa, estado y referencia (la hora de cada control no está en la fuente)',
+      evSub: n(frEv.length) + ' eventos · etapa, estado, duración y referencia',
       hist: histDays,
     }
 
@@ -361,6 +362,7 @@ class Component extends DCLogic {
     const l0 = LN.find((l) => l.id === cdDia.id) || LN[0]
     const movs = DATOS.movimientos.filter((m) => m.cuentaId === cdDia.cuentaId && m.fecha.startsWith(DATOS.firma.periodo))
     const ents = DATOS.entregas.filter((e) => e.cuentaId === cdDia.cuentaId)
+    const recMov = (ents.find((e) => e.tipoArchivo === 'movimientos') || {}).recibidoEn || null
     const cd = {
       asset: 'Caja',
       acc: etiquetaCuenta(cdDia.cuentaId),
@@ -369,12 +371,12 @@ class Component extends DCLogic {
       gT: ETIQUETA_VEREDICTO[cdDia.veredicto],
       code: cdDia.id,
       rule: 'Control del cuadre de caja (QC-03) contra la tolerancia del contrato',
-      map: 'Sin dato',
-      g: l0 ? l0.g : 'Sin dato',
+      map: cdDia.itemIds.some((id) => /^INC-/.test(id) && DATOS.cola.some((i) => i.codigo === id && (i.tipo === 'mapping_required' || i.tipo === 'mapping_ambiguous') && i.estado !== 'resuelto')) ? 'Con equivalencias por resolver' : 'Equivalencias al día',
+      g: l0 ? l0.g : cuadra(cdDia.veredicto) ? 'Cuadra con un ajuste del equipo: ' + (causaAjuste(cdDia) ?? 'ajuste manual').toLowerCase() + '.' : 'Dentro de la tolerancia del contrato.',
       gNote: cuadra(cdDia.veredicto) ? 'Un ajuste del equipo no borra la diferencia: sigue ahí, con su causa y su evidencia.' : '',
-      cmp: [{ k: 'Saldo de caja (' + cdDia.moneda + ')', c: SIN_DATO, v: SIN_DATO, d: diferenciaTexto(cdDia), dCls: diferenciaTexto(cdDia).charAt(0) === '−' ? 'neg' : '' }],
+      cmp: [{ k: 'Saldo de caja (' + cdDia.moneda + ')', c: saldoCartolaTexto(cdDia), v: saldoLibroTexto(cdDia), d: diferenciaConEstado(cdDia), dCls: diferenciaConEstado(cdDia).charAt(0) === '−' ? 'neg' : '' }],
       ev: [`Etapa del proceso: ${cdDia.etapa}.`, `Estado del dato: ${cdDia.estadoDato === 'reconciled' ? 'definitivo' : 'provisional'}.`, `Tolerancia del contrato: ${toleranciaTexto(cdDia)}.`],
-      mov: movs.slice(0, 6).map((m) => ({ op: fecha(m.fecha), t: m.glosaOrigen, q: numero(m.monto, m.moneda === 'CLP' ? 0 : 2, true) + ' ' + m.moneda, ref: m.id, rec: SIN_DATO, liq: m.liquidacion ? fecha(m.liquidacion) : SIN_DATO })),
+      mov: movs.slice(0, 6).map((m) => ({ op: fecha(m.fecha), t: m.glosaOrigen, q: numero(m.monto, m.moneda === 'CLP' ? 0 : 2, true) + ' ' + m.moneda, ref: m.id, rec: recMov ? fechaHora(recMov) : 'Archivo no recibido', liq: fecha(liquidacionDe(m.id, m.fecha)) })),
       noMov: movs.length === 0,
       noMovMsg: 'Sin movimientos de la cuenta en el período.',
       px: cdDia.preciosRetenidos.map((id) => {
@@ -385,7 +387,9 @@ class Component extends DCLogic {
       run: DATOS.snapshot.runId,
       dver: 'Cierre ' + fecha(DATOS.snapshot.corte) + ' · ' + DATOS.snapshot.estado,
       files: ents.filter((e) => e.archivo).map((e) => ({ t: e.archivo.nombre + ' · v' + e.archivo.version, at: e.recibidoEn ? fechaHora(e.recibidoEn) : SIN_DATO })),
-      hist: [{ d: fecha(cdDia.corte), cls: cuadra(cdDia.veredicto) && cdDia.veredicto === 'CUADRA_CON_TOQUE' ? 'j' : '', cur: 'cur', tip: ETIQUETA_VEREDICTO[cdDia.veredicto] }],
+      hist: historialCuentaDia(cdDia)
+        .map((h) => ({ d: fecha(h.corte), cls: h.veredicto === 'CUADRA_SIN_TOQUE' ? '' : 'j', cur: '', tip: ETIQUETA_VEREDICTO[h.veredicto] }))
+        .concat([{ d: fecha(cdDia.corte), cls: cuadra(cdDia.veredicto) && cdDia.veredicto === 'CUADRA_CON_TOQUE' ? 'j' : '', cur: 'cur', tip: ETIQUETA_VEREDICTO[cdDia.veredicto] }]),
       rep: [{ t: DATOS.snapshot.runId + ' · ' + DATOS.snapshot.motor, at: fechaHora(DATOS.snapshot.generadoEn) }],
     }
 
@@ -430,7 +434,7 @@ class Component extends DCLogic {
       hd = { chip: cuadra(cdDia.veredicto) ? 'chip-ok' : 'chip-err', st: ETIQUETA_VEREDICTO[cdDia.veredicto], sub: nombreCartera(cdDia.carteraId) + ' · ' + cd.cus + ' · ' + cd.acc + ' · corte ' + fecha(cdDia.corte), title: 'Caja ' + cd.acc + ' · ' + ETIQUETA_VEREDICTO[cdDia.veredicto] + '.' }
       crumbs = [{ t: 'Conciliación' }]
     } else {
-      hd = es ? { chip: es.chip, st: es.prio, sub: es.bottom + ' · ' + es.ago, title: es.title } : { chip: 'chip-plain', st: SIN_DATO, sub: '', title: 'Nada escalado' }
+      hd = es ? { chip: es.chip, st: es.prio, sub: es.bottom + ' · ' + es.ago, title: es.title } : { chip: 'chip-plain', st: 'Sin escalamientos', sub: '', title: 'Nada escalado' }
       crumbs = [{ t: 'Escalados a ti' }]
     }
     const typesN = { m: F.m.filter((s) => s.cls !== 'ok').length, s: F.s.filter((s) => s.cls !== 'ok').length, p: F.p.filter((s) => s.cls !== 'ok').length, c: ctl.length }

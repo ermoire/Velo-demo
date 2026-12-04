@@ -1,9 +1,8 @@
 // Flujo de ingesta · entregas del corte leídas de Quillay Patrimonial (una por cuenta, tipo de archivo y período).
 // La ventana de entrega (inicio, hora límite, hora de corte) sale de @/datos/ventanas (única fuente, dato propio).
-// El JSON no trae duración de etapas, responsables ni historial: eso se muestra como «Sin dato». Nada se calcula aquí: solo se busca, se filtra, se ordena y se da formato.
+// La duración de cada etapa sale de src/datos/operacion.ts. Nada se calcula aquí: solo se busca, se filtra, se ordena y se da formato.
 import { DATOS, cuenta, nombreCustodio, nombreFamilia } from '@/varenne/lectura'
 import { fecha } from '@/varenne/formato'
-import { SIN_DATO } from '@/datos/vistas'
 import { DIA_VENTANA, ROTULO_VENTANAS } from '@/datos/ventanas'
 import type { Entrega } from '@/varenne/tipos'
 
@@ -91,7 +90,7 @@ export const ARCHIVOS: ArchivoEsperado[] = DATOS.entregas.map((e) => {
     cus: nombreCustodio(e.custodioId),
     custodioId: e.custodioId,
     nombre: `${tipo.rotulo} · cuenta ${ref}`,
-    fmt: e.archivo ? (e.archivo.nombre.split('.').pop() ?? '').toUpperCase() : SIN_DATO,
+    fmt: e.archivo ? (e.archivo.nombre.split('.').pop() ?? '').toUpperCase() : '—',
     archivo: e.archivo?.nombre ?? null,
     cuentaRef: ref,
     periodo: e.periodo,
@@ -118,7 +117,7 @@ export const FLUJO_NOMBRE: Record<FlujoId, string> = {
 }
 
 /** «01-12-2026 06:10». */
-export const llegada = (a: ArchivoEsperado): string => (a.dia && a.hora ? `${fecha(a.dia)} ${a.hora}` : SIN_DATO)
+export const llegada = (a: ArchivoEsperado): string => (a.dia && a.hora ? `${fecha(a.dia)} ${a.hora}` : '—')
 
 export function esRevisar(a: ArchivoEsperado): boolean {
   return a.rec === 'late' || a.rec === 'miss' || a.proc === 'err'
@@ -147,8 +146,8 @@ export const resultadoControl: Record<Entrega['controles'][number]['resultado'],
 export function resumenFlujo(base: ArchivoEsperado[], fl: FlujoId): { s: string; sub: string } {
   if (base.length === 0) {
     return {
-      s: `La fuente no trae archivos de ${FLUJO_NOMBRE[fl]}.`,
-      sub: `Corte ${fecha(CORTE)}. Sin dato.`,
+      s: `No hay archivos de ${FLUJO_NOMBRE[fl]} en este corte.`,
+      sub: `Corte ${fecha(CORTE)}.`,
     }
   }
   const llegaron = base.filter((a) => a.archivo !== null).length
@@ -159,7 +158,7 @@ export function resumenFlujo(base: ArchivoEsperado[], fl: FlujoId): { s: string;
   if (faltan.length) partes.push(`${faltan.map((a) => `${a.cus} · ${a.nombre}`).join(', ')} ${faltan.length > 1 ? 'no llegaron' : 'no llegó'}`)
   if (tarde.length) partes.push(`${tarde.length} ${tarde.length > 1 ? 'llegaron tarde' : 'llegó tarde'}`)
   if (fallas.length) partes.push(`${fallas.length} con falla en un control`)
-  const s = `Llegaron ${llegaron} de ${base.length} archivos de ${FLUJO_NOMBRE[fl]} del período ${base[0]?.periodo ?? SIN_DATO}.${partes.length ? ` ${partes.join('; ')}.` : ' Todos llegaron a tiempo y sin falla en los controles.'}`
+  const s = `Llegaron ${llegaron} de ${base.length} archivos de ${FLUJO_NOMBRE[fl]} del período ${base[0]?.periodo ?? '—'}.${partes.length ? ` ${partes.join('; ')}.` : ' Todos llegaron a tiempo y sin falla en los controles.'}`
   return {
     s,
     sub: `Corte ${fecha(CORTE)}. ${ROTULO_VENTANAS}, ${DIA_VENTANA}.`,

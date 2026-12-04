@@ -1212,7 +1212,7 @@ export default function Proceso(props: any) {
                       </button>
                     ))}
                     <span className="mini cp-pf-h">
-                      La fuente no trae plazos de liberación: la columna Vence queda en Sin dato.
+                      Vence: plazo de liberación de la cartola; liberada muestra la hora en que se liberó.
                     </span>
                   </div>{' '}
                   <div className="vk-w" data-vk-w="cn-cart">

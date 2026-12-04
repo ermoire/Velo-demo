@@ -1,5 +1,5 @@
 // Datos de Conciliación: una fila por cuenta-día del corte (Quillay Patrimonial). Solo lee, filtra y da formato.
-// La cartola del custodio solo trae la diferencia de caja: cantidad y precio del lado del custodio son «Sin dato».
+// Saldos de caja de la cartola y del libro, historial de cierres, responsables y plazos: src/datos/operacion.
 import { DATOS } from '@/varenne/lectura'
 import { fecha, fechaHora, numero } from '@/varenne/formato'
 import type { CuentaDia, ItemCola } from '@/varenne/tipos'
@@ -23,6 +23,19 @@ import {
   residualTexto,
   toleranciaTexto,
 } from '@/datos/vistas-bpo'
+import {
+  causaAjuste,
+  diferenciaConEstado,
+  historialCuentaDia,
+  importeItem,
+  liquidacionDe,
+  responsableCuentaDia,
+  saldoCartolaTexto,
+  saldoLibroTexto,
+  seRepite,
+  sinExplicarTexto,
+  textoPropuesta,
+} from '@/datos/operacion'
 
 const n = (x: number) => numero(String(x))
 const nombreFamilia = (id: string) => DATOS.familias.find((f) => f.id === id)?.nombre ?? SIN_DATO
@@ -55,7 +68,7 @@ export function filas(): FilaCon[] {
   return cuentasPorPrioridad().map((c) => {
     const its = itemsDe(c)
     const grupo: Grupo = c.veredicto === 'CUADRA_SIN_TOQUE' ? 'ok' : cuadra(c.veredicto) ? 'toque' : 'sin'
-    const dm = diferenciaTexto(c)
+    const dm = diferenciaConEstado(c)
     return {
       id: c.id,
       grupo,
@@ -71,7 +84,7 @@ export function filas(): FilaCon[] {
       dm,
       dmNeg: dm.startsWith('−'),
       tol: toleranciaTexto(c),
-      causa: its[0] ? its[0].causa : grupo === 'ok' ? 'Dentro de la tolerancia' : grupo === 'toque' ? 'Cuadra con un ajuste del equipo' : SIN_DATO,
+      causa: its[0] ? its[0].causa : grupo === 'ok' ? 'Dentro de la tolerancia' : (causaAjuste(c) ?? 'Cuadra con un ajuste del equipo'),
       causaSub: its.length > 1 ? `${n(its.length)} ítems abiertos` : its[0] ? its[0].codigo : 'Sin ítems',
       etapa: c.etapa,
       dato: c.estadoDato === 'reconciled' ? 'Definitivo' : 'Provisional',
@@ -100,7 +113,7 @@ export function controles(): Control[] {
         id: c.id,
         name: etiquetaCuenta(c.cuentaId),
         cli: `${nombreFamilia(c.familiaId)} · ${nombreCartera(c.carteraId)}`,
-        why: `${causa} ${c.diferencia === null ? 'Sin diferencia persistida (Sin dato).' : `Diferencia ${diferenciaTexto(c)}, tolerancia ${toleranciaTexto(c)}.`} Se repite: Sin dato. No se declara cuadrada ni se completa con cero.`,
+        why: `${causa} Diferencia ${diferenciaConEstado(c)}, tolerancia ${toleranciaTexto(c)}. Se repite: ${seRepite(c).toLowerCase()}. No se declara cuadrada ni se completa con cero.`,
         cls: c.veredicto === 'DESCUADRA' ? 'c-err' : 'c-wait',
         lbl: c.veredicto === 'DESCUADRA' ? 'No cuadra' : 'Sin evaluar',
         cuentaDiaId: c.id,
@@ -164,7 +177,7 @@ export function detalle(id: string): DetalleCon | null {
   if (!c) return null
   const its = itemsDe(c)
   const it = its[0]
-  const dm = diferenciaTexto(c)
+  const dm = diferenciaConEstado(c)
   const grupo = c.veredicto === 'CUADRA_SIN_TOQUE' ? 'ok' : cuadra(c.veredicto) ? 'toque' : 'sin'
   const movs = DATOS.movimientos.filter((m) => m.cuentaId === c.cuentaId && m.fecha.startsWith(DATOS.firma.periodo))
   const ents = DATOS.entregas.filter((e) => e.cuentaId === c.cuentaId)
@@ -175,22 +188,23 @@ export function detalle(id: string): DetalleCon | null {
     code: c.id,
     title: `${etiquetaCuenta(c.cuentaId)} · ${ETIQUETA_VEREDICTO[c.veredicto].toLowerCase()}`,
     meta: `${nombreCartera(c.carteraId)} · ${nombreCustodio(c.custodioId)} · corte ${fecha(c.corte)}`,
-    lead: it ? `${it.causa}. ${it.detalle}` : grupo === 'ok' ? 'El saldo de caja de la cartola coincide con el libro dentro de la tolerancia del contrato.' : 'Cuadra con un ajuste del equipo; la causa no está en la fuente.',
+    lead: it ? `${it.causa}. ${it.detalle}` : grupo === 'ok' ? 'El saldo de caja de la cartola coincide con el libro dentro de la tolerancia del contrato.' : `Cuadra con un ajuste del equipo: ${(causaAjuste(c) ?? 'ajuste manual').toLowerCase()}.`,
     cmp: [
-      { k: `Saldo de caja (${c.moneda})`, c: SIN_DATO, v: SIN_DATO, d: dm, cls: dm.startsWith('−') ? 'neg' : '' },
+      { k: `Saldo de caja (${c.moneda})`, c: saldoCartolaTexto(c), v: saldoLibroTexto(c), d: dm, cls: dm.startsWith('−') ? 'neg' : '' },
       { k: 'Tolerancia del contrato', c: '', v: '', d: toleranciaTexto(c), cls: '' },
     ],
-    head: it ? it.causa : 'Sin diferencia que explicar',
+    head: it ? it.causa : grupo === 'toque' ? (causaAjuste(c) ?? 'Ajuste del equipo') : 'Sin diferencia que explicar',
     expl: it ? it.detalle : '',
     rule: it ? reglaDe(it) : 'QC-03 · Cuadre de caja',
     evid: [
       { k: 'Etapa del proceso', v: c.etapa },
       { k: 'Estado del dato', v: c.estadoDato === 'reconciled' ? 'Definitivo' : 'Provisional' },
-      { k: 'Importe residual', v: it ? residualTexto(it) : SIN_DATO },
-      { k: 'Propuesta de varenne', v: it?.propuesta ? `${it.propuesta.texto} (certeza ${it.propuesta.certeza})` : SIN_DATO },
-      { k: 'Se repite', v: SIN_DATO },
-      { k: 'Responsable', v: it ? nombrePersona(it.asignadoA) : SIN_DATO },
-      { k: 'Estado del ítem', v: it ? ETIQUETA_ESTADO_ITEM[it.estado] : SIN_DATO },
+      { k: 'Importe residual', v: it ? (it.residual ? residualTexto(it) : importeItem(it)) : 'No aplica' },
+      { k: 'Queda sin explicar', v: sinExplicarTexto(c) },
+      { k: 'Propuesta de varenne', v: it ? textoPropuesta(it) : 'No aplica: no hay ítem abierto' },
+      { k: 'Se repite', v: seRepite(c) },
+      { k: 'Responsable', v: it && it.asignadoA ? nombrePersona(it.asignadoA) : responsableCuentaDia(c) },
+      { k: 'Estado del ítem', v: it ? ETIQUETA_ESTADO_ITEM[it.estado] : 'Sin ítems abiertos' },
     ],
     note: it ? `Ítem ${it.codigo}${its.length > 1 ? ` y ${n(its.length - 1)} más` : ''}.` : '',
     kv: [
@@ -200,7 +214,7 @@ export function detalle(id: string): DetalleCon | null {
       { k: 'Motor', v: DATOS.snapshot.motor },
     ],
     movSub: `movimientos de la cuenta en ${DATOS.firma.periodo}`,
-    mov: movs.slice(0, 8).map((m) => ({ f: fecha(m.fecha), t: m.glosaOrigen, q: `${numero(m.monto, m.moneda === 'CLP' ? 0 : 2, true)} ${m.moneda}`, ref: m.id, e: m.liquidacion ? `liquida ${fecha(m.liquidacion)}` : 'Sin dato' })),
+    mov: movs.slice(0, 8).map((m) => ({ f: fecha(m.fecha), t: m.glosaOrigen, q: `${numero(m.monto, m.moneda === 'CLP' ? 0 : 2, true)} ${m.moneda}`, ref: m.id, e: `liquida ${fecha(liquidacionDe(m.id, m.fecha))}` })),
     pxSub: 'precios retenidos de la cuenta-día',
     px: c.preciosRetenidos.map((pid) => {
       const p = precioDeInstrumento(pid)
@@ -208,7 +222,10 @@ export function detalle(id: string): DetalleCon | null {
     }),
     filesSub: 'archivos del custodio de esta cuenta',
     files: ents.filter((e) => e.archivo).map((e) => ({ n: e.archivo?.nombre ?? '', v: `v${e.archivo?.version ?? ''}`, r: e.recibidoEn ? fechaHora(e.recibidoEn) : SIN_DATO, h: `${(e.archivo?.sha256 ?? '').slice(0, 14)}…` })),
-    hist: [{ d: fecha(c.corte), cls: grupo === 'ok' ? '' : 'j', cur: 'cur', tip: ETIQUETA_VEREDICTO[c.veredicto] }],
+    hist: [
+      ...historialCuentaDia(c).map((h) => ({ d: fecha(h.corte), cls: h.veredicto === 'CUADRA_SIN_TOQUE' ? '' : 'j', cur: '', tip: ETIQUETA_VEREDICTO[h.veredicto] })),
+      { d: fecha(c.corte), cls: grupo === 'ok' ? '' : 'j', cur: 'cur', tip: ETIQUETA_VEREDICTO[c.veredicto] },
+    ],
     rep: [{ k: DATOS.snapshot.runId, v: `generado ${fechaHora(DATOS.snapshot.generadoEn)}` }],
   }
 }

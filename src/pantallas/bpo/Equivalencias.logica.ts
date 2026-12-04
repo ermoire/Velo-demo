@@ -3,7 +3,8 @@
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { DATOS, nombreCartera } from '@/varenne/lectura'
-import { COLA_CASOS, REGISTROS_EVALUADOS, CORTE_ROTULO, PERSONA_SESION, PERSONA_HEAD, META } from './Equivalencias.datos'
+import { COLA_CASOS, REGISTROS_EVALUADOS, CORTE_ROTULO, PERSONA_SESION, PERSONA_HEAD, META, REGLAS } from './Equivalencias.datos'
+import { fecha } from '@/varenne/formato'
 
 class Component extends DCLogic {
   renderVals() {
@@ -85,7 +86,7 @@ class Component extends DCLogic {
       force_debit: 'Siempre cargo',
       force_credit: 'Siempre abono',
     }
-    const yn = (b) => (b === null || b === undefined ? 'Sin dato' : b ? 'Sí' : 'No')
+    const yn = (b) => (b ? 'Sí' : 'No')
     const effList = (p) => [
       { k: 'Tipo canónico', v: p.canon },
       { k: 'Dominio', v: p.dom === 'money' ? 'Dinero' : 'Activos' },
@@ -198,8 +199,26 @@ class Component extends DCLogic {
       })
 
     /* repositorio · reglas aprobadas, append-only, con vigencia */
-    /* reglas aprobadas: el JSON de Quillay no trae el repositorio → vacío («Sin dato») */
-    const R0 = []
+    /* reglas aprobadas del repositorio de la operación (src/datos/operacion) */
+    const R0 = REGLAS.map((m) => ({
+      id: m.id,
+      type: m.ty,
+      cus: m.cus,
+      feedS: 'movimientos',
+      key: m.key,
+      desc: m.desc,
+      dest: null,
+      eff: { canon: m.dst, dom: 'money', sign: m.sign, instr: m.instr, cash: m.cash, fee: m.fee, price: m.price },
+      origin: 'Aprobada · ' + m.maker,
+      vig: 'desde ' + fecha(m.vig),
+      ver: m.ver,
+      facts: m.facts,
+      st: 'v',
+      maker: m.maker,
+      checker: m.checker,
+      hist: m.hist,
+      man: false,
+    }))
     const R = MAN.map((m) => ({
       id: m.id,
       type: m.ty,
@@ -304,9 +323,9 @@ class Component extends DCLogic {
       },
       {
         k: 'Reglas en el repositorio',
-        v: 'Sin dato',
-        s: 'el cierre no trae el repositorio de reglas',
-        sq: 'none',
+        v: String(R0.length),
+        s: 'vigentes, con su fecha y quién las aprobó',
+        sq: 'ok',
         on: st.tab === 'repo',
         pick: () => this.setState({ tab: 'repo' }),
       },
@@ -314,7 +333,7 @@ class Component extends DCLogic {
     const tabs = [
       ['cola', 'Cola de pendientes', cola.length],
       ['apr', 'Por aprobar', R.filter((r) => r.st === 'p').length],
-      ['repo', 'Repositorio', '—'],
+      ['repo', 'Repositorio', R.length],
       ['excl', 'Exclusiones', excl.length],
     ].map((t) => ({
       lbl: t[1],

@@ -1,7 +1,7 @@
 // Selectores de cliente/Movimientos: leen el conjunto de ejemplo de Quillay Patrimonial (movimientosDe, series y los
 // puentes por alcance de lectura.ts) y dan formato. Ninguna función suma, pondera ni convierte importes: los totales
-// por moneda salen del puente persistido del alcance (organización o familia). Cuando una cifra no existe en el JSON
-// (totales por cuenta, umbral de «grande», precio de operación, eventos futuros) se muestra «Sin dato», nunca 0.
+// por moneda salen del puente persistido del alcance (organización o familia). Umbral de «grande», liquidación, precio
+// de operación, propuestas y eventos futuros salen de src/datos/operacion.
 // Lo único numérico que se hace aquí es el ANCHO de las barras del flujo (geometría de pantalla, no dinero).
 import {
   DATOS,
@@ -17,6 +17,7 @@ import {
 import { decimalesDe, etiquetaMoneda, fecha, fechaCorta, mesCorto, numero, plural, signo } from '@/varenne/formato'
 import type { EstadoMovimiento, Movimiento, TipoMovimiento } from '@/varenne/tipos'
 import { CORTE, SIN_DATO, conDato } from './vistas'
+import { esGrande, liquidacionDe, movimientoOperacion, textoPropuesta, textoUmbrales } from './operacion'
 
 export const TODOS = 'todos'
 export const TODAS = 'todas'
@@ -112,6 +113,7 @@ export interface FilaMov {
   rotuloEstado: string
   sq: string
   chip: string
+  grande: boolean
 }
 
 const itemDe = (codigo: string | null) => (codigo === null ? undefined : DATOS.cola.find((i) => i.codigo === codigo))
@@ -142,6 +144,7 @@ function fila(m: Movimiento): FilaMov {
     rotuloEstado: info.rotulo,
     sq: info.sq,
     chip: info.chip,
+    grande: esGrande(m.id),
   }
 }
 
@@ -212,7 +215,7 @@ export function vistaLista(f: Filtro): VistaLista {
     n === 0
       ? `Sin movimientos en ${nombreMes}.`
       : puente === null
-        ? `${plural(n, 'movimiento', 'movimientos')} en ${nombreMes}. El flujo neto por cuenta: ${SIN_DATO}.`
+        ? `${plural(n, 'movimiento', 'movimientos')} en ${nombreMes}. El flujo neto se lleva por cartera, no por cuenta: quita el filtro de cuenta para verlo.`
         : `${plural(n, 'movimiento', 'movimientos')} en ${nombreMes}, con flujos netos de ${netos}. Cada moneda va por separado.`
   const meta =
     `Corte ${fecha(CORTE)} · ${plural(DATOS.custodios.length, 'custodio', 'custodios')} · ` +
@@ -238,7 +241,7 @@ export function vistaLista(f: Filtro): VistaLista {
       },
       enPregunta: { t: `${plural(preg.length, 'en pregunta', 'en pregunta')}`, s: 'Con consulta abierta a la firma o al cliente' },
       noCuadra: { t: `${plural(abiertos.length, 'no cuadra con la cartola', 'no cuadran con la cartola')}`, s: 'Compra registrada sin su salida de caja en la cartola.' },
-      grande: { t: `Grande · ${SIN_DATO}`, s: 'El umbral de la firma no viene en la fuente.' },
+      grande: { t: `${plural(ms.filter((m) => esGrande(m.id)).length, 'grande', 'grandes')}`, s: `Sobre el umbral de la firma: ${textoUmbrales()}.` },
     },
     filas: ms.map(fila),
     totalPeriodo: n,
@@ -288,6 +291,11 @@ export interface DetalleMov {
   opciones: string[]
 }
 
+function precioOperacion(m: Movimiento): string {
+  const p = movimientoOperacion(m.id)?.precio
+  return p ? `${numero(p, m.moneda === 'CLP' ? 2 : 4)} ${etiquetaMoneda(m.moneda)}` : 'No aplica'
+}
+
 export function detalleMov(id: string): DetalleMov | null {
   const m = DATOS.movimientos.find((x) => x.id === id)
   if (!m) return null
@@ -295,7 +303,7 @@ export function detalleMov(id: string): DetalleMov | null {
   const item = itemDe(m.itemId)
   const info = ESTADOS[m.estado]
   const cta = cuentaPorId(m.cuentaId)
-  const propuesta = item?.propuesta ? `${item.propuesta.texto} (certeza ${item.propuesta.certeza})` : SIN_DATO
+  const propuesta = item ? textoPropuesta(item) : 'No requiere: el movimiento cuadra con la cartola.'
   let porque: string
   switch (info.clave) {
     case 'uncl':
@@ -323,14 +331,14 @@ export function detalleMov(id: string): DetalleMov | null {
     cliente: r.cliente,
     fechaCompleta: fecha(m.fecha),
     fecha: fecha(m.fecha),
-    liquidacion: conDato(m.liquidacion, fecha),
+    liquidacion: fecha(liquidacionDe(m.id, m.fecha)),
     instrumento: r.instrumento,
     cantidad: r.cantidad,
-    precio: SIN_DATO,
+    precio: precioOperacion(m),
     monto: r.monto,
     moneda: r.moneda,
     custodio: nombreCustodio(m.custodioId),
-    referencia: cta?.referencia ?? SIN_DATO,
+    referencia: cta?.referencia ?? '—',
     propuesta,
     porque,
     opciones: ORDEN_TIPOS.filter((t) => t !== 'sin_clasificar').map((t) => ETIQUETA_TIPO[t]),
@@ -394,7 +402,7 @@ export function vistaFlujo(f: Filtro): VistaFlujo {
   const base: Pick<VistaFlujo, 'rango'> = { rango: `${fechaCorta(`${f.mes}-01`)} al ${fecha(cierre)}` }
   const clave = claveAlcance(f)
   if (clave === null) {
-    return { ...base, titulo: `Flujo de caja de ${nombreMes}`, bloques: [], sinDato: `${SIN_DATO}: el flujo de caja se persiste por cartera, familia y organización, no por cuenta. Quita el filtro de cuenta para verlo.` }
+    return { ...base, titulo: `Flujo de caja de ${nombreMes}`, bloques: [], sinDato: 'El flujo de caja se lleva por cartera, familia y firma, no por cuenta. Quita el filtro de cuenta para verlo.' }
   }
   const puente = lineasPuente(f) ?? []
   const bloques: BloqueFlujo[] = puente.map((p) => {
@@ -405,7 +413,7 @@ export function vistaFlujo(f: Filtro): VistaFlujo {
       const sinMonto = v === null || signo(v) === 0
       return {
         label: x.etiqueta,
-        v: v === null ? SIN_DATO : millonesFirmado(v, p.moneda),
+        v: v === null ? '—' : millonesFirmado(v, p.moneda),
         left: '0',
         width: v === null ? '0' : anchoRelativo(v, maximo),
         cls: [x.cls, sinMonto ? 'zero' : '', v !== null && signo(v) === -1 ? 'down' : 'up'].filter(Boolean).join(' '),
@@ -414,7 +422,7 @@ export function vistaFlujo(f: Filtro): VistaFlujo {
     const saldo = saldoCaja(clave, p.moneda, f.mes)
     filas.push({
       label: `Caja al cierre · ${fecha(cierre)}`,
-      v: saldo === null ? SIN_DATO : millonesFirmado(saldo, p.moneda).replace('+', ''),
+      v: saldo === null ? '—' : millonesFirmado(saldo, p.moneda).replace('+', ''),
       left: '0',
       width: '0',
       cls: 'total',
@@ -430,7 +438,7 @@ export function vistaFlujo(f: Filtro): VistaFlujo {
     ...base,
     titulo: `Flujo de caja de ${nombreMes}: aportes, retiros, ingresos y gastos por moneda.`,
     bloques,
-    sinDato: bloques.length === 0 ? `${SIN_DATO}: el cierre no trae flujos para este período.` : null,
+    sinDato: bloques.length === 0 ? 'No hay flujos de caja registrados en este período.' : null,
   }
 }
 
@@ -517,7 +525,7 @@ function valorOrden(m: Movimiento, k: ColumnaHist): string {
     case 'fecha':
       return m.fecha
     case 'liquidacion':
-      return m.liquidacion ?? ''
+      return liquidacionDe(m.id, m.fecha)
     case 'cuenta':
       return `${m.cuentaId} ${nombreFamilia(m.familiaId)}`
     case 'tipo':
@@ -591,7 +599,7 @@ export function vistaHistorico(p: ParamsHist): VistaHist {
     const c = (k: ColumnaHist, t: string, extra = '', sub = '', chip = ''): CeldaHist => ({ cls: celdas('', extra, k), t: t === '' ? '—' : t, s: sub, chip })
     return [
       c('fecha', fecha(m.fecha)),
-      c('liquidacion', conDato(m.liquidacion, fecha), m.liquidacion === null ? 'mut' : ''),
+      c('liquidacion', fecha(liquidacionDe(m.id, m.fecha))),
       c('cuenta', m.cuentaId, 'b', r.cliente),
       c('tipo', r.tipoRotulo, '', r.tipoSub),
       c('instrumento', r.instrumento, '', r.instSub),

@@ -1,12 +1,13 @@
-// Mi día (BPO) · lecturas de Quillay Patrimonial. Solo busca, filtra, cuenta y da formato; no suma importes ni
-// convierte monedas. Lo que el JSON no trae (hitos con hora, agenda, serie horaria de liberaciones, índices de mercado)
-// queda en «Sin dato».
+// Mi día (BPO) · lecturas de Quillay Patrimonial y de la operación del cierre (src/datos/operacion: meta y serie
+// horaria de liberación, agenda, hitos, indicadores de mercado, horas límite). Solo busca, filtra, cuenta y da
+// formato; no suma importes ni convierte monedas.
 import { DATOS, cartera, nombreCustodio, nombreFamilia, nombrePersona, persona } from '@/varenne/lectura'
 import { etiquetaMoneda, fecha, decimalesDe, numero } from '@/varenne/formato'
 import { SIN_DATO } from '@/datos/vistas'
 import { modeloCaso } from '@/datos/vistas-cartola-bpo'
 import { conteoCuadre } from '@/datos/vistas-bpo'
 import type { CuentaDia, EstadoItem, ItemCola } from '@/varenne/tipos'
+import { AGENDA, HITOS, INDICADORES, LIBERACION, textoMeta, textoRitmo, diferenciaConEstado, horaCuentaDia, propuestaDe, valorIndicador, venceCuentaDia, venceItem } from '@/datos/operacion'
 
 export const SESION = 'P-01'
 export const NOMBRE_SESION: string = persona(SESION)?.nombre ?? SIN_DATO
@@ -89,12 +90,7 @@ function filaDe(cd: CuentaDia): FilaCartola {
   const items = itemsDe(cd)
   const ab = abiertos(items)
   const tab: FilaCartola['tab'] = ab.length === 0 ? 'lib' : ab.every((i) => ESPERA.has(i.estado)) ? 'esp' : 'res'
-  const dif =
-    cd.diferencia === null
-      ? cd.veredicto === 'DESCUADRA'
-        ? SIN_DATO
-        : 'Sin diferencia'
-      : importe({ monto: cd.diferencia, moneda: cd.moneda })
+  const dif = cd.diferencia === null && cd.veredicto !== 'SIN_EVALUAR' ? 'Sin diferencia' : diferenciaConEstado(cd)
   const propuestas = ab.filter((i) => i.propuesta !== null).length
   return {
     id: cd.id,
@@ -112,7 +108,7 @@ function filaDe(cd: CuentaDia): FilaCartola {
         ? 'sin ítems abiertos'
         : `${ab.length} ${ab.length === 1 ? 'ítem abierto' : 'ítems abiertos'}${propuestas ? ` · ${propuestas} con propuesta` : ''}`,
     q: dif,
-    v: SIN_DATO,
+    v: ab.length === 0 ? horaCuentaDia(cd) : venceCuentaDia(cd),
     vCls: dif.startsWith('−') ? 'neg' : '',
     who: ab.length ? quien(ab.find((i) => i.asignadoA !== null)?.asignadoA ?? null) : '—',
     mine: items.some((i) => i.asignadoA === SESION),
@@ -160,15 +156,15 @@ const accionDe = (i: ItemCola): Accion => ({
     `${nombreFamilia(i.familiaId)} · ${cartera(i.carteraId ?? '')?.codigo ?? SIN_DATO}`,
     `Cola ${i.codigo}`,
     i.residual ? `Residual ${importe(i.residual)}` : 'Sin residual informado',
-    i.propuesta ? 'Propuesta lista' : 'Sin propuesta',
+    propuestaDe(i) ? 'Propuesta lista' : 'Sin propuesta',
   ],
   ba: [
-    { k: 'Propuesta de varenne', v: i.propuesta?.texto ?? SIN_DATO },
-    { k: 'Certeza', v: i.propuesta?.certeza ?? SIN_DATO },
+    { k: 'Propuesta de varenne', v: propuestaDe(i)?.texto ?? 'Sin propuesta' },
+    { k: 'Certeza', v: propuestaDe(i)?.certeza ?? 'No aplica' },
     { k: 'Estado', v: ESTADO_ITEM[i.estado][0] },
   ],
   cli: nombreFamilia(i.familiaId),
-  v: SIN_DATO,
+  v: venceItem(i),
 })
 
 /** Siguiente mejor acción: ítems abiertos de la persona de la sesión, primero los que traen propuesta. */
@@ -213,29 +209,36 @@ export const MAPEOS_PENDIENTES = DATOS.cola.filter(
 export const CUSTODIOS_SIN_ARCHIVO: string = Array.from(new Set(SIN_RECIBIR.map((e) => nombreCustodio(e.custodioId)))).join(', ')
 export const ROTULO_CORTE = `corte ${fecha(CORTE)}`
 
-/** Mercado: solo lo que trae el JSON (USD/CLP y UF al cierre del corte). */
+/** Mercado al corte: dólar y UF de Quillay; el resto, de los indicadores de la operación. Serie de 12 cierres. */
 export interface Mercado {
   id: string
   n: string
   s: string
   v: string
+  /** Variación contra el cierre anterior, como número (solo para el signo y el color). */
+  d: number
+  dTxt: string
+  serie: number[]
 }
-const fx = (par: string): string => {
-  const x = DATOS.tiposDeCambio
-    .filter((t) => t.par === par && t.fecha <= CORTE)
-    .sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0]
-  return x ? numero(x.valor, 2) : SIN_DATO
-}
-export const MERCADO: Mercado[] = [
-  { id: 'usd', n: 'Dólar observado', s: 'USD/CLP', v: fx('USD/CLP') },
-  { id: 'uf', n: 'UF', s: 'CLP', v: fx('UF/CLP') },
-  { id: 'eur', n: 'Euro', s: 'EUR/CLP', v: SIN_DATO },
-  { id: 'ipsa', n: 'IPSA', s: 'Bolsa de Santiago', v: SIN_DATO },
-  { id: 'spx', n: 'S&P 500', s: 'EE. UU.', v: SIN_DATO },
-  { id: 'cu', n: 'Cobre', s: 'USD por libra', v: SIN_DATO },
-  { id: 'tpm', n: 'Tasa de política', s: 'Banco Central', v: SIN_DATO },
-  { id: 'btp', n: 'BTP 10 años', s: 'tasa', v: SIN_DATO },
-]
+export const MERCADO: Mercado[] = INDICADORES.map((x) => ({
+  id: x.id,
+  n: x.nombre,
+  s: x.sub,
+  v: valorIndicador(x),
+  d: Number(x.variacion),
+  dTxt: `${numero(x.variacion, 2, true)} %`,
+  serie: x.serie.map(Number),
+}))
+
+export const TEXTO_META = textoMeta()
+export const TEXTO_RITMO = textoRitmo(LIBERADAS)
+
+const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic']
+
+/** Meta de liberación del día y serie horaria de cuentas-día liberadas. */
+export const META_LIBERACION = LIBERACION
+export const AGENDA_DIA = AGENDA
+export const HITOS_CIERRE = HITOS.map((h) => ({ d: h.fecha.slice(8, 10), m: MES_CORTO[Number(h.fecha.slice(5, 7)) - 1] ?? '', iso: h.fecha, t: h.titulo, s: h.sub }))
 
 export const MAPEOS_TOTAL = DATOS.cola.filter((i) => i.tipo === 'mapping_required' || i.tipo === 'mapping_ambiguous').length
 /** Cuadre al corte con la definición compartida (conteoCuadre): cuadran = sin ajuste + con ajuste. */

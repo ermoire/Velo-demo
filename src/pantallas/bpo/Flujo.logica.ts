@@ -4,7 +4,7 @@
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { fecha, numero } from '@/varenne/formato'
-import { SIN_DATO } from '@/datos/vistas'
+import { duracionPaso } from '@/datos/operacion'
 import { DIA_VENTANA, FECHA_ENTREGA, ROTULO_VENTANAS, ventanaDe } from '@/datos/ventanas'
 import {
   ARCHIVOS,
@@ -27,10 +27,10 @@ const IR_A_FLUJO = { cli: 'all', cus: 'all', sf: 'all', sel: null, sec: '' }
 const EJE_INICIO = 360
 const EJE_LARGO = 360
 const px = (min) => Math.max(0, Math.min(100, ((min - EJE_INICIO) / EJE_LARGO) * 100))
-/** Hitos de la ventana del custodio; «Sin dato» si no está declarada. */
+/** Hitos de la ventana del custodio; «—» si no está declarada. */
 const hitos = (a) => {
   const v = ventanaDe(a.custodioId)
-  return v ? { ini: v.desde, lim: v.hasta, cor: v.corte } : { ini: SIN_DATO, lim: SIN_DATO, cor: SIN_DATO }
+  return v ? { ini: v.desde, lim: v.hasta, cor: v.corte } : { ini: '—', lim: '—', cor: '—' }
 }
 /** Hora de llegada; con la fecha si llegó otro día que el esperado. */
 const horaLlegada = (a) => (a.dia && a.hora ? (a.dia === FECHA_ENTREGA ? a.hora : `${fecha(a.dia).slice(0, 5)} ${a.hora}`) : '—')
@@ -68,7 +68,7 @@ class Component extends DCLogic {
   /* texto de la fila de la línea de tiempo cuando el archivo no llegó ese día */
   sinMarcador(a) {
     if (a.rec === 'miss') return 'No llegó'
-    if (a.dia === null) return SIN_DATO
+    if (a.dia === null) return '—'
     return `Llegó el ${llegada(a)}`
   }
 
@@ -211,8 +211,8 @@ class Component extends DCLogic {
       heroSub:
         s.date && DIAS.length
           ? `Llegadas del ${fecha(s.date)} · ${numero(String(filtrados.length))} archivos de ${FLUJO_NOMBRE[s.fl]}${isRec ? ' · hora de llegada de cada archivo' : ' · controles de cada archivo recibido'}`
-          : SIN_DATO,
-      dayShort: DIAS.length ? fecha(s.date) : SIN_DATO,
+          : '—',
+      dayShort: DIAS.length ? fecha(s.date) : '—',
       prevOff: idxDia <= 0,
       nextOff: idxDia < 0 || idxDia >= DIAS.length - 1,
       prevDay: () => idxDia > 0 && self.setState({ date: DIAS[idxDia - 1] }),
@@ -232,7 +232,7 @@ class Component extends DCLogic {
       noRowsAction: base.length > 0 && hayFiltros,
       noRowsMsg:
         base.length === 0
-          ? `Sin dato: la fuente no trae archivos de ${FLUJO_NOMBRE[s.fl]}.`
+          ? `No hay archivos de ${FLUJO_NOMBRE[s.fl]} en este corte.`
           : 'Ningún archivo cumple los filtros.',
       emptyT: '',
       emptyD: '',
@@ -269,24 +269,31 @@ class Component extends DCLogic {
         indep: sinArchivo
           ? `El archivo no llegó. Sin archivo no hay controles ni cifras${a.itemId ? `; el caso ${a.itemId} sigue abierto en la cola` : ''}.`
           : `La recepción y los controles se evalúan por separado. Este archivo llegó el ${llegada(a)} (${r.l.toLowerCase()}) y ${a.proc === 'ok' ? 'sus controles pasan' : 'tiene un control con falla'}.`,
-        dayLong: a.dia ? fecha(a.dia) : SIN_DATO,
+        dayLong: a.dia ? fecha(a.dia) : '—',
         hlW: s.sec === 'w' ? 'hl' : '',
         hlA: s.sec === 'a' ? 'hl' : '',
         hlE: s.sec === 'e' ? 'hl' : '',
         ...hitos(a),
         vNote: `${DIA_VENTANA} (${fecha(FECHA_ENTREGA)}) · ${ROTULO_VENTANAS}`,
         arrT: llegada(a),
-        arrNote: sinArchivo ? (a.rec === 'miss' ? 'no llegó' : SIN_DATO) : `estado según la fuente: ${r.l.toLowerCase()}`,
+        arrNote: sinArchivo ? (a.rec === 'miss' ? 'no llegó' : '—') : `estado según la fuente: ${r.l.toLowerCase()}`,
         art: a.id,
         cuenta: a.cuentaRef,
         periodo: a.periodo,
-        ver: a.version === null ? SIN_DATO : `v${a.version}${a.version > 1 ? ' · reemplaza a la v1' : ' · original'}`,
-        rows: a.filas === null ? SIN_DATO : numero(String(a.filas)),
+        ver: a.version === null ? '—' : `v${a.version}${a.version > 1 ? ' · reemplaza a la v1' : ' · original'}`,
+        rows: a.filas === null ? '—' : numero(String(a.filas)),
         fmt: a.fmt,
-        sha: a.sha === null ? SIN_DATO : `${a.sha.slice(0, 12)}…${a.sha.slice(-6)}`,
-        noEventsMsg: `Sin dato: la fuente no trae eventos de procesamiento (hora, duración ni responsable de cada etapa). Los controles del archivo están en la pestaña Validaciones.`,
-        evSub: 'Sin dato',
-        pie: `Corte ${fecha(CORTE)}. Lo que la fuente no trae se muestra como «${SIN_DATO}».`,
+        sha: a.sha === null ? '—' : `${a.sha.slice(0, 12)}…${a.sha.slice(-6)}`,
+        evs: sinArchivo
+          ? []
+          : [
+              { k: `${a.hora ?? '—'} · Recepción`, v: `${duracionPaso('recepcion')} · ${r.l}` },
+              ...a.controles.map((c) => ({ k: `${c.qc} · ${c.nombre}`, v: c.resultado === 'no_aplica' ? 'No aplica' : `${duracionPaso(c.qc)} · ${resultadoControl[c.resultado].l}` })),
+            ],
+        hasEvs: !sinArchivo,
+        noEventsMsg: 'El archivo no llegó: no hay etapas que registrar. El caso queda en la cola.',
+        evSub: sinArchivo ? 'sin archivo' : `${a.controles.length + 1} etapas · ingesta automática`,
+        pie: `Corte ${fecha(CORTE)}.`,
         tDet: String(dt === 'det'),
         tVal: String(dt === 'val'),
         isDet: dt === 'det',
@@ -295,7 +302,7 @@ class Component extends DCLogic {
         goVal: () => self.setState({ dtab: 'val' }),
         val,
         noVal: val.length === 0,
-        noValMsg: sinArchivo ? 'Sin archivo no se ejecutan controles.' : SIN_DATO,
+        noValMsg: sinArchivo ? 'Sin archivo no se ejecutan controles.' : '—',
         valN: String(fallas.length),
         valSub: sinArchivo ? 'no se ejecutan sin archivo' : `${val.filter((v) => v.cls === 'c-ok').length} de ${val.length} pasan`,
         valLead: sinArchivo
@@ -305,7 +312,7 @@ class Component extends DCLogic {
           ? `${fallas.length} ${fallas.length === 1 ? 'control con falla pasa' : 'controles con falla pasan'} a casuísticas`
           : 'Nada pasa a casuísticas',
         toCaseSub: fallas.length
-          ? (fallas[0].solucion ?? SIN_DATO) + (a.itemId ? ` · caso ${a.itemId}` : '')
+          ? (fallas[0].solucion ?? '—') + (a.itemId ? ` · caso ${a.itemId}` : '')
           : sinArchivo
             ? `El archivo no llegó${a.itemId ? `; caso ${a.itemId}` : ''}.`
             : 'El archivo pasó todos los controles que le aplican.',

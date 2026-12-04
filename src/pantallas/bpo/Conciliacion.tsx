@@ -1169,7 +1169,7 @@ export default function Conciliacion(props: any) {
                     </div>
                   </div>{' '}
                   <div className="cn-foot">
-                    Diferencia = cartola del custodio − libro, en la moneda de la cuenta. La tolerancia sale del contrato de la fuente. «Cuadra con ajuste» no borra la diferencia: sigue con su causa y su evidencia. Cantidad y precio del lado del custodio: Sin dato al corte.
+                    Diferencia = cartola del custodio − libro, en la moneda de la cuenta. La tolerancia sale del contrato de la fuente. «Cuadra con ajuste» no borra la diferencia: sigue con su causa y su evidencia. El saldo de caja de cada lado sale de la cartola del custodio y del libro al corte.
                   </div>
                 </section>
               ) : null}

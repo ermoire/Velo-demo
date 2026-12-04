@@ -67,6 +67,7 @@ export default function Movimientos(props: any) {
     types,
     typesAll,
     typesAllOn,
+    umbralTxt,
     undo,
     vFlujo,
     vHist,
@@ -876,7 +877,7 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: Sin dato; Quillay no define el umbral de la firma.
+                      <b>Grande</b>: sobre el umbral de la firma ({umbralTxt}).
                     </span>
                   </li>
                 </ul>
@@ -966,7 +967,7 @@ export default function Movimientos(props: any) {
                             {r?.big ? (
                               <span className="mv-big" data-vk-sub="">
                                 <i className="sq dif" />
-                                Grande · sobre 20 MM
+                                {r?.bigLbl}
                               </span>
                             ) : null}
                           </span>
@@ -1003,10 +1004,7 @@ export default function Movimientos(props: any) {
                   <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>
                     {fl?.title}
                   </h2>
-                  <span className="pg-meta">
-                    {rangeShort}
-                    {' · MM CLP'}
-                  </span>
+                  <span className="pg-meta">{rangeShort}</span>
                 </div>{' '}
                 <div className="lg" aria-label="Leyenda del flujo">
                   <span>
@@ -1043,36 +1041,17 @@ export default function Movimientos(props: any) {
                 <span className="mini">{fl?.note}</span>
               </section>{' '}
               <section className="panel" style={{ padding: '20px', display: 'grid', gap: '10px' }}>
-                <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>
-                  Próximos 30 días: entran 1.574,1 MM y salen 245,0 MM.
-                </h2>{' '}
+                <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>{fl?.prox?.titulo}</h2>{' '}
                 <div className="mv-ev">
-                  <span className="d">25 sep</span>
-                  <span>Cupón BCU-0300-01-28 · 6 carteras</span>
-                  <span className="v">+18,4</span>
-                  <span className="d">30 sep</span>
-                  <span>Retiro programado · Sucesión Lagos</span>
-                  <span className="v neg">−25,0</span>
-                  <span className="d">1 oct</span>
-                  <span>Cupón BTP-0450-03-30 · 4 carteras</span>
-                  <span className="v">+24,9</span>
-                  <span className="d">2 oct</span>
-                  <span>Vencimiento DPF Banco · Garcés</span>
-                  <span className="v">+1.509,5</span>
-                  <span className="d">7 oct</span>
-                  <span>Llamado de capital FIP CHL · Hidalgo, Irarrázaval</span>
-                  <span className="v neg">−140,0</span>
-                  <span className="d">15 oct</span>
-                  <span>Dividendo Banco de Chile · 3 carteras</span>
-                  <span className="v">+21,3</span>
-                  <span className="d">20 oct</span>
-                  <span>Retiro programado · Familia Irarrázaval</span>
-                  <span className="v neg">−80,0</span>
+                  {(fl?.prox?.filas ?? []).map((e: any, i: number) => (
+                    <Fragment key={i}>
+                      <span className="d">{e?.d}</span>
+                      <span>{e?.t}</span>
+                      <span className={`v ${e?.neg ? 'neg' : ''}`}>{e?.v}</span>
+                    </Fragment>
+                  ))}
                 </div>{' '}
-                <span className="mini">
-                  Desde hoy, 22 sep. Eventos conocidos por mandato, tabla de desarrollo y calendario
-                  del fondo · MM CLP. No depende del período elegido.
-                </span>
+                <span className="mini">{fl?.prox?.nota}</span>
               </section>
             </div>
           ) : null}
@@ -1249,7 +1228,7 @@ export default function Movimientos(props: any) {
                       Grande · informativo
                     </span>
                     <span>
-                      Supera los 20 MM CLP del umbral de la firma: la registra una persona y la firma
+                      Supera los {sel?.umbral} del umbral de la firma: la registra una persona y la firma
                       otra. No es un error.
                     </span>
                   </div>

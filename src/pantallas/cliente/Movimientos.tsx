@@ -8,6 +8,7 @@ import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import { contadoresMenu } from '@/datos/vistas-barra'
 import { fecha } from '@/varenne/formato'
 import { CORTE } from '@/datos/vistas'
+import { proximos30, textoUmbrales } from '@/datos/operacion'
 import {
   MESES,
   MES_INICIAL,
@@ -690,7 +691,7 @@ export default function Movimientos() {
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: sobre el umbral de la firma. Umbral: Sin dato.
+                      <b>Grande</b>: sobre el umbral de la firma ({textoUmbrales()}).
                     </span>
                   </li>
                 </ul>
@@ -765,6 +766,12 @@ export default function Movimientos() {
                               <i className={`sq ${r.sq}`} />
                               {r.rotuloEstado}
                             </span>
+                            {r.grande ? (
+                              <span className="mv-big">
+                                <i className="sq dif" />
+                                Grande
+                              </span>
+                            ) : null}
                           </span>
                         </button>
                       ))}
@@ -825,10 +832,17 @@ export default function Movimientos() {
                 ))}
               </section>{' '}
               <section className="panel" style={{ padding: '20px', display: 'grid', gap: '10px' }}>
-                <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>Próximos 30 días: Sin dato.</h2>{' '}
-                <span className="mini">
-                  La fuente no trae el calendario de eventos futuros (cupones, vencimientos, llamados de capital ni retiros programados). Cuando exista, se mostrará aquí con su fecha de corte.
-                </span>
+                <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>{proximos30().titulo}</h2>{' '}
+                <div className="mv-ev">
+                  {proximos30().filas.map((e, i) => (
+                    <Fragment key={i}>
+                      <span className="d">{e.d}</span>
+                      <span>{e.t}</span>
+                      <span className={`v ${e.neg ? 'neg' : ''}`}>{e.v}</span>
+                    </Fragment>
+                  ))}
+                </div>{' '}
+                <span className="mini">{proximos30().nota}</span>
               </section>
             </div>
           ) : null}
