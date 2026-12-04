@@ -1,8 +1,10 @@
 // @ts-nocheck
 // Cierre y SLA. Los datos vienen de src/datos/extra/cierresla.json (dato de ejemplo propio de la pantalla, coherente con
 // Quillay Patrimonial); aquí solo se elige el mes, el alcance y el día, y se da formato (formato.ts). No se calcula.
+// Los tickets que esperan a tu equipo salen de la cola de Quillay: la misma cifra que Cliente Main y el menú.
 import { DCLogic } from '@/comp/dc'
 import { numero } from '@/varenne/formato'
+import { ticketsHaciaLaFirma } from '@/datos/vistas-cliente-extra'
 import { MESES, ALCANCES, CIERRE, mesDe, alcanceDe, conAlcance } from './CierreSLA.datos'
 
 class Component extends DCLogic {
@@ -104,6 +106,23 @@ class Component extends DCLogic {
       }),
     })
     day.clean = day.open.length === 0
+    const tks = ticketsHaciaLaFirma(A.famId)
+    const kpis = M.kpis[A.id].map(function (k) {
+      if (!M.actual || k.l !== 'Tickets hacia tu equipo') return k
+      return Object.assign({}, k, {
+        v: String(tks.length),
+        s: tks.length === 0 ? 'nada pendiente de tu equipo' : 'esperan tu respuesta · respondes en 1,4 días',
+      })
+    })
+    const tickets = Object.assign({}, CIERRE.tickets, {
+      titulo:
+        tks.length === 0
+          ? 'Ningún ticket espera a tu equipo.'
+          : tks.length === 1
+            ? '1 ticket espera a tu equipo.'
+            : tks.length + ' tickets esperan a tu equipo.',
+      filas: tks,
+    })
     const slas = M.slas.map(function (r) {
       return Object.assign({}, r, {
         meta: numero(r.meta, 0) + ' %',
@@ -154,7 +173,7 @@ class Component extends DCLogic {
       headline: M.headline,
       meta: M.meta[A.id],
       perName: M.perName,
-      kpis: M.kpis[A.id],
+      kpis: kpis,
       calTitle: M.calTitle,
       cells: cells,
       day: day,
@@ -165,7 +184,7 @@ class Component extends DCLogic {
       qNote:
         'Origen dice dónde nace la diferencia, no quién la resuelve: varenne las trabaja todas. Las que nacen en el cliente necesitan una respuesta tuya por ticket.',
       causes: M.causes,
-      tickets: CIERRE.tickets,
+      tickets: tickets,
       notaPie: CIERRE.nota,
     })
   }

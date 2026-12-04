@@ -201,7 +201,7 @@
       "l": "Diferencias abiertas hoy",
       "v": "5",
       "u": "carteras",
-      "s": "384.000 CLP y −96,30 USD de diferencia · 3 sin evaluar",
+      "s": "+384.000 CLP y −96,30 USD de diferencia · 3 sin evaluar",
       "cls": "vx-warn"
      },
      {
@@ -1685,7 +1685,7 @@
       {
        "h": "07:15",
        "name": "Carga y validación de precios",
-       "d": "2 precios desfasados: Fondo privado infraestructura y Fondo de inversión rentas inmobiliarias.",
+       "d": "2 precios desfasados: Fondo privado capital de crecimiento II y Fondo de inversión rentas inmobiliarias.",
        "who": "JM",
        "cls": "obs"
       },
@@ -1727,8 +1727,8 @@
      ],
      "open": [
       {
-       "fam": "F01",
-       "t": "Precio del Fondo privado infraestructura con 3 días",
+       "fam": "F06",
+       "t": "Precio del Fondo privado capital de crecimiento II con 3 días",
        "d": "El administrador publica una vez por semana. Se valorizó con el último precio y quedó marcado. Ticket SUP-0417, en curso.",
        "tag": "En curso",
        "cls": "",
@@ -2038,7 +2038,7 @@
       {
        "fam": "F03",
        "t": "Familia Cifuentes · diferencia de −1,2 MM CLP",
-       "d": "Movimiento sin clasificar de la semana anterior. Ticket VAL-0205: espera tu respuesta, vence hoy a las 18:00.",
+       "d": "Movimiento sin clasificar de la semana anterior. Esperó tu respuesta hasta el cierre del día.",
        "tag": "Espera tu respuesta",
        "cls": "w",
        "href": "/cliente/clivalidar"
@@ -2046,7 +2046,7 @@
       {
        "fam": "F04",
        "t": "Familia Donoso · diferencia de +0,7 MM CLP",
-       "d": "Dos movimientos con la misma referencia. Ticket VAL-0206: espera tu respuesta, vence mañana.",
+       "d": "Dos movimientos con la misma referencia. Esperó tu respuesta hasta el día siguiente.",
        "tag": "Espera tu respuesta",
        "cls": "w",
        "href": "/cliente/clivalidar"
@@ -2328,7 +2328,7 @@
       {
        "h": "07:15",
        "name": "Carga y validación de precios",
-       "d": "40 precios cargados · 1 desfasado (Fondo de inversión rentas inmobiliarias)",
+       "d": "40 precios al corte · 4 fuera de política: 1 desfasado, 1 arrastrado, 1 incoherente y 1 sin testigo",
        "who": "JM",
        "cls": "obs"
       },
@@ -2363,24 +2363,32 @@
       {
        "h": "—",
        "name": "Publicación del cierre",
-       "d": "Parcial publicado a las 09:30 para 9 de 12 familias. El completo espera dos respuestas tuyas.",
+       "d": "Parcial publicado a las 09:30 para 9 de 12 familias. El completo espera tres respuestas tuyas.",
        "who": "MR, revisor",
        "cls": "pend"
       }
      ],
      "open": [
       {
-       "fam": "F03",
-       "t": "Familia Cifuentes · responder el ticket VAL-0205",
-       "d": "Sin tu respuesta antes de las 18:00 la familia queda fuera del cierre de hoy.",
-       "tag": "Vence hoy 18:00",
+       "fam": "F02",
+       "t": "Familia Beltrán · responder INC-20261202-0011",
+       "d": "¿El abono del 27-11 es un aporte del titular? Sin tu respuesta, la rentabilidad de noviembre de esa cartera queda pendiente de calcular.",
+       "tag": "Espera tu respuesta",
+       "cls": "w",
+       "href": "/cliente/clivalidar"
+      },
+      {
+       "fam": "F02",
+       "t": "Familia Beltrán · responder INC-20261202-0013",
+       "d": "Falta la cartola de movimientos de noviembre de Puerto Valores. Sin ella, el cierre de noviembre de la familia queda frenado.",
+       "tag": "Espera tu respuesta",
        "cls": "e",
        "href": "/cliente/clivalidar"
       },
       {
        "fam": "F04",
-       "t": "Familia Donoso · responder el ticket VAL-0206",
-       "d": "Vence mañana a las 18:00; mientras tanto la diferencia queda sin explicar.",
+       "t": "Familia Donoso · responder INC-20261201-0012",
+       "d": "¿Qué es el abono «ABONO VARIOS REF 4471»? Sin tu respuesta, la diferencia sigue en revisión.",
        "tag": "Espera tu respuesta",
        "cls": "w",
        "href": "/cliente/clivalidar"
@@ -2388,7 +2396,7 @@
       {
        "fam": "F01",
        "t": "Familia Altamira · diferencia de −96,30 USD",
-       "d": "varenne espera el detalle de Atlas Global Custody, comprometido para hoy a las 15:00.",
+       "d": "La caja de la cartola de Atlas Global Custody no cuadra con el libro. La trabaja varenne; no necesita nada de ti por ahora.",
        "tag": "La trabaja varenne",
        "cls": "",
        "href": "/cliente/main"
@@ -7602,42 +7610,7 @@
   }
  ],
  "tickets": {
-  "titulo": "4 tickets esperan a tu equipo; uno vence hoy a las 18:00.",
   "sub": "Lo que varenne Ops necesita de Quillay para terminar de cerrar",
-  "filas": [
-   {
-    "id": "VAL-0205",
-    "t": "Movimiento sin clasificar",
-    "s": "Familia Cifuentes · frena la publicación de la familia",
-    "vence": "hoy 18:00",
-    "warn": true,
-    "href": "/cliente/clivalidar"
-   },
-   {
-    "id": "VAL-0206",
-    "t": "Dos movimientos con la misma referencia",
-    "s": "Familia Donoso · la diferencia queda sin explicar",
-    "vence": "mañana 18:00",
-    "warn": false,
-    "href": "/cliente/clivalidar"
-   },
-   {
-    "id": "SUP-0414",
-    "t": "Benchmark con IPSA total return",
-    "s": "Mejora · varenne espera tu respuesta desde el 27 nov",
-    "vence": "sin límite",
-    "warn": false,
-    "href": "/cliente/clisolic"
-   },
-   {
-    "id": "SUP-0412",
-    "t": "Base de días de los bonos chilenos",
-    "s": "Consulta · varenne espera tu respuesta",
-    "vence": "sin límite",
-    "warn": false,
-    "href": "/cliente/clisolic"
-   }
-  ],
   "nota": "Tu equipo responde en 1,4 días hábiles en promedio. Mientras un ticket espera, el plazo de varenne se detiene y la familia queda fuera del cierre publicado."
  },
  "nota": "Datos de ejemplo de Quillay Patrimonial, 30 nov 2026 · 10:42. El cierre diario compromete publicar antes de las 09:30 de cada día hábil. El 12 oct fue feriado en Chile."

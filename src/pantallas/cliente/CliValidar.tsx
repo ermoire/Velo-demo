@@ -2,6 +2,8 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CliValidar.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { contadoresMenu } from '@/datos/vistas-barra'
 import RawSelect from '@/comp/RawSelect'
 import Component from './CliValidar.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
@@ -39,9 +41,7 @@ export default function CliValidar(props: any) {
     send,
     tiles,
     toast,
-    todayStr,
     toggleFull,
-    toggleToday,
     txt,
     txtLabel,
     txtPh,
@@ -101,7 +101,7 @@ export default function CliValidar(props: any) {
                 <a data-i="3" style={{ '--i': '3' }} className="vk-r vk-c" href="/cliente/main">
                   <span className="vk-l">Cierre de hoy</span>
                   <span className="vk-s">
-                    <b>3</b>
+                    <b>{contadoresMenu().porRevisar}</b>
                     {' por revisar'}
                   </span>
                 </a>
@@ -114,7 +114,7 @@ export default function CliValidar(props: any) {
                 >
                   <span className="vk-l">Tickets</span>
                   <span className="vk-s">
-                    <b>2</b>
+                    <b>{contadoresMenu().tickets}</b>
                     {' esperan tu respuesta'}
                   </span>
                 </a>
@@ -320,92 +320,7 @@ export default function CliValidar(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Beltrán</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Altamira</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Cifuentes</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Garcés</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Donoso</b>
-                  <span>Cartera</span>
-                </a>
-                <div className="gh">Cuentas</div>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-009</b>
-                  <span>Familia Cifuentes · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-001</b>
-                  <span>Familia Altamira · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-013</b>
-                  <span>Familia Donoso · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>CTA-005-02</b>
-                  <span>Caja disponible</span>
-                </a>
-                <div className="gh">Activos</div>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Bono BCU-0300-01-28</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo privado infraestructura</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo Inmobiliario Rentas IV</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <div className="gh">Movimientos</div>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Transferencias entre custodios</b>
-                  <span>Por clasificar</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Comisiones</b>
-                  <span>Por clasificar</span>
-                </a>
-                <div className="gh">Tickets</div>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Cifuentes · vence hoy 18:00</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Familia Donoso · vence mañana 18:00</span>
-                </a>
-                <div className="gh">Solicitudes</div>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del Fondo privado infraestructura con atraso</b>
-                  <span>Dato · en curso</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0414 · Benchmark con IPSA total return</b>
-                  <span>Mejora · esperamos tu respuesta</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
-                  <span>Consulta · esperamos tu respuesta</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -459,88 +374,9 @@ export default function CliValidar(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Pendientes, 4 esperan tu respuesta"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M10 6.5V10l2.2 1.6" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Pendientes</b>
-                    <em>4 esperan tu respuesta</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Cifuentes</b>
-                      <span>Pregunta de varenne · vence hoy 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Familia Donoso</b>
-                      <span>Pregunta de varenne · vence mañana 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>SUP-0414 · Benchmark IPSA</b>
-                      <span>varenne espera tu respuesta desde el 18 sep</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
-                    Abrir Tickets
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Carla Ibáñez · Operaciones · menú de tu cuenta"
-              >
-                <span className="gm">CI</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Carla Ibáñez · Operaciones</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
         </div>{' '}
         <div className="pg">
@@ -548,9 +384,9 @@ export default function CliValidar(props: any) {
             <div style={{ minWidth: '0' }}>
               <h1>Tickets</h1>{' '}
               <p className="tk-sub">
-                Las preguntas que varenne necesita que respondas para poder cerrar. Cada una tiene
-                un límite, que es el del cierre. Un analista de varenne revisa cada pregunta antes
-                de que la veas.
+                Las preguntas que varenne necesita que respondas para poder cerrar. Cada una dice
+                qué pasa si no la respondes. Un analista de varenne revisa cada pregunta antes de
+                que la veas.
               </p>
             </div>
           </div>{' '}
@@ -593,9 +429,6 @@ export default function CliValidar(props: any) {
                 </option>
               ))}
             </RawSelect>{' '}
-            <button className="tk-tg" type="button" aria-pressed={todayStr} onClick={toggleToday}>
-              Vencen hoy
-            </button>{' '}
             {hasF ? (
               <button className="btn btn-ghost" type="button" onClick={clearF}>
                 Limpiar filtros
@@ -617,8 +450,8 @@ export default function CliValidar(props: any) {
               <div
                 className="eqt"
                 style={{
-                  '--cols': '84px minmax(0,1.5fr) 168px 206px 150px minmax(0,1.2fr)',
-                  '--w': '1040px',
+                  '--cols': '150px minmax(0,1.5fr) 150px 206px 140px minmax(0,1.2fr)',
+                  '--w': '1100px',
                 }}
                 role="table"
                 aria-label="Preguntas por validar"
@@ -687,8 +520,8 @@ export default function CliValidar(props: any) {
           ) : null}{' '}
           <div className="tk-note">
             Cada pregunta dice qué pasa si no la respondes: puede frenar la publicación de la
-            familia, aplicar una regla por defecto o dejar la diferencia sin explicar. Datos de
-            ejemplo, 22 sep 2026 · 10:42.
+            familia, aplicar una regla por defecto o dejar la diferencia sin explicar. Los plazos
+            de respuesta no vienen en el ejemplo: Sin dato.
           </div>
         </div>{' '}
         {hasDr ? (
@@ -731,7 +564,7 @@ export default function CliValidar(props: any) {
                 <h3>{sel?.title}</h3>{' '}
                 <span className="pg-meta">
                   {sel?.fam}
-                  {' · responde antes de '}
+                  {' · abierta el '}
                   {sel?.lim}
                 </span>
               </div>{' '}
@@ -752,7 +585,7 @@ export default function CliValidar(props: any) {
                     <div className="val">{sel?.fam}</div>
                   </div>{' '}
                   <div className="tk-pl">
-                    <span>Responde antes de</span>
+                    <span>Abierta</span>
                     <div className="val">
                       <i className={`sq ${sel?.limSq ?? ''}`} />
                       {sel?.lim}

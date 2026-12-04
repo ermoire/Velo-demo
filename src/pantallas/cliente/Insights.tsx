@@ -8,7 +8,8 @@ import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import { contadoresMenu } from '@/datos/vistas-barra'
-import { kpis, encabezado, hero, seriePatrimonio, capturaMensual, tituloPatrimonio, lineasIngreso, textoIngresos, rentabilidad, exposicion, tituloExposicion, pieExposicion, banqueros, totalFirma, tituloBanqueros, movimientosGrandes, aMirar, feed, pie, rotuloCorte, ROTULO } from './Insights.datos'
+import { kpis, encabezado, hero, seriePatrimonio, capturaMensual, tituloPatrimonio, lineasIngreso, textoIngresos, rentabilidad, exposicion, tituloExposicion, pieExposicion, banqueros, totalFirma, tituloBanqueros, movimientosGrandes, aMirar, feed, pie, rotuloCorte, ROTULO, marcasPatrimonio } from './Insights.datos'
+import { porcentaje } from '@/varenne/formato'
 import { crearEscala, puntos } from './Insights.graficos'
 import { avisarAccion } from '@/comp/Aviso'
 import css from './Insights.css?inline'
@@ -347,8 +348,13 @@ function Patrimonio() {
         </div>
       </div>
       <svg viewBox="0 0 760 210" width="100%" role="img" aria-label="Patrimonio administrado en pesos, doce cierres" style={{ display: 'block', overflow: 'visible' }}>
-        {[29, 76, 124, 172].map((y) => (
-          <line key={y} x1="52" x2="760" y1={y} y2={y} stroke="#E8EAED" />
+        {marcasPatrimonio(serie).map((p) => (
+          <g key={p.texto}>
+            <line x1="52" x2="760" y1={e.y(p.valor)} y2={e.y(p.valor)} stroke="#E8EAED" />
+            <text x="0" y={e.y(p.valor) + 4} fontSize="11" fill="#6B6B70">
+              {p.eje}
+            </text>
+          </g>
         ))}
         {serie.map((p, i) => (
           <text key={p.texto} x={e.x(i)} y="204" textAnchor="middle" fontSize="11" fill="#6B6B70">{p.etiqueta}</text>
@@ -428,13 +434,9 @@ function Ingresos() {
 
 function Rentabilidad() {
   const r = rentabilidad()
-  const todos = [...r.cartera, ...r.referencia]
-  const e = crearEscala(todos, [44, 512], [26, 150], true)
-  const ec = crearEscala(r.cartera, [44, 512], [26, 150], true)
-  const y = (v: string) => ec.y(v) + 0 * e.yCero
-  const ptsC = r.cartera.map((v, i) => `${ec.x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
-  const ptsR = r.referencia.map((v, i) => `${ec.x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
-  const ult = r.cartera.length - 1
+  const e = crearEscala([r.max, r.min], [0, 1], [26, 150], true)
+  const paso = 640 / Math.max(1, r.barras.length)
+  const marcas = [...new Set([r.max, '0', r.min])]
   return (
     <section className="x-card c7" id="i-rent" aria-labelledby="i-rent-t">
       <div className="x-h">
@@ -442,31 +444,45 @@ function Rentabilidad() {
           <h2 id="i-rent-t">{r.titulo}</h2>
           <div className="x-s">{r.sub}</div>
         </div>
-        <a className="btn btn-ghost" href="/cliente/carteras">
+        <a className="btn btn-ghost" href="/cliente/head">
           Ver detalle
         </a>
       </div>
-      <svg viewBox="0 0 520 190" width="100%" role="img" aria-label="Rentabilidad acumulada contra la referencia, en el año" style={{ display: 'block', overflow: 'visible' }}>
-        <line x1="44" x2="520" y1={ec.yCero} y2={ec.yCero} stroke="#E8EAED" />
-        <text x="36" y={ec.yCero + 4} textAnchor="end" fontSize="11" fill="#6B6B70">0 %</text>
-        {r.etiquetas.map((m, i) => (
-          <text key={m} x={ec.x(i)} y="184" textAnchor="middle" fontSize="11" fill="#6B6B70">{m}</text>
-        ))}
-        <polyline points={ptsC} fill="none" stroke="#212E42" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-          <title>Cartera</title>
-        </polyline>
-        <circle cx={ec.x(ult)} cy={y(r.cartera[ult] ?? '0')} r="3.5" fill="#212E42" />
-        <polyline points={ptsR} fill="none" stroke="#8C939A" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="4 4">
-          <title>Referencia</title>
-        </polyline>
-        <circle cx={ec.x(ult)} cy={y(r.referencia[ult] ?? '0')} r="3.5" fill="#8C939A" />
-      </svg>
+      {r.barras.length === 0 ? (
+        <p className="mini">Sin dato</p>
+      ) : (
+        <svg viewBox="0 0 720 176" width="100%" role="img" aria-label="TWR de noviembre por cartera en pesos" style={{ display: 'block', overflow: 'visible' }}>
+          {marcas.map((m) => (
+            <g key={m}>
+              <line x1="64" x2="720" y1={e.y(m)} y2={e.y(m)} stroke={m === '0' ? '#BDC1C6' : '#E8EAED'} />
+              <text x="56" y={e.y(m) + 4} textAnchor="end" fontSize="11" fill="#6B6B70">
+                {porcentaje(m, m === '0' ? 0 : 2, true)}
+              </text>
+            </g>
+          ))}
+          {r.barras.map((b, i) => {
+            const y = e.y(b.pct)
+            const neg = Number(b.pct) < 0
+            return (
+              <rect key={b.cartera} x={72 + i * paso} y={neg ? e.yCero : y} width={Math.max(2, paso - 6)} height={Math.max(1, Math.abs(y - e.yCero))} rx="2" fill={neg ? '#D92F38' : '#3E4E66'}>
+                <title>{b.texto}</title>
+              </rect>
+            )
+          })}
+          <text x="72" y="172" fontSize="11" fill="#6B6B70">
+            mejor TWR
+          </text>
+          <text x="712" y="172" textAnchor="end" fontSize="11" fill="#6B6B70">
+            peor TWR
+          </text>
+        </svg>
+      )}
       <div className="x-lg">
         <span>
-          <i style={{ background: 'var(--p-d-1)' }} /> Cartera
+          <i style={{ background: 'var(--p-d-1)' }} /> Una barra por cartera en CLP
         </span>
         <span>
-          <i style={{ background: 'var(--p-d-ref)' }} /> Referencia
+          <i style={{ background: 'var(--p-st-err)' }} /> TWR negativo
         </span>
       </div>
     </section>
@@ -523,7 +539,7 @@ function Banqueros() {
       <div className="x-h">
         <div>
           <h2 id="i-bk-t">{tituloBanqueros()}</h2>
-          <div className="x-s">Desempeño por banquero · en el año al corte · patrimonio y captación por moneda, sin convertir · ingresos, margen y TWR son datos de ejemplo propios de la pantalla</div>
+          <div className="x-s">Desempeño por banquero · en el año al corte · patrimonio y captación por moneda, sin convertir · ingresos y margen son datos de ejemplo propios de la pantalla · TWR y referencia: Sin dato en el ejemplo</div>
         </div>
       </div>
       <div className="tw">
@@ -557,9 +573,7 @@ function Banqueros() {
               <span className="r">{b.ingresos}</span>
               <span className="r">{b.margen}</span>
               <span className="r">{b.twr}</span>
-              <span className="r">
-                <span className={b.contraRefNeg ? 'neg' : ''}>{b.contraRef}</span>
-              </span>
+              <span className="r">{b.contraRef}</span>
               <span>{b.atencion}</span>
             </a>
           ))}

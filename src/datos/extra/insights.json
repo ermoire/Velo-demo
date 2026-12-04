@@ -26,64 +26,6 @@
   "pesoAdministracion": "75",
   "margenBps": "56"
  },
- "rentabilidad": {
-  "meses": [
-   "2026-01",
-   "2026-02",
-   "2026-03",
-   "2026-04",
-   "2026-05",
-   "2026-06",
-   "2026-07",
-   "2026-08",
-   "2026-09",
-   "2026-10",
-   "2026-11"
-  ],
-  "cartera": [
-   "0.9",
-   "1.8",
-   "2.4",
-   "1.9",
-   "2.8",
-   "4.1",
-   "5.0",
-   "5.4",
-   "5.1",
-   "5.4",
-   "5.9"
-  ],
-  "referencia": [
-   "0.8",
-   "1.6",
-   "2.2",
-   "1.8",
-   "2.6",
-   "3.9",
-   "4.8",
-   "5.2",
-   "4.9",
-   "5.2",
-   "5.8"
-  ],
-  "twr": "5.89",
-  "sobreReferencia": "0.1",
-  "nota": "TWR ponderado de ejemplo, propio de la pantalla; no sale del motor."
- },
- "fueraDePolitica": [
-  {
-   "carteraId": "C26",
-   "clase": "caja"
-  },
-  {
-   "carteraId": "C10",
-   "clase": "caja"
-  },
-  {
-   "carteraId": "C14",
-   "clase": "caja"
-  }
- ],
  "banqueros": [
   {
    "personaId": "P-10",
@@ -106,9 +48,7 @@
    },
    "abiertos": "7",
    "ingresos": "84300000",
-   "margen": "54",
-   "twr": "5.62",
-   "contraRef": "-0.18"
+   "margen": "54"
   },
   {
    "personaId": "P-11",
@@ -131,9 +71,7 @@
    },
    "abiertos": "5",
    "ingresos": "101200000",
-   "margen": "58",
-   "twr": "6.10",
-   "contraRef": "0.30"
+   "margen": "58"
   },
   {
    "personaId": "P-12",
@@ -156,9 +94,7 @@
    },
    "abiertos": "2",
    "ingresos": "76900000",
-   "margen": "49",
-   "twr": "5.21",
-   "contraRef": "-0.59"
+   "margen": "49"
   }
  ],
  "vigilar": [

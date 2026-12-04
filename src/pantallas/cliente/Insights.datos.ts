@@ -1,11 +1,14 @@
 // Datos de Insights. Lo que existe en Quillay Patrimonial se lee de allí (patrimonio, serie, exposición, flujos,
-// movimientos, cola); lo que no existe (ingresos, TWR, desempeño por banquero) es propio de la pantalla en
-// src/datos/extra/insights.json, coherente con Quillay. Ninguna cifra de dinero se calcula aquí.
+// movimientos, cola, caja contra el perfil, TWR por cartera); lo que no existe (ingresos, desempeño por banquero) es propio
+// de la pantalla en src/datos/extra/insights.json. El TWR de la firma y la referencia no existen en Quillay: «Sin dato»,
+// como en Carteras y Cartola 360. Ninguna cifra de dinero se calcula aquí.
 import propios from '@/datos/extra/insights.json'
 import { DATOS, alcancePorClave, cartera, colaPara, compararDecimal, nombreCartera, nombreFamilia, nombreInstrumento, nombrePersona, perfilDe, ETIQUETA_CLASE } from '@/varenne/lectura'
 import { anchoBarra, fecha, mesCorto, millones, numero, porcentaje, signo } from '@/varenne/formato'
 import { CORTE, SIN_DATO, resumenPorMoneda } from '@/datos/vistas'
 import { conteos, filas, totalCartolas } from '@/datos/vistas-main'
+import { tablaRentabilidad } from '@/datos/vistas-head'
+import { carterasCajaSobreObjetivo } from '@/datos/vistas-cliente-extra'
 import type { ClaseRaiz, ResumenMoneda } from '@/varenne/tipos'
 
 export const ROTULO = propios.rotulo
@@ -29,7 +32,7 @@ export interface Kpi {
 export function kpis(): Kpi[] {
   const clp = orgClp()
   const usd = orgUsd()
-  const fueraN = propios.fueraDePolitica.length
+  const caja = carterasCajaSobreObjetivo()
   return [
     {
       clave: 'pat',
@@ -58,17 +61,17 @@ export function kpis(): Kpi[] {
     {
       clave: 'twr',
       etiqueta: 'Rentabilidad ponderada (TWR)',
-      valor: numero(propios.rentabilidad.twr, 2, true),
-      unidad: '%',
-      sub: `+${numero(propios.rentabilidad.sobreReferencia, 1)} puntos sobre la referencia`,
+      valor: SIN_DATO,
+      unidad: '',
+      sub: 'el ejemplo trae el TWR por cartera, no el de la firma',
       cls: 'c2',
     },
     {
       clave: 'pol',
       etiqueta: 'Caja sobre el objetivo',
-      valor: String(fueraN),
+      valor: String(caja.length),
       unidad: `de ${DATOS.carteras.length}`,
-      sub: `carteras · ${nombreFamilia(cartera(propios.fueraDePolitica[0]?.carteraId ?? '')?.familiaId ?? null)} y ${fueraN - 1} más`,
+      sub: caja.length > 0 ? `carteras · la más alta, ${nombreCartera(caja[0]!.carteraId)}` : 'carteras',
       cls: 'c2',
     },
   ]
@@ -94,14 +97,14 @@ export interface Hero {
 const posicion = (peso: string): number => Math.max(0, Math.min(300, Number(peso) * 3))
 
 export function hero(): Hero | null {
-  const f = propios.fueraDePolitica[0]
+  const f = carterasCajaSobreObjetivo()[0]
   if (!f) return null
   const c = cartera(f.carteraId)
-  const peso = alcancePorClave(`cartera:${f.carteraId}`)?.monedas[0]?.asignacion.clase.find((l) => l.clave === f.clase)?.peso ?? null
+  const peso = f.peso
   const per = c ? perfilDe(c.perfilId) : undefined
-  const objetivo = per?.objetivo[f.clase as ClaseRaiz] ?? null
-  if (!c || peso === null || objetivo === null) return null
-  const clase = ETIQUETA_CLASE[f.clase as ClaseRaiz].toLowerCase()
+  const objetivo = f.objetivo
+  if (!c) return null
+  const clase = ETIQUETA_CLASE.caja.toLowerCase()
   return {
     titulo: `${nombreFamilia(c.familiaId)}: ${clase} al ${porcentaje(peso, 1)}, sobre el objetivo de ${porcentaje(objetivo, 0)} de su perfil.`,
     texto: `La cartera ${c.nombre} (${c.codigo}) tiene perfil ${per?.nombre ?? SIN_DATO}: el objetivo de la clase es ${porcentaje(objetivo, 0)}. El rebalanceo lo decide el banquero.`,
@@ -122,6 +125,12 @@ export interface PuntoGrafico {
 }
 export function seriePatrimonio(): PuntoGrafico[] {
   return (orgClp()?.serie ?? []).map((p) => ({ etiqueta: mesCorto(p.fecha).split(' ')[0] ?? '', valor: p.valor, texto: `${mesCorto(p.fecha)}: ${millones(p.valor, MON)}` }))
+}
+/** Marcas del eje Y del patrimonio: el máximo y el mínimo de la serie, en MM CLP (valores persistidos, no calculados). */
+export function marcasPatrimonio(serie: PuntoGrafico[]): (PuntoGrafico & { eje: string })[] {
+  const orden = [...serie].sort((a, b) => compararDecimal(b.valor, a.valor))
+  const xs = [orden[0], orden[orden.length - 1]].filter((p): p is PuntoGrafico => p !== undefined)
+  return [...new Map(xs.map((p) => [p.valor, { ...p, eje: millones(p.valor, MON).replace(' MM CLP', '') }])).values()]
 }
 export function capturaMensual(): PuntoGrafico[] {
   const r = orgClp()
@@ -153,22 +162,30 @@ export const textoIngresos = () => ({
 
 // ───────────────────────── rentabilidad contra referencia ─────────────────────────
 
+export interface BarraRent {
+  cartera: string
+  pct: string
+  texto: string
+}
 export interface SerieRent {
-  etiquetas: string[]
-  cartera: string[]
-  referencia: string[]
+  barras: BarraRent[]
+  max: string
+  min: string
   titulo: string
   sub: string
 }
+/** TWR preliminar del mes por cartera en CLP, el mismo de Inicio (tablaRentabilidad). Sin TWR de la firma ni referencia. */
 export function rentabilidad(): SerieRent {
-  const r = propios.rentabilidad
-  const ult = (xs: string[]) => xs[xs.length - 1] ?? null
+  const t = tablaRentabilidad('CLP')
+  const barras = t.filas.filter((f) => f.pctMes !== null).map((f) => ({ cartera: f.cartera, pct: f.pctMes as string, texto: `${f.cartera}: ${f.twrMes}` }))
+  const positivas = barras.filter((b) => signo(b.pct) > 0).length
+  const sinCifra = t.filas.length - barras.length
   return {
-    etiquetas: r.meses.map((m) => mesCorto(`${m}-01`).split(' ')[0] ?? ''),
-    cartera: r.cartera,
-    referencia: r.referencia,
-    titulo: `La firma rinde ${numero(r.sobreReferencia, 1)} puntos sobre su referencia en lo que va del año.`,
-    sub: `Rentabilidad acumulada, en el año · al cierre de noviembre · cartera ${porcentaje(ult(r.cartera), 1, true)} frente a referencia ${porcentaje(ult(r.referencia), 1, true)} · ${ROTULO}`,
+    barras,
+    max: barras[0]?.pct ?? '0',
+    min: barras[barras.length - 1]?.pct ?? '0',
+    titulo: `En noviembre, ${positivas} de ${t.filas.length} carteras en pesos tuvieron TWR positivo.`,
+    sub: `TWR preliminar de noviembre por cartera en CLP, como en Inicio${sinCifra ? ` · ${sinCifra} sin cifra` : ''} · TWR de la firma y referencia: ${SIN_DATO} · ${rotuloCorte()}`,
   }
 }
 
@@ -186,12 +203,12 @@ export function exposicion(): LineaExposicion[] {
 }
 export function tituloExposicion(): string {
   const rf = orgClp()?.asignacion.clase.find((l) => l.clave === 'renta_fija')
-  return `${rf ? porcentaje(rf.peso, 1) : SIN_DATO} está en renta fija y ${propios.fueraDePolitica.length} carteras tienen la caja sobre el objetivo.`
+  return `${rf ? porcentaje(rf.peso, 1) : SIN_DATO} está en renta fija y ${carterasCajaSobreObjetivo().length} carteras tienen la caja sobre el objetivo.`
 }
 export function pieExposicion(): string {
-  const f = propios.fueraDePolitica[0]
-  const c = f ? cartera(f.carteraId) : undefined
-  return c ? `Mayor desvío: caja de ${nombreCartera(c.id)} (${nombreFamilia(c.familiaId)}) sobre el objetivo de su perfil. ${propios.fueraDePolitica.length} desvíos en total.` : SIN_DATO
+  const xs = carterasCajaSobreObjetivo()
+  const f = xs[0]
+  return f ? `La caja más alta: ${nombreCartera(f.carteraId)}, ${porcentaje(f.peso, 1)} frente a un objetivo de ${porcentaje(f.objetivo, 0)}. ${xs.length} de ${DATOS.carteras.length} carteras tienen la caja sobre el objetivo de su perfil.` : SIN_DATO
 }
 
 // ───────────────────────── banqueros ─────────────────────────
@@ -209,7 +226,6 @@ export interface FilaBanquero {
   margen: string
   twr: string
   contraRef: string
-  contraRefNeg: boolean
   atencion: string
 }
 const iniciales = (n: string) => n.split(' ').map((x) => x.charAt(0)).join('').slice(0, 2)
@@ -225,9 +241,8 @@ export function banqueros(): FilaBanquero[] {
     captacionNeg: signo(b.CLP.captacion) < 0,
     ingresos: millones(b.ingresos, MON).replace(' MM CLP', ''),
     margen: b.margen,
-    twr: porcentaje(b.twr, 2, true),
-    contraRef: numero(b.contraRef, 2, true),
-    contraRefNeg: signo(b.contraRef) < 0,
+    twr: SIN_DATO,
+    contraRef: SIN_DATO,
     atencion: `${b.abiertos} ítems abiertos`,
   }))
 }
@@ -240,12 +255,12 @@ export function totalFirma() {
     captacion: [clp?.ventanas.ytd ? `${numero(clp.ventanas.ytd.flujosNetos, 0, true)} CLP` : SIN_DATO, usd?.ventanas.ytd ? `${numero(usd.ventanas.ytd.flujosNetos, 2, true)} USD` : SIN_DATO],
     ingresos: millones(propios.ingresos.total, MON).replace(' MM CLP', ''),
     margen: propios.ingresos.margenBps,
-    twr: porcentaje(propios.rentabilidad.twr, 2, true),
+    twr: SIN_DATO,
   }
 }
 export const tituloBanqueros = (): string => {
   const b = [...propios.banqueros].sort((a, c) => compararDecimal(c.CLP.captacion, a.CLP.captacion))[0]
-  return b ? `${nombrePersona(b.personaId)} trajo la mayor captación en pesos; ${nombrePersona('P-12')} va bajo la referencia.` : SIN_DATO
+  return b ? `${nombrePersona(b.personaId)} trajo la mayor captación en pesos en el año.` : SIN_DATO
 }
 
 // ───────────────────────── movimientos más grandes ─────────────────────────
@@ -287,7 +302,7 @@ export function aMirar(): Mirar[] {
   const items = colaPara('equipo')
   return propios.vigilar.flatMap((v) => {
     const i = items.find((x) => x.codigo === v.codigo)
-    return i ? [{ tono: v.tono, etiqueta: v.etiqueta, familia: `${nombreFamilia(i.familiaId)} · ${i.codigo}`, texto: i.titulo, href: '/cliente/clivalidar' }] : []
+    return i ? [{ tono: v.tono, etiqueta: v.etiqueta, familia: `${nombreFamilia(i.familiaId)} · ${i.codigo}`, texto: i.titulo, href: '/cliente/main' }] : []
   })
 }
 
@@ -306,11 +321,11 @@ export interface ColumnaFeed {
   senales: Senal[]
 }
 export function feed(): ColumnaFeed[] {
-  const carteras: Senal[] = propios.fueraDePolitica.slice(0, 2).flatMap((f) => {
+  const carteras: Senal[] = carterasCajaSobreObjetivo().slice(0, 2).flatMap((f) => {
     const c = cartera(f.carteraId)
-    const peso = alcancePorClave(`cartera:${f.carteraId}`)?.monedas[0]?.asignacion.clase.find((l) => l.clave === f.clase)?.peso ?? null
-    const obj = c ? (perfilDe(c.perfilId)?.objetivo[f.clase as ClaseRaiz] ?? null) : null
-    return c && peso !== null
+    const peso = f.peso
+    const obj = f.objetivo
+    return c
       ? [{ cifra: porcentaje(peso, 1), pill: 'Sobre el objetivo', pillTono: 'o', titulo: `${nombreFamilia(c.familiaId)}: caja al ${porcentaje(peso, 1)} en ${c.nombre}`, texto: `El objetivo del perfil ${perfilDe(c.perfilId)?.nombre ?? ''} para la caja es ${obj === null ? SIN_DATO : porcentaje(obj, 0)}.`, enlace: 'Ver exposición', href: '/cliente/carteras' }]
       : []
   })

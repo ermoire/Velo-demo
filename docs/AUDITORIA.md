@@ -80,6 +80,21 @@ Las pruebas siguen en verde tras los arreglos: lint, typecheck, 25 de Vitest, bu
 - **«Apex» fuera de pantalla:** sigue en nombres internos (`DatosApex`, pruebas, README) y en `quillay.json.generadoCon`, que llega al bundle publicado.
 - **Roturas a 390 px:** Cartola (selector Alcance), Insights, Preguntas, CliEstado, Main y Head.
 
+## Segunda ronda (4 dic 2026)
+
+Corregido:
+- **Portada:** «Varenne instancia de demo», con dos entradas: Cliente (Inicio) y Equipo (Mi día).
+- **Ask varenne:** funciona en los dos lados (`src/comp/Asistente.tsx`, respuestas en `src/datos/asistente.ts`). Responde 5 preguntas sugeridas por lado y texto libre con cifras de Quillay, con «Dónde verlo» y el corte.
+- **Pendiente 1 (filtros de `gn.js`):** portafolio, familia, custodio y moneda vienen de Quillay y ocultan filas de verdad. La fecha queda en el corte y avisa. Los filtros se guardan por lado. Además se arregló el interruptor «M» y se cambiaron las notas de ejemplo.
+- **Pendiente 2 (datos de Velo):**
+  - Operación, CliValidar, CliEstado, Insights (21 de 30; TWR de la firma en «Sin dato»), CliSolic y CierreSLA leen Quillay.
+  - Riesgos, reescrito con Quillay.
+  - Head cuenta las mismas 3 preguntas que Main.
+- **Pendiente 4 (conteos):** una sola definición de «cuadran» (37 = 33 + 4) para Conciliación, Gerencial y Main. Gerencial ya no repite el caso principal. La barra de liberadas de BPO Main se llena y sus pendientes llevan a su pantalla. BPO Cartola ya no permite liberar con casos abiertos.
+- **Pendiente 5 (ventanas):** una sola fuente, `src/datos/extra/ventanas.json` (dato propio; Quillay no trae la ventana pactada), leída por Ajustes, Riesgos, Gerencial y Flujo.
+
+Sin tocar, a pedido: el pendiente 3 (tablas en móvil). Siguen abiertos los puntos de «Media» que no se mencionan aquí.
+
 ## Pruebas que faltan
 
 Las 25 pruebas cubren la coherencia interna del JSON, no lo que falló aquí. Conviene añadir:

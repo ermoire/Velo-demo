@@ -2,6 +2,8 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CliEstado.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { contadoresMenu } from '@/datos/vistas-barra'
 import Component from './CliEstado.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -66,7 +68,7 @@ export default function CliEstado(props: any) {
                 <a data-i="3" style={{ '--i': '3' }} className="vk-r vk-c" href="/cliente/main">
                   <span className="vk-l">Cierre de hoy</span>
                   <span className="vk-s">
-                    <b>3</b>
+                    <b>{contadoresMenu().porRevisar}</b>
                     {' por revisar'}
                   </span>
                 </a>
@@ -78,7 +80,7 @@ export default function CliEstado(props: any) {
                 >
                   <span className="vk-l">Tickets</span>
                   <span className="vk-s">
-                    <b>2</b>
+                    <b>{contadoresMenu().tickets}</b>
                     {' esperan tu respuesta'}
                   </span>
                 </a>
@@ -285,92 +287,7 @@ export default function CliEstado(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Beltrán</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Altamira</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Cifuentes</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Garcés</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Donoso</b>
-                  <span>Cartera</span>
-                </a>
-                <div className="gh">Cuentas</div>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-009</b>
-                  <span>Familia Cifuentes · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-001</b>
-                  <span>Familia Altamira · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-013</b>
-                  <span>Familia Donoso · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>CTA-005-02</b>
-                  <span>Caja disponible</span>
-                </a>
-                <div className="gh">Activos</div>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Bono BCU-0300-01-28</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo privado infraestructura</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo Inmobiliario Rentas IV</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <div className="gh">Movimientos</div>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Transferencias entre custodios</b>
-                  <span>Por clasificar</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Comisiones</b>
-                  <span>Por clasificar</span>
-                </a>
-                <div className="gh">Tickets</div>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Cifuentes · vence hoy 18:00</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Familia Donoso · vence mañana 18:00</span>
-                </a>
-                <div className="gh">Solicitudes</div>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del Fondo privado infraestructura con atraso</b>
-                  <span>Dato · en curso</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0414 · Benchmark con IPSA total return</b>
-                  <span>Mejora · esperamos tu respuesta</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
-                  <span>Consulta · esperamos tu respuesta</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -424,88 +341,9 @@ export default function CliEstado(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Pendientes, 4 esperan tu respuesta"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M10 6.5V10l2.2 1.6" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Pendientes</b>
-                    <em>4 esperan tu respuesta</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Cifuentes</b>
-                      <span>Pregunta de varenne · vence hoy 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Familia Donoso</b>
-                      <span>Pregunta de varenne · vence mañana 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>SUP-0414 · Benchmark IPSA</b>
-                      <span>varenne espera tu respuesta desde el 18 sep</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
-                    Abrir Tickets
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Carla Ibáñez · Operaciones · menú de tu cuenta"
-              >
-                <span className="gm">CI</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Carla Ibáñez · Operaciones</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
         </div>{' '}
         <div className="pg">
@@ -513,8 +351,8 @@ export default function CliEstado(props: any) {
             <div style={{ minWidth: '0' }}>
               <h1>Estado del servicio</h1>{' '}
               <p className="tk-sub">
-                Cómo va varenne con tus solicitudes y tu cierre. Las cifras son de Quillay y de los
-                últimos 30 días.
+                Cómo va varenne con tus solicitudes y tu cierre. Las preguntas salen de la cola de
+                Quillay al corte 30-11-2026; los plazos por prioridad son datos de ejemplo.
               </p>
             </div>
           </div>{' '}
@@ -595,7 +433,7 @@ export default function CliEstado(props: any) {
                   <div className="vk-tt" data-vk-for="ux-cliestado-1" />
                   <div
                     className="eqt"
-                    style={{ '--cols': '84px minmax(0,1.5fr) 250px', '--w': '640px' }}
+                    style={{ '--cols': '150px minmax(0,1.5fr) 210px', '--w': '640px' }}
                     role="table"
                     aria-label="Pendientes tuyos"
                     data-vk="ux-cliestado-1"
@@ -675,8 +513,9 @@ export default function CliEstado(props: any) {
             </div>
           </div>{' '}
           <div className="tk-note">
-            Datos de ejemplo, 22 sep 2026 · 10:42. Las cifras de plazos son de ejemplo y no vienen
-            de un cálculo del producto.
+            Preguntas: cola de Quillay Patrimonial, corte 30-11-2026 · dato de ejemplo. Solicitudes y
+            plazos por prioridad: datos de ejemplo propios de la pantalla, no vienen de un cálculo del
+            producto.
           </div>
         </div>
       </div>

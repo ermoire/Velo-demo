@@ -9,7 +9,8 @@
     "Familia Beltrán",
     "Familia Cifuentes",
     "Familia Donoso",
-    "Familia Echeverría"
+    "Familia Echeverría",
+    "Familia Fuenzalida"
   ],
   "objetivos": {
     "Crítico": [
@@ -32,14 +33,14 @@
   "solicitudes": [
     {
       "id": "SUP-0417",
-      "title": "El precio del Fondo privado infraestructura llega con 3 días de atraso",
-      "fam": "Familia Altamira",
+      "title": "El precio del Fondo privado capital de crecimiento II llega con 3 días de atraso",
+      "fam": "Familia Fuenzalida",
       "typ": "Dato",
       "sev": "Crítico",
       "st": 1,
       "asg": "Josefa Muñoz",
       "created": "2026-11-30 08:58",
-      "need": "El último precio recibido es del 26 nov y deja desfasadas las carteras que lo tienen. ¿Es atraso del proveedor o de la carga?",
+      "need": "El último precio recibido es del 25 nov y la política lo arrastra en Fuenzalida · Patrimonial pesos. ¿Es atraso del administrador o de la carga?",
       "met": null,
       "link": "Problema PRB-0003 · precios con atraso",
       "acts": [
@@ -48,7 +49,7 @@
           "who": "Tú",
           "kind": "c",
           "txt": "creaste la solicitud",
-          "body": "El último precio recibido es del 26 nov y deja desfasadas las carteras que lo tienen. ¿Es atraso del proveedor o de la carga?",
+          "body": "El último precio recibido es del 25 nov y la política lo arrastra en Fuenzalida · Patrimonial pesos. ¿Es atraso del administrador o de la carga?",
           "cuando": "hoy · 08:58"
         },
         {
@@ -64,7 +65,7 @@
           "who": "Josefa Muñoz",
           "kind": "m",
           "txt": "te escribió",
-          "body": "Estamos revisando si el proveedor publicó el precio del 27 nov. Te avisamos antes de las 11:30.",
+          "body": "El fondo publica su valor cuota una vez por semana. Estamos revisando si el administrador ya envió el de esta semana. Te avisamos antes de las 11:30.",
           "cuando": "hoy · 09:12"
         }
       ],

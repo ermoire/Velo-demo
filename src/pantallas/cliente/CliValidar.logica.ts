@@ -1,7 +1,11 @@
 // @ts-nocheck
-// Origen: CliValidar.dc.html · lógica heredada tal cual (clase Component). Fase 2 la reemplaza por lecturas de src/varenne.
+// Origen: CliValidar.dc.html. Las preguntas salen de la cola de Quillay (colaPara('firma') vía vistas-cliente-extra);
+// la lógica de filtros y orden es la heredada.
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
+import { preguntasFirma } from '@/datos/vistas-cliente-extra'
+import { CORTE } from '@/datos/vistas'
+import { fecha } from '@/varenne/formato'
 
 class Component extends DCLogic {
   constructor(props) {
@@ -12,8 +16,7 @@ class Component extends DCLogic {
       q: '',
       fSt: -1,
       fTyp: 'todos',
-      today: false,
-      sort: 'lim',
+      sort: 'st',
       dir: 'asc',
       dr: false,
       sel: '',
@@ -27,415 +30,32 @@ class Component extends DCLogic {
       last: null,
     }
   }
-  cliNow() {
-    return '2026-09-22 10:42'
-  }
-  cliSt() {
-    return [
-      {
-        n: 'Recibida',
-        sq: 'pend',
-        ch: 'c-pend',
-        hint: 'varenne la recibió y la asignará a una persona.',
-      },
-      {
-        n: 'En curso',
-        sq: 'proc',
-        ch: 'c-proc',
-        hint: 'Una persona de varenne la está trabajando.',
-      },
-      {
-        n: 'Esperamos tu respuesta',
-        sq: 'wait',
-        ch: 'c-wait',
-        hint: 'varenne necesita un dato tuyo. El plazo queda en pausa hasta que respondas.',
-      },
-      {
-        n: 'En verificación',
-        sq: 'resp',
-        ch: 'c-resp',
-        hint: 'Otra persona de varenne la revisa antes de darla por resuelta.',
-      },
-      {
-        n: 'Resuelta',
-        sq: 'ok',
-        ch: 'c-ok',
-        hint: 'Resuelta. Puedes reabrirla si algo sigue mal.',
-      },
-    ]
-  }
-  cliTickets() {
-    return [
-      {
-        id: 'SUP-0417',
-        title: 'El precio del Fondo privado infraestructura llega con 3 días de atraso',
-        fam: 'Familia Altamira',
-        typ: 'Dato',
-        sev: 'Crítico',
-        st: 1,
-        asg: 'Josefa Muñoz',
-        r2: 50,
-        t1: 60,
-        t2: 240,
-        created: '2026-09-22 08:58',
-        need: 'El último precio recibido es del 18 sep y deja desfasadas las carteras que lo tienen. ¿Es atraso del proveedor o de la carga?',
-        met: null,
-        link: 'Problema PRB-0003 · precios con atraso',
-        acts: [
-          {
-            ts: '2026-09-22 08:58',
-            who: 'Tú',
-            kind: 'c',
-            txt: 'creaste la solicitud',
-            body: 'El último precio recibido es del 18 sep y deja desfasadas las carteras que lo tienen. ¿Es atraso del proveedor o de la carga?',
-          },
-          {
-            ts: '2026-09-22 09:06',
-            who: 'Josefa Muñoz',
-            kind: 's',
-            st: 1,
-            txt: 'tomó tu solicitud',
-          },
-          {
-            ts: '2026-09-22 09:12',
-            who: 'Josefa Muñoz',
-            kind: 'm',
-            txt: 'te escribió',
-            body: 'Estamos revisando si el proveedor publicó el precio del 21 sep. Te avisamos antes de las 11:30.',
-          },
-        ],
-      },
-      {
-        id: 'SUP-0415',
-        title: 'Agregar el atributo ESG a todos los fondos mutuos',
-        fam: 'Todas las familias',
-        typ: 'Mejora',
-        sev: 'Menor',
-        st: 1,
-        asg: 'Valentina Soto',
-        r2: 1190,
-        t1: 540,
-        t2: 1620,
-        created: '2026-09-21 17:48',
-        need: 'Quiero un atributo «ESG» en la ficha de todos los fondos mutuos para poder filtrarlos en Carteras y en el Cubo.',
-        met: null,
-        link: 'Cambio · pull request #214',
-        acts: [
-          {
-            ts: '2026-09-21 17:48',
-            who: 'Tú',
-            kind: 'c',
-            txt: 'creaste la solicitud',
-            body: 'Quiero un atributo «ESG» en la ficha de todos los fondos mutuos para poder filtrarlos en Carteras y en el Cubo.',
-          },
-          {
-            ts: '2026-09-22 09:40',
-            who: 'Valentina Soto',
-            kind: 's',
-            st: 1,
-            txt: 'tomó tu solicitud',
-          },
-        ],
-      },
-      {
-        id: 'SUP-0414',
-        title: 'El benchmark de perfil Moderado debe usar el IPSA total return',
-        fam: 'Familia Beltrán',
-        typ: 'Mejora',
-        sev: 'Menor',
-        st: 2,
-        asg: 'Josefa Muñoz',
-        r2: 900,
-        t1: 540,
-        t2: 1620,
-        created: '2026-09-17 10:02',
-        need: 'El benchmark hoy usa el IPSA de precio. Quiero el IPSA total return, con dividendos reinvertidos.',
-        met: null,
-        link: null,
-        acts: [
-          {
-            ts: '2026-09-17 10:02',
-            who: 'Tú',
-            kind: 'c',
-            txt: 'creaste la solicitud',
-            body: 'El benchmark hoy usa el IPSA de precio. Quiero el IPSA total return, con dividendos reinvertidos.',
-          },
-          {
-            ts: '2026-09-17 10:20',
-            who: 'Josefa Muñoz',
-            kind: 's',
-            st: 1,
-            txt: 'tomó tu solicitud',
-          },
-          {
-            ts: '2026-09-18 09:12',
-            who: 'Josefa Muñoz',
-            kind: 's',
-            st: 2,
-            txt: 'espera tu respuesta · el plazo queda en pausa',
-          },
-          {
-            ts: '2026-09-18 09:14',
-            who: 'Josefa Muñoz',
-            kind: 'm',
-            txt: 'te escribió',
-            body: '¿Desde qué fecha cambiamos el benchmark? Recalcular toda la historia cambia la rentabilidad ya informada.',
-          },
-        ],
-      },
-      {
-        id: 'SUP-0412',
-        title: 'Aclarar la base de días de los bonos chilenos de tasa fija',
-        fam: 'Todas las familias',
-        typ: 'Consulta',
-        sev: 'Material',
-        st: 2,
-        asg: 'Josefa Muñoz',
-        r2: 300,
-        t1: 240,
-        t2: 540,
-        created: '2026-09-20 11:05',
-        need: 'Necesito saber qué base de días usa hoy la valorización de los bonos chilenos de tasa fija.',
-        met: null,
-        link: null,
-        acts: [
-          {
-            ts: '2026-09-20 11:05',
-            who: 'Tú',
-            kind: 'c',
-            txt: 'creaste la solicitud',
-            body: 'Necesito saber qué base de días usa hoy la valorización de los bonos chilenos de tasa fija.',
-          },
-          {
-            ts: '2026-09-20 11:30',
-            who: 'Josefa Muñoz',
-            kind: 's',
-            st: 1,
-            txt: 'tomó tu solicitud',
-          },
-          {
-            ts: '2026-09-20 15:02',
-            who: 'Josefa Muñoz',
-            kind: 's',
-            st: 2,
-            txt: 'espera tu respuesta · el plazo queda en pausa',
-          },
-          {
-            ts: '2026-09-20 15:04',
-            who: 'Josefa Muñoz',
-            kind: 'm',
-            txt: 'te escribió',
-            body: 'Los 14 bonos usan ACT/360. ¿Hay alguno con otra base que debamos respetar?',
-          },
-        ],
-      },
-      {
-        id: 'SUP-0409',
-        title: 'Clasificar las transferencias entre custodios del 15 al 17 sep',
-        fam: 'Todas las familias',
-        typ: 'Dato',
-        sev: 'Material',
-        st: 3,
-        asg: 'Josefa Muñoz',
-        r2: 70,
-        t1: 240,
-        t2: 540,
-        created: '2026-09-21 16:10',
-        need: 'Hay 9 transferencias entre custodios sin clasificar. Quiero que queden como «Transferencia» y no como aportes o retiros.',
-        met: null,
-        link: null,
-        acts: [
-          {
-            ts: '2026-09-21 16:10',
-            who: 'Tú',
-            kind: 'c',
-            txt: 'creaste la solicitud',
-            body: 'Hay 9 transferencias entre custodios sin clasificar. Quiero que queden como «Transferencia» y no como aportes o retiros.',
-          },
-          {
-            ts: '2026-09-21 16:40',
-            who: 'Josefa Muñoz',
-            kind: 's',
-            st: 1,
-            txt: 'tomó tu solicitud',
-          },
-          {
-            ts: '2026-09-22 09:12',
-            who: 'Josefa Muñoz',
-            kind: 's',
-            st: 3,
-            txt: 'la está verificando',
-          },
-        ],
-      },
-      {
-        id: 'SUP-0405',
-        title: 'Mostrar la caja como porcentaje en la cartola consolidada',
-        fam: 'Todas las familias',
-        typ: 'Mejora',
-        sev: 'Informativo',
-        st: 4,
-        asg: 'Josefa Muñoz',
-        r2: null,
-        t1: 540,
-        t2: 2700,
-        created: '2026-08-24 15:20',
-        need: 'Quiero ver cuánto pesa la caja en cada cuenta, junto a las posiciones.',
-        met: true,
-        link: null,
-        acts: [
-          {
-            ts: '2026-08-24 15:20',
-            who: 'Tú',
-            kind: 'c',
-            txt: 'creaste la solicitud',
-            body: 'Quiero ver cuánto pesa la caja en cada cuenta, junto a las posiciones.',
-          },
-          { ts: '2026-09-02 11:30', who: 'Josefa Muñoz', kind: 's', st: 4, txt: 'la resolvió' },
-        ],
-      },
-      {
-        id: 'SUP-0402',
-        title: 'Avisar por correo cuando varenne cierre el mes',
-        fam: 'Todas las familias',
-        typ: 'Mejora',
-        sev: 'Informativo',
-        st: 4,
-        asg: 'Valentina Soto',
-        r2: null,
-        t1: 540,
-        t2: 2700,
-        created: '2026-08-19 09:10',
-        need: 'Quiero recibir un correo cuando termine el cierre de cada mes.',
-        met: true,
-        link: null,
-        acts: [
-          {
-            ts: '2026-08-19 09:10',
-            who: 'Tú',
-            kind: 'c',
-            txt: 'creaste la solicitud',
-            body: 'Quiero recibir un correo cuando termine el cierre de cada mes.',
-          },
-          { ts: '2026-08-26 16:40', who: 'Valentina Soto', kind: 's', st: 4, txt: 'la resolvió' },
-        ],
-      },
-    ]
-  }
   cliVals() {
-    return [
-      {
-        id: 'VAL-0207',
-        title: 'Aporte del 16 sep que Puerto Valores aún no informa',
-        fam: 'Familia Altamira',
-        typ: 'Revisar',
-        ask: 'Falta en la cartola de Puerto Valores un aporte del 16 sep. ¿Puedes confirmar el monto y la fecha?',
-        impact: 'El cierre sigue descuadrado en −4,4 M CLP y la familia no se publica.',
-        limit: '2026-09-22 18:00',
-        st: 2,
-        reply: 'Fue un aporte de CLP 4.400.000 el 16 sep. Adjunto el comprobante.',
-        acts: [
-          { ts: '2026-09-21 16:00', who: 'varenne', kind: 'e', txt: 'te hizo esta pregunta' },
-          {
-            ts: '2026-09-22 09:58',
-            who: 'Tú',
-            kind: 'm',
-            txt: 'respondiste',
-            body: 'Fue un aporte de CLP 4.400.000 el 16 sep. Adjunto el comprobante.',
-          },
-        ],
-      },
-      {
-        id: 'VAL-0206',
-        title: 'Dos movimientos del 15 sep con la misma referencia',
-        fam: 'Familia Donoso',
-        typ: 'Aclarar',
-        ask: 'Hay dos movimientos del 15 sep con la referencia 884120. ¿Son dos operaciones o una repetida?',
-        impact: 'Si no respondes, se conserva uno y se deja el otro como duplicado a revisar.',
-        limit: '2026-09-23 18:00',
-        st: 1,
-        reply: null,
-        acts: [{ ts: '2026-09-21 17:20', who: 'varenne', kind: 'e', txt: 'te hizo esta pregunta' }],
-      },
-      {
-        id: 'VAL-0205',
-        title: 'Movimiento sin clasificar del 16 sep',
-        fam: 'Familia Cifuentes',
-        typ: 'Aclarar',
-        ask: 'El 16 sep hay un egreso de CLP 3.200.000 sin clasificar. ¿Es una comisión, un retiro u otro?',
-        impact: 'La familia queda sin publicar en el cierre de hoy.',
-        limit: '2026-09-22 18:00',
-        st: 1,
-        reply: null,
-        acts: [{ ts: '2026-09-21 15:45', who: 'varenne', kind: 'e', txt: 'te hizo esta pregunta' }],
-      },
-      {
-        id: 'VAL-0200',
-        title: 'Rescate parcial del fondo Deuda Corporativa',
-        fam: 'Familia Beltrán',
-        typ: 'Confirmar',
-        ask: '¿Confirmas el rescate parcial de 8.900 cuotas del 14 sep?',
-        impact: 'Se mantiene como provisional.',
-        limit: '2026-09-19 18:00',
-        st: 3,
-        reply: 'Confirmado.',
-        acts: [
-          { ts: '2026-09-18 11:00', who: 'varenne', kind: 'e', txt: 'te hizo esta pregunta' },
-          { ts: '2026-09-18 15:20', who: 'Tú', kind: 'm', txt: 'respondiste', body: 'Confirmado.' },
-          {
-            ts: '2026-09-19 09:00',
-            who: 'varenne',
-            kind: 's',
-            txt: 'aceptó tu respuesta y cerró la pregunta',
-          },
-        ],
-      },
-    ]
-  }
-  cliSla() {
-    return [
-      { sev: 'Crítico', res: 2, met: 2 },
-      { sev: 'Material', res: 11, met: 10 },
-      { sev: 'Menor', res: 8, met: 8 },
-      { sev: 'Informativo', res: 5, met: 5 },
-    ]
-  }
-  cliTeam() {
-    return [
-      { n: 'Josefa Muñoz', r: 'Analista BPO' },
-      { n: 'Valentina Soto', r: 'Soporte' },
-      { n: 'Martín Rivas', r: 'Jefe de operaciones' },
-    ]
-  }
-
-  MN() {
-    return ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
-  }
-  dm(iso) {
-    const p = iso.slice(0, 10).split('-')
-    return parseInt(p[2], 10) + ' ' + this.MN()[parseInt(p[1], 10) - 1]
-  }
-  days(iso) {
-    const p = iso.slice(0, 10).split('-')
-    return Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - Date.UTC(2026, 8, 22)) / 86400000)
-  }
-  lim(iso) {
-    const d = this.days(iso)
-    return (
-      (d === 0 ? 'hoy' : d === 1 ? 'mañana' : d === -1 ? 'ayer' : this.dm(iso)) +
-      ' ' +
-      iso.slice(11, 16)
-    )
-  }
-  when(ts) {
-    const d = this.days(ts)
-    return (d === 0 ? 'hoy' : d === -1 ? 'ayer' : this.dm(ts)) + ' · ' + ts.slice(11, 16)
-  }
-  stamp(ck) {
-    const t = 645 + ck * 3,
-      h = Math.floor(t / 60),
-      m = t % 60
-    return '2026-09-22 ' + ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2)
+    return preguntasFirma().map(function (p) {
+      return {
+        id: p.codigo,
+        title: p.titulo,
+        fam: p.familia,
+        typ: p.tipo,
+        ask: p.texto,
+        impact: p.siNoResponde,
+        abierta: p.abierta,
+        abiertaEn: p.abiertaEn,
+        st: p.paso + 1,
+        reply: p.respuesta,
+        acts: p.actividad.map(function (a) {
+          const resp = a.que === 'Respondió'
+          return {
+            ts: a.en,
+            cuando: a.cuando,
+            who: a.quien,
+            kind: resp ? 'm' : 'e',
+            txt: a.que.toLowerCase(),
+            body: resp ? p.respuesta : undefined,
+          }
+        }),
+      }
+    })
   }
   ST() {
     return [
@@ -470,7 +90,6 @@ class Component extends DCLogic {
   passOther(v) {
     const s = this.state
     if (s.fTyp !== 'todos' && v.typ !== s.fTyp) return false
-    if (s.today && !(v.si < 2 && v.limit.slice(0, 10) === '2026-09-22')) return false
     const q = this.norm(s.q).trim()
     if (q && this.norm(v.id + ' ' + v.title + ' ' + v.fam).indexOf(q) < 0) return false
     return true
@@ -478,8 +97,7 @@ class Component extends DCLogic {
   limState(v) {
     if (v.si === 2) return { sq: 'none', sub: 'Cerrada' }
     if (v.si === 1) return { sq: 'none', sub: 'Ya respondiste' }
-    if (v.limit.slice(0, 10) === '2026-09-22') return { sq: 'wait', sub: 'Vence hoy' }
-    return { sq: 'ok', sub: 'En plazo' }
+    return { sq: 'wait', sub: 'Espera tu respuesta' }
   }
   dec(v) {
     const st = this.ST()[v.si],
@@ -493,7 +111,7 @@ class Component extends DCLogic {
       ch: st.ch,
       sq: st.sq,
       stName: st.n,
-      lim: this.lim(v.limit),
+      lim: v.abierta,
       limSq: ls.sq,
       limSub: ls.sub,
     }
@@ -534,7 +152,7 @@ class Component extends DCLogic {
       return s.fSt < 0 || v.si === s.fSt
     })
     const idn = function (v) {
-      return parseInt(v.id.slice(4), 10)
+      return v.id
     }
     const keys = {
       id: idn,
@@ -548,7 +166,7 @@ class Component extends DCLogic {
         return v.si
       },
       lim: function (v) {
-        return (v.si === 2 ? '9' : '0') + v.limit
+        return (v.si === 2 ? '9' : '0') + v.abiertaEn
       },
       impact: function (v) {
         return v.impact
@@ -558,7 +176,7 @@ class Component extends DCLogic {
     const sorted = rowsRaw.slice().sort(function (a, b) {
       const x = kf(a),
         y = kf(b)
-      const r = x < y ? -1 : x > y ? 1 : idn(a) - idn(b)
+      const r = x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : 1
       return s.dir === 'asc' ? r : -r
     })
     const rows = sorted.map(function (v) {
@@ -582,7 +200,7 @@ class Component extends DCLogic {
       ['title', 'Pregunta', 'asc'],
       ['fam', 'Familia', 'asc'],
       ['st', 'Estado', 'asc'],
-      ['lim', 'Responde antes de', 'asc'],
+      ['lim', 'Abierta', 'desc'],
       ['impact', 'Si no respondes', 'asc'],
     ].map(function (h) {
       const on = s.sort === h[0]
@@ -604,7 +222,7 @@ class Component extends DCLogic {
         return { v: n, l: n, sel: s.fTyp === n }
       }),
     )
-    const hasF = !!s.q || s.fSt >= 0 || s.fTyp !== 'todos' || s.today
+    const hasF = !!s.q || s.fSt >= 0 || s.fTyp !== 'todos'
     const V = s.dr
         ? s.vs.filter(function (v) {
             return v.id === s.sel
@@ -618,7 +236,8 @@ class Component extends DCLogic {
       typ: 'Aclarar',
       ask: '',
       impact: '',
-      limit: '2026-09-23 18:00',
+      abierta: '',
+      abiertaEn: '',
       st: 1,
       si: 0,
       reply: null,
@@ -638,7 +257,7 @@ class Component extends DCLogic {
       isConfirm: isC && T.si === 0,
       hasReply: !!T.reply,
       reply: T.reply || '',
-      replyWhen: rp ? this.when(rp.ts) : '',
+      replyWhen: rp ? rp.cuando : '',
       afterReply:
         T.si === 1
           ? 'varenne la está revisando. Si necesita una aclaración, te avisa aquí.'
@@ -656,7 +275,7 @@ class Component extends DCLogic {
             sq: isSt ? 'none' : '',
             who: a.who,
             text: a.txt,
-            when: self.when(a.ts),
+            when: a.cuando,
             hasBody: !!a.body && a.kind === 'm',
             body: a.body || '',
             ini: a.who === 'Tú' ? 'T' : 'v',
@@ -685,20 +304,19 @@ class Component extends DCLogic {
       onTyp: function (e) {
         self.setState({ fTyp: e.target.value })
       },
-      todayStr: String(s.today),
-      toggleToday: function () {
-        self.setState({ today: !s.today })
-      },
       hasF: hasF,
       clearF: function () {
-        self.setState({ q: '', fSt: -1, fTyp: 'todos', today: false })
+        self.setState({ q: '', fSt: -1, fTyp: 'todos' })
       },
       infoTxt:
         'Mostrando ' +
         sorted.length +
         ' de ' +
         s.vs.length +
-        ' preguntas · datos de ejemplo, 22 sep 2026',
+        ' preguntas · cola de ' +
+        'Quillay Patrimonial, corte ' +
+        fecha(CORTE) +
+        ' · dato de ejemplo',
       noRes: sorted.length === 0,
       hasRows: sorted.length > 0,
       heads: heads,

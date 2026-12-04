@@ -101,11 +101,10 @@ interface DatosCierre {
   mesInicial: string
   alcances: Alcance[]
   meses: MesCierre[]
+  /** Textos fijos de la sección; las filas y el conteo salen de la cola de Quillay (ticketsHaciaLaFirma). */
   tickets: {
-    titulo: string
     sub: string
     nota: string
-    filas: { id: string; t: string; s: string; vence: string; warn: boolean; href: string }[]
   }
   nota: string
 }

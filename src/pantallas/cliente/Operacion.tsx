@@ -1,17 +1,33 @@
 // Origen: Operacion.dc.html (O0 · Operación · Operación en vivo)
-// Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Operacion.logica.ts
+// Las cifras del corte salen de Quillay (vistas-cliente-extra, vistas-main); la historia de publicación de noviembre es el
+// dato propio de ejemplo de Calidad y SLA (src/datos/extra/cierresla.json), para que ambas pantallas digan lo mismo.
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { contadoresMenu } from '@/datos/vistas-barra'
 import Component from './Operacion.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import css from './Operacion.css?inline'
+import { mesDe, type CeldaDia, type Compromiso } from './CierreSLA.datos'
+import { preguntasPendientes, resumenOperacion, type ResumenOperacion } from '@/datos/vistas-cliente-extra'
+import { custodiosDia } from '@/datos/vistas-main'
+import { CORTE, SIN_DATO } from '@/datos/vistas'
+import { DATOS, compararDecimal } from '@/varenne/lectura'
+import { fecha, mesCorto, numero } from '@/varenne/formato'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Operacion(props: any) {
-  const dc_ = useDC(Component, props)
+  useDC(Component, props)
+  const R = resumenOperacion()
+  const pendientes = preguntasPendientes()
+  const nov = mesDe(CORTE.slice(0, 7))
+  const kpiNov = nov.kpis['firma'] ?? []
+  const dias = nov.cells.filter((c) => c.d > 0 && c.cls !== 'off' && c.cls !== 'out')
+  const horas = dias.filter((c) => esHora(c.t)).map((c) => minutos(c.t))
+  const sla = nov.slas[0]
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -66,7 +82,7 @@ export default function Operacion(props: any) {
                 <a data-i="3" style={{ '--i': '3' }} className="vk-r vk-c" href="/cliente/main">
                   <span className="vk-l">Cierre de hoy</span>
                   <span className="vk-s">
-                    <b>3</b>
+                    <b>{contadoresMenu().porRevisar}</b>
                     {' por revisar'}
                   </span>
                 </a>
@@ -78,7 +94,7 @@ export default function Operacion(props: any) {
                 >
                   <span className="vk-l">Tickets</span>
                   <span className="vk-s">
-                    <b>2</b>
+                    <b>{contadoresMenu().tickets}</b>
                     {' esperan tu respuesta'}
                   </span>
                 </a>
@@ -284,92 +300,7 @@ export default function Operacion(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Beltrán</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Altamira</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Cifuentes</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Garcés</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Donoso</b>
-                  <span>Cartera</span>
-                </a>
-                <div className="gh">Cuentas</div>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-009</b>
-                  <span>Familia Cifuentes · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-001</b>
-                  <span>Familia Altamira · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-013</b>
-                  <span>Familia Donoso · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>CTA-005-02</b>
-                  <span>Caja disponible</span>
-                </a>
-                <div className="gh">Activos</div>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Bono BCU-0300-01-28</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo privado infraestructura</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo Inmobiliario Rentas IV</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <div className="gh">Movimientos</div>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Transferencias entre custodios</b>
-                  <span>Por clasificar</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Comisiones</b>
-                  <span>Por clasificar</span>
-                </a>
-                <div className="gh">Tickets</div>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Cifuentes · vence hoy 18:00</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Familia Donoso · vence mañana 18:00</span>
-                </a>
-                <div className="gh">Solicitudes</div>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del Fondo privado infraestructura con atraso</b>
-                  <span>Dato · en curso</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0414 · Benchmark con IPSA total return</b>
-                  <span>Mejora · esperamos tu respuesta</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
-                  <span>Consulta · esperamos tu respuesta</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -423,99 +354,21 @@ export default function Operacion(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Pendientes, 4 esperan tu respuesta"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M10 6.5V10l2.2 1.6" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Pendientes</b>
-                    <em>4 esperan tu respuesta</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Cifuentes</b>
-                      <span>Pregunta de varenne · vence hoy 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Familia Donoso</b>
-                      <span>Pregunta de varenne · vence mañana 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>SUP-0414 · Benchmark IPSA</b>
-                      <span>varenne espera tu respuesta desde el 18 sep</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
-                    Abrir Tickets
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Carla Ibáñez · Operaciones · menú de tu cuenta"
-              >
-                <span className="gm">CI</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Carla Ibáñez · Operaciones</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
         </div>{' '}
         <div className="pg op">
           <div className="page-head">
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>
-                varenne Ops va en el paso 6 de 7: el cierre completo de hoy sale cerca de las 10:55.
+                El cierre del {fecha(CORTE)} va en el último paso: {R.cuentasCuadran} de {R.cuentasDia} cuentas cuadran y{' '}
+                {seg(R.preguntas, 'una pregunta espera', `${R.preguntas} preguntas esperan`)} tu respuesta.
               </h1>{' '}
               <div className="pg-meta">
-                Martes 22 sep 2026 · 10:42 · 12 familias · 40 carteras · 4 custodios · parcial
-                publicado a las 09:30 para 9 familias · datos de ejemplo
+                Corte {fecha(CORTE)} · corrida generada el {R.generado} · {R.familias} familias · {R.carteras} carteras · {R.custodios} custodios ·{' '}
+                {R.cuentas} cuentas · dato de ejemplo
               </div>
             </div>{' '}
             <div className="ph-acts">
@@ -523,736 +376,192 @@ export default function Operacion(props: any) {
                 Ver calidad y SLA
               </a>
               <a className="btn btn-primary" href="/cliente/clivalidar">
-                Responder 2 tickets
+                Responder {seg(R.preguntas, '1 ticket', `${R.preguntas} tickets`)}
               </a>
             </div>
           </div>{' '}
-          <section className="x-card hero" aria-label="El cierre de hoy, paso a paso">
+          <section className="x-card hero" aria-label="El cierre del corte, paso a paso">
             <div className="x-h">
               <div>
-                <h2>El cierre de hoy, paso a paso.</h2>
-                <div className="x-s">
-                  Cada paso con su hora y lo que encontró · el compromiso de publicación es 09:30
-                </div>
+                <h2>El cierre del corte, paso a paso.</h2>
+                <div className="x-s">Cuentas en cada etapa del cierre y lo que encontró · {R.rotulo}</div>
               </div>
               <span className="x-pill">
                 <i className="x-dot" style={{ background: 'var(--accent)' }} />
-                En curso
+                Espera tu firma
               </span>
             </div>
             <ol className="pp">
-              <li className="done">
-                <span className="t num">06:10</span>
-                <i />
-                <b>Recepción de cartolas</b>
-                <span className="d">51 de 54 · faltan 3</span>
-              </li>
-              <li className="done">
-                <span className="t num">07:15</span>
-                <i />
-                <b>Carga de precios</b>
-                <span className="d">1.284 precios · 0 desfasados</span>
-              </li>
-              <li className="warn">
-                <span className="t num">07:50</span>
-                <i />
-                <b>Conciliación de posiciones</b>
-                <span className="d">37 de 40 carteras cuadran</span>
-              </li>
-              <li className="done">
-                <span className="t num">08:20</span>
-                <i />
-                <b>Caja y movimientos</b>
-                <span className="d">244 movimientos calzados</span>
-              </li>
-              <li className="done">
-                <span className="t num">08:40</span>
-                <i />
-                <b>Clasificación</b>
-                <span className="d">242 automáticos · 2 a mano</span>
-              </li>
-              <li className="now">
-                <span className="t num">10:40</span>
-                <i />
-                <b>Rentabilidad y control</b>
-                <span className="d">en curso · termina 10:55</span>
-              </li>
-              <li className="todo">
-                <span className="t num">—</span>
-                <i />
-                <b>Publicación completa</b>
-                <span className="d">parcial 09:30 · 9 de 12 familias</span>
-              </li>
+              {R.pasos.map((p) => (
+                <li key={p.etapa} className={p.estado}>
+                  <span className="t num">{p.cuentas}</span>
+                  <i />
+                  <b>{p.etapa}</b>
+                  <span className="d">{p.detalle}</span>
+                </li>
+              ))}
             </ol>{' '}
-            <p className="mini">
-              Tres familias esperan: Cifuentes y Donoso por una respuesta tuya, Altamira por una
-              diferencia de 4,4 M CLP que varenne está investigando.
-            </p>
+            <p className="mini">{textoEspera(R)}</p>
           </section>{' '}
           <div className="x-g">
             <section className="x-card c3 ogk ">
-              <span className="l">Cierres publicados a tiempo</span>
+              <span className="l">{kpiNov[0]?.l ?? 'Cierres publicados a tiempo'}</span>
               <div className="ogv">
                 <b className="num">
-                  13 de 14
+                  {kpiNov[0]?.v ?? SIN_DATO}
                   <small />
                 </b>
                 <div className="dots">
-                  <i className="" title="1 sep · 09:09" />
-                  <i className="" title="2 sep · 09:16" />
-                  <i className="" title="3 sep · 09:23" />
-                  <i className="" title="4 sep · 09:10" />
-                  <i className="" title="7 sep · 09:03" />
-                  <i className="late" title="8 sep · 10:42" />
-                  <i className="" title="9 sep · 09:17" />
-                  <i className="" title="10 sep · 09:24" />
-                  <i className="" title="11 sep · 09:07" />
-                  <i className="" title="14 sep · 09:04" />
-                  <i className="" title="15 sep · 09:15" />
-                  <i className="" title="16 sep · 09:18" />
-                  <i className="" title="17 sep · 09:25" />
-                  <i className="" title="21 sep · 09:09" />
-                  <i className="now" title="22 sep · en curso" />
+                  {dias.map((c) => (
+                    <i key={c.d} className={c.cls === 'late' ? 'late' : c.cls === 'run' ? 'now' : ''} title={`${c.d} nov · ${c.t}`} />
+                  ))}
                 </div>
               </div>
-              <span className="s">
-                92,9 % en septiembre · meta 95 % · el día 8 salió a las 10:42
-              </span>
+              <span className="s">{kpiNov[0]?.s ?? SIN_DATO} · ejemplo de noviembre</span>
             </section>
             <section className="x-card c3 ogk ">
-              <span className="l">Hora media de publicación</span>
+              <span className="l">{kpiNov[1]?.l ?? 'Hora media de publicación'}</span>
               <div className="ogv">
                 <b className="num">
-                  09:20
+                  {kpiNov[1]?.v ?? SIN_DATO}
                   <small />
                 </b>
                 <svg viewBox="0 0 150 38" width="150" height="38" aria-hidden="true">
-                  <polyline
-                    points="2.0,33.1 13.2,30.8 24.5,28.5 35.7,32.7 46.9,35.0 58.2,3.0 69.4,30.5 80.6,28.2 91.8,33.7 103.1,34.7 114.3,31.1 125.5,30.2 136.8,27.9 148.0,33.1"
-                    fill="none"
-                    stroke="#3E4E66"
-                    strokeWidth="1.5"
-                    strokeLinejoin="round"
-                  />
-                  <circle cx="148" cy="33.1" r="2.5" fill="#3E4E66" />
+                  <polyline points={horas.map((h, i) => `${(2 + (i * 146) / Math.max(1, horas.length - 1)).toFixed(1)},${(36 - (h - 540) * 0.33).toFixed(1)}`).join(' ')} fill="none" stroke="#3E4E66" strokeWidth="1.5" strokeLinejoin="round" />
                 </svg>
               </div>
-              <span className="s">10 minutos antes del compromiso de las 09:30</span>
+              <span className="s">{kpiNov[1]?.s ?? SIN_DATO}</span>
             </section>
             <section className="x-card c3 ogk ">
-              <span className="l">Concilió sin intervención</span>
+              <span className="l">Cuentas que cuadran con el custodio</span>
               <div className="ogv">
                 <b className="num">
-                  97,2<small>%</small>
+                  {R.cuentasCuadran}
+                  <small>de {R.cuentasDia}</small>
                 </b>
-                <svg viewBox="0 0 58 58" width="58" height="58" role="img" aria-label="97,2 %">
-                  <circle
-                    cx="29.0"
-                    cy="29.0"
-                    r="24.0"
-                    fill="none"
-                    stroke="#E8EAED"
-                    strokeWidth="5"
-                  />
-                  <circle
-                    cx="29.0"
-                    cy="29.0"
-                    r="24.0"
-                    fill="none"
-                    stroke="var(--accent)"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeDasharray="146.6 150.8"
-                    transform="rotate(-90 29.0 29.0)"
-                  />
+                <svg viewBox="0 0 58 58" width="58" height="58" role="img" aria-label={`${R.cuentasCuadran} de ${R.cuentasDia} cuentas cuadran`}>
+                  <circle cx="29" cy="29" r="24" fill="none" stroke="#E8EAED" strokeWidth="5" />
+                  <circle cx="29" cy="29" r="24" fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${((150.8 * R.cuentasCuadran) / Math.max(1, R.cuentasDia)).toFixed(1)} 150.8`} transform="rotate(-90 29 29)" />
                 </svg>
-              </div>
-              <span className="s">544 de 560 carteras-día cuadraron solas</span>
-            </section>
-            <section className="x-card c3 ogk ">
-              <span className="l">Tu equipo responde en</span>
-              <div className="ogv">
-                <b className="num">
-                  1,4<small>días</small>
-                </b>
-                <div style={{ width: '150px', flex: 'none' }}>
-                  <svg
-                    viewBox="0 0 220 96"
-                    width="100%"
-                    role="img"
-                    aria-label="Días que tarda tu equipo en responder"
-                    style={{ display: 'block', overflow: 'visible' }}
-                  >
-                    <line x1="8" x2="220" y1="74.0" y2="74.0" stroke="#E8EAED" />
-                    <rect x="14.4" y="14.0" width="22.6" height="60.0" rx="3" fill="#8393AB">
-                      <title>abr: 2,1</title>
-                    </rect>
-                    <text x="25.7" y="10.0" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                      2,1
-                    </text>
-                    <text x="25.7" y="91" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                      abr
-                    </text>
-                    <rect x="49.7" y="22.6" width="22.6" height="51.4" rx="3" fill="#8393AB">
-                      <title>may: 1,8</title>
-                    </rect>
-                    <text x="61.0" y="18.6" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                      1,8
-                    </text>
-                    <text x="61.0" y="91" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                      may
-                    </text>
-                    <rect x="85.0" y="19.7" width="22.6" height="54.3" rx="3" fill="#8393AB">
-                      <title>jun: 1,9</title>
-                    </rect>
-                    <text x="96.3" y="15.7" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                      1,9
-                    </text>
-                    <text x="96.3" y="91" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                      jun
-                    </text>
-                    <rect x="120.4" y="28.3" width="22.6" height="45.7" rx="3" fill="#8393AB">
-                      <title>jul: 1,6</title>
-                    </rect>
-                    <text x="131.7" y="24.3" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                      1,6
-                    </text>
-                    <text x="131.7" y="91" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                      jul
-                    </text>
-                    <rect x="155.7" y="31.1" width="22.6" height="42.9" rx="3" fill="#8393AB">
-                      <title>ago: 1,5</title>
-                    </rect>
-                    <text x="167.0" y="27.1" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                      1,5
-                    </text>
-                    <text x="167.0" y="91" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                      ago
-                    </text>
-                    <rect x="191.0" y="34.0" width="22.6" height="40.0" rx="3" fill="var(--accent)">
-                      <title>sep: 1,4</title>
-                    </rect>
-                    <text x="202.3" y="30.0" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                      1,4
-                    </text>
-                    <text x="202.3" y="91" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                      sep
-                    </text>
-                  </svg>
-                </div>
               </div>
               <span className="s">
-                baja desde 2,1 en abril · cada día de espera retrasa un cierre
+                {R.sinAjuste} sin ajuste · {R.cuentasCuadran - R.sinAjuste} con ajuste · corte {fecha(CORTE)}
+              </span>
+            </section>
+            <section className="x-card c3 ogk ">
+              <span className="l">Preguntas esperando tu respuesta</span>
+              <div className="ogv">
+                <b className="num">
+                  {R.preguntas}
+                  <small>{R.preguntas === 1 ? 'pregunta' : 'preguntas'}</small>
+                </b>
+              </div>
+              <span className="s">
+                {pendientes.length > 0 ? `la más antigua, abierta el ${pendientes.map((p) => p.abiertaEn).sort()[0]?.slice(0, 10).split('-').reverse().join('-')}` : 'nada pendiente'} · cada día de espera retrasa un cierre
               </span>
             </section>{' '}
             <section className="x-card c8" id="o-pub" aria-labelledby="o-pub-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-pub-t">
-                    Un solo cierre salió tarde en septiembre: el día 8, a las 10:42.
-                  </h2>
-                  <div className="x-s">
-                    Hora de publicación de cada cierre · la línea punteada es el compromiso
-                  </div>
+                  <h2 id="o-pub-t">{tituloPublicacion(dias)}</h2>
+                  <div className="x-s">Hora de publicación de cada cierre de noviembre · la línea punteada es el compromiso · ejemplo propio, el mismo de Calidad y SLA</div>
                 </div>
               </div>
-              <svg
-                viewBox="0 0 860 250"
-                width="100%"
-                role="img"
-                aria-label="Hora de publicación del cierre por día, septiembre 2026"
-                style={{ display: 'block', overflow: 'visible' }}
-              >
-                <line x1="46" x2="860" y1="199.3" y2="199.3" stroke="#E8EAED" />
-                <text x="38" y="203.3" textAnchor="end" fontSize="11" fill="#6B6B70">
-                  09:00
-                </text>
-                <line x1="46" x2="860" y1="149.3" y2="149.3" stroke="#E8EAED" />
-                <text x="38" y="153.3" textAnchor="end" fontSize="11" fill="#6B6B70">
-                  09:30
-                </text>
-                <line x1="46" x2="860" y1="99.3" y2="99.3" stroke="#E8EAED" />
-                <text x="38" y="103.3" textAnchor="end" fontSize="11" fill="#6B6B70">
-                  10:00
-                </text>
-                <line x1="46" x2="860" y1="49.3" y2="49.3" stroke="#E8EAED" />
-                <text x="38" y="53.3" textAnchor="end" fontSize="11" fill="#6B6B70">
-                  10:30
-                </text>
-                <line
-                  x1="46"
-                  x2="860"
-                  y1="149.3"
-                  y2="149.3"
-                  stroke="#0B0B0C"
-                  strokeDasharray="5 4"
-                />
-                <text
-                  x="860"
-                  y="143.3"
-                  textAnchor="end"
-                  fontSize="11"
-                  fontWeight="500"
-                  fill="#0B0B0C"
-                >
-                  compromiso 09:30
-                </text>
-                <text x="86.7" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  1
-                </text>
-                <line
-                  x1="86.7"
-                  x2="86.7"
-                  y1="222"
-                  y2="184.3"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="86.7" cy="184.3" r="5" fill="#3E4E66">
-                  <title>1 sep: publicado a las 09:09</title>
-                </circle>
-                <text x="140.0" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  2
-                </text>
-                <line
-                  x1="140.0"
-                  x2="140.0"
-                  y1="222"
-                  y2="172.7"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="140.0" cy="172.7" r="5" fill="#3E4E66">
-                  <title>2 sep: publicado a las 09:16</title>
-                </circle>
-                <text x="193.3" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  3
-                </text>
-                <line
-                  x1="193.3"
-                  x2="193.3"
-                  y1="222"
-                  y2="161.0"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="193.3" cy="161.0" r="5" fill="#3E4E66">
-                  <title>3 sep: publicado a las 09:23</title>
-                </circle>
-                <text x="246.7" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  4
-                </text>
-                <line
-                  x1="246.7"
-                  x2="246.7"
-                  y1="222"
-                  y2="182.7"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="246.7" cy="182.7" r="5" fill="#3E4E66">
-                  <title>4 sep: publicado a las 09:10</title>
-                </circle>
-                <text x="300.0" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  7
-                </text>
-                <line
-                  x1="300.0"
-                  x2="300.0"
-                  y1="222"
-                  y2="194.3"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="300.0" cy="194.3" r="5" fill="#3E4E66">
-                  <title>7 sep: publicado a las 09:03</title>
-                </circle>
-                <text x="353.3" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  8
-                </text>
-                <line
-                  x1="353.3"
-                  x2="353.3"
-                  y1="222"
-                  y2="29.3"
-                  stroke="#D92F38"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="353.3" cy="29.3" r="5" fill="#D92F38">
-                  <title>8 sep: publicado a las 10:42</title>
-                </circle>
-                <text
-                  x="353.3"
-                  y="19.3"
-                  textAnchor="middle"
-                  fontSize="11"
-                  fontWeight="500"
-                  fill="#D92F38"
-                >
-                  10:42
-                </text>
-                <text x="406.7" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  9
-                </text>
-                <line
-                  x1="406.7"
-                  x2="406.7"
-                  y1="222"
-                  y2="171.0"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="406.7" cy="171.0" r="5" fill="#3E4E66">
-                  <title>9 sep: publicado a las 09:17</title>
-                </circle>
-                <text x="460.0" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  10
-                </text>
-                <line
-                  x1="460.0"
-                  x2="460.0"
-                  y1="222"
-                  y2="159.3"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="460.0" cy="159.3" r="5" fill="#3E4E66">
-                  <title>10 sep: publicado a las 09:24</title>
-                </circle>
-                <text x="513.3" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  11
-                </text>
-                <line
-                  x1="513.3"
-                  x2="513.3"
-                  y1="222"
-                  y2="187.7"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="513.3" cy="187.7" r="5" fill="#3E4E66">
-                  <title>11 sep: publicado a las 09:07</title>
-                </circle>
-                <text x="566.7" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  14
-                </text>
-                <line
-                  x1="566.7"
-                  x2="566.7"
-                  y1="222"
-                  y2="192.7"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="566.7" cy="192.7" r="5" fill="#3E4E66">
-                  <title>14 sep: publicado a las 09:04</title>
-                </circle>
-                <text x="620.0" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  15
-                </text>
-                <line
-                  x1="620.0"
-                  x2="620.0"
-                  y1="222"
-                  y2="174.3"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="620.0" cy="174.3" r="5" fill="#3E4E66">
-                  <title>15 sep: publicado a las 09:15</title>
-                </circle>
-                <text x="673.3" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  16
-                </text>
-                <line
-                  x1="673.3"
-                  x2="673.3"
-                  y1="222"
-                  y2="169.3"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="673.3" cy="169.3" r="5" fill="#3E4E66">
-                  <title>16 sep: publicado a las 09:18</title>
-                </circle>
-                <text x="726.7" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  17
-                </text>
-                <line
-                  x1="726.7"
-                  x2="726.7"
-                  y1="222"
-                  y2="157.7"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="726.7" cy="157.7" r="5" fill="#3E4E66">
-                  <title>17 sep: publicado a las 09:25</title>
-                </circle>
-                <text x="780.0" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  21
-                </text>
-                <line
-                  x1="780.0"
-                  x2="780.0"
-                  y1="222"
-                  y2="184.3"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  opacity=".35"
-                />
-                <circle cx="780.0" cy="184.3" r="5" fill="#3E4E66">
-                  <title>21 sep: publicado a las 09:09</title>
-                </circle>
-                <text x="833.3" y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  22
-                </text>
-                <circle
-                  cx="833.3"
-                  cy="149.3"
-                  r="5"
-                  fill="#fff"
-                  stroke="var(--accent)"
-                  strokeWidth="2"
-                >
-                  <title>22 sep: en curso, parcial publicado a las 09:30</title>
-                </circle>
-              </svg>
+              <GraficoPublicacion dias={dias} />
             </section>{' '}
             <section className="x-card c4" id="o-todo" aria-labelledby="o-todo-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-todo-t">Tres cosas esperan por ti.</h2>
-                  <div className="x-s">Lo que frena un cierre cuando no se responde</div>
+                  <h2 id="o-todo-t">{pendientes.length === 0 ? 'Nada espera por ti.' : `${seg(pendientes.length, 'Una pregunta espera', `${palabra(pendientes.length)} preguntas esperan`)} por ti.`}</h2>
+                  <div className="x-s">Lo que frena un cierre cuando no se responde · cola de Quillay, {R.rotulo.toLowerCase()}</div>
                 </div>
               </div>
               <ul className="td">
-                <li>
-                  <span className="x-pill o">Vence hoy 18:00</span>
-                  <div>
-                    <b>Movimiento sin clasificar del 16 sep</b>
-                    <span>
-                      Familia Cifuentes · sin respuesta, la familia queda fuera del cierre de hoy
-                    </span>
-                  </div>
-                  <a className="btn btn-secondary" href="/cliente/clivalidar">
-                    Responder
-                  </a>
-                </li>
-                <li>
-                  <span className="x-pill ">Mañana 18:00</span>
-                  <div>
-                    <b>Dos movimientos del 15 sep con la misma referencia</b>
-                    <span>Familia Donoso · si no respondes se conserva uno</span>
-                  </div>
-                  <a className="btn btn-secondary" href="/cliente/clivalidar">
-                    Responder
-                  </a>
-                </li>
-                <li>
-                  <span className="x-pill v">Pregunta de varenne</span>
-                  <div>
-                    <b>¿Hubo una transferencia de 200 unidades de BCU-0300-01-28?</b>
-                    <span>Familia Altamira · diferencia de 4,4 M CLP</span>
-                  </div>
-                  <a className="btn btn-secondary" href="/cliente/main">
-                    Ver el caso
-                  </a>
-                </li>
+                {pendientes.map((p) => (
+                  <li key={p.codigo}>
+                    <span className="x-pill o">Abierta el {p.abierta}</span>
+                    <div>
+                      <b>{p.titulo}</b>
+                      <span>
+                        {p.familia} · {p.codigo} · {p.siNoResponde}
+                      </span>
+                    </div>
+                    <a className="btn btn-secondary" href="/cliente/clivalidar">
+                      Responder
+                    </a>
+                  </li>
+                ))}
               </ul>
             </section>{' '}
             <section className="x-card c5" id="o-cus" aria-labelledby="o-cus-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-cus-t">Llegaron 51 de 54 cartolas, todas dentro de su ventana.</h2>
-                  <div className="x-s">
-                    Llegada por custodio · la barra gris es la ventana acordada, el punto es la hora
-                    real
-                  </div>
+                  <h2 id="o-cus-t">
+                    Llegaron {R.cartolas}: {seg(R.entregasTarde, '1 tarde', `${R.entregasTarde} tarde`)} y {seg(R.entregasFaltan, 'falta 1', `faltan ${R.entregasFaltan}`)}.
+                  </h2>
+                  <div className="x-s">Archivos del corte por custodio · cada cuadro es un archivo de saldos o de movimientos · {R.rotulo}</div>
                 </div>
               </div>
-              <svg
-                viewBox="0 0 520 202"
-                width="100%"
-                role="img"
-                aria-label="Llegada de cartolas por custodio frente a su ventana esperada"
-                style={{ display: 'block', overflow: 'visible' }}
-              >
-                <line x1="201.4" x2="201.4" y1="0" y2="184" stroke="#E8EAED" />
-                <text x="201.4" y="198" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  07:00
-                </text>
-                <line x1="278.6" x2="278.6" y1="0" y2="184" stroke="#E8EAED" />
-                <text x="278.6" y="198" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  07:30
-                </text>
-                <line x1="355.7" x2="355.7" y1="0" y2="184" stroke="#E8EAED" />
-                <text x="355.7" y="198" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  08:00
-                </text>
-                <line x1="432.9" x2="432.9" y1="0" y2="184" stroke="#E8EAED" />
-                <text x="432.9" y="198" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  08:30
-                </text>
-                <text x="0" y="18" fontSize="12.5" fill="#0B0B0C">
-                  Andes Custodia
-                </text>
-                <text x="0" y="33" fontSize="11" fill="#6B6B70">
-                  21 de 23 · faltan 2 de Echeverría
-                </text>
-                <rect x="201.4" y="10" width="77.1" height="14" rx="7" fill="#E8EAED">
-                  <title>ventana esperada 07:00–07:30</title>
-                </rect>
-                <circle cx="232.3" cy="17" r="6" fill="#212E42" stroke="#fff" strokeWidth="2">
-                  <title>llegó 07:12</title>
-                </circle>
-                <text x="0" y="64" fontSize="12.5" fill="#0B0B0C">
-                  Puerto Valores
-                </text>
-                <text x="0" y="79" fontSize="11" fill="#6B6B70">
-                  completo · 07:30
-                </text>
-                <rect x="278.6" y="56" width="115.7" height="14" rx="7" fill="#E8EAED">
-                  <title>ventana esperada 07:30–08:15</title>
-                </rect>
-                <circle cx="278.6" cy="63" r="6" fill="#212E42" stroke="#fff" strokeWidth="2">
-                  <title>llegó 07:30</title>
-                </circle>
-                <text x="0" y="110" fontSize="12.5" fill="#0B0B0C">
-                  Atlas Global Custody
-                </text>
-                <text x="0" y="125" fontSize="11" fill="#6B6B70">
-                  9 de 10 · falta 1 de Cifuentes
-                </text>
-                <rect x="355.7" y="102" width="77.1" height="14" rx="7" fill="#E8EAED">
-                  <title>ventana esperada 08:00–08:30</title>
-                </rect>
-                <circle cx="409.7" cy="109" r="6" fill="#212E42" stroke="#fff" strokeWidth="2">
-                  <title>llegó 08:21</title>
-                </circle>
-                <text x="0" y="156" fontSize="12.5" fill="#0B0B0C">
-                  Proveedor de precios de ejemplo
-                </text>
-                <text x="0" y="171" fontSize="11" fill="#6B6B70">
-                  completo · 07:12
-                </text>
-                <rect x="201.4" y="148" width="77.1" height="14" rx="7" fill="#E8EAED">
-                  <title>ventana esperada 07:00–07:30</title>
-                </rect>
-                <circle cx="232.3" cy="155" r="6" fill="#212E42" stroke="#fff" strokeWidth="2">
-                  <title>llegó 07:12</title>
-                </circle>
-              </svg>
+              <GraficoCustodios />
             </section>{' '}
             <section className="x-card c4" id="o-dif" aria-labelledby="o-dif-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-dif-t">Las diferencias abiertas bajaron de 9 a 3 carteras.</h2>
-                  <div className="x-s">
-                    Carteras con diferencia sin explicar · 30 días · hoy suman 6,3 M CLP
-                  </div>
+                  <h2 id="o-dif-t">
+                    {R.diferencias.length === 0
+                      ? 'Todas las cuentas cuadran.'
+                      : `${R.diferencias.length} cuentas siguen abiertas: ${R.descuadran} con diferencia y ${R.sinEvaluar} sin evaluar.`}
+                  </h2>
+                  <div className="x-s">Cuentas sin cuadrar al corte · cada moneda por separado · {R.rotulo}</div>
                 </div>
               </div>
-              <svg
-                viewBox="0 0 420 170"
-                width="100%"
-                role="img"
-                aria-label="Carteras con diferencias abiertas, 30 días"
-                style={{ display: 'block', overflow: 'visible' }}
-              >
-                <line x1="44" x2="420" y1="134.9" y2="134.9" stroke="#E8EAED" />
-                <text x="36" y="138.9" textAnchor="end" fontSize="11" fill="#6B6B70">
-                  0
-                </text>
-                <line x1="44" x2="420" y1="97.0" y2="97.0" stroke="#E8EAED" />
-                <text x="36" y="101.0" textAnchor="end" fontSize="11" fill="#6B6B70">
-                  3
-                </text>
-                <line x1="44" x2="420" y1="59.0" y2="59.0" stroke="#E8EAED" />
-                <text x="36" y="63.0" textAnchor="end" fontSize="11" fill="#6B6B70">
-                  6
-                </text>
-                <line x1="44" x2="420" y1="21.1" y2="21.1" stroke="#E8EAED" />
-                <text x="36" y="25.1" textAnchor="end" fontSize="11" fill="#6B6B70">
-                  9
-                </text>
-                <text x="44.0" y="164" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  24 ago
-                </text>
-                <text x="221.7" y="164" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  7 sep
-                </text>
-                <text x="412.0" y="164" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  22 sep
-                </text>
-                <polygon
-                  points="44.0,144 44.0,21.1 56.7,33.7 69.4,33.7 82.1,46.4 94.8,21.1 107.4,33.7 120.1,59.0 132.8,59.0 145.5,46.4 158.2,71.7 170.9,59.0 183.6,71.7 196.3,71.7 209.0,84.3 221.7,59.0 234.3,71.7 247.0,84.3 259.7,84.3 272.4,71.7 285.1,84.3 297.8,97.0 310.5,84.3 323.2,97.0 335.9,97.0 348.6,84.3 361.2,97.0 373.9,97.0 386.6,109.6 399.3,97.0 412.0,97.0 412.0,144"
-                  fill="#3E4E66"
-                  opacity=".10"
-                />
-                <polyline
-                  points="44.0,21.1 56.7,33.7 69.4,33.7 82.1,46.4 94.8,21.1 107.4,33.7 120.1,59.0 132.8,59.0 145.5,46.4 158.2,71.7 170.9,59.0 183.6,71.7 196.3,71.7 209.0,84.3 221.7,59.0 234.3,71.7 247.0,84.3 259.7,84.3 272.4,71.7 285.1,84.3 297.8,97.0 310.5,84.3 323.2,97.0 335.9,97.0 348.6,84.3 361.2,97.0 373.9,97.0 386.6,109.6 399.3,97.0 412.0,97.0"
-                  fill="none"
-                  stroke="#3E4E66"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                >
-                  <title>Carteras con diferencia abierta</title>
-                </polyline>
-                <circle cx="412.0" cy="97.0" r="3.5" fill="#3E4E66" />
-              </svg>
+              <ul className="td">
+                {R.diferencias.map((d) => (
+                  <li key={d.cartera + d.custodio}>
+                    <div>
+                      <b>
+                        {d.cartera}
+                      </b>
+                      <span>
+                        {d.custodio} · {d.texto}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </section>{' '}
             <section className="x-card c3" id="o-aut" aria-labelledby="o-aut-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-aut-t">242 de 244 movimientos se clasificaron solos.</h2>
-                  <div className="x-s">Automatización de hoy</div>
+                  <h2 id="o-aut-t">
+                    {R.movimientosConfirmados} de {R.movimientosCorte} movimientos de noviembre están confirmados.
+                  </h2>
+                  <div className="x-s">Movimientos del corte · {R.rotulo}</div>
                 </div>
               </div>
-              <svg
-                viewBox="0 0 300 12"
-                width="100%"
-                role="img"
-                aria-label=""
-                style={{ display: 'block', overflow: 'visible' }}
-              >
-                <rect x="0.0" y="0" width="295.6" height="12" rx="3" fill="#212E42">
-                  <title>Automáticos: 99,2 %</title>
-                </rect>
-                <rect x="297.6" y="0" width="1.0" height="12" rx="3" fill="#C98612">
-                  <title>A mano: 0,8 %</title>
-                </rect>
+              <svg viewBox="0 0 300 12" role="img" aria-label={`${R.movimientosConfirmados} de ${R.movimientosCorte} movimientos confirmados`} style={{ display: 'block', overflow: 'visible' }}>
+                <rect x="0" y="0" width={((298 * R.movimientosConfirmados) / Math.max(1, R.movimientosCorte)).toFixed(1)} height="12" rx="3" fill="#212E42" />
+                <rect x={((298 * R.movimientosConfirmados) / Math.max(1, R.movimientosCorte) + 2).toFixed(1)} y="0" width={Math.max(2, (298 * R.movimientosPorConfirmar) / Math.max(1, R.movimientosCorte)).toFixed(1)} height="12" rx="3" fill="#C98612" />
               </svg>
               <div className="x-lg">
                 <span>
                   <i style={{ background: 'var(--p-d-1)' }} />
-                  automáticos 99,2 %
+                  confirmados {R.movimientosConfirmados}
                 </span>
                 <span>
-                  <i style={{ background: 'var(--p-st-warn)' }} />a mano 0,8 %
+                  <i style={{ background: 'var(--p-st-warn)' }} />
+                  por confirmar o clasificar {R.movimientosPorConfirmar}
                 </span>
               </div>
               <div className="au2">
                 <div>
-                  <b className="num">1.284</b>
-                  <span>precios cargados, ninguno desfasado</span>
+                  <b className="num">{R.precios}</b>
+                  <span>precios al corte · {R.preciosFueraDePolitica} fuera de política</span>
                 </div>
                 <div>
-                  <b className="num">37 de 40</b>
+                  <b className="num">
+                    {R.carterasCuadran} de {R.carteras}
+                  </b>
                   <span>carteras cuadran contra el custodio</span>
                 </div>
               </div>
@@ -1260,137 +569,35 @@ export default function Operacion(props: any) {
             <section className="x-card c6" id="o-sla" aria-labelledby="o-sla-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-sla-t">Septiembre es el primer mes bajo la meta de 95 %.</h2>
-                  <div className="x-s">Cierres publicados a tiempo por mes · meta 95 %</div>
+                  <h2 id="o-sla-t">{tituloMeses(sla)}</h2>
+                  <div className="x-s">Cierres publicados a tiempo por mes · meta {sla ? numero(sla.meta, 0) : SIN_DATO} % · ejemplo propio, el mismo de Calidad y SLA</div>
                 </div>
               </div>
-              <svg
-                viewBox="0 0 560 190"
-                width="100%"
-                role="img"
-                aria-label="Cierres a tiempo por mes"
-                style={{ display: 'block', overflow: 'visible' }}
-              >
-                <line x1="8" x2="560" y1="168.0" y2="168.0" stroke="#E8EAED" />
-                <rect x="24.6" y="18.5" width="58.9" height="149.5" rx="3" fill="#5A6B84">
-                  <title>abr: 97,1 %</title>
-                </rect>
-                <text x="54.0" y="14.5" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                  97,1 %
-                </text>
-                <text x="54.0" y="185" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  abr
-                </text>
-                <rect x="116.6" y="20.9" width="58.9" height="147.1" rx="3" fill="#5A6B84">
-                  <title>may: 95,5 %</title>
-                </rect>
-                <text x="146.0" y="16.9" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                  95,5 %
-                </text>
-                <text x="146.0" y="185" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  may
-                </text>
-                <rect x="208.6" y="14.0" width="58.9" height="154.0" rx="3" fill="#5A6B84">
-                  <title>jun: 100,0 %</title>
-                </rect>
-                <text x="238.0" y="10.0" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                  100,0 %
-                </text>
-                <text x="238.0" y="185" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  jun
-                </text>
-                <rect x="300.6" y="20.6" width="58.9" height="147.4" rx="3" fill="#5A6B84">
-                  <title>jul: 95,7 %</title>
-                </rect>
-                <text x="330.0" y="16.6" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                  95,7 %
-                </text>
-                <text x="330.0" y="185" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  jul
-                </text>
-                <rect x="392.6" y="21.4" width="58.9" height="146.6" rx="3" fill="#5A6B84">
-                  <title>ago: 95,2 %</title>
-                </rect>
-                <text x="422.0" y="17.4" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                  95,2 %
-                </text>
-                <text x="422.0" y="185" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  ago
-                </text>
-                <rect x="484.6" y="24.9" width="58.9" height="143.1" rx="3" fill="#5A6B84">
-                  <title>sep: 92,9 %</title>
-                </rect>
-                <text x="514.0" y="20.9" textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
-                  92,9 %
-                </text>
-                <text x="514.0" y="185" textAnchor="middle" fontSize="11" fill="#6B6B70">
-                  sep
-                </text>
-              </svg>
+              <GraficoMeses sla={sla} />
             </section>{' '}
             <section className="x-card c6" id="o-vol" aria-labelledby="o-vol-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-vol-t">Lo que varenne procesó por ti en septiembre.</h2>
-                  <div className="x-s">14 días hábiles · tendencia diaria</div>
+                  <h2 id="o-vol-t">Lo que varenne procesó por ti en el corte de noviembre.</h2>
+                  <div className="x-s">{R.rotulo} · el ejemplo trae un solo corte, sin serie diaria</div>
                 </div>
               </div>
               <div className="vol">
                 <div>
-                  <span className="l">Cartolas procesadas</span>
-                  <b className="num">1.086</b>
-                  <svg viewBox="0 0 130 30" width="130" height="30" aria-hidden="true">
-                    <polyline
-                      points="2.0,27.0 11.7,15.0 21.4,19.0 31.1,3.0 40.8,11.0 50.5,3.0 60.2,7.0 69.8,3.0 79.5,15.0 89.2,3.0 98.9,3.0 108.6,11.0 118.3,3.0 128.0,15.0"
-                      fill="none"
-                      stroke="#5A6B84"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="128" cy="15.0" r="2.5" fill="#5A6B84" />
-                  </svg>
+                  <span className="l">Cartolas recibidas</span>
+                  <b className="num">{R.cartolas.replace(' cartolas', '')}</b>
                 </div>
                 <div>
-                  <span className="l">Movimientos conciliados</span>
-                  <b className="num">3.412</b>
-                  <svg viewBox="0 0 130 30" width="130" height="30" aria-hidden="true">
-                    <polyline
-                      points="2.0,23.5 11.7,9.1 21.4,17.5 31.1,13.7 40.8,12.0 50.5,27.0 60.2,8.5 69.8,14.9 79.5,10.5 89.2,12.8 98.9,15.4 108.6,11.4 118.3,3.0 128.0,13.7"
-                      fill="none"
-                      stroke="#5A6B84"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="128" cy="13.7" r="2.5" fill="#5A6B84" />
-                  </svg>
+                  <span className="l">Movimientos de noviembre</span>
+                  <b className="num">{numero(String(R.movimientosCorte))}</b>
                 </div>
                 <div>
-                  <span className="l">Precios cargados</span>
-                  <b className="num">17.976</b>
-                  <svg viewBox="0 0 130 30" width="130" height="30" aria-hidden="true">
-                    <polyline
-                      points="2.0,27.0 11.7,8.1 21.4,3.0 31.1,3.0 40.8,11.6 50.5,3.0 60.2,3.0 69.8,9.9 79.5,3.0 89.2,3.0 98.9,3.0 108.6,4.7 118.3,3.0 128.0,3.0"
-                      fill="none"
-                      stroke="#5A6B84"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="128" cy="3.0" r="2.5" fill="#5A6B84" />
-                  </svg>
+                  <span className="l">Precios al corte</span>
+                  <b className="num">{numero(String(R.precios))}</b>
                 </div>
                 <div>
                   <span className="l">Posiciones valorizadas</span>
-                  <b className="num">8.540</b>
-                  <svg viewBox="0 0 130 30" width="130" height="30" aria-hidden="true">
-                    <polyline
-                      points="2.0,27.0 11.7,19.0 21.4,15.0 31.1,7.0 40.8,7.0 50.5,11.0 60.2,5.0 69.8,3.0 79.5,7.0 89.2,3.0 98.9,5.0 108.6,3.0 118.3,7.0 128.0,7.0"
-                      fill="none"
-                      stroke="#5A6B84"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="128" cy="7.0" r="2.5" fill="#5A6B84" />
-                  </svg>
+                  <b className="num">{numero(String(R.posiciones))}</b>
                 </div>
               </div>
             </section>{' '}
@@ -1398,53 +605,29 @@ export default function Operacion(props: any) {
               <div className="x-h">
                 <div>
                   <h2 id="o-hit-t">Lo que viene.</h2>
-                  <div className="x-s">Próximos hitos del servicio</div>
+                  <div className="x-s">Próximos hitos del servicio · calendario de ejemplo</div>
                 </div>
               </div>
               <ul className="ht">
-                <li>
-                  <span className="dt num">
-                    <b>30</b>sep
-                  </span>
-                  <div>
-                    <b>Cierre mensual de septiembre</b>
-                    <span>Último día hábil. varenne certifica el mes con 12 de 12 familias.</span>
-                  </div>
-                </li>
-                <li>
-                  <span className="dt num">
-                    <b>5</b>oct
-                  </span>
-                  <div>
-                    <b>Publicación de cartolas mensuales</b>
-                    <span>Compromiso: quinto día hábil. Se envían a 12 familias.</span>
-                  </div>
-                </li>
-                <li>
-                  <span className="dt num">
-                    <b>8</b>oct
-                  </span>
-                  <div>
-                    <b>Informe trimestral de servicio</b>
-                    <span>SLA, incidencias y mejoras del tercer trimestre.</span>
-                  </div>
-                </li>
-                <li>
-                  <span className="dt num">
-                    <b>12</b>oct
-                  </span>
-                  <div>
-                    <b>Feriado en Chile</b>
-                    <span>No hay cierre. El del 9 oct se publica el 13.</span>
-                  </div>
-                </li>
+                {HITOS.map((h) => (
+                  <li key={h.titulo}>
+                    <span className="dt num">
+                      <b>{h.dia}</b>
+                      {h.mes}
+                    </span>
+                    <div>
+                      <b>{h.titulo}</b>
+                      <span>{h.texto}</span>
+                    </div>
+                  </li>
+                ))}
               </ul>
             </section>{' '}
             <section className="x-card c6" id="o-svc" aria-labelledby="o-svc-t">
               <div className="x-h">
                 <div>
                   <h2 id="o-svc-t">Todo operando, sin incidencias conocidas.</h2>
-                  <div className="x-s">Estado de los servicios · actualizado 10:42</div>
+                  <div className="x-s">Estado de los servicios · corrida generada el {R.generado}</div>
                 </div>
                 <a className="btn btn-ghost" href="/cliente/cliestado">
                   Estado del servicio
@@ -1454,22 +637,24 @@ export default function Operacion(props: any) {
                 <div className="sv">
                   <i className="x-dot" style={{ background: 'var(--p-d-1)' }} />
                   <b>Recepción de custodios</b>
-                  <span>operando · 4 de 4 canales activos</span>
+                  <span>
+                    operando · {R.custodios} custodios · {R.cartolas}
+                  </span>
                 </div>
                 <div className="sv">
                   <i className="x-dot" style={{ background: 'var(--p-d-1)' }} />
                   <b>Fuentes de precios</b>
-                  <span>operando · CMF, Bolsa de Santiago y Bloomberg al día</span>
+                  <span>operando · cartolas de los custodios y proveedores de precios de ejemplo</span>
                 </div>
                 <div className="sv">
                   <i className="x-dot" style={{ background: 'var(--p-d-1)' }} />
                   <b>Motor de cálculo</b>
-                  <span>operando · corrida 2026-09-22-A en curso</span>
+                  <span>operando · corrida {R.runId}</span>
                 </div>
                 <div className="sv">
                   <i className="x-dot" style={{ background: 'var(--p-d-1)' }} />
                   <b>Portal y cartolas</b>
-                  <span>operando · sin incidencias en 30 días</span>
+                  <span>operando · sin incidencias conocidas</span>
                 </div>
               </div>
             </section>
@@ -1479,3 +664,151 @@ export default function Operacion(props: any) {
     </>
   )
 }
+
+// ───────────────────────── piezas de la pantalla (solo presentación) ─────────────────────────
+
+/** Elige singular o plural (el número va dentro del texto). */
+const seg = (n: number, uno: string, varios: string): string => (n === 1 ? uno : varios)
+const PALABRAS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez']
+const palabra = (n: number): string => PALABRAS[n] ?? String(n)
+const sinFamilia = (f: string) => f.replace('Familia ', '')
+const enLista = (xs: string[]): string => (xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`)
+
+function textoEspera(r: ResumenOperacion): string {
+  const espera = [...new Set(preguntasPendientes().map((p) => sinFamilia(p.familia)))]
+  const dif = r.diferencias.filter((d) => d.descuadra).map((d) => `${sinFamilia(d.familia)} (${d.texto.replace('Diferencia de ', '')})`)
+  const partes = [
+    espera.length ? `${enLista(espera)} ${espera.length === 1 ? 'espera' : 'esperan'} una respuesta tuya` : '',
+    dif.length ? `${enLista(dif)} ${dif.length === 1 ? 'tiene una diferencia' : 'tienen diferencias'} que varenne está investigando` : '',
+  ].filter(Boolean)
+  return partes.length ? `${partes.join('; ')}.` : 'Nada frena el cierre.'
+}
+
+/** «09:25» → minutos del día. Solo para ubicar puntos en el gráfico. */
+const minutos = (t: string): number => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
+const esHora = (t: string) => /^\d\d:\d\d$/.test(t)
+
+function tituloPublicacion(dias: CeldaDia[]): string {
+  const tarde = dias.filter((c) => c.cls === 'late').map((c) => String(c.d))
+  if (tarde.length === 0) return 'Todos los cierres de noviembre salieron a tiempo.'
+  return tarde.length === 1
+    ? `Un solo cierre salió tarde en noviembre: el día ${tarde[0]}.`
+    : `${palabra(tarde.length)} cierres salieron tarde en noviembre: los días ${enLista(tarde)}.`
+}
+
+function GraficoPublicacion({ dias }: { dias: CeldaDia[] }) {
+  const y = (t: string) => 199.3 - ((minutos(t) - 540) * 50) / 30
+  const x = (i: number) => 66 + (i * 780) / Math.max(1, dias.length - 1)
+  return (
+    <svg viewBox="0 0 860 250" width="100%" role="img" aria-label="Hora de publicación del cierre por día, noviembre 2026" style={{ display: 'block', overflow: 'visible' }}>
+      {['09:00', '09:30', '10:00', '10:30'].map((t) => (
+        <g key={t}>
+          <line x1="46" x2="860" y1={y(t)} y2={y(t)} stroke="#E8EAED" />
+          <text x="38" y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6B6B70">
+            {t}
+          </text>
+        </g>
+      ))}
+      <line x1="46" x2="860" y1={y('09:30')} y2={y('09:30')} stroke="#0B0B0C" strokeDasharray="5 4" />
+      <text x="860" y={y('09:30') - 6} textAnchor="end" fontSize="11" fontWeight="500" fill="#0B0B0C">
+        compromiso 09:30
+      </text>
+      {dias.map((c, i) => {
+        const tarde = c.cls === 'late'
+        const color = tarde ? '#D92F38' : '#3E4E66'
+        return (
+          <g key={c.d}>
+            <text x={x(i)} y="242" textAnchor="middle" fontSize="11" fill="#6B6B70">
+              {c.d}
+            </text>
+            {esHora(c.t) ? (
+              <>
+                <line x1={x(i)} x2={x(i)} y1="222" y2={y(c.t)} stroke={color} strokeWidth="2" opacity=".35" />
+                <circle cx={x(i)} cy={y(c.t)} r="5" fill={color}>
+                  <title>{`${c.d} nov: publicado a las ${c.t}${c.cls === 'obs' ? ', con observación' : ''}`}</title>
+                </circle>
+              </>
+            ) : (
+              <circle cx={x(i)} cy={y('09:30')} r="5" fill="#fff" stroke="var(--accent)" strokeWidth="2">
+                <title>{`${c.d} nov: ${c.t.toLowerCase()} · ${c.s}`}</title>
+              </circle>
+            )}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+function GraficoCustodios() {
+  const cs = custodiosDia()
+  return (
+    <svg viewBox={`0 0 520 ${cs.length * 46}`} role="img" aria-label="Archivos del corte recibidos por custodio" style={{ display: 'block', overflow: 'visible' }}>
+      {cs.map((c, k) => (
+        <g key={c.nombre}>
+          <text x="0" y={k * 46 + 16} fontSize="12.5" fill="#0B0B0C">
+            {c.nombre}
+          </text>
+          <text x="0" y={k * 46 + 31} fontSize="11" fill="#6B6B70">
+            {c.cuenta} · {c.sub}
+          </text>
+          {c.cuadros.map((q, i) => (
+            <rect key={i} x={196 + i * 9} y={k * 46 + 10} width="7" height="14" rx="2" fill={q === 'ok' ? '#212E42' : '#C98612'}>
+              <title>{q === 'ok' ? 'archivo recibido' : 'archivo pendiente'}</title>
+            </rect>
+          ))}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+const MES_SERIE = (i: number, n: number): string => {
+  const m = Number(CORTE.slice(5, 7)) - (n - 1 - i)
+  return mesCorto(`${CORTE.slice(0, 4)}-${String(m).padStart(2, '0')}-01`).split(' ')[0] ?? ''
+}
+
+function tituloMeses(sla: Compromiso | undefined): string {
+  if (!sla) return 'Cierres a tiempo por mes: Sin dato.'
+  const bajo = sla.serie.map((v) => compararDecimal(v, sla.meta) < 0)
+  const n = sla.serie.length
+  if (bajo[n - 1] && !bajo.slice(0, -1).some(Boolean)) return `${MES_SERIE(n - 1, n) === 'nov' ? 'Noviembre' : 'El último mes'} es el primer mes bajo la meta de ${numero(sla.meta, 0)} %.`
+  return `Cierres publicados a tiempo: ${numero(sla.res, 1)} % en noviembre.`
+}
+
+function GraficoMeses({ sla }: { sla: Compromiso | undefined }) {
+  if (!sla) return <p className="mini">Sin dato</p>
+  const n = sla.serie.length
+  const paso = 552 / n
+  return (
+    <svg viewBox="0 0 560 190" role="img" aria-label="Cierres a tiempo por mes" style={{ display: 'block', overflow: 'visible' }}>
+      <line x1="8" x2="560" y1="168" y2="168" stroke="#E8EAED" />
+      {sla.serie.map((v, i) => {
+        const h = (Number(v) / 100) * 154
+        const x = 8 + i * paso + paso * 0.15
+        const w = paso * 0.7
+        const mes = MES_SERIE(i, n)
+        const bajo = compararDecimal(v, sla.meta) < 0
+        return (
+          <g key={mes}>
+            <rect x={x} y={168 - h} width={w} height={h} rx="3" fill={i === n - 1 ? 'var(--accent)' : '#5A6B84'}>
+              <title>{`${mes}: ${numero(v, 1)} %${bajo ? ', bajo la meta' : ''}`}</title>
+            </rect>
+            <text x={x + w / 2} y={164 - h} textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
+              {numero(v, 1)} %
+            </text>
+            <text x={x + w / 2} y="185" textAnchor="middle" fontSize="11" fill="#6B6B70">
+              {mes}
+            </text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+const HITOS: { dia: string; mes: string; titulo: string; texto: string }[] = [
+  { dia: '7', mes: 'dic', titulo: 'Cartola mensual de noviembre', texto: 'Compromiso: quinto día hábil. Sale cuando apruebes el cierre de noviembre.' },
+  { dia: '8', mes: 'dic', titulo: 'Feriado en Chile', texto: 'No hay precios locales de ese día: la renta fija local repite el precio del 7.' },
+  { dia: '31', mes: 'dic', titulo: 'Cierre mensual de diciembre', texto: `Último día del mes. varenne certifica el mes de las ${DATOS.familias.length} familias.` },
+]

@@ -9,6 +9,7 @@ import {
   nombreCartera,
   nombreCustodio,
   nombrePersona,
+  pendientesDeLaFirma,
   perfilDe,
   rentabilidad,
   rotuloVentana,
@@ -444,7 +445,7 @@ export function clientesAMirar(): ClienteAMirar[] {
   return DATOS.familias
     .map((f) => {
       const descuadres = DATOS.cuentasDia.filter((c) => c.familiaId === f.id && c.veredicto === 'DESCUADRA')
-      const esperan = DATOS.cola.filter((i) => i.familiaId === f.id && i.espera === 'cliente' && ABIERTO(i))
+      const esperan = pendientesDeLaFirma().filter((i) => i.familiaId === f.id)
       const detalle = [
         ...descuadres.map(
           (c) =>
@@ -498,7 +499,7 @@ export function operacion(): Operacion {
     { etiqueta: 'Conciliadas con ajuste', n: String(dias('CUADRA_CON_TOQUE')), punto: 'o-proc' },
     { etiqueta: 'Sin evaluar', n: String(dias('SIN_EVALUAR')), punto: 'o-pend' },
     { etiqueta: 'Con diferencias', n: String(dias('DESCUADRA')), punto: 'o-err' },
-    { etiqueta: 'Preguntas esperando tu respuesta', n: String(DATOS.cola.filter((i) => i.espera === 'cliente' && ABIERTO(i)).length), punto: 'o-wait' },
+    { etiqueta: 'Preguntas esperando tu respuesta', n: String(pendientesDeLaFirma().length), punto: 'o-wait' },
     { etiqueta: 'Precios fuera de política', n: String(DATOS.cola.filter((i) => i.tipo === 'price_stale_over_policy' && ABIERTO(i)).length), punto: 'o-stale' },
     { etiqueta: 'Excepciones esperando aprobación', n: String(DATOS.cola.filter((i) => i.espera === 'aprobacion' && ABIERTO(i)).length), punto: '' },
   ]
