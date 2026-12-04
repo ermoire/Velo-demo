@@ -33,8 +33,6 @@ test('la portada abre el login de cliente y de equipo en una ventana nueva', asy
     await expect(ventana).toHaveURL(portal)
     await ventana.close()
   }
-  await page.goto('/')
-  await expect(page.getByText('Prototipo · datos de ejemplo')).toBeVisible()
 })
 
 for (const ruta of rutas) {
@@ -48,7 +46,6 @@ for (const ruta of rutas) {
       await page.setViewportSize({ width: ancho, height: 900 })
       await page.goto(ruta, { waitUntil: 'networkidle' })
       await page.waitForTimeout(300)
-      await expect(page.getByText('Prototipo · datos de ejemplo')).toBeVisible()
       const [sw, cw] = await page.evaluate(() => [
         document.documentElement.scrollWidth,
         document.documentElement.clientWidth,
@@ -58,6 +55,8 @@ for (const ruta of rutas) {
       if (ancho === 1440) {
         // D-08: los millones se escriben «MM» (en Chile «M$» se lee como miles); falla si queda una «M» suelta.
         const texto = await page.locator('body').innerText()
+        // Sin rótulos de prototipo, demo o ejemplo en el texto visible.
+        expect(texto.match(/prototipo|\bdemo\b|de ejemplo|\(ejemplo\)|ficticia|\bmaqueta/gi) ?? [], 'textos de prototipo').toEqual([])
         expect(texto.match(/\bM (CLP|USD|UF)\b|\d[ \u00a0]?M\b|\bM\$/g), 'millones con «M» suelta').toBeNull()
       }
       if (ancho === 1440 || viernes.includes(ruta)) {

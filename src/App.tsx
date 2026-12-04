@@ -1,7 +1,6 @@
 import { Suspense, useEffect } from 'react'
 import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import { pantallasBpo, pantallasCliente, type Pantalla } from './rutas'
-import Franja from './comp/Franja'
 import Aviso from './comp/Aviso'
 import Asistente from './comp/Asistente'
 import { useAcciones } from './comp/useAcciones'
@@ -31,7 +30,7 @@ function Indice() {
 
 function Pagina({ p }: { p: Pantalla }) {
   useEffect(() => {
-    document.title = `${p.titulo} · varenne prototipo`
+    document.title = `${p.titulo} · varenne`
     window.scrollTo(0, 0)
   }, [p])
   return <p.Componente />
@@ -70,7 +69,6 @@ export default function App() {
           <Route path="*" element={<Indice />} />
         </Routes>
       </Suspense>
-      <Franja />
       <Aviso />
       <Asistente />
     </>
