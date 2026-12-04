@@ -16,8 +16,9 @@ import {
   nombrePersona,
   persona as personaDe,
   posicionesDe,
-  rentabilidad,
+  rentabilidad as rentabilidadCierre,
 } from '@/varenne/lectura'
+import { mesesCartera, twrCartera } from './referencias'
 import { decimalesDe, etiquetaMoneda, fecha, fechaCorta, fechaHora, mesLargo, millones, montoConMoneda, numero, plural, porcentaje, signo } from '@/varenne/formato'
 import type { Cartera, ClaseRaiz, ResumenMoneda, Cuenta, Custodio, Familia, Instrumento, Persona, Posicion, TipoMovimiento } from '@/varenne/tipos'
 import { CORTE, FIRMA, SIN_DATO, patrimonioCartera } from './vistas'
@@ -62,6 +63,14 @@ const DESTINOS: Record<Destino, Record<Lado, [string, string]>> = {
 
 const resp = (lado: Lado, d: Destino, lineas: string[], bloques: (Bloque | null)[] = [], resumen = 1): Respuesta =>
   r(lineas, DESTINOS[d][lado][0], DESTINOS[d][lado][1], bloques, resumen)
+
+/** TWR del cierre; si el cierre la deja pendiente, la completada en src/datos/extra/referencias.json. */
+function rentabilidad(carteraId: string, ventana: string) {
+  const x = rentabilidadCierre(carteraId, ventana)
+  if (x?.pct != null) return x
+  const pct = twrCartera(carteraId, ventana)
+  return x && pct ? { ...x, pct, estado: 'Preliminar' as const, motivo: null } : x
+}
 
 // ───────────────────────── bloques visuales comunes ─────────────────────────
 
@@ -431,8 +440,29 @@ function patrimonio(lado: Lado, e: Entidades): Respuesta {
 function rentabilidades(lado: Lado, e: Entidades): Respuesta {
   const a = ambito(e)
   const v = e.periodo ?? DATOS.firma.periodo
-  if (!ventanaExiste(v))
-    return resp(lado, 'cartola', [`${SIN_DATO}: no hay rentabilidad para ${rotuloPeriodo(v)}. Está calculada para ${VENTANAS_TXT}.`])
+  if (!ventanaExiste(v)) {
+    // Un mes que no es ventana del cierre: TWR mensual de la serie de cada cartera.
+    const xs = a.carteras.flatMap((c) => {
+      const pct = mesesCartera(c.id).find((m) => m.fecha.startsWith(v))?.pct
+      return pct ? [{ c, pct }] : []
+    })
+    if (xs.length === 0) {
+      const fechas = a.carteras.flatMap((c) => mesesCartera(c.id).map((m) => m.fecha)).sort()
+      return resp(lado, 'cartola', [
+        `No hay rentabilidad para ${rotuloPeriodo(v)}: está calculada para ${VENTANAS_TXT}${fechas.length ? `, y mes a mes de ${mesLargo(fechas[0]!)} a ${mesLargo(fechas[fechas.length - 1]!)}` : ''}.`,
+      ])
+    }
+    xs.sort((p, q) => compararDecimal(q.pct, p.pct))
+    return resp(
+      lado,
+      'cartola',
+      [
+        `Rentabilidad (TWR) de ${rotuloPeriodo(v).toLowerCase()}, ${plural(xs.length, 'cartera', 'carteras')} de ${a.nombre}:`,
+        ...recortar(xs.map(({ c, pct }) => `${c.nombre} (${c.codigo}): ${porcentaje(pct, 2, true)}.`)),
+      ],
+      [barrasRentabilidad(`Rentabilidad de ${rotuloPeriodo(v).toLowerCase()}, por cartera`, recortarFilas(xs).map(({ c, pct }) => ({ etiqueta: `${c.nombre} (${c.codigo})`, pct })))],
+    )
+  }
   const filas = a.carteras.map((c) => ({ c, x: rentabilidad(c.id, v) }))
   const linea = ({ c, x }: (typeof filas)[number]) =>
     x?.pct != null
@@ -482,14 +512,14 @@ function rentabilidades(lado: Lado, e: Entidades): Respuesta {
   const sin = filas.filter((f) => f.x?.pct == null)
   const extremos = [...con.slice(0, 3), ...con.slice(-3)]
   return resp(lado, 'cartola', [
-    `Rentabilidad (TWR) de las ${plural(filas.length, 'cartera', 'carteras')} de ${FIRMA} ${rot}: ${con.length} con dato y ${sin.length} sin dato.`,
+    `Rentabilidad (TWR) de las ${plural(filas.length, 'cartera', 'carteras')} de ${FIRMA} ${rot}${sin.length ? `: ${con.length} calculadas y ${sin.length} pendientes de calcular` : ""}.`,
     'Las más altas:',
     ...con.slice(0, 3).map(linea),
     'Las más bajas:',
     ...con.slice(-3).reverse().map(linea),
-    ...(sin.length ? ['Sin dato:', ...sin.map(linea)] : []),
+    ...(sin.length ? ['Pendientes de calcular:', ...sin.map(linea)] : []),
   ], [
-    { tipo: 'kpis', items: [{ rotulo: 'Carteras con dato', valor: String(con.length), nota: `de ${filas.length}` }, { rotulo: 'Sin dato', valor: String(sin.length) }] },
+    { tipo: 'kpis', items: [{ rotulo: 'Carteras con rentabilidad', valor: String(con.length), nota: `de ${filas.length}` }, ...(sin.length ? [{ rotulo: 'Pendientes de calcular', valor: String(sin.length) }] : [])] },
     barrasRentabilidad(`Las 3 más altas y las 3 más bajas ${rot}`, extremos.map(({ c, x }) => ({ etiqueta: `${c.nombre} (${c.codigo})`, pct: x!.pct }))),
   ])
 }

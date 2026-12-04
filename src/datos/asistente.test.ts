@@ -63,9 +63,9 @@ const LIBRES: [Lado, string, string, string[]][] = [
   ['bpo', 'posiciones hidalgo', '/bpo/posiciones', ['Familia Hidalgo', '33 posiciones']],
   ['cliente', 'rentabilidad altamira octubre', '/cliente/cartola', ['Altamira · Previsional (PRT-4107): +0,59 %', 'Altamira · Largo plazo (PRT-4114): −1,43 %', 'Altamira · Reserva dólar (PRT-4121): +0,20 %']],
   ['cliente', 'rentabilidad altamira previsional en el año', '/cliente/cartola', ['PRT-4107', '+6,81 %']],
-  ['bpo', 'rentabilidad beltrán previsional', '/bpo/cartola360', ['PRT-4135', 'Sin dato', 'pendientes de confirmar']],
-  ['cliente', 'rentabilidad', '/cliente/cartola', ['Echeverría · Crecimiento pesos (PRT-4198): +3,62 %', 'Sin dato']],
-  ['cliente', 'rentabilidad marzo', '/cliente/cartola', ['Sin dato', 'marzo de 2026']],
+  ['bpo', 'rentabilidad beltrán previsional', '/bpo/cartola360', ['PRT-4135', ' %']],
+  ['cliente', 'rentabilidad', '/cliente/cartola', ['Echeverría · Crecimiento pesos (PRT-4198): +3,62 %']],
+  ['cliente', 'rentabilidad marzo', '/cliente/cartola', ['marzo de 2026', 'PRT-']],
   ['cliente', 'movimientos cifuentes', '/cliente/movimientos', ['Familia Cifuentes', '4 movimientos', '+91.000.000 CLP', 'Flujos netos del mes: +91,0 MM CLP']],
   ['cliente', 'dividendos beltrán', '/cliente/movimientos', ['Minera Cumbre', '+2.709.469 CLP']],
   ['bpo', 'movimientos octubre', '/bpo/movimientos', ['51 movimientos', 'octubre de 2026']],
@@ -239,4 +239,12 @@ it('tolera errores de tipeo y entiende «posiciones rojas» como pérdida no rea
   expect(texto('rentabilidda de la familia larrain')).toMatch(/Rentabilidad|rentabilidad/)
   // Palabras correctas no se «corrigen» a otra cosa.
   expect(texto('¿Cuántas cuentas cuadran al corte?')).toMatch(/37 de 42/)
+})
+
+it('Ask varenne no responde «Sin dato» en las preguntas sugeridas ni en las rentabilidades', () => {
+  for (const lado of ['cliente', 'bpo'] as const) {
+    for (const p of PREGUNTAS[lado]) expect(JSON.stringify(p.responder()), p.texto).not.toMatch(/sin dato/i)
+    for (const q of ['rentabilidad', 'rentabilidad marzo', 'rentabilidad beltrán previsional', '¿Qué carteras están fuera de la política?'])
+      expect(JSON.stringify(responder(lado, q)), q).not.toMatch(/sin dato/i)
+  }
 })

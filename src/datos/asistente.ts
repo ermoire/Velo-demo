@@ -1,12 +1,12 @@
 // Ask varenne: preguntas sugeridas por lado y respuestas armadas SOLO con los selectores que ya usan las pantallas
 // (vistas*.ts y los .datos.ts de cada pantalla). No calcula importes: lee, cuenta y da formato. Cada respuesta dice dónde
 // verla (ruta interna) y su corte. Sin backend: el texto libre lo resuelve el intérprete de asistente-interprete.ts.
-import { etiquetaMoneda, fecha, fechaHora, millones, plural } from '@/varenne/formato'
-import { alcancePorClave, compararDecimal, cuenta as cuentaDe, nombreFamilia } from '@/varenne/lectura'
+import { etiquetaMoneda, fecha, fechaHora, millones, plural, porcentaje } from '@/varenne/formato'
+import type { ClaseRaiz } from '@/varenne/tipos'
+import { ETIQUETA_CLASE, alcancePorClave, compararDecimal, cuenta as cuentaDe, nombreFamilia } from '@/varenne/lectura'
 import { CORTE, FIRMA, resumenPorMoneda } from './vistas'
 import { titular, graficoPatrimonio, MONEDAS } from './vistas-head'
 import { vistaCartola, SEL_INICIAL } from './vistas-cartola-cliente'
-import { vistaCarteras, SEL_CARTERAS } from './vistas-carteras-cliente'
 import { filas as filasClientes, preguntas, preguntasPorResponder } from './vistas-main'
 import { DATOS, ETIQUETA_TIPO_ARCHIVO, cuadra, cuentasSinCuadrar, diferenciaTexto, etiquetaCuenta, toleranciaTexto } from './vistas-bpo'
 import { ACCIONES, LIBERADAS, TOTAL_CUENTAS } from '@/pantallas/bpo/Main.datos'
@@ -28,6 +28,7 @@ import {
   type Respuesta,
 } from './asistente-base'
 import { corregir, interpretar, type Intencion } from './asistente-interprete'
+import { REF, rangoPolitica, refAlcance } from './referencias'
 
 export { ROTULO_CORTE, normalizar, type Bloque, type Lado, type Respuesta }
 
@@ -113,17 +114,36 @@ const PREGUNTAS_CLIENTE: Pregunta[] = [
     texto: '¿Qué carteras están fuera de la política?',
     claves: ['politica', 'fuera', 'limite', 'mandato', 'desvio', 'cumplimiento', 'objetivo'],
     responder: () => {
-      const v = vistaCarteras(SEL_CARTERAS)
+      // Desvíos contra los rangos de la política vigente (src/datos/extra/referencias.json), por cartera en su moneda base.
+      const filas = DATOS.carteras.map((c) => {
+        const d = refAlcance(`cartera:${c.id}`, c.monedaBase)
+        const fuera = Object.entries(d?.desvios ?? {}).filter(([, x]) => x.estado !== 'dentro') as [ClaseRaiz, { desvio: string; estado: string }][]
+        return { c, fuera }
+      })
+      const fuera = filas.filter((f) => f.fuera.length > 0)
+      const pol = Object.values(REF.politica)[0]
+      const detalle = (f: (typeof filas)[number]) =>
+        f.fuera
+          .map(([k, x]) => {
+            const rg = rangoPolitica(f.c.perfilId, k)
+            return `${ETIQUETA_CLASE[k].toLowerCase()} ${x.estado === 'sobre' ? 'sobre' : 'bajo'} el rango${rg ? ` (${rg.min}–${rg.max} %)` : ''} por ${porcentaje(x.desvio.replace('-', ''), 1)}`
+          })
+          .join('; ')
       return r(
         [
-          'No puedo decir qué carteras están fuera de la política: la información trae el peso objetivo de cada perfil, pero no el rango permitido, así que el cumplimiento queda en «Sin dato».',
-          `Lo que sí puedes revisar: el peso por clase de las ${plural(v.expo.total, 'cartera', 'carteras')} junto al objetivo de su perfil, en la pestaña Exposición.`,
+          `${plural(fuera.length, 'cartera tiene', 'carteras tienen')} al menos una clase fuera del rango de la política${pol ? ` ${pol.version}` : ''}; ${filas.length - fuera.length} de ${filas.length} están dentro en todas sus clases.`,
+          ...fuera.slice(0, 8).map((f) => `${f.c.nombre} (${f.c.codigo}): ${detalle(f)}.`),
+          ...(fuera.length > 8 ? [`… y ${fuera.length - 8} más.`] : []),
         ],
         '/cliente/carteras',
         'Operación › Cartolas › Carteras',
         [
-          { tipo: 'estado', chips: [{ texto: 'Cumplimiento de política: sin evaluar', tono: 'neutro' }] },
-          { tipo: 'kpis', items: [{ rotulo: 'Carteras con peso objetivo', valor: String(v.expo.total), nota: 'sin rango permitido' }] },
+          { tipo: 'progreso', rotulo: 'Carteras dentro de la política', valor: `${filas.length - fuera.length} de ${filas.length}`, proporcion: proporcionConteo(filas.length - fuera.length, filas.length) },
+          {
+            tipo: 'lista',
+            titulo: 'Fuera de rango',
+            items: fuera.slice(0, 8).map((f) => ({ texto: `${f.c.nombre} (${f.c.codigo})`, detalle: detalle(f), chips: [{ texto: plural(f.fuera.length, 'clase fuera', 'clases fuera'), tono: 'aviso' as const }] })),
+          },
         ],
       )
     },
