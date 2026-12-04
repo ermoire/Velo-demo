@@ -5,11 +5,12 @@ import { avisarAccion } from '@/comp/Aviso'
 import * as D from './Activos.datos'
 import { armarFicha } from './Activos.ficha'
 import { ESTADO_INICIAL_ALTA, armarAlta } from './Activos.alta'
+import * as V from './Activos.vistas'
 
 class Component extends DCLogic {
   constructor(props) {
     super(props)
-    this.state = { tab: 'def', filter: 'todos', type: 'all', pur: null, pills: true, sel: null, full: false, dtab: 'res', cvw: 'int', chz: 'vto', cty: 'all', alta: ESTADO_INICIAL_ALTA }
+    this.state = { tab: 'def', filter: 'todos', type: 'all', pur: null, pills: true, sel: null, full: false, dtab: 'res', cvw: 'int', chz: 'vto', cty: 'all', alta: ESTADO_INICIAL_ALTA, at: V.ESTADO_INICIAL_ATRIBUTOS, hx: V.ESTADO_INICIAL_HISTORICO }
   }
 
   renderVals() {
@@ -22,19 +23,17 @@ class Component extends DCLogic {
       (s.filter === 'todos' || (s.filter === 'imp' ? a.impedido : a.desfasado)) &&
       (s.pur === null || a.rd.some((d) => d.k.toLowerCase() === s.pur && /miss|conf/.test(d.c)))
     const visibles = todas.filter(pasa)
-    const rows = visibles.map((a) => ({
+    const rows0 = (a) => ({
       ...a,
       ids: a.ids,
-      pos: 'Sin dato',
-      posSub: '',
-      by: 'Sin dato',
-      bySub: '',
+      ...V.columnasDefinicion(a.id),
       est: 'Activo',
       estCls: 'c-ok',
       cls: '',
       openStr: String(s.sel === a.id),
       open: () => this.setState({ sel: a.id, full: false, dtab: 'res' }),
-    }))
+    })
+    const rows = visibles.map(rows0)
     const pick = (k) => () => this.setState({ filter: s.filter === k ? 'todos' : k })
     const pillList = [
       { sq: 'ok', t: `${T.total} activos`, s: `${T.listos} listos para lo que aplica`, onStr: String(s.filter === 'todos'), pick: pick('todos') },
@@ -55,17 +54,24 @@ class Component extends DCLogic {
     }))
     const fi = s.sel ? armarFicha(s.sel, s, { set: (p) => this.setState(p), aviso }) : null
     const go = (t) => () => this.setState({ tab: t, sel: null })
-    const SIN = {
-      mkt: 'Sin dato: Quillay no trae datos de mercado opcionales por activo.',
-      attr: 'Sin dato: Quillay no trae atributos definidos por el cliente.',
-      hist: 'Sin dato: Quillay no trae el histórico de cambios de definición.',
-    }
     const def = s.tab === 'def'
+    const isMkt = s.tab === 'mkt'
+    const isAttr = s.tab === 'attr'
+    const isHist = s.tab === 'hist'
+    const atv = V.vistaAtributos(s.at, todas, (p) => this.setState({ at: { ...this.state.at, ...p } }), aviso)
+    const hxv = V.vistaHistorico(s.hx, todas, (p) => this.setState({ hx: { ...this.state.hx, ...p } }), aviso)
+    const rowsTab = isMkt
+      ? todas.map((a) => ({ ...rows0(a), ...V.filaMercado(a.id) }))
+      : isAttr
+        ? todas.map((a) => ({ ...rows0(a), ...atv.fila(a.id) }))
+        : rows
+    const { fila: _f, headline: hAt, ...atvVals } = atv
     return {
-      headline: D.titular(),
+      ...atvVals,
+      headline: isMkt ? V.titularMercado() : isAttr ? hAt : isHist ? hxv.headline : D.titular(),
       meta: D.meta(),
       asof: D.asof(),
-      posHead: 'Posición',
+      posHead: V.cabezaPosicion(),
       showPillBtn: def,
       showPills: def && s.pills,
       pillsLabel: s.pills ? 'Ocultar indicadores' : 'Mostrar indicadores',
@@ -75,21 +81,21 @@ class Component extends DCLogic {
       cf: { ...(fi ? fi.cf : { tabs: [] }), pur },
       dt: fi ? fi.dt : {},
       editSel: aviso,
-      t: { def, mkt: s.tab === 'mkt', attr: s.tab === 'attr' },
-      tHist: s.tab === 'hist',
-      nAttrs: '',
-      nHist: '',
+      t: { def, mkt: isMkt, attr: isAttr },
+      tHist: isHist,
+      nHist: hxv.nHist,
+      ht: hxv.ht,
       goDef: go('def'),
       goMkt: go('mkt'),
       goAttr: go('attr'),
       goHist: go('hist'),
       isDef: def,
-      isMkt: false,
-      isAttr: false,
-      isHist: false,
-      sinVista: def ? '' : (SIN[s.tab] ?? ''),
-      rows,
-      empty: def && rows.length === 0,
+      isMkt,
+      isAttr,
+      isHist,
+      sinVista: '',
+      rows: rowsTab,
+      empty: (def || isMkt) && rowsTab.length === 0,
       clearFilters: () => this.setState({ filter: 'todos', type: 'all', pur: null }),
       hasSel: !!fi,
       sel: fi ? fi.sel : null,
@@ -105,7 +111,6 @@ class Component extends DCLogic {
       tk: false,
       hasToast: false,
       openTk: aviso,
-      creating: false,
     }
   }
 }
