@@ -997,7 +997,7 @@ export default function Activos(props: any) {
                 </div>{' '}
                 <span className="mini">
                   {'Estado de preparación '}
-                  {asof}. La posición por activo no existe en Quillay (Sin dato).
+                  {asof}. Posición: valor en millones de CLP (dólar observado del corte) y peso en la firma.
                 </span>
               </div>{' '}
               <div className="vk-w" data-vk-w="ac-d">
@@ -1083,8 +1083,8 @@ export default function Activos(props: any) {
                 <div style={{ display: 'grid', gap: '2px' }}>
                   <b>Datos de mercado · opcional</b>
                   <span className="mini">
-                    varenne no depende de esta vista para cuadrar. Es información que se busca en el
-                    mercado, al estilo RiskAmérica: rating, riesgo y rentabilidad.
+                    varenne no depende de esta vista para cuadrar. Es información de mercado y de la
+                    firma: rating interno, riesgo y rentabilidad.
                   </span>
                 </div>{' '}
                 <div className="lg">
