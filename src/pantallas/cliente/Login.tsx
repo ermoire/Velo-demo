@@ -2,6 +2,7 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Login.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
+import { useAtributoHtml } from '@/comp/useAtributoHtml'
 import Component from './Login.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -12,6 +13,7 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Login(props: any) {
   const dc_ = useDC(Component, props)
+  useAtributoHtml('data-vk-force-theme', 'grafito')
   const {
     back,
     code,

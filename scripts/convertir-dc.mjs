@@ -262,6 +262,7 @@ for (const archivo of archivos) {
   const cuerpo = nodos(doc.children, ctx, nombre, 'raiz')
   const jsx = envolver(cuerpo)
   const usaFragment = jsx.includes('<Fragment')
+  const forzado = tomar(/<html[^>]*data-vk-force-theme="([^"]+)"/, src)
   const titulo = canvas.boards[archivo]?.title ?? nombre
   const hojasOrden = ['vk-tokens', 'vk-components', 'vk-ops', 'vk-bpo', 'velo'].filter((h) => hojas.includes(h))
 
@@ -273,6 +274,7 @@ for (const archivo of archivos) {
   const imports = [
     `import { useDC } from '@/comp/dc'`,
     `import EstilosPantalla from '@/comp/EstilosPantalla'`,
+    ...(forzado ? [`import { useAtributoHtml } from '@/comp/useAtributoHtml'`] : []),
     ...(ctx.usaRawSelect ? [`import RawSelect from '@/comp/RawSelect'`] : []),
     ...(usaFragment ? [`import { Fragment } from 'react'`] : []),
     `import Component from './${nombre}.logica'`,
@@ -289,7 +291,7 @@ ${hojasConst}
 
 export default function ${nombre}(props: any) {
   const dc_ = useDC(Component, props)
-${raices.length ? `  const { ${raices.join(', ')} } = dc_\n` : ''}  return (
+${forzado ? `  useAtributoHtml('data-vk-force-theme', '${forzado}')\n` : ''}${raices.length ? `  const { ${raices.join(', ')} } = dc_\n` : ''}  return (
     <>
       <EstilosPantalla hojas={hojas}${css || cssExtra ? ' css={css}' : ''} />
       ${jsx}
