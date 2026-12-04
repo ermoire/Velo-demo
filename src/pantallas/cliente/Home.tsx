@@ -397,7 +397,7 @@ export default function Home(props: any) {
           </div>{' '}
           {home ? (
             <div className={`center ${listenCls ?? ''}`}>
-              <h1 className="hello">Hola, Macarena.</h1>{' '}
+              <h1 className="hello">Hola, Carla.</h1>{' '}
               {idle ? (
                 <div style={{ display: 'grid', gap: '18px', justifyItems: 'center' }}>
                   <form className="cmp" onSubmit={send}>

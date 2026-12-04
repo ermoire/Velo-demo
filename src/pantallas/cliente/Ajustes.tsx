@@ -541,7 +541,7 @@ export default function Ajustes(props: any) {
                       <span>Con este correo entras. La contraseña no la guarda varenne.</span>
                     </div>
                     <div className="aj-c">
-                      <span className="aj-ro">macarena.vial@pondera.cl</span>
+                      <span className="aj-ro">carla.ibanez@quillay.example</span>
                     </div>
                   </div>
                   <div className="aj-r">
@@ -2490,7 +2490,7 @@ export default function Ajustes(props: any) {
                       <span>Requiere verificar que el dominio es tuyo.</span>
                     </div>
                     <div className="aj-c">
-                      <span className="aj-ro">clientes.pondera.cl · verificado</span>
+                      <span className="aj-ro">clientes.quillay.example · verificado</span>
                     </div>
                   </div>
                   <div className="aj-r">
@@ -2499,7 +2499,7 @@ export default function Ajustes(props: any) {
                       <span>Con SPF, DKIM y DMARC verificados.</span>
                     </div>
                     <div className="aj-c">
-                      <span className="aj-ro">cartolas@pondera.cl · verificado</span>
+                      <span className="aj-ro">cartolas@quillay.example · verificado</span>
                     </div>
                   </div>
                   <div className="aj-r">

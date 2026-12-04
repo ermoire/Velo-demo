@@ -1271,8 +1271,8 @@
     ['ACC-1044', 'Cartera dólar', 'Donoso'], ['ACC-8012', 'Fondo mixto', 'Echeverría'], ['ACC-8015', 'Fondo mixto II', 'Echeverría'],
     ['ACC-1180', 'Familia Hidalgo · 5 cuentas', 'Familia Hidalgo'], ['ACC-4471', 'Familia Irarrázaval · 6 cuentas', 'Familia Irarrázaval'], ['ACC-5120', 'Familia Jaramillo · 3 cuentas', 'Familia Jaramillo']
   ];
-  var CUS = ['Andes Custodia', 'Atlas Global Custody', 'Puerto Valores', 'Andes Custodia Pactual', 'Puerto Valores', 'Atlas Global Custody'];
-  var CUSA = { 'Andes Custodia Pactual': 'btg' };
+  var CUS = ['Andes Custodia', 'Atlas Global Custody', 'Puerto Valores'];
+  var CUSA = {};
   function cusIn(t, c) { return new RegExp('\\b' + (CUSA[c] || norm(c)) + '\\b').test(t); }
   var CCY = ['CLP', 'USD', 'EUR', 'UF'];
   var PRE = [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7d', 'Últimos 7 días'], ['mes', 'Mes en curso'], ['anio', 'Año en curso'], ['cust', 'Rango personalizado']];
