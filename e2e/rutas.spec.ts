@@ -13,9 +13,15 @@ test('hay 40 rutas (22 cliente + 18 BPO)', () => {
   expect(rutas.filter((r) => r.startsWith('/bpo/'))).toHaveLength(18)
 })
 
-test('el índice lista las 40 pantallas', async ({ page }) => {
+test('la portada lleva a cliente y a equipo', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.indice li a')).toHaveCount(40)
+  await expect(page.getByRole('heading', { name: 'Varenne instancia de demo' })).toBeVisible()
+  await page.getByRole('link', { name: 'Equipo' }).click()
+  await expect(page).toHaveURL(/\/bpo\/main$/)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Cliente' }).click()
+  await expect(page).toHaveURL(/\/cliente\/home$/)
+  await page.goto('/')
   await expect(page.getByText('Prototipo · datos de ejemplo')).toBeVisible()
 })
 

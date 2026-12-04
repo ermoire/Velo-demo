@@ -7,35 +7,22 @@ import { useAcciones } from './comp/useAcciones'
 
 function Indice() {
   useEffect(() => {
-    document.title = 'varenne · Velo · prototipo'
+    document.title = 'Varenne · instancia de demo'
   }, [])
-  const lista = (titulo: string, items: Pantalla[]) => (
-    <section aria-labelledby={`h-${items[0].lado}`}>
-      <h2 id={`h-${items[0].lado}`}>
-        {titulo} · {items.length}
-      </h2>
-      <ol>
-        {items.map((p) => (
-          <li key={p.ruta}>
-            <Link to={p.ruta}>
-              <span>{p.titulo}</span>
-              <code>{p.ruta}</code>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
   return (
     <main className="indice">
-      <h1>varenne · prototipo navegable (Velo)</h1>
+      <h1>Varenne instancia de demo</h1>
       <p className="nota">
-        40 pantallas con datos de ejemplo de la firma ficticia «Quillay Patrimonial». Sin base de
-        datos, sin login real, sin backend.
+        Datos de ejemplo de la firma ficticia «Quillay Patrimonial». Sin base de datos, sin login
+        real, sin backend.
       </p>
-      <div className="cols">
-        {lista('Cliente', pantallasCliente)}
-        {lista('Equipo BPO', pantallasBpo)}
+      <div className="entradas">
+        <Link className="btn-entrada" to="/cliente/home">
+          Cliente
+        </Link>
+        <Link className="btn-entrada" to="/bpo/main">
+          Equipo
+        </Link>
       </div>
     </main>
   )
