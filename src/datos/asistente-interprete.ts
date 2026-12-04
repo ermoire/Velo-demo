@@ -83,6 +83,18 @@ function barrasRentabilidad(titulo: string, xs: { etiqueta: string; pct: string 
   )
   return { tipo: 'barras', titulo, divergente: true, filas, ...(nota ? { nota } : {}) }
 }
+/** Barras divergentes del resultado no realizado de posiciones de UNA moneda. */
+function barrasResultado(titulo: string, xs: Posicion[], total: number): Bloque | null {
+  if (xs.length === 0) return null
+  const max = mayorAbs(xs.map((p) => p.noRealizado))
+  const filas: FilaBarra[] = xs.map((p) => ({
+    etiqueta: nombreInstrumento(p.instrumentoId),
+    valor: montoFirmado(p.noRealizado, p.monedaBase),
+    proporcion: proporcion(p.noRealizado, max),
+    negativo: signo(p.noRealizado) === -1,
+  }))
+  return { tipo: 'barras', titulo, divergente: true, filas, ...(total > xs.length ? { nota: `de ${plural(total, 'posición', 'posiciones')}` } : {}) }
+}
 const chipVeredicto = (v: keyof typeof ETIQUETA_VEREDICTO): Chip => ({
   texto: ETIQUETA_VEREDICTO[v],
   tono: cuadra(v) ? 'ok' : v === 'DESCUADRA' ? 'error' : 'aviso',
@@ -116,6 +128,8 @@ export interface Entidades {
   /** Mes pedido 'AAAA-MM' o ventana ('ytd', '12m', 'inicio'); null si no se nombró. */
   periodo: string | null
   tipoMov: TipoMovimiento | null
+  /** «rojas», «con pérdida» → posiciones bajo su costo; «verdes», «con ganancia» → sobre su costo. */
+  resultado: 'perdida' | 'ganancia' | null
 }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -219,7 +233,12 @@ export function entidades(texto: string): Entidades {
   else if (/\b(12 meses|doce meses|ultimo ano)\b/.test(t)) periodo = '12m'
   else if (/\bdesde el inicio\b|\bdesde inicio\b|\bhistoric[oa]\b/.test(t)) periodo = 'inicio'
 
-  return { familias, carteras, cuentas, custodios: custodiosLibres, instrumentos, personas, clase, moneda, periodo, tipoMov }
+  const resultado = /\b(roj[oa]s?|perdidas?|pierden?|perdiendo|negativ[oa]s?|bajo (el |su )?costo|minusvalias?)\b/.test(t)
+    ? 'perdida'
+    : /\b(verdes?|ganancias?|ganan|ganando|positiv[oa]s?|sobre (el |su )?costo|plusvalias?)\b/.test(t)
+      ? 'ganancia'
+      : null
+  return { familias, carteras, cuentas, custodios: custodiosLibres, instrumentos, personas, clase, moneda, periodo, tipoMov, resultado }
 }
 
 // ───────────────────────── intención ─────────────────────────
@@ -249,7 +268,7 @@ const INTENCIONES: [Intencion, RegExp][] = [
   ['precio', /\b(precios?|desfasad[oa]s?|arrastrad[oa]s?|cotizacion|valor cuota|incoherentes?|sin testigo)\b/g],
   ['rentabilidad', /\b(rentabilidad(es)?|rindio|rinde|rindieron|rinden|rendimientos?|twr|retornos?|desempeno)\b/g],
   ['movimientos', /\b(movimientos?|aportes?|retiros?|dividendos?|cupon(es)?|comision(es)?|flujos?|compras?|ventas?|abonos?|transacciones)\b/g],
-  ['posiciones', /\b(posicion(es)?|tenencias?|holdings?|que tiene[n]?|en que (esta|invierte)|invertid[oa]s?|top|mayores)\b/g],
+  ['posiciones', /\b(posicion(es)?|tenencias?|holdings?|que tiene[n]?|en que (esta|invierte)|invertid[oa]s?|top|mayores|roj[oa]s|en rojo|verdes|en verde|no realizad[oa]s?|minusvalias?|plusvalias?)\b/g],
   ['composicion', /\b(composicion|asignacion|distribucion|por clase|exposicion|clases? de activos?|repartid[oa])\b/g],
   ['patrimonio', /\b(patrimonio|aum|cuanto (tiene|tienen|tengo|vale|valen|suma)|valor total|monto total|tamano)\b/g],
   ['pendientes', /\b(pendientes?|cola|casos?|preguntas?|tareas?|incidencias?|tickets?|por responder)\b/g],
@@ -317,7 +336,9 @@ function posiciones(lado: Lado, e: Entidades): Respuesta {
   if (e.clase) filtros.push(ETIQUETA_CLASE[e.clase].toLowerCase())
   if (e.custodios[0]) filtros.push(`en ${e.custodios[0].nombre}`)
   if (e.instrumentos.length > 0) filtros.push(e.instrumentos.map((i) => i.nombre).join(' o '))
+  if (e.resultado) filtros.push(e.resultado === 'perdida' ? 'con pérdida no realizada' : 'con ganancia no realizada')
   const pasa = (p: Posicion) =>
+    (e.resultado === null || signo(p.noRealizado) === (e.resultado === 'perdida' ? -1 : 1)) &&
     (e.clase === null || p.clase === e.clase) &&
     (e.custodios[0] === undefined || p.custodioId === e.custodios[0].id) &&
     (e.instrumentos.length === 0 || e.instrumentos.some((i) => i.id === p.instrumentoId)) &&
@@ -329,18 +350,26 @@ function posiciones(lado: Lado, e: Entidades): Respuesta {
   for (const res of resumenes(a)) {
     const xs = posicionesDe(res).filter(pasa)
     if (xs.length === 0) continue
+    // Con «rojas»/«verdes»: de mayor a menor resultado no realizado (la pérdida más grande primero).
+    if (e.resultado) xs.sort((p, q) => (e.resultado === 'perdida' ? 1 : -1) * compararDecimal(p.noRealizado, q.noRealizado))
     total += xs.length
     conteos.push({ x: res, n: xs.length })
     barras.push(
-      barrasImporte(
+      e.resultado
+        ? barrasResultado(`${e.resultado === 'perdida' ? 'Mayores pérdidas' : 'Mayores ganancias'} no realizadas en ${etiquetaMoneda(res.moneda)}`, xs.slice(0, 5), xs.length)
+        : barrasImporte(
         `Mayores posiciones en ${etiquetaMoneda(res.moneda)}`,
         xs.slice(0, 5).map((p) => ({ etiqueta: nombreInstrumento(p.instrumentoId), valor: montoConMoneda(p.valor, p.monedaBase), monto: p.valor })),
         xs.length > 5 ? `de ${plural(xs.length, 'posición', 'posiciones')}` : undefined,
       ),
     )
     lineas.push(
-      `En ${etiquetaMoneda(res.moneda)} (${plural(xs.length, 'posición', 'posiciones')}${filtros.length === 0 ? `, patrimonio ${millones(res.patrimonio, res.moneda)}` : ''}); las mayores:`,
-      ...xs.slice(0, 5).map((p) => lineaPosicion(p, res.pesoPosicion[p.id], a.carteras.length > 1)),
+      `En ${etiquetaMoneda(res.moneda)} (${plural(xs.length, 'posición', 'posiciones')}${filtros.length === 0 ? `, patrimonio ${millones(res.patrimonio, res.moneda)}` : ''}); ${e.resultado ? (e.resultado === 'perdida' ? 'las de mayor pérdida' : 'las de mayor ganancia') : 'las mayores'}:`,
+      ...xs.slice(0, 5).map((p) =>
+        e.resultado
+          ? `${nombreInstrumento(p.instrumentoId)}${a.carteras.length > 1 ? ` · ${nombreCartera(p.carteraId)}` : ''}: resultado no realizado ${montoFirmado(p.noRealizado, p.monedaBase)}${p.noRealizadoPct ? ` (${porcentaje(p.noRealizadoPct, 2, true)} sobre su costo)` : ''}; valor ${montoConMoneda(p.valor, p.monedaBase)}.`
+          : lineaPosicion(p, res.pesoPosicion[p.id], a.carteras.length > 1),
+      ),
     )
   }
   const de = `${a.nombre}${e.cuentas[0] ? `, cuenta ${etiquetaCuenta(e.cuentas[0].id)}` : ''}${filtros.length ? ` (${filtros.join(' · ')})` : ''}`
@@ -922,6 +951,47 @@ const hayEntidad = (e: Entidades) => e.familias.length + e.carteras.length + e.c
  * Responde una pregunta libre, o null si no reconoce ni entidad ni intención. `firma` da la respuesta a nivel firma de
  * una intención cuando ya existe una pregunta sugerida que la cubre (misma respuesta en ambos caminos).
  */
+// ───────────────────────── errores de tipeo ─────────────────────────
+
+/** Palabras del dominio que se corrigen si vienen con una letra de más, de menos, cambiada o traspuesta. */
+const VOCABULARIO = [
+  'cuantas', 'cuantos', 'cuales', 'posicion', 'posiciones', 'tenencias', 'rentabilidad', 'rentabilidades', 'rendimiento', 'movimientos',
+  'conciliacion', 'conciliadas', 'cuadran', 'patrimonio', 'pendientes', 'entregas', 'archivos', 'atrasados', 'instrumentos', 'custodios',
+  'custodio', 'carteras', 'cartera', 'familias', 'familia', 'cuentas', 'clientes', 'composicion', 'asignacion', 'exposicion', 'precios',
+  'dividendos', 'retiros', 'aportes', 'comisiones', 'banquero', 'responsable', 'perdidas', 'ganancias', 'realizado', 'rojas', 'verdes',
+  'liquidez', 'derivados', 'alternativos', 'variable', 'cuenta', 'cuanto', 'cuanta', 'precio', 'retiro', 'aporte', 'dividendo', 'comision',
+  'entrega', 'archivo', 'instrumento', 'cliente', 'pendiente', 'perdida', 'ganancia', 'cuadra', 'cartola', 'rinde', 'rindio', 'septiembre', 'noviembre', 'diciembre', 'octubre',
+]
+const CONOCIDAS = new Set([...VOCABULARIO, ...DATOS.familias.map(apellido)])
+
+/** Distancia de edición con trasposición (Damerau, versión OSA), cortada en `tope`. */
+function distancia(a: string, b: string, tope: number): number {
+  if (Math.abs(a.length - b.length) > tope) return tope + 1
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)))
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1
+      d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + c)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i]![j] = Math.min(d[i]![j]!, d[i - 2]![j - 2]! + 1)
+    }
+  return d[a.length]![b.length]!
+}
+
+/** «posiciomes rojas» → «posiciones rojas». Solo palabras de 5+ letras; una única corrección más cercana, o se deja igual. */
+export function corregir(texto: string): string {
+  return normalizar(texto)
+    .split(' ')
+    .map((w) => {
+      if (w.length < 5 || CONOCIDAS.has(w) || /\d/.test(w)) return w
+      const tope = w.length >= 9 ? 2 : 1
+      const xs = [...CONOCIDAS].map((k) => ({ k, d: distancia(w, k, tope) })).filter((x) => x.d <= tope)
+      const min = Math.min(...xs.map((x) => x.d))
+      const mejores = xs.filter((x) => x.d === min)
+      return mejores.length === 1 ? mejores[0]!.k : w
+    })
+    .join(' ')
+}
+
 export function interpretar(lado: Lado, texto: string, firma: (i: Intencion) => Respuesta | null): Respuesta | null {
   const e = entidades(texto)
   let i = intencion(texto)
@@ -932,7 +1002,7 @@ export function interpretar(lado: Lado, texto: string, firma: (i: Intencion) => 
   if (i === 'ficha' && e.instrumentos.length === 0) i = null
 
   if (i !== null) {
-    if (!hayEntidad(e) && e.clase === null && e.tipoMov === null) {
+    if (!hayEntidad(e) && e.clase === null && e.tipoMov === null && e.resultado === null) {
       const s = firma(i)
       if (s) return s
     }

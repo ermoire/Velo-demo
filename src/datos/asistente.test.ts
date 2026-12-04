@@ -225,3 +225,18 @@ it('pregunta por custodios y familias de la firma', () => {
     expect(r).toMatch(/Altamira/)
   }
 })
+
+it('tolera errores de tipeo y entiende «posiciones rojas» como pérdida no realizada', () => {
+  const texto = (q: string) => responder('bpo', q).lineas.join('\n')
+  for (const q of ['posiciones rojas', 'posiciomes rojas', 'posiciones con pérdida', 'qué posiciones están en rojo']) {
+    const r = texto(q)
+    expect(r, q).not.toMatch(/No encontré/)
+    expect(r, q).toMatch(/con pérdida no realizada/)
+    expect(r, q).toMatch(/resultado no realizado −/)
+    expect(r, q).not.toMatch(/resultado no realizado \+/)
+  }
+  expect(texto('posiciones con ganancia')).toMatch(/resultado no realizado \+/)
+  expect(texto('rentabilidda de la familia larrain')).toMatch(/Rentabilidad|rentabilidad/)
+  // Palabras correctas no se «corrigen» a otra cosa.
+  expect(texto('¿Cuántas cuentas cuadran al corte?')).toMatch(/37 de 42/)
+})

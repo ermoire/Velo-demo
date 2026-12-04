@@ -75,7 +75,7 @@ html body .vasis-barras .barra { position: absolute; top: 0; bottom: 0; left: 0;
 html body .vasis-barras .obj { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--fg); border-radius: 1px; }
 html body .vasis-barras.div .pista::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line-2); }
 html body .vasis-barras.div .barra { left: 50%; }
-html body .vasis-barras.div .barra.neg { left: auto; right: 50%; border-radius: 4px 0 0 4px; }
+html body .vasis-barras.div .barra.neg { left: auto; right: 50%; border-radius: 4px 0 0 4px; background: var(--err); }
 html body .vasis-barras.div .barra[style*='width: 0%'] { min-width: 0; }
 
 /* serie: línea 2 px en el acento, área tenue, punto del cierre con anillo de superficie */

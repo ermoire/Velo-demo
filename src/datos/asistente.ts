@@ -27,7 +27,7 @@ import {
   type Lado,
   type Respuesta,
 } from './asistente-base'
-import { interpretar, type Intencion } from './asistente-interprete'
+import { corregir, interpretar, type Intencion } from './asistente-interprete'
 
 export { ROTULO_CORTE, normalizar, type Bloque, type Lado, type Respuesta }
 
@@ -386,5 +386,6 @@ export function responder(lado: Lado, texto: string): Respuesta {
   const exacta = PREGUNTAS[lado].find((p) => normalizar(p.texto) === normalizar(texto))
   if (exacta) return exacta.responder()
   const firma = (i: Intencion) => PREGUNTAS[lado].find((p) => p.id === SUGERIDA_POR_INTENCION[lado][i])?.responder() ?? null
-  return interpretar(lado, texto, firma) ?? buscar(lado, texto)?.responder() ?? noSe(texto)
+  const t = corregir(texto)
+  return interpretar(lado, t, firma) ?? buscar(lado, t)?.responder() ?? noSe(texto)
 }
