@@ -2,7 +2,6 @@
 // No calcula: busca, filtra, ordena y da formato. Lo que el JSON no trae (referencia, riesgo, contribución, rangos
 // de política) se muestra como «Sin dato» con su motivo.
 import {
-  CLASES_RAIZ,
   DATOS,
   ETIQUETA_CLASE,
   alcancePorClave,
@@ -19,7 +18,7 @@ import {
   rentabilidad,
 } from '@/varenne/lectura'
 import { etiquetaMoneda, fecha, mesCorto, mesLargo, monto, numero, plural, porcentaje, signo } from '@/varenne/formato'
-import type { Alcance, ClaseRaiz, PuenteLinea, ResumenMoneda } from '@/varenne/tipos'
+import { CLASES_RAIZ, type Alcance, type ClaseRaiz, type PuenteLinea, type ResumenMoneda } from '@/varenne/tipos'
 import { SIN_DATO, conDato, rotuloCorte } from './vistas'
 import { cifra, partirMM, type FilaCelda, type LineaPuente } from './vistas-cartola-cliente'
 

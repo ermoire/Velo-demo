@@ -1,6 +1,9 @@
 // @ts-nocheck
-// Origen: Flujo.dc.html · lógica heredada tal cual (clase Component). Fase 2 la reemplaza por lecturas de src/varenne.
+// Flujo de ingesta · estado de la interfaz. Los archivos esperados salen de ./Flujo.datos (entregas de Quillay Patrimonial).
+// Los hitos (inicio, límite, corte) no existen en el ejemplo: se muestran como «Sin dato». La conciliación vive en su propia pantalla.
 import { DCLogic } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
+import { ARCHIVOS, CORTE } from './Flujo.datos'
 
 class Component extends DCLogic {
   constructor(props) {
@@ -9,11 +12,11 @@ class Component extends DCLogic {
       dtOpen: false,
       mode: 'd',
       per: 'hoy',
-      date: '2026-09-22',
-      from: '2026-09-01',
-      to: '2026-09-22',
+      date: CORTE,
+      from: '2026-11-01',
+      to: CORTE,
       calY: 2026,
-      calM: 8,
+      calM: 10,
       fl: 'mov',
       view: 'rec',
       cli: 'all',
@@ -212,7 +215,7 @@ class Component extends DCLogic {
     const n = this.dn(iso),
       hol = this.HOL()[iso] || '',
       bd = this.isBd(n)
-    return { iso: iso, n: n, hol: hol, bd: bd, expected: bd && !hol, today: iso === '2026-09-22' }
+    return { iso: iso, n: n, hol: hol, bd: bd, expected: bd && !hol, today: iso === CORTE }
   }
   nextBd(iso) {
     let n = this.dn(iso) + 1
@@ -239,6 +242,7 @@ class Component extends DCLogic {
     return h >>> 0
   }
   mm(s) {
+    if (!s) return 0
     const p = s.split(':')
     return +p[0] * 60 + +p[1]
   }
@@ -249,248 +253,21 @@ class Component extends DCLogic {
   }
   /* ---------- contratos de entrega: archivo, cliente, fuente, canal y los tres hitos (configuración de ejemplo) ---------- */
   FILES() {
-    return [
-      {
-        fl: 'mov',
-        id: 'M1',
-        cli: 'Pondera',
-        cus: 'BTG Pactual',
-        name: 'Movimientos de caja',
-        fmt: 'CSV',
-        via: 'SFTP',
-        ini: '07:00',
-        lim: '07:30',
-        cor: '08:30',
-      },
-      {
-        fl: 'mov',
-        id: 'M2',
-        cli: 'Pondera',
-        cus: 'BTG Pactual',
-        name: 'Movimientos de valores',
-        fmt: 'CSV',
-        via: 'SFTP',
-        ini: '07:00',
-        lim: '07:30',
-        cor: '08:30',
-      },
-      {
-        fl: 'mov',
-        id: 'M3',
-        cli: 'Pondera',
-        cus: 'Credicorp',
-        name: 'Movimientos',
-        fmt: 'XLSX',
-        via: 'correo',
-        ini: '07:30',
-        lim: '08:15',
-        cor: '09:15',
-      },
-      {
-        fl: 'mov',
-        id: 'M4',
-        cli: 'Ameris',
-        cus: 'MBI',
-        name: 'Movimientos',
-        fmt: 'CSV',
-        via: 'SFTP',
-        ini: '08:00',
-        lim: '08:30',
-        cor: '09:30',
-      },
-      {
-        fl: 'sal',
-        id: 'S1',
-        cli: 'Pondera',
-        cus: 'BTG Pactual',
-        name: 'Posiciones',
-        fmt: 'CSV',
-        via: 'SFTP',
-        ini: '06:30',
-        lim: '07:00',
-        cor: '08:00',
-      },
-      {
-        fl: 'sal',
-        id: 'S2',
-        cli: 'Pondera',
-        cus: 'BTG Pactual',
-        name: 'Saldos de caja',
-        fmt: 'CSV',
-        via: 'SFTP',
-        ini: '06:30',
-        lim: '07:00',
-        cor: '08:00',
-      },
-      {
-        fl: 'sal',
-        id: 'S3',
-        cli: 'Pondera',
-        cus: 'Credicorp',
-        name: 'Posiciones y saldos',
-        fmt: 'XLSX',
-        via: 'correo',
-        ini: '07:00',
-        lim: '08:00',
-        cor: '09:00',
-      },
-      {
-        fl: 'sal',
-        id: 'S4',
-        cli: 'Ameris',
-        cus: 'MBI',
-        name: 'Posiciones y saldos',
-        fmt: 'CSV',
-        via: 'SFTP',
-        ini: '07:30',
-        lim: '08:30',
-        cor: '09:30',
-      },
-      {
-        fl: 'pre',
-        id: 'P1',
-        cli: 'Fuente común',
-        cus: 'Banco Central',
-        name: 'Dólar observado y UF',
-        fmt: 'JSON',
-        via: 'API',
-        ini: '10:00',
-        lim: '10:30',
-        cor: '11:30',
-      },
-      {
-        fl: 'pre',
-        id: 'P2',
-        cli: 'Fuente común',
-        cus: 'CMF',
-        name: 'Valor cuota de fondos mutuos',
-        fmt: 'CSV',
-        via: 'descarga',
-        ini: '09:30',
-        lim: '10:00',
-        cor: '11:00',
-      },
-      {
-        fl: 'pre',
-        id: 'P3',
-        cli: 'Fuente común',
-        cus: 'Bolsa de Santiago',
-        name: 'Cierre de renta variable',
-        fmt: 'CSV',
-        via: 'SFTP',
-        ini: '07:30',
-        lim: '08:00',
-        cor: '09:00',
-      },
-      {
-        fl: 'pre',
-        id: 'P4',
-        cli: 'Pondera',
-        cus: 'BTG Pactual',
-        name: 'Precios que informa el custodio',
-        fmt: 'CSV',
-        via: 'SFTP',
-        ini: '07:00',
-        lim: '07:30',
-        cor: '08:30',
-      },
-      {
-        fl: 'pre',
-        id: 'P5',
-        cli: 'Fuente común',
-        cus: 'Proveedor de precios',
-        name: 'Curvas y precios de renta fija',
-        fmt: 'JSON',
-        via: 'API',
-        ini: '10:30',
-        lim: '11:00',
-        cor: '12:00',
-      },
-    ]
+    return ARCHIVOS
   }
   /* llegadas reales de algunos días (el resto se genera con una regla fija, solo para poder navegar) */
   SEED() {
-    return {
-      '2026-09-22': {
-        M1: ['07:12', 'ok'],
-        M2: ['07:48', 'ok'],
-        M3: [null],
-        M4: ['08:21', 'warn'],
-        S1: ['06:48', 'ok'],
-        S2: ['06:55', 'err'],
-        S3: ['08:41', 'empty'],
-        S4: ['08:14', 'ok'],
-        P1: [null],
-        P2: [null],
-        P3: ['07:55', 'ok', 2, '08:40'],
-        P4: ['07:20', 'ok'],
-        P5: [null],
-      },
-      '2026-09-21': {
-        M1: ['07:05', 'ok'],
-        M2: ['07:09', 'ok'],
-        M3: ['07:58', 'ok'],
-        M4: ['08:52', 'ok'],
-        S1: ['06:41', 'ok'],
-        S2: ['06:44', 'ok'],
-        S3: ['07:36', 'ok'],
-        S4: ['08:02', 'ok'],
-        P1: ['10:07', 'ok'],
-        P2: ['09:41', 'ok'],
-        P3: ['07:44', 'ok'],
-        P4: ['07:11', 'ok'],
-        P5: ['10:52', 'ok'],
-      },
-      '2026-09-17': {
-        M1: ['07:18', 'ok'],
-        M2: ['07:24', 'ok'],
-        M3: ['09:48', 'ok'],
-        M4: ['08:12', 'warn'],
-        S1: ['06:52', 'ok'],
-        S2: ['06:58', 'ok'],
-        S3: [null],
-        S4: ['08:19', 'ok'],
-        P1: ['10:21', 'ok'],
-        P2: ['10:26', 'ok'],
-        P3: ['07:50', 'ok'],
-        P4: ['07:25', 'ok'],
-        P5: ['11:20', 'ok'],
-      },
-    }
+    return {}
   }
+  /* llegada real del corte; los demás días no tienen entregas en el ejemplo */
   arrFor(iso, f) {
-    const X = this.SEED()[iso]
-    if (X && X[f.id]) {
-      const a = X[f.id]
-      return {
-        arr: a[0] ? this.mm(a[0]) : null,
-        proc: a[1] || 'ok',
-        ver: a[2] || 1,
-        vat: a[3] || '',
-      }
-    }
-    const h = this.hs(iso + f.id),
-      r1 = h % 100,
-      ini = this.mm(f.ini),
-      lim = this.mm(f.lim),
-      cor = this.mm(f.cor)
-    let arr
-    if (r1 < 4) arr = null
-    else if (r1 < 8) arr = cor + 6 + ((h >> 4) % 36)
-    else if (r1 < 24) arr = lim + 1 + ((h >> 4) % Math.max(cor - lim - 1, 1))
-    else arr = ini + 3 + ((h >> 4) % Math.max(lim - ini - 3, 1))
-    const r2 = (h >> 9) % 100,
-      proc = arr == null ? 'none' : r2 < 4 ? 'err' : r2 < 12 ? 'warn' : r2 < 14 ? 'empty' : 'ok'
-    return { arr: arr, proc: proc, ver: 1, vat: '' }
+    if (iso === CORTE) return { arr: f.arr, proc: f.proc, ver: f.ver, vat: '' }
+    return { arr: null, proc: 'none', ver: 1, vat: '' }
   }
-  /* estado de recepción: depende solo de los hitos y de la llegada, nunca del resultado del procesamiento */
-  recOf(f, arr, now) {
-    const ini = this.mm(f.ini),
-      lim = this.mm(f.lim),
-      cor = this.mm(f.cor)
-    if (arr != null) return arr <= lim ? 'ok' : arr <= cor ? 'late' : 'after'
-    if (now == null) return 'miss'
-    return now < ini ? 'pend' : now <= lim ? 'win' : now <= cor ? 'delay' : 'miss'
+  /* estado de recepción: sale de la entrega del corte, no de hitos (que el ejemplo no trae) */
+  recOf(f, arr, now, iso) {
+    if (iso !== CORTE) return 'nodata'
+    return f.rec
   }
   REC() {
     return {
@@ -498,6 +275,7 @@ class Component extends DCLogic {
       win: { l: 'En ventana de recepción', c: 'c-proc' },
       delay: { l: 'Atrasado', c: 'c-wait' },
       miss: { l: 'No recibido al corte', c: 'c-err' },
+      nodata: { l: 'Sin dato', c: 'c-pend' },
       ok: { l: 'Recibido oportunamente', c: 'c-ok' },
       late: { l: 'Recibido con retraso', c: 'c-wait' },
       after: { l: 'Recibido después del corte', c: 'c-err' },
@@ -514,10 +292,10 @@ class Component extends DCLogic {
   }
   evalOne(f, iso) {
     const q = this.info(iso),
-      now = q.today ? 642 : null,
+      now = null,
       a = this.arrFor(iso, f)
     const arr = a.arr,
-      rec = this.recOf(f, arr, now),
+      rec = this.recOf(f, arr, now, iso),
       proc = arr == null ? 'none' : a.proc
     return { f: f, iso: iso, arr: arr, rec: rec, proc: proc, ver: a.ver, vat: a.vat, now: now }
   }
@@ -547,6 +325,9 @@ class Component extends DCLogic {
   }
   /* eventos de ejecución de un archivo recibido */
   events(x) {
+    return []
+  }
+  eventsSimuladas(x) {
     const f = x.f,
       h = this.hs(x.iso + f.id),
       ev = [],
@@ -793,7 +574,7 @@ class Component extends DCLogic {
         (wt.length > 1 ? ' archivos todavía están en plazo.' : ' archivo todavía está en plazo.') +
         ' '
     sub += q.today
-      ? 'La hora actual de ejemplo es 10:42.'
+      ? 'Corte ' + q.iso.split('-').reverse().join('-') + ' · las horas límite no existen en el ejemplo: Sin dato.'
       : 'Es un día cerrado: se muestra lo que ocurrió, sin hora actual.'
     return { s: s, sub: sub }
   }
@@ -3749,30 +3530,16 @@ class Component extends DCLogic {
         (x.arr != null
           ? 'llegó a las ' + self.hm(x.arr)
           : x.rec === 'miss'
-            ? 'no llegó antes del corte de las ' + f.cor
-            : 'sin llegada todavía') +
+            ? 'no llegó antes del corte'
+            : 'Sin dato') +
         ' · ' +
         r.l
-      const arrDelta =
-        x.arr == null
-          ? ''
-          : x.arr <= lim
-            ? lim - x.arr + ' min antes del límite'
-            : x.arr <= cor
-              ? x.arr - lim + ' min después del límite'
-              : x.arr - cor + ' min después del corte'
       let recSub =
         x.arr != null
-          ? arrDelta
-          : x.rec === 'delay'
-            ? x.now - lim + ' min sobre el límite'
-            : x.rec === 'win'
-              ? 'quedan ' + (lim - x.now) + ' min para el límite'
-              : x.rec === 'pend'
-                ? 'la ventana abre a las ' + f.ini
-                : x.rec === 'miss'
-                  ? 'corte a las ' + f.cor
-                  : ''
+          ? 'recibido a las ' + self.hm(x.arr) + ' · hitos: Sin dato'
+          : x.rec === 'miss'
+            ? 'sin archivo al cierre del corte'
+            : ''
       // ejecución real: etapas encadenadas
       const ex = {
         has: false,
@@ -3787,8 +3554,8 @@ class Component extends DCLogic {
       if (x.arr == null) {
         ex.none = true
         ex.note =
-          x.rec === 'pend' || x.rec === 'win' || x.rec === 'delay'
-            ? 'Todavía no hay archivo que procesar'
+          x.rec === 'nodata'
+            ? 'Sin dato'
             : 'Sin archivo no hay ejecución; no se generó ninguna cifra'
       } else {
         const ev = self.events(x),
@@ -3820,25 +3587,21 @@ class Component extends DCLogic {
         ex.capTip = p.l
         ex.note =
           x.proc === 'ok'
-            ? 'Publicado'
+            ? 'Controles sin alertas'
             : x.proc === 'warn'
-              ? '2 advertencias abiertas'
-              : x.proc === 'empty'
-                ? 'Rechazado: sin filas'
-                : x.now != null
-                  ? 'Reintento a las 10:30'
-                  : 'Reprocesado'
+              ? 'Controles con advertencias'
+              : 'Controles con falla'
       }
       const mkCls = x.rec
       return {
         i: i,
         id: f.id,
         name: f.cus + ' · ' + f.name,
-        sub: f.cli + ' · ' + f.fmt + ' por ' + f.via,
+        sub: f.cli + ' · ' + f.fmt + ' · ' + f.archivo,
         cli: f.cli,
-        ini: f.ini,
-        lim: f.lim,
-        cor: f.cor,
+        ini: 'Sin dato',
+        lim: 'Sin dato',
+        cor: 'Sin dato',
         arrT: x.arr != null ? self.hm(x.arr) : '—',
         isRec: isRec,
         isEx: !isRec,
@@ -3846,12 +3609,12 @@ class Component extends DCLogic {
         pl: {
           x: plx.toFixed(2),
           w: (glx - plx).toFixed(2),
-          tip: 'Ventana de recepción: de ' + f.ini + ' a ' + f.lim,
+          tip: 'Ventana de recepción: Sin dato',
         },
         gr: {
           x: glx.toFixed(2),
           w: (cx - glx).toFixed(2),
-          tip: 'Tolerancia: de ' + f.lim + ' a ' + f.cor + ' · después se declara no recibido',
+          tip: 'Tolerancia: Sin dato',
         },
         cut: cx.toFixed(2),
         mk: { x: mkx.toFixed(2), cls: mkCls, tip: tip },
@@ -3893,9 +3656,9 @@ class Component extends DCLogic {
               : r.c,
         stSub:
           x.arr != null && x.proc === 'err'
-            ? recSub + ' · ' + (x.now != null ? 'reintento 10:30' : 'reprocesado')
+            ? recSub + ' · control con falla'
             : x.arr != null && x.proc === 'warn'
-              ? recSub + ' · 2 hallazgos'
+              ? recSub + ' · con advertencias'
               : x.arr != null && x.proc === 'empty'
                 ? recSub + ' · sin filas'
                 : recSub,
@@ -3909,11 +3672,9 @@ class Component extends DCLogic {
           x.arr == null
             ? ''
             : x.proc === 'err'
-              ? x.now != null
-                ? 'reintento 10:30'
-                : 'reprocesado'
+              ? 'control con falla'
               : x.proc === 'warn'
-                ? '2 hallazgos'
+                ? 'con advertencias'
                 : x.proc === 'empty'
                   ? 'sin filas'
                   : '',
@@ -3924,9 +3685,7 @@ class Component extends DCLogic {
         escT: (self.state.esc || {})[f.id + '|' + (x.iso || '')] || '',
         esc: function (e) {
           if (e && e.stopPropagation) e.stopPropagation()
-          const m = Object.assign({}, self.state.esc || {})
-          m[f.id + '|' + (x.iso || '')] = x.now != null ? self.hm(x.now) : 'hoy'
-          self.setState({ esc: m })
+          avisarAccion()
         },
         openAny: function () {
           self.setState({ ddate: null, sel: f.id, sec: '' })
@@ -3958,7 +3717,7 @@ class Component extends DCLogic {
       }),
       hoursRec = isRec ? hours : []
     const live = q.today
-      ? { cls: 'proc', txt: 'En vivo · hoy 10:42' }
+      ? { cls: 'none', txt: 'Corte del ejemplo · dato de ejemplo' }
       : {
           cls: 'none',
           txt: q.expected ? 'Día pasado · sin hora actual' : q.hol ? 'Feriado' : 'Fin de semana',
@@ -3980,7 +3739,7 @@ class Component extends DCLogic {
       con: 'conciliación',
     }[s.fl]
     const V = {
-      meta: 'Hoy 22 sep 2026 · hora de Santiago · lo que llegó, lo que falta y cómo se procesó cada archivo · datos de ejemplo',
+      meta: 'Corte 30-11-2026 · lo que llegó, lo que falta y cómo se procesó cada archivo · dato de ejemplo',
       live: live,
       sum: sm.s,
       sumSub: sm.sub,
@@ -4218,7 +3977,7 @@ class Component extends DCLogic {
         pl: {
           x: plx.toFixed(2),
           w: (glx - plx).toFixed(2),
-          tip: 'Ventana de recepción: de ' + f.ini + ' a ' + f.lim,
+          tip: 'Ventana de recepción: Sin dato',
         },
         gr: {
           x: glx.toFixed(2),
@@ -4239,9 +3998,9 @@ class Component extends DCLogic {
           cls: x.rec,
           tip: r.l,
         },
-        ini: f.ini,
-        lim: f.lim,
-        cor: f.cor,
+        ini: 'Sin dato',
+        lim: 'Sin dato',
+        cor: 'Sin dato',
         arrT: x.arr != null ? this.hm(x.arr) : 'Sin llegada',
         limNote: 'después de esta hora ya no es oportuno',
         corNote: 'sin archivo a esta hora se declara no recibido',
