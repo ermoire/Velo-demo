@@ -12,7 +12,6 @@ import {
   INSTRUMENTOS_HISTORICO,
   MONEDAS_HISTORICO,
   PARES,
-  SIN_DATO,
   celdaHistorico,
   comparar,
   consultarHistorico,
@@ -22,6 +21,7 @@ import {
   miniatura,
   miniaturaBaja,
   nota,
+  notaInsights,
   pastillas,
   tiposClase,
   titular,
@@ -44,7 +44,7 @@ const TEXTO_LEYENDA = 'más viejo que la política de su clase'
 const TEXTO_DESFASE =
   'El desfase es la edad del precio en días hábiles del calendario del mercado del instrumento; cada clase de activo tiene su política (máximo y arrastre).'
 const PIE =
-  'Cada instrumento muestra el precio vigente al corte, su fecha de origen y su edad en días hábiles. Todo tiene corte al 30-11-2026. «Sin dato»: la cartola del custodio no está disponible y no se compara aquí.'
+  'Cada instrumento muestra el precio vigente al corte, su fecha de origen y su edad en días hábiles. Todo tiene corte al 30-11-2026. En el detalle de cada instrumento se compara con la cartola del custodio y con una segunda fuente.'
 
 const FILTROS_INICIALES: FiltrosHistorico = {
   serie: 'precios',
@@ -699,9 +699,7 @@ export default function Precios() {
                 </div>
               </div>{' '}
               <div className="lg" aria-label="Notas de los insights">
-                <span>
-                  Tendencia: cierres mensuales hasta el corte. Rezago medio, días con desfase y mayor salto diario: {SIN_DATO} (la fuente trae precios al corte y cierres mensuales, no diarios).
-                </span>
+                <span>{notaInsights()}</span>
               </div>
             </>
           ) : null}{' '}
@@ -840,7 +838,7 @@ export default function Precios() {
                           const x = celdaHistorico(r, c.k)
                           return (
                             <div key={c.k} className={`hx-c ${c.w}${c.num ? ' n' : ''}`} role="cell">
-                              <span className="hx-v">{x.t === '' ? SIN_DATO : x.t}</span>
+                              <span className="hx-v">{x.t === '' ? '—' : x.t}</span>
                               {x.s ? <span className="hx-sub">{x.s}</span> : null}
                             </div>
                           )
@@ -998,7 +996,7 @@ export default function Precios() {
                       </text>
                     </svg>
                   ) : (
-                    <span className="pg-meta">{SIN_DATO}: este instrumento no tiene serie de precios.</span>
+                    <span className="pg-meta">Aún no hay cierres mensuales de este instrumento.</span>
                   )}
                 </div>{' '}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>

@@ -1027,7 +1027,7 @@ export default function Precios(props: any) {
                 {(ht?.sels ?? []).map((fl: any, i309: number) => (
                   <label key={i309} className="hx-f">
                     <span>{fl?.label}</span>
-                    <select className="input" onChange={fl?.on}>
+                    <select className="input" value={fl?.value} onChange={fl?.on}>
                       {(fl?.opts ?? []).map((o: any, i310: number) => (
                         <option key={i310} value={o?.v} data-sel={o?.sel || undefined}>
                           {o?.n}
@@ -1113,7 +1113,7 @@ export default function Precios(props: any) {
               <div className="hx-pg">
                 <label>
                   Filas
-                  <select className="input" aria-label="Filas por página" onChange={ht?.onSize}>
+                  <select className="input" aria-label="Filas por página" value={ht?.size} onChange={ht?.onSize}>
                     {(ht?.sizes ?? []).map((o: any, i314: number) => (
                       <option key={i314} value={o?.v} data-sel={o?.sel || undefined}>
                         {o?.n}

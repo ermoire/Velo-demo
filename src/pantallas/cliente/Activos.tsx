@@ -17,7 +17,7 @@ export default function Activos() {
   const {
     allChk, apply, applyLabel, asof, attrs, canDelete, cancelAttr, chkWord, clearFilters, closeAll, creating, cur,
     delAttr, dlFact, dt, dtAt, dtDoc, dtFs, dtRes, editSel, empty, fullCls, goAttr, goDef, goHist, goMkt, hasSel,
-    headline, isAttr, isDef, isHist, isMkt, meta, missChip, nAssets, nAttrs, nChk, nHist, nName, nT, nTLista, nTSi,
+    headline, hist, isAttr, isDef, isHist, isMkt, meta, missChip, nAssets, nAttrs, nChk, nHist, nName, nT, nTLista, nTSi,
     nTTexto, nVals, newAttr, onNName, onNVals, onTkBody, onTkTitle, onVal, onValTxt, openTk, pillList, pillsLabel,
     posHead, rows, saveAttr, sel, selMiss, selNone, showPillBtn, showPills, t, tHist, tk, tkBody, tkChips, tkErr,
     tkId, tkN, tkNoun, tkP, tkPn, tkPu, tkScopes, tkSend, tkTitle, toggleAll, toggleFull, togglePills, types, val,
@@ -401,11 +401,39 @@ export default function Activos() {
                 </div>
               </div>{' '}
               <div className="hx-box">
-                <div className="hx-empty">
-                  <span>
-                    Sin dato: la fuente de Quillay Patrimonial no trae la bitácora de
-                    cambios de definición de los activos.
-                  </span>
+                <div className="hx-t" role="table" aria-label="Cambios de definición de los activos">
+                  <div className="hx-r hx-hd" role="row">
+                    {['Fecha', 'Activo', 'Cambio', 'Antes', 'Después', 'Autor'].map((h, i) => (
+                      <div key={h} className={`hx-c ${i === 0 ? 'w2' : i === 1 ? 'w4' : i === 5 ? 'w3' : 'w4'}`} role="columnheader">
+                        <span className="hx-sb" style={{ cursor: 'default' }}>
+                          {h}
+                        </span>
+                      </div>
+                    ))}
+                  </div>{' '}
+                  {(hist ?? []).map((e) => (
+                    <div key={e.id} className="hx-r" role="row">
+                      <div className="hx-c w2" role="cell">
+                        <span className="hx-v">{e.fecha}</span>
+                      </div>
+                      <div className="hx-c w4" role="cell">
+                        <span className="hx-v">{e.activo}</span>
+                        <span className="hx-sub">{e.ids}</span>
+                      </div>
+                      <div className="hx-c w4" role="cell">
+                        <span className="hx-v">{e.campo}</span>
+                      </div>
+                      <div className="hx-c w4 mut" role="cell">
+                        <span className="hx-v">{e.antes}</span>
+                      </div>
+                      <div className="hx-c w4 b" role="cell">
+                        <span className="hx-v">{e.despues}</span>
+                      </div>
+                      <div className="hx-c w3" role="cell">
+                        <span className="hx-v">{e.autor}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>
@@ -799,7 +827,7 @@ export default function Activos() {
                 <div className="lg" aria-label="Leyenda de valores">
                   <span>
                     <i className="sq resp" />
-                    Ciruela = sin valor (sin dato)
+                    Ciruela = sin valor
                   </span>
                 </div>{' '}
                 <div className="vk-w" data-vk-w="ac-a">
@@ -1082,9 +1110,7 @@ export default function Activos() {
                         </text>
                       </svg>{' '}
                       {sel?.noPx ? (
-                        <span className="mini">
-                          Sin dato: la fuente no trae la serie de precios de este activo.
-                        </span>
+                        <span className="mini">Aún no hay cierres mensuales de este activo.</span>
                       ) : null}
                     </div>
                   </>
@@ -1137,7 +1163,7 @@ export default function Activos() {
                           <span className="v">{sel?.nemo}</span>
                           <span>Clase canónica</span>
                           <span className="v">{sel?.cls}</span>
-                          <span>Tipo según DCV</span>
+                          <span>Tipo según el depósito de valores</span>
                           <span className="v">{sel?.dcv}</span>
                           <span>Moneda · liquidación · indexación</span>
                           <span className="v">{sel?.ccy3}</span>
@@ -1164,7 +1190,8 @@ export default function Activos() {
                         <span className="mini">
                           {'Fuente del precio: '}
                           {sel?.srcs}
-                          {' · última revisión y alta en el maestro: Sin dato'}
+                          {' · '}
+                          {sel?.master}
                         </span>
                       </div>
                     </div>
@@ -1195,10 +1222,14 @@ export default function Activos() {
                   </>
                 ) : null}{' '}
                 {dt?.isDoc ? (
-                  <span className="mini">
-                    Sin dato: la fuente no trae documentos (prospecto, tabla de
-                    desarrollo, factsheet) de este activo.
-                  </span>
+                  <div className="ac-kv" style={{ maxWidth: '620px' }}>
+                    {(sel?.docs ?? []).map((d: any, i16: number) => (
+                      <Fragment key={i16}>
+                        <span>{d?.k}</span>
+                        <span className="v">{d?.v}</span>
+                      </Fragment>
+                    ))}
+                  </div>
                 ) : null}
               </div>
             </aside>
