@@ -17,7 +17,7 @@ test('la portada abre el login de cliente y de equipo en una ventana nueva', asy
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Varenne instancia de demo' })).toBeVisible()
   for (const [boton, login, portal] of [
-    ['Cliente', /\/cliente\/login$/, /\/cliente\/home$/],
+    ['Cliente', /\/cliente\/login$/, /\/cliente\/insights$/],
     ['Equipo', /\/bpo\/login$/, /\/bpo\/main$/],
   ] as const) {
     const [ventana] = await Promise.all([

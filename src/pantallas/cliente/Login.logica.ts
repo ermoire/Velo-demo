@@ -63,7 +63,7 @@ class Component extends DCLogic {
         if (s.code.length !== 6)
           return self.setState({ err: 'El código tiene 6 dígitos. Revisa el que te llegó.' })
         // Instancia de demo: no hay sesión real; el último paso solo entra al portal de ejemplo.
-        window.location.assign(import.meta.env.BASE_URL + 'cliente/home')
+        window.location.assign(import.meta.env.BASE_URL + 'cliente/insights')
       },
       back: function () {
         self.setState({ step: 'cred', code: '', err: '' })
