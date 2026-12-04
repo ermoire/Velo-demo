@@ -286,40 +286,40 @@ export default function Operacion(props: any) {
                 </a>
                 <div className="gh">Clientes</div>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Rojas</b>
+                  <b>Familia Beltrán</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Fundación Lirquén</b>
+                  <b>Familia Altamira</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Aliaga</b>
+                  <b>Familia Cifuentes</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Undurraga</b>
+                  <b>Familia Garcés</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
+                  <b>Familia Donoso</b>
                   <span>Cartera</span>
                 </a>
                 <div className="gh">Cuentas</div>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-4471</b>
-                  <span>Familia Aliaga · cierre de septiembre</span>
+                  <b>CTA-009</b>
+                  <span>Familia Cifuentes · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-2210</b>
-                  <span>Fundación Lirquén · cierre de septiembre</span>
+                  <b>CTA-001</b>
+                  <span>Familia Altamira · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-3310</b>
-                  <span>Inversiones Pehuén · cierre de septiembre</span>
+                  <b>CTA-013</b>
+                  <span>Familia Donoso · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>ACC-1180-02</b>
+                  <b>CTA-005-02</b>
                   <span>Caja disponible</span>
                 </a>
                 <div className="gh">Activos</div>
@@ -328,7 +328,7 @@ export default function Operacion(props: any) {
                   <span>Ficha del activo</span>
                 </a>
                 <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>FIP CHL Infraestructura</b>
+                  <b>Fondo privado infraestructura</b>
                   <span>Ficha del activo</span>
                 </a>
                 <a className="gr" href="/cliente/activos" data-k="activos">
@@ -347,15 +347,15 @@ export default function Operacion(props: any) {
                 <div className="gh">Tickets</div>
                 <a className="gr" href="/cliente/clivalidar" data-k="por validar">
                   <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Aliaga · vence hoy 18:00</span>
+                  <span>Familia Cifuentes · vence hoy 18:00</span>
                 </a>
                 <a className="gr" href="/cliente/clivalidar" data-k="por validar">
                   <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Inversiones Pehuén · vence mañana 18:00</span>
+                  <span>Familia Donoso · vence mañana 18:00</span>
                 </a>
                 <div className="gh">Solicitudes</div>
                 <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del FIP CHL Infraestructura con atraso</b>
+                  <b>SUP-0417 · Precio del Fondo privado infraestructura con atraso</b>
                   <span>Dato · en curso</span>
                 </a>
                 <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
@@ -444,11 +444,11 @@ export default function Operacion(props: any) {
                   </span>
                   <div className="gp-list">
                     <span className="gp-s">
-                      <b>Familia Aliaga</b>
+                      <b>Familia Cifuentes</b>
                       <span>Pregunta de varenne · vence hoy 18:00</span>
                     </span>
                     <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
+                      <b>Familia Donoso</b>
                       <span>Pregunta de varenne · vence mañana 18:00</span>
                     </span>
                     <span className="gp-s">
@@ -522,7 +522,7 @@ export default function Operacion(props: any) {
               <a className="btn btn-secondary" href="/cliente/cierresla">
                 Ver calidad y SLA
               </a>
-              <a className="btn btn-accent" href="/cliente/clivalidar">
+              <a className="btn btn-primary" href="/cliente/clivalidar">
                 Responder 2 tickets
               </a>
             </div>
@@ -585,7 +585,7 @@ export default function Operacion(props: any) {
               </li>
             </ol>{' '}
             <p className="mini">
-              Tres familias esperan: Aliaga y Pehuén por una respuesta tuya, Lirquén por una
+              Tres familias esperan: Cifuentes y Donoso por una respuesta tuya, Altamira por una
               diferencia de 4,4 M CLP que varenne está investigando.
             </p>
           </section>{' '}
@@ -1045,7 +1045,7 @@ export default function Operacion(props: any) {
                   <div>
                     <b>Movimiento sin clasificar del 16 sep</b>
                     <span>
-                      Familia Aliaga · sin respuesta, la familia queda fuera del cierre de hoy
+                      Familia Cifuentes · sin respuesta, la familia queda fuera del cierre de hoy
                     </span>
                   </div>
                   <a className="btn btn-secondary" href="/cliente/clivalidar">
@@ -1056,7 +1056,7 @@ export default function Operacion(props: any) {
                   <span className="x-pill ">Mañana 18:00</span>
                   <div>
                     <b>Dos movimientos del 15 sep con la misma referencia</b>
-                    <span>Inversiones Pehuén · si no respondes se conserva uno</span>
+                    <span>Familia Donoso · si no respondes se conserva uno</span>
                   </div>
                   <a className="btn btn-secondary" href="/cliente/clivalidar">
                     Responder
@@ -1066,7 +1066,7 @@ export default function Operacion(props: any) {
                   <span className="x-pill v">Pregunta de varenne</span>
                   <div>
                     <b>¿Hubo una transferencia de 200 unidades de BCU-0300-01-28?</b>
-                    <span>Fundación Lirquén · diferencia de 4,4 M CLP</span>
+                    <span>Familia Altamira · diferencia de 4,4 M CLP</span>
                   </div>
                   <a className="btn btn-secondary" href="/cliente/main">
                     Ver el caso
@@ -1108,7 +1108,7 @@ export default function Operacion(props: any) {
                   08:30
                 </text>
                 <text x="0" y="18" fontSize="12.5" fill="#0B0B0C">
-                  BTG Pactual
+                  Andes Custodia
                 </text>
                 <text x="0" y="33" fontSize="11" fill="#6B6B70">
                   21 de 23 · faltan 2 de Echeverría
@@ -1120,7 +1120,7 @@ export default function Operacion(props: any) {
                   <title>llegó 07:12</title>
                 </circle>
                 <text x="0" y="64" fontSize="12.5" fill="#0B0B0C">
-                  Credicorp Capital
+                  Puerto Valores
                 </text>
                 <text x="0" y="79" fontSize="11" fill="#6B6B70">
                   completo · 07:30
@@ -1132,7 +1132,7 @@ export default function Operacion(props: any) {
                   <title>llegó 07:30</title>
                 </circle>
                 <text x="0" y="110" fontSize="12.5" fill="#0B0B0C">
-                  MBI
+                  Atlas Global Custody
                 </text>
                 <text x="0" y="125" fontSize="11" fill="#6B6B70">
                   9 de 10 · falta 1 de Cuncumén
@@ -1144,7 +1144,7 @@ export default function Operacion(props: any) {
                   <title>llegó 08:21</title>
                 </circle>
                 <text x="0" y="156" fontSize="12.5" fill="#0B0B0C">
-                  Santander AM
+                  Proveedor de precios de ejemplo
                 </text>
                 <text x="0" y="171" fontSize="11" fill="#6B6B70">
                   completo · 07:12

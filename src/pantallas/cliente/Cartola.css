@@ -1796,3 +1796,25 @@ svg text {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Fase 2: lo positivo va en tinta (el verde es solo estado); «Sin dato» se ve apagado y con su motivo. */
+.pos {
+  color: var(--p-n-900);
+}
+.ct2 .sd {
+  color: var(--fg-muted);
+  font-size: 18px;
+}
+.ct2 .sd-b {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.ct2 .sd-b b {
+  font: 400 18px/1.2 var(--font-sans);
+  color: var(--fg-muted);
+}
+.ct2 .sd-b span {
+  font: 400 13px/1.4 var(--font-sans);
+  color: var(--fg-muted);
+}

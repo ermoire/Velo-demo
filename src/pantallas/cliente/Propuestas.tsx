@@ -6,6 +6,9 @@ import Component from './Propuestas.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { ROTULO, RESUMEN, DETALLE, propuestas, clasesDetalle, montoMM, rotuloHoy } from './Propuestas.datos'
+import { contadoresMenu } from '@/datos/vistas-barra'
 import css from './Propuestas.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
@@ -102,7 +105,7 @@ export default function Propuestas(props: any) {
                 >
                   <span className="vk-l">Mensajes</span>
                   <span className="vk-s">
-                    <b>4</b>
+                    <b>{contadoresMenu().mensajes}</b>
                     {' sin responder'}
                   </span>
                 </a>
@@ -187,40 +190,7 @@ export default function Propuestas(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Rojas</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Fundación Lirquén</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Aliaga</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Undurraga</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <div className="gh">Mensajes</div>
-                <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                  <b>Familia Rojas</b>
-                  <span>2 sin responder</span>
-                </a>
-                <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                  <b>Familia Aliaga</b>
-                  <span>1 pregunta pendiente</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente o una pantalla.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -274,87 +244,9 @@ export default function Propuestas(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Mensajes, 4 sin responder"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M4 5.5h12v8H9.5L6 16v-2.5H4z" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Mensajes</b>
-                    <em>4 sin responder</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Rojas</b>
-                      <span>2 sin responder</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Familia Aliaga</b>
-                      <span>1 pregunta pendiente</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
-                      <span>1 sin responder</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
-                    Abrir Mensajes
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Macarena Vial · Gerencia · menú de tu cuenta"
-              >
-                <span className="gm">MV</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Macarena Vial · Gerencia</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves la firma completa y tus clientes.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
         </div>{' '}
         <div className="pg">
@@ -364,8 +256,7 @@ export default function Propuestas(props: any) {
                 Propuestas: de un perfil y un monto a una propuesta de inversión lista para enviar.
               </h1>{' '}
               <div className="pg-meta">
-                Módulo en construcción · vista previa con datos ficticios · las cifras esperadas no
-                vienen del motor
+                Módulo en construcción · vista previa con datos de ejemplo · las cifras esperadas no vienen del motor · {rotuloHoy()}
               </div>
             </div>
           </div>{' '}
@@ -373,7 +264,7 @@ export default function Propuestas(props: any) {
             <span className="vx-tag a">En construcción</span>
             <span>
               Esto es una maqueta para conversar el alcance. Ninguna propuesta de esta pantalla es
-              real.
+              real. {ROTULO}.
             </span>
             <span className="vx-fsp" />
             <a className="vx-ib" href="/cliente/clisolic">
@@ -384,10 +275,9 @@ export default function Propuestas(props: any) {
             <div className="vx-sh">
               <div>
                 <h2 id="pr-l">
-                  Cuatro propuestas en curso por 5.300,0 M CLP; una espera respuesta hace una
-                  semana.
+                  {`Cuatro propuestas en curso por ${montoMM(RESUMEN.monto)}; una espera respuesta hace ${RESUMEN.esperaDias} días.`}
                 </h2>
-                <p>Propuestas por estado · M CLP</p>
+                <p>Propuestas por estado · importes estimados</p>
               </div>
             </div>{' '}
             <div className="vk-w" data-vk-w="ux-propuestas-1">
@@ -397,83 +287,35 @@ export default function Propuestas(props: any) {
                   className="vx-g"
                   style={{ minWidth: '820px' }}
                   data-vk="ux-propuestas-1"
-                  data-vk-name="Cuatro propuestas en curso por 5.300,0 M CLP; una espera respuesta hace una sema"
+                  data-vk-name="Propuestas en curso"
                   data-vk-h=".vx-r.h"
                   data-vk-r=".vx-r:not(.h):not(.t)"
                   role="table"
-                  aria-label="Cuatro propuestas en curso por 5.300,0 M CLP; una espera respuesta hace una sema"
+                  aria-label="Propuestas en curso"
                 >
-                  <div
-                    className="vx-r h"
-                    style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}
-                  >
+                  <div className="vx-r h" style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}>
                     <span>Familia o prospecto</span>
                     <span>Perfil</span>
                     <span className="n">Monto</span>
                     <span>Estado</span>
                     <span>Banquero</span>
                     <span>Actualizada</span>
-                  </div>{' '}
-                  <div
-                    className="vx-r on"
-                    style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}
-                  >
-                    <span>
-                      Familia Echeverría<small>cliente nuevo · aporte inicial sin invertir</small>
-                    </span>
-                    <span>Moderado</span>
-                    <span className="n">1.900,0</span>
-                    <span>
-                      <span className="vx-tag">Borrador</span>
-                    </span>
-                    <span>Catalina Errázuriz</span>
-                    <span>21 sep</span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}
-                  >
-                    <span>
-                      Familia Zegers<small>prospecto</small>
-                    </span>
-                    <span>Conservador</span>
-                    <span className="n">800,0</span>
-                    <span>
-                      <span className="vx-tag w">Enviada hace 7 días</span>
-                    </span>
-                    <span>Paula Recabarren</span>
-                    <span>15 sep</span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}
-                  >
-                    <span>
-                      Familia Undurraga<small>rebalanceo · renta variable sobre su máximo</small>
-                    </span>
-                    <span>Agresivo</span>
-                    <span className="n">500,0</span>
-                    <span>
-                      <span className="vx-tag">Borrador</span>
-                    </span>
-                    <span>Ignacio Subercaseaux</span>
-                    <span>19 sep</span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}
-                  >
-                    <span>
-                      Inversiones Calafquén<small>prospecto · en cierre</small>
-                    </span>
-                    <span>Moderado</span>
-                    <span className="n">2.100,0</span>
-                    <span>
-                      <span className="vx-tag a">Aceptada</span>
-                    </span>
-                    <span>Catalina Errázuriz</span>
-                    <span>17 sep</span>
                   </div>
+                  {propuestas().map((p) => (
+                    <div key={p.id} className={`vx-r ${p.activa ? 'on' : ''}`} style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}>
+                      <span>
+                        {p.nombre}
+                        <small>{p.nota}</small>
+                      </span>
+                      <span>{p.perfil}</span>
+                      <span className="n">{p.monto}</span>
+                      <span>
+                        <span className={`vx-tag ${p.tono}`}>{p.estado}</span>
+                      </span>
+                      <span>{p.banquero}</span>
+                      <span>{p.actualizada}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -482,12 +324,9 @@ export default function Propuestas(props: any) {
             <section className="vx-s" aria-labelledby="pr-c">
               <div className="vx-sh">
                 <div>
-                  <h2 id="pr-c">
-                    Familia Echeverría: de 100 % en caja a una cartera moderada en tres pasos.
-                  </h2>
+                  <h2 id="pr-c">{DETALLE.titulo}</h2>
                   <p>
-                    Propuesta en borrador · 1.900,0 M CLP · % del patrimonio · hoy en gris claro,
-                    propuesta en oscuro
+                    {DETALLE.estado} · {montoMM(DETALLE.monto)} · % del patrimonio · hoy en gris claro, propuesta en oscuro
                   </p>
                 </div>
               </div>{' '}
@@ -496,99 +335,41 @@ export default function Propuestas(props: any) {
                 <div
                   className="vx-g"
                   data-vk="ux-propuestas-2"
-                  data-vk-name="Familia Echeverría: de 100 % en caja a una cartera moderada en tres pasos."
+                  data-vk-name="Propuesta por clase de activo"
                   data-vk-h=".vx-r.h"
                   data-vk-r=".vx-r:not(.h):not(.t)"
                   role="table"
-                  aria-label="Familia Echeverría: de 100 % en caja a una cartera moderada en tres pasos."
+                  aria-label="Propuesta por clase de activo"
                 >
-                  <div
-                    className="vx-r h"
-                    style={{
-                      gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px',
-                    }}
-                  >
+                  <div className="vx-r h" style={{ gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px' }}>
                     <span>Clase de activo</span>
                     <span />
                     <span className="n">Hoy</span>
                     <span className="n">Propuesta</span>
                     <span className="n">Monto</span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{
-                      gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px',
-                    }}
-                  >
-                    <span>Renta fija</span>
-                    <span className="vx-bar">
-                      <i style={{ width: '50%' }} />
-                    </span>
-                    <span className="n">0 %</span>
-                    <span className="n">50 %</span>
-                    <span className="n">950,0</span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{
-                      gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px',
-                    }}
-                  >
-                    <span>Renta variable</span>
-                    <span className="vx-bar">
-                      <i style={{ width: '32%' }} />
-                    </span>
-                    <span className="n">0 %</span>
-                    <span className="n">32 %</span>
-                    <span className="n">608,0</span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{
-                      gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px',
-                    }}
-                  >
-                    <span>Alternativos</span>
-                    <span className="vx-bar">
-                      <i style={{ width: '12%' }} />
-                    </span>
-                    <span className="n">0 %</span>
-                    <span className="n">12 %</span>
-                    <span className="n">228,0</span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{
-                      gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px',
-                    }}
-                  >
-                    <span>Caja</span>
-                    <span className="vx-bar">
-                      <i className="q" style={{ width: '100%' }} />
-                      <i style={{ width: '6%' }} />
-                    </span>
-                    <span className="n">100 %</span>
-                    <span className="n">6 %</span>
-                    <span className="n">114,0</span>
                   </div>
+                  {clasesDetalle().map((c) => (
+                    <div key={c.clase} className="vx-r" style={{ gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px' }}>
+                      <span>{c.clase}</span>
+                      <span className="vx-bar">
+                        <i className="q" style={{ width: `${c.hoyAncho}%` }} />
+                        <i style={{ width: `${c.propuestaAncho}%` }} />
+                      </span>
+                      <span className="n">{c.hoy}</span>
+                      <span className="n">{c.propuesta}</span>
+                      <span className="n">{c.monto}</span>
+                    </div>
+                  ))}
                 </div>
-              </div>{' '}
+              </div>
               <div className="vx-k">
-                <div>
-                  <span className="l">Rentabilidad esperada</span>
-                  <span className="v">UF + 3,4 %</span>
-                  <span className="s">supuesto ficticio de la maqueta</span>
-                </div>{' '}
-                <div>
-                  <span className="l">Volatilidad esperada</span>
-                  <span className="v">6,8 %</span>
-                  <span className="s">anual</span>
-                </div>{' '}
-                <div>
-                  <span className="l">Costo total</span>
-                  <span className="v">0,94 %</span>
-                  <span className="s">comisión 0,62 % más fondos 0,32 %</span>
-                </div>
+                {DETALLE.indicadores.map((k) => (
+                  <div key={k.l}>
+                    <span className="l">{k.l}</span>
+                    <span className="v">{k.v}</span>
+                    <span className="s">{k.s}</span>
+                  </div>
+                ))}
               </div>
             </section>{' '}
             <section className="vx-s" aria-labelledby="pr-n">
@@ -611,10 +392,10 @@ export default function Propuestas(props: any) {
                   Al aceptarse, las órdenes pasan a operación y la propuesta queda ligada a la
                   cartola.
                 </li>
-              </ol>{' '}
+              </ol>
               <p className="vx-note">
-                Ask varenne podrá armar el borrador desde una frase: «propuesta moderada para
-                Echeverría, 1.900 millones, sin alternativos ilíquidos».
+                Ask varenne podrá armar el borrador desde una frase: «propuesta moderada para la
+                Familia Ovalle, 1.900 millones, sin alternativos ilíquidos».
               </p>
             </section>
           </div>

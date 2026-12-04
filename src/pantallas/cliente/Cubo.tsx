@@ -238,32 +238,32 @@ export default function Cubo(props: any) {
                 </a>
                 <div className="gh">Clientes</div>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Rojas</b>
+                  <b>Familia Beltrán</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Fundación Lirquén</b>
+                  <b>Familia Altamira</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Aliaga</b>
+                  <b>Familia Cifuentes</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Undurraga</b>
+                  <b>Familia Garcés</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
+                  <b>Familia Donoso</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <div className="gh">Mensajes</div>
                 <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                  <b>Familia Rojas</b>
+                  <b>Familia Beltrán</b>
                   <span>2 sin responder</span>
                 </a>
                 <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                  <b>Familia Aliaga</b>
+                  <b>Familia Cifuentes</b>
                   <span>1 pregunta pendiente</span>
                 </a>
                 <div className="gnone" hidden>
@@ -343,15 +343,15 @@ export default function Cubo(props: any) {
                   </span>
                   <div className="gp-list">
                     <span className="gp-s">
-                      <b>Familia Rojas</b>
+                      <b>Familia Beltrán</b>
                       <span>2 sin responder</span>
                     </span>
                     <span className="gp-s">
-                      <b>Familia Aliaga</b>
+                      <b>Familia Cifuentes</b>
                       <span>1 pregunta pendiente</span>
                     </span>
                     <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
+                      <b>Familia Donoso</b>
                       <span>1 sin responder</span>
                     </span>
                   </div>
@@ -445,7 +445,7 @@ export default function Cubo(props: any) {
                 {saveLbl}
               </button>{' '}
               <button
-                className="btn btn-accent"
+                className="btn btn-primary"
                 type="button"
                 aria-disabled={repStr}
                 onClick={doRep}

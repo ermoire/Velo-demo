@@ -231,18 +231,18 @@ a:hover {
   stroke: var(--line-1);
 }
 .ch .focus {
-  stroke: var(--accent);
+  stroke: var(--p-d-1);
   stroke-width: 2.5;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .ch .area {
-  fill: var(--accent);
-  fill-opacity: 0.1;
+  fill: var(--p-d-1);
+  fill-opacity: 0.08;
 }
 .ch .b1 {
-  fill: var(--accent);
+  fill: var(--p-d-1);
 }
 .ch .b2 {
   fill: var(--chart-gray-2);
@@ -2080,4 +2080,35 @@ body .as-qt[aria-pressed='true']::after {
   --kt: var(--p-n-0);
   --kb: var(--p-n-200);
   --ki: var(--fg, var(--p-n-900));
+}
+
+/* Selector de moneda: la elegida se marca con borde de tinta (el negro queda para la acción principal). */
+.moneda-pill[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--p-n-900);
+}
+.vk-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+html body .vxt-cli .vxt-r {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.3fr);
+}
+
+@media (max-width: 1100px) {
+  .head-dos {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (max-width: 900px) {
+  .head-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (max-width: 767px) {
+  .head-firma {
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-items: start;
+  }
 }

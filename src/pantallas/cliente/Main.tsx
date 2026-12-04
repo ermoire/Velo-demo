@@ -7,6 +7,8 @@ import Component from './Main.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { contadoresMenu } from '@/datos/vistas-barra'
 import css from './Main.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
@@ -17,6 +19,9 @@ export default function Main(props: any) {
     cartTot,
     cliLine,
     closeDr,
+    accion,
+    corrida,
+    nTodos,
     confirmClient,
     confirmSel,
     custs,
@@ -41,7 +46,6 @@ export default function Main(props: any) {
     grid,
     hasCase,
     hasDr,
-    hasToast,
     headline,
     legend,
     legendDay,
@@ -70,10 +74,8 @@ export default function Main(props: any) {
     sel,
     sendClient,
     tblSub,
-    toast,
     toggleFull,
     toggleReply,
-    undo,
   } = dc_
   return (
     <>
@@ -134,7 +136,7 @@ export default function Main(props: any) {
                 >
                   <span className="vk-l">Cierre de hoy</span>
                   <span className="vk-s">
-                    <b>3</b>
+                    <b>{contadoresMenu().porRevisar}</b>
                     {' por revisar'}
                   </span>
                 </a>
@@ -146,7 +148,7 @@ export default function Main(props: any) {
                 >
                   <span className="vk-l">Tickets</span>
                   <span className="vk-s">
-                    <b>2</b>
+                    <b>{contadoresMenu().tickets}</b>
                     {' esperan tu respuesta'}
                   </span>
                 </a>
@@ -352,92 +354,7 @@ export default function Main(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Rojas</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Fundación Lirquén</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Aliaga</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Undurraga</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
-                  <span>Cartera</span>
-                </a>
-                <div className="gh">Cuentas</div>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-4471</b>
-                  <span>Familia Aliaga · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-2210</b>
-                  <span>Fundación Lirquén · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-3310</b>
-                  <span>Inversiones Pehuén · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>ACC-1180-02</b>
-                  <span>Caja disponible</span>
-                </a>
-                <div className="gh">Activos</div>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Bono BCU-0300-01-28</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>FIP CHL Infraestructura</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo Inmobiliario Rentas IV</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <div className="gh">Movimientos</div>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Transferencias entre custodios</b>
-                  <span>Por clasificar</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Comisiones</b>
-                  <span>Por clasificar</span>
-                </a>
-                <div className="gh">Tickets</div>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Aliaga · vence hoy 18:00</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Inversiones Pehuén · vence mañana 18:00</span>
-                </a>
-                <div className="gh">Solicitudes</div>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del FIP CHL Infraestructura con atraso</b>
-                  <span>Dato · en curso</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0414 · Benchmark con IPSA total return</b>
-                  <span>Mejora · esperamos tu respuesta</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
-                  <span>Consulta · esperamos tu respuesta</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -491,95 +408,16 @@ export default function Main(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Pendientes, 4 esperan tu respuesta"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M10 6.5V10l2.2 1.6" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Pendientes</b>
-                    <em>4 esperan tu respuesta</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Aliaga</b>
-                      <span>Pregunta de varenne · vence hoy 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
-                      <span>Pregunta de varenne · vence mañana 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>SUP-0414 · Benchmark IPSA</b>
-                      <span>varenne espera tu respuesta desde el 18 sep</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
-                    Abrir Tickets
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Macarena Vial · Operaciones · menú de tu cuenta"
-              >
-                <span className="gm">MV</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Macarena Vial · Operaciones</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
         </div>{' '}
         <div className="pg">
           <div className="page-head" style={{ alignItems: 'center' }}>
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>{headline}</h1>{' '}
-              <div className="pg-meta">Corrida 2026-09-22-A · 09:30 · datos de ejemplo</div>
+              <div className="pg-meta">{corrida}</div>
             </div>
           </div>{' '}
           <div className="hy">
@@ -769,7 +607,7 @@ export default function Main(props: any) {
                   Conciliados<span className="n">{nOk}</span>
                 </button>{' '}
                 <button className="vk-chip" type="button" aria-selected={f?.todos} onClick={fTodos}>
-                  Todos<span className="n">12</span>
+                  Todos<span className="n">{nTodos}</span>
                 </button>
               </div>
             </div>{' '}
@@ -787,57 +625,64 @@ export default function Main(props: any) {
                 <div className="tb-h">
                   <span>Cliente</span>
                   <span>Cierre</span>
-                  <span>Cartolas de hoy</span>
+                  <span>Cartolas del corte</span>
                   <span className="n">Cuentas</span>
                   <span className="n">Dif.</span>
-                  <span className="n">Monto, M CLP</span>
+                  <span className="n">Diferencia</span>
                   <span>Precios</span>
-                  <span>Entrega de ago</span>
-                  <span>Informe mensual</span>
+                  <span>Entrega de nov</span>
+                  <span>Informe del cierre</span>
                   <span>Actualizado</span>
                 </div>{' '}
-                {(rows ?? []).map((r: any, i131: number) => (
+                {(rows ?? []).map((r: any) => (
                   <button
-                    key={i131}
+                    key={r?.familiaId}
                     className="tb-r"
                     type="button"
                     aria-selected={r?.selStr}
                     onClick={r?.pick}
                   >
                     <span>
-                      {r?.name}
+                      {r?.nombre}
                       <span className="sub">
-                        {r?.acc}
+                        {r?.codigo}
                         {' · '}
-                        {r?.aum}
-                        {' M CLP'}
+                        {r?.patrimonio}
                       </span>
                     </span>
                     <span>
-                      <span className={`chip ${r?.chipCls ?? ''}`}>{r?.label}</span>
+                      <span className={`chip ${r?.chip ?? ''}`}>{r?.etiqueta}</span>
                     </span>
                     <span>
                       <span className="pdt">
-                        <i className={`sq ${r?.cartDot ?? ''}`} />
-                        {r?.cartLabel}
+                        <i className={`sq ${r?.cartolasPunto ?? ''}`} />
+                        {r?.cartolasEtiqueta}
                       </span>
-                      <span className="sub">{r?.cartSub}</span>
+                      <span className="sub">{r?.cartolasSub}</span>
                     </span>
-                    <span className="n">{r?.accounts}</span>
-                    <span className="n">{r?.diffs}</span>
-                    <span className={`n ${r?.amtCls ?? ''}`}>{r?.amount}</span>
+                    <span className="n">{r?.cuentas}</span>
+                    <span className="n">{r?.diferencias}</span>
+                    <span className="n">
+                      {(r?.montos ?? []).length === 0
+                        ? '—'
+                        : (r?.montos ?? []).map((m: string) => (
+                            <span key={m} style={{ display: 'block' }}>
+                              {m}
+                            </span>
+                          ))}
+                    </span>
                     <span className="pdt">
-                      <i className={`sq ${r?.pdot ?? ''}`} />
-                      {r?.prices}
+                      <i className={`sq ${r?.preciosPunto ?? ''}`} />
+                      {r?.precios}
                     </span>
                     <span>
-                      <span className={`chip ${r?.delCls ?? ''}`}>{r?.delLabel}</span>
-                      <span className="sub">{r?.delSub}</span>
+                      <span className={`chip ${r?.entregaChip ?? ''}`}>{r?.entregaEtiqueta}</span>
+                      <span className="sub">{r?.entregaSub}</span>
                     </span>
                     <span>
-                      <span className={`chip ${r?.repCls ?? ''}`}>{r?.repLabel}</span>
+                      <span className={`chip ${r?.informeChip ?? ''}`}>{r?.informe}</span>
                     </span>
-                    <span style={{ color: 'var(--fg-muted)' }}>{r?.updated}</span>
+                    <span style={{ color: 'var(--fg-muted)' }}>{r?.actualizado}</span>
                   </button>
                 ))}{' '}
                 {empty ? (
@@ -922,69 +767,39 @@ export default function Main(props: any) {
                         maxWidth: '72ch',
                       }}
                     >
-                      {sel?.case?.text}
+                      {sel?.case?.texto}
                     </p>{' '}
                     <div className="drawer-grid">
-                      <div
-                        className="panel-tonal"
-                        style={{ borderRadius: 'var(--r-md)', display: 'grid', gap: '2px' }}
-                      >
-                        <span className="pg-meta">{sel?.case?.beforeK}</span>
-                        <span
-                          style={{
-                            font: '400 24px/1.33 var(--font-sans)',
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
+                      {(sel?.case?.cajas ?? []).map((c: any) => (
+                        <div
+                          key={c?.k}
+                          className="panel-tonal"
+                          style={{ borderRadius: 'var(--r-md)', display: 'grid', gap: '2px' }}
                         >
-                          {sel?.case?.before}
-                        </span>
-                      </div>{' '}
-                      <div
-                        className="panel-tonal"
-                        style={{
-                          borderRadius: 'var(--r-md)',
-                          display: 'grid',
-                          gap: '2px',
-                          background: 'var(--surface-2)',
-                        }}
-                      >
-                        <span className="pg-meta">{sel?.case?.afterK}</span>
-                        <span
-                          style={{
-                            font: '400 24px/1.33 var(--font-sans)',
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
-                          {sel?.case?.after}
-                        </span>
-                      </div>{' '}
-                      <div
-                        className="panel-tonal"
-                        style={{ borderRadius: 'var(--r-md)', display: 'grid', gap: '2px' }}
-                      >
-                        <span className="pg-meta">Diferencia, M CLP</span>
-                        <span
-                          style={{
-                            font: '400 24px/1.33 var(--font-sans)',
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
-                          {sel?.case?.delta}
-                        </span>
-                      </div>
+                          <span className="pg-meta">{c?.k}</span>
+                          <span
+                            style={{
+                              font: '400 20px/1.33 var(--font-sans)',
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
+                          >
+                            {c?.v}
+                          </span>
+                        </div>
+                      ))}
                     </div>{' '}
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
                       <div className="detail-sec">
                         <span className="eyebrow" style={{ fontSize: '12px' }}>
                           Evidencia
                         </span>{' '}
-                        {(sel?.case?.ev ?? []).map((e: any, i132: number) => (
+                        {(sel?.case?.evidencia ?? []).map((e: any, i132: number) => (
                           <div key={i132} className="doc-row">
                             <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                               <rect x="4" y="3" width="12" height="14" rx="2" />
                               <path d="M7 8h6M7 11h6" />
                             </svg>
-                            {e?.name}
+                            {e?.nombre}
                             <span className="tag tag-code">{e?.hash}</span>
                           </div>
                         ))}
@@ -995,13 +810,13 @@ export default function Main(props: any) {
                         </span>{' '}
                         <div className={`qb ${sel?.case?.qb ?? ''}`}>
                           <span
-                            className={`chip ${sel?.case?.qCls ?? ''}`}
+                            className={`chip ${sel?.case?.preguntaChipCls ?? ''}`}
                             style={{ marginBottom: '8px' }}
                           >
-                            {sel?.case?.qState}
+                            {sel?.case?.preguntaChip}
                           </span>
                           <br />
-                          {sel?.case?.q}
+                          {sel?.case?.preguntaTexto}
                         </div>{' '}
                         {replying ? (
                           <textarea
@@ -1071,7 +886,7 @@ export default function Main(props: any) {
                         className="panel-tonal"
                         style={{ borderRadius: 'var(--r-md)', display: 'grid', gap: '2px' }}
                       >
-                        <span className="pg-meta">AUM, M CLP</span>
+                        <span className="pg-meta">Patrimonio al corte</span>
                         <span style={{ font: '400 24px/1.33 var(--font-sans)' }}>{sel?.aum}</span>
                       </div>{' '}
                       <div
@@ -1096,17 +911,7 @@ export default function Main(props: any) {
             </aside>
           </>
         ) : null}{' '}
-        {hasToast ? (
-          <div className="toast">
-            <div className="snackbar">
-              {toast}
-              <button type="button" onClick={undo}>
-                Deshacer
-              </button>
-            </div>
-          </div>
-        ) : null}
-      </div>
+              </div>
     </>
   )
 }

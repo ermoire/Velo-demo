@@ -1,0 +1,570 @@
+// Cuerpo de la Cartola 360 (BPO): título, filtros y los bloques. Todo sale de modeloCartola360().
+import { useState } from 'react'
+import { avisarAccion } from '@/comp/Aviso'
+import { SIN_DATO } from '@/datos/vistas'
+import { modeloCartola360, opcionesAlcance, opcionesVentana, resumenDe } from '@/datos/vistas-cartola360'
+import type { Kpi } from '@/datos/vistas-cartola360'
+import { DATOS } from '@/datos/vistas'
+import { etiquetaMoneda, numero, porcentaje } from '@/varenne/formato'
+import { Apilada, BarrasH, BarrasMeses, COLORES_APILADA, LineaSerie, SinDatoBloque } from './Cartola360.graficos'
+
+const SECCIONES: [string, string][] = [
+  ['Resumen', 's-res'],
+  ['Patrimonio', 's-evo'],
+  ['Rentabilidad', 's-ren'],
+  ['Composición', 's-com'],
+  ['Atribución', 's-atr'],
+  ['Riesgo y liquidez', 's-rie'],
+  ['Flujos y renta fija', 's-fl'],
+  ['Alternativos y costos', 's-alt'],
+  ['Posiciones', 's-pos'],
+  ['Señales y calidad', 's-sig'],
+]
+
+const irA = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+const Cifra = ({ k }: { k: Kpi }) => (
+  <>
+    <span className="l">{k.l}</span>
+    <b className="num">
+      {k.n}
+      {k.u ? <small>{k.u}</small> : null}
+    </b>
+    <span className="s">{k.s}</span>
+  </>
+)
+
+function Tabla({ cols, nombre, children }: { cols: string; nombre: string; children: React.ReactNode }) {
+  return (
+    <div className="vk-w">
+      <div className="x-t" style={{ '--cols': cols } as React.CSSProperties} role="table" aria-label={nombre}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export default function Cartola360Cuerpo() {
+  const [clave, setClave] = useState('cartera:C01')
+  const [ventana, setVentana] = useState(DATOS.ventanas[0]?.id ?? '2026-11')
+  const [moneda, setMoneda] = useState('CLP')
+  const m = modeloCartola360(clave, ventana, moneda)
+  const opciones = opcionesAlcance()
+  if (!m) return <div className="pg ct2">{SIN_DATO}</div>
+  const monedas = [...new Set(m.alcance.monedas.map((x) => x.moneda))]
+  const monSel = resumenDe(m.alcance, moneda)?.moneda ?? monedas[0] ?? 'CLP'
+
+  return (
+    <div className="pg ct2">
+      <div className="page-head">
+        <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
+          <h1>{m.titulo}</h1>
+          <div className="pg-meta">{m.meta}</div>
+        </div>
+        <div className="ph-acts">
+          <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+            Guardar vista
+          </button>
+          <button className="btn btn-secondary" type="button" data-vk-pgx="1">
+            Exportar
+          </button>
+          <button className="btn btn-accent" type="button" onClick={avisarAccion}>
+            Enviar a revisión
+          </button>
+        </div>
+      </div>
+      <div className="ct-f">
+        <label>
+          Alcance
+          <select aria-label="Alcance" value={clave} onChange={(e) => setClave(e.target.value)}>
+            {opciones.map((g) => (
+              <optgroup key={g.grupo} label={g.grupo}>
+                {g.items.map((o) => (
+                  <option key={o.clave} value={o.clave}>
+                    {o.nombre}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label>
+          Período
+          <select aria-label="Período" value={ventana} onChange={(e) => setVentana(e.target.value)}>
+            {opcionesVentana().map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.rotulo}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Moneda
+          <select aria-label="Moneda" value={monSel} onChange={(e) => setMoneda(e.target.value)}>
+            {monedas.map((x) => (
+              <option key={x} value={x}>
+                {etiquetaMoneda(x)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Referencia
+          <select aria-label="Referencia" defaultValue="perfil">
+            <option value="perfil">Política del perfil</option>
+          </select>
+        </label>
+      </div>
+      <nav className="ct-nav" aria-label="Secciones de la cartola">
+        {SECCIONES.map(([l, id]) => (
+          <button key={id} type="button" onClick={irA(id)}>
+            {l}
+          </button>
+        ))}
+      </nav>
+      <section className="kp" id="s-res" aria-label="Indicadores principales">
+        {m.kpis.map((k) => (
+          <div className="k" key={k.l}>
+            <Cifra k={k} />
+          </div>
+        ))}
+      </section>
+      <section className="kp2" aria-label="Riesgo, liquidez y costo">
+        {m.kpis2.map((k) => (
+          <div className="k2" key={k.l}>
+            <Cifra k={k} />
+          </div>
+        ))}
+      </section>
+      <div className="x-g">
+        <section className="x-card c7" id="s-evo" aria-labelledby="s-evo-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-evo-t">{m.evolucion.titulo}</h2>
+              <div className="x-s">{m.evolucion.sub}</div>
+            </div>
+          </div>
+          <LineaSerie puntos={m.evolucion.puntos} moneda={m.moneda} etiqueta="Patrimonio al cierre de cada mes" />
+          <div className="x-lg">
+            <span>
+              <i style={{ background: 'var(--p-d-1)' }} />
+              Patrimonio
+            </span>
+            <span>Capital aportado: {SIN_DATO} (el ejemplo no trae el acumulado de aportes)</span>
+          </div>
+        </section>
+
+        <section className="x-card c5" id="s-pte" aria-labelledby="s-pte-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-pte-t">De dónde viene el cambio.</h2>
+              <div className="x-s">{m.puente.sub}</div>
+            </div>
+          </div>
+          <Tabla cols="minmax(0,1.5fr) minmax(0,1fr)" nombre="Puente del patrimonio">
+            <div className="x-th" role="row">
+              <span>Concepto</span>
+              <span className="r">Monto, {etiquetaMoneda(m.moneda)}</span>
+            </div>
+            {m.puente.lineas.map((l) => (
+              <div className={`x-tr${l.total ? ' tot' : ''}`} role="row" key={l.etiqueta}>
+                <span>
+                  {l.etiqueta}
+                  {l.monto === null && l.motivo ? <small>{l.motivo}</small> : null}
+                </span>
+                <span className="r">{l.monto === null ? SIN_DATO : numero(l.monto, m.moneda === 'CLP' ? 0 : 2, !l.total)}</span>
+              </div>
+            ))}
+          </Tabla>
+        </section>
+
+        <section className="x-card c7" id="s-ren" aria-labelledby="s-ren-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-ren-t">{m.meses ? m.meses.titulo : 'Rentabilidad mes a mes.'}</h2>
+              <div className="x-s">{m.meses ? m.meses.sub : 'La rentabilidad mensual se persiste por cartera: elige una cartera en Alcance.'}</div>
+            </div>
+          </div>
+          {m.meses ? <BarrasMeses barras={m.meses.barras} /> : <SinDatoBloque texto="Elige una cartera en Alcance para ver su rentabilidad mensual." />}
+        </section>
+
+        <section className="x-card c5" id="s-per" aria-labelledby="s-per-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-per-t">{m.periodos.titulo}</h2>
+              <div className="x-s">{m.periodos.sub}</div>
+            </div>
+          </div>
+          <Tabla cols="minmax(0,1.6fr) repeat(3,minmax(0,.7fr))" nombre={m.periodos.titulo}>
+            <div className="x-th" role="row">
+              <span>{m.periodos.col1}</span>
+              <span className="r">TWR</span>
+              <span className="r">Referencia</span>
+              <span className="r">Exceso, pts</span>
+            </div>
+            {m.periodos.filas.map((f) => (
+              <div className="x-tr" role="row" key={f.etiqueta}>
+                <span>{f.etiqueta}</span>
+                <span className="r">{f.cartera}</span>
+                <span className="r">{f.referencia}</span>
+                <span className="r">{f.exceso}</span>
+              </div>
+            ))}
+          </Tabla>
+        </section>
+
+        <section className="x-card c12" id="s-hm" aria-labelledby="s-hm-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-hm-t">Años cerrados, mes a mes.</h2>
+              <div className="x-s">Rentabilidad mensual (TWR, %) · el tono crece con el tamaño del resultado · positivos en tinta, negativos en rojo</div>
+            </div>
+          </div>
+          {m.calor ? (
+            <div className="hm" role="table" aria-label="Rentabilidad mensual por año">
+              <div className="hr hh" role="row">
+                <span />
+                {['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'].map((x) => (
+                  <span key={x}>{x}</span>
+                ))}
+                <span>Año</span>
+              </div>
+              {m.calor.anios.map((a) => (
+                <div className="hr" role="row" key={a.anio}>
+                  <span className="hy">{a.anio}</span>
+                  {a.celdas.map((c, i) => (
+                    <span
+                      key={i}
+                      className={`hc num${c.tipo === 'e' ? ' e' : ''}`}
+                      style={
+                        c.tipo === 'e'
+                          ? undefined
+                          : {
+                              background: `color-mix(in srgb, ${c.tipo === 'n' ? 'var(--p-st-err)' : 'var(--p-n-900)'} ${Math.round(c.intensidad / 2)}%, var(--p-n-0))`,
+                            }
+                      }
+                    >
+                      {c.texto}
+                    </span>
+                  ))}
+                  <span className="hc num t">{a.total}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <SinDatoBloque texto="El mapa mensual se calcula por cartera: elige una cartera en Alcance." />
+          )}
+        </section>
+
+        <section className="x-card c7" id="s-com" aria-labelledby="s-com-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-com-t">{m.composicion.titulo}</h2>
+              <div className="x-s">{m.composicion.sub}</div>
+            </div>
+          </div>
+          <div className="bds">
+            {m.composicion.filas.map((f, i) => (
+              <div className="bd" key={f.clave}>
+                <span className="n">
+                  <i className="x-dot" style={{ background: `var(--p-d-${Math.min(i + 1, 6)})` }} />
+                  {f.etiqueta}
+                </span>
+                <div className="tr">
+                  {f.objetivo !== null ? <i className="tg" style={{ left: `${f.posObjetivo}%` }} /> : null}
+                  {f.peso !== null ? <i className="ac" style={{ left: `${f.posPeso}%` }} /> : null}
+                </div>
+                <b className="num">{porcentaje(f.peso, 1)}</b>
+                <span className="mini num">{f.objetivo === null ? SIN_DATO : `objetivo ${numero(f.objetivo, 0)} %`}</span>
+                <span className="mini">{f.objetivo === null ? 'sin objetivo para este alcance' : 'rango: ' + SIN_DATO}</span>
+              </div>
+            ))}
+          </div>
+          <div className="x-lg">
+            <span>
+              <i style={{ background: 'var(--p-n-900)', width: '2px' }} />
+              objetivo del perfil
+            </span>
+            <span>
+              <i style={{ background: 'var(--accent)', borderRadius: '50%' }} />
+              peso actual
+            </span>
+          </div>
+        </section>
+
+        <section className="x-card c5" id="s-exp" aria-labelledby="s-exp-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-exp-t">Dónde está el patrimonio.</h2>
+              <div className="x-s">Exposición por moneda, custodio y cartera · región: {SIN_DATO}</div>
+            </div>
+          </div>
+          {(
+            [
+              ['Por moneda', m.exposicion.moneda],
+              ['Por custodio', m.exposicion.custodio],
+              ['Por cartera', m.exposicion.cartera],
+            ] as const
+          ).map(([t, tramos]) =>
+            tramos.length === 0 ? null : (
+              <div className="sp" key={t}>
+                <div className="sp-h">
+                  <b>{t}</b>
+                </div>
+                <Apilada tramos={tramos.slice(0, 6)} etiqueta={t} />
+                <div className="x-lg">
+                  {tramos.slice(0, 6).map((x, i) => (
+                    <span key={x.etiqueta}>
+                      <i style={{ background: COLORES_APILADA[i % COLORES_APILADA.length] ?? 'var(--p-d-1)' }} />
+                      {x.etiqueta} {numero(x.peso, 1)} %
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ),
+          )}
+        </section>
+
+        <section className="x-card c6" id="s-atr" aria-labelledby="s-atr-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-atr-t">Qué clase explica el resultado.</h2>
+              <div className="x-s">Atribución por clase de activo</div>
+            </div>
+          </div>
+          <SinDatoBloque texto="El cierre de ejemplo no trae la atribución por clase." />
+        </section>
+
+        <section className="x-card c6" id="s-top" aria-labelledby="s-top-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-top-t">{m.movedores.titulo}</h2>
+              <div className="x-s">{m.movedores.sub}</div>
+            </div>
+          </div>
+          <BarrasH
+            filas={m.movedores.filas.map((f) => ({
+              nombre: f.nombre,
+              valor: f.pct,
+              texto: f.pct === SIN_DATO ? SIN_DATO : `${numero(f.pct, 2, true)} %`,
+              neg: !f.positivo,
+            }))}
+            color="#0B0B0C"
+          />
+        </section>
+
+        <section className="x-card c4" id="s-rie" aria-labelledby="s-rie-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-rie-t">Máxima caída.</h2>
+              <div className="x-s">Caída desde el máximo previo</div>
+            </div>
+          </div>
+          <SinDatoBloque texto="El ejemplo no trae la serie diaria para medir la caída." />
+        </section>
+
+        <section className="x-card c4" id="s-con" aria-labelledby="s-con-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-con-t">{m.concentracion.titulo}</h2>
+              <div className="x-s">{m.concentracion.sub}</div>
+            </div>
+          </div>
+          <BarrasH
+            ancho={420}
+            filas={m.concentracion.filas.map((f) => ({ nombre: f.nombre, valor: f.peso, texto: `${numero(f.peso, 1)} %` }))}
+          />
+        </section>
+
+        <section className="x-card c4" id="s-liq" aria-labelledby="s-liq-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-liq-t">Liquidez.</h2>
+              <div className="x-s">Plazo para convertir cada posición en caja</div>
+            </div>
+          </div>
+          <SinDatoBloque texto="El ejemplo no declara plazos de liquidación por instrumento." />
+        </section>
+
+        <section className="x-card c7" id="s-fl" aria-labelledby="s-fl-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-fl-t">Flujos esperados.</h2>
+              <div className="x-s">Cupones, dividendos y vencimientos proyectados</div>
+            </div>
+          </div>
+          <SinDatoBloque texto="El ejemplo no proyecta flujos futuros." />
+        </section>
+
+        <section className="x-card c5" id="s-rf" aria-labelledby="s-rf-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-rf-t">Renta fija: rendimiento y duración.</h2>
+              <div className="x-s">TIR, duración y vencimientos</div>
+            </div>
+          </div>
+          <SinDatoBloque texto="El ejemplo no trae TIR ni duración de la renta fija." />
+        </section>
+
+        <section className="x-card c7" id="s-alt" aria-labelledby="s-alt-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-alt-t">Alternativos: compromiso, llamado y distribución.</h2>
+              <div className="x-s">Fondos privados del alcance · cada cifra en la moneda del fondo · TVPI y TIR: {SIN_DATO}</div>
+            </div>
+          </div>
+          {m.alternativos.length === 0 ? (
+            <SinDatoBloque texto="Este alcance no tiene fondos privados." />
+          ) : (
+            <Tabla cols="minmax(0,1.5fr) repeat(5,minmax(0,.7fr))" nombre="Alternativos">
+              <div className="x-th" role="row">
+                <span>Fondo</span>
+                <span className="r">Comprometido</span>
+                <span className="r">Llamado</span>
+                <span className="r">Distribuido</span>
+                <span className="r">NAV</span>
+                <span className="r">Valor en cartera</span>
+              </div>
+              {m.alternativos.map((f, i) => (
+                <div className="x-tr" role="row" key={`${f.nombre}-${i}`}>
+                  <span>
+                    {f.nombre}
+                    <small>{f.sub}</small>
+                  </span>
+                  <span className="r">{f.comprometido}</span>
+                  <span className="r">{f.llamado}</span>
+                  <span className="r">{f.distribuido}</span>
+                  <span className="r">{f.nav}</span>
+                  <span className="r">{f.valor}</span>
+                </div>
+              ))}
+            </Tabla>
+          )}
+        </section>
+
+        <section className="x-card c5" id="s-fee" aria-labelledby="s-fee-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-fee-t">Costos del período.</h2>
+              <div className="x-s">Comisiones y gastos · {etiquetaMoneda(m.moneda)} · TER: {SIN_DATO}</div>
+            </div>
+          </div>
+          <Tabla cols="minmax(0,1.5fr) minmax(0,1fr)" nombre="Costos">
+            <div className="x-th" role="row">
+              <span>Concepto</span>
+              <span className="r">{m.ventanaRotulo}</span>
+            </div>
+            <div className="x-tr" role="row">
+              <span>Gastos y comisiones</span>
+              <span className="r">{m.costos.gastos}</span>
+            </div>
+            <div className="x-tr" role="row">
+              <span>Dividendos e intereses</span>
+              <span className="r">{m.costos.ingresos}</span>
+            </div>
+          </Tabla>
+        </section>
+
+        <section className="x-card c12" id="s-pos" aria-labelledby="s-pos-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-pos-t">Las diez posiciones de mayor valor.</h2>
+              <div className="x-s">
+                {numero(String(m.posiciones.filas.length))} de {numero(String(m.posiciones.total))} posiciones · valor en {etiquetaMoneda(m.moneda)} · corte{' '}
+                {DATOS.firma.corte.split('-').reverse().join('-')} · dato de ejemplo
+              </div>
+            </div>
+            <a className="btn btn-secondary" href="/bpo/posiciones">
+              Ver las {numero(String(m.posiciones.total))} posiciones
+            </a>
+          </div>
+          <Tabla cols="minmax(0,2fr) minmax(0,1fr) repeat(4,minmax(0,.7fr)) minmax(0,.95fr)" nombre="Posiciones principales">
+            <div className="x-th" role="row">
+              <span>Posición</span>
+              <span>Clase</span>
+              <span className="r">Valor</span>
+              <span className="r">Peso</span>
+              <span className="r">Var. precio del mes</span>
+              <span className="r">No realizado</span>
+              <span>Estado del precio</span>
+            </div>
+            {m.posiciones.filas.map((f) => (
+              <div className="x-tr" role="row" key={f.id}>
+                <span>
+                  {f.nombre}
+                  <small>{f.sub}</small>
+                </span>
+                <span>{f.clase}</span>
+                <span className="r">{f.valor}</span>
+                <span className="r">{f.peso}</span>
+                <span className="r">{f.variacion}</span>
+                <span className="r">{f.noRealizado}</span>
+                <span>
+                  <i className="x-dot" style={{ background: f.estadoOk ? 'var(--p-d-1)' : 'var(--p-st-warn)' }} />
+                  {f.estado}
+                </span>
+              </div>
+            ))}
+          </Tabla>
+        </section>
+
+        <section className="x-card c7" id="s-sig" aria-labelledby="s-sig-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-sig-t">Lo que varenne miraría.</h2>
+              <div className="x-s">Casos abiertos de este alcance · varenne prepara, la decisión es tuya</div>
+            </div>
+          </div>
+          {m.senales.length === 0 ? (
+            <SinDatoBloque texto="No hay casos abiertos para este alcance." />
+          ) : (
+            <ul className="sg">
+              {m.senales.map((s, i) => (
+                <li key={`${s.titulo}-${i}`}>
+                  <span className="x-pill v">{s.pill}</span>
+                  <div>
+                    <b>{s.titulo}</b>
+                    <p>{s.detalle}</p>
+                  </div>
+                  <a className="btn btn-ghost" href={s.href}>
+                    {s.verbo}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="x-card c5" id="s-cal" aria-labelledby="s-cal-t">
+          <div className="x-h">
+            <div>
+              <h2 id="s-cal-t">Qué tan firme es cada cifra.</h2>
+              <div className="x-s">Calidad del dato y supuestos · dato de ejemplo</div>
+            </div>
+          </div>
+          <div className="qs">
+            {m.calidad.map((q) => (
+              <div className="q" key={q.titulo}>
+                <i
+                  className="x-dot"
+                  style={{ background: q.tono === 'ok' ? 'var(--p-d-1)' : q.tono === 'warn' ? 'var(--p-st-warn)' : 'var(--p-d-5)' }}
+                />
+                <div>
+                  <b>{q.titulo}</b>
+                  <span>{q.detalle}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <details className="mt">
+            <summary>Cómo se calcula cada cifra</summary>
+            <p>
+              <b>Método</b>: {m.metodo}. <b>Referencia</b>: {m.referencia} <b>TWR</b> encadena los meses y neutraliza aportes y retiros; es
+              preliminar. Las cifras en «MM» son millones. Rentabilidad pasada no asegura rentabilidad futura.
+            </p>
+          </details>
+        </section>
+      </div>
+    </div>
+  )
+}

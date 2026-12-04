@@ -1,6 +1,7 @@
 // Origen: Gerencial.dc.html (2 · Head del BPO · Monitor de la operación)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Gerencial.logica.ts
 import { useDC } from '@/comp/dc'
+import { barraBpo } from '@/datos/vistas-bpo'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import Component from './Gerencial.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
@@ -14,9 +15,15 @@ import ImportCartola from './Cartola'
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Gerencial(props: any) {
+  const b = barraBpo()
   const dc_ = useDC(Component, props)
   const {
     ampFiles,
+    aviso,
+    hasNba,
+    nCartsAll,
+    nba,
+    txt,
     ampItems,
     ampItemsN,
     back,
@@ -120,8 +127,8 @@ export default function Gerencial(props: any) {
                 <a className="vk-r" href="/bpo/main" data-i="0" data-n="1" style={{ '--i': '0' }}>
                   <span className="vk-l">Mi día</span>
                   <span className="vk-s">
-                    <b>4</b>
-                    {' bloquean D+0'}
+                    <b>{b.sinCuadrar}</b>
+                    {' sin cuadrar'}
                   </span>
                 </a>
                 <a
@@ -134,8 +141,8 @@ export default function Gerencial(props: any) {
                 >
                   <span className="vk-l">Monitor</span>
                   <span className="vk-s">
-                    <b>3</b>
-                    {' escalados'}
+                    <b>{b.porAprobar}</b>
+                    {' por aprobar'}
                   </span>
                 </a>
                 <a className="vk-r" href="/bpo/flujo" data-i="2" data-n="3" style={{ '--i': '2' }}>
@@ -428,57 +435,41 @@ export default function Gerencial(props: any) {
                   <span>Tu cuenta y tu color</span>
                 </a>
                 <div className="gh">Cartolas</div>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-1031 · Sura</b>
-                  <span>Patrimonial Lima · bloquea el D+0 de las 10:00</span>
-                </a>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-6050 · Sura</b>
-                  <span>Gestión Austral · espera al Head del BPO</span>
-                </a>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-7615 · Ameris</b>
-                  <span>Capital Regata MFO · −219,45 EUR sin causa</span>
-                </a>
+                {(b.cartolas ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="cartolas">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gh">Clientes</div>
-                <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Patrimonial Lima</b>
-                  <span>12 portafolios · 2 bloquean D+0</span>
-                </a>
-                <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Advisors del Sur</b>
-                  <span>12 portafolios · saldos DVA sin recibir</span>
-                </a>
+                {(b.clientes ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="clientes">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <a className="gr" href="/bpo/carteras" data-k="carteras">
                   <b>Carteras y cartola</b>
                   <span>Vista del cliente de operaciones</span>
                 </a>
                 <div className="gh">Archivos</div>
-                <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Saldos de DVA</b>
-                  <span>No recibido · esperado 08:30</span>
-                </a>
-                <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Movimientos de Sura</b>
-                  <span>Recibido con retraso · 08:52</span>
-                </a>
+                {(b.archivos ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="archivos">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gh">Datos</div>
-                <a className="gr" href="/bpo/precios" data-k="precios">
-                  <b>FIPASEATTLE</b>
-                  <span>Precio desfasado · último 17-09</span>
-                </a>
-                <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>X29 · Sura</b>
-                  <span>Sin equivalencia aprobada · 2 registros hoy</span>
-                </a>
-                <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>RET.DIV.EN DINERO · BTG</b>
-                  <span>Equivalencia ambigua · bloquea 3 registros</span>
-                </a>
+                {(b.datos ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k={x.clave}>
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · 22 sep 2026</div>
+                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -539,37 +530,31 @@ export default function Gerencial(props: any) {
                   type="button"
                   aria-haspopup="menu"
                   aria-expanded="false"
-                  aria-label="Por vencer, 3 casos antes de las 10:30"
+                  aria-label={`Por aprobar, ${b.porAprobar} casos`}
                 >
                   <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M3.5 6.5h13v2.2a1.3 1.3 0 0 0 0 2.6v2.2h-13v-2.2a1.3 1.3 0 0 0 0-2.6z" />
                     <path d="M8.5 7.2v5.6" />
                   </svg>
-                  <span className="gb">3</span>
+                  <span className="gb">{b.porAprobar}</span>
                 </button>
                 <div className="gp gp-R gp-w" role="menu">
                   <span className="gp-h">
                     <b>Por vencer</b>
-                    <em>3 casos antes de las 10:30</em>
+                    <em>{b.porAprobar} casos esperan tu aprobación</em>
                   </span>
                   <div className="gp-list">
-                    <span className="gp-s">
-                      <b>ACC-1031 · aporte X29</b>
-                      <span>D+0 de Patrimonial Lima a las 10:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Equivalencia X29 · Sura</b>
-                      <span>Escalada al Head del BPO · vence 10:30</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Saldos de DVA</b>
-                      <span>No llegaron · retienen 12 cartolas</span>
-                    </span>
+                    {(b.porVencer ?? []).map((x: any, i: number) => (
+                      <span key={i} className="gp-s">
+                        <b>{x.titulo}</b>
+                        <span>{x.detalle}</span>
+                      </span>
+                    ))}
                   </div>
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · 22 sep 2026</span>
+                  <span className="gp-ft">{b.corte}</span>
                 </div>
               </div>
             </div>
@@ -579,14 +564,14 @@ export default function Gerencial(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Head del BPO · menú de tu cuenta"
+                aria-label={`${b.head.nombre} · ${b.head.funcion} · menú de tu cuenta`}
               >
-                <span className="gm">HB</span>
+                <span className="gm">{b.head.iniciales}</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Head del BPO</b>
+                    <b>{b.head.nombre} · {b.head.funcion}</b>
                   </span>
                   <span className="gp-d">
                     Sesión de ejemplo. Supervisas toda la operación y decides lo escalado.
@@ -622,7 +607,7 @@ export default function Gerencial(props: any) {
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>Monitor de la operación</h1>{' '}
               <div className="pg-meta">
-                Martes 22 sep 2026 · 09:40 · 6 clientes · 52 portafolios · 4 custodios · 5 analistas
+                {txt.encabezado}
               </div>
             </div>{' '}
             <a className="btn btn-secondary tk-sm" href="/bpo/flujo">
@@ -631,25 +616,25 @@ export default function Gerencial(props: any) {
           </div>{' '}
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt" />{' '}
           <p className="ed-sum">
-            31 de 52 portafolios liberados para el D+0. 2 clientes en riesgo.
-            <small>Se actualiza solo cada 60 s mientras la fecha sea hoy. Datos de ejemplo.</small>
+            {txt.titular}
+            <small>Dato de ejemplo: no se actualiza solo; refleja el corte indicado arriba.</small>
           </p>{' '}
           <div className="fl-fl" role="group" aria-label="Filtros">
             <select className="mv-sel" aria-label="Cliente" value={fCli} onChange={setCli}>
               <option value="all">Todos los clientes</option>
-              <option value="Patrimonial Lima">Patrimonial Lima</option>
-              <option value="Advisors del Sur">Advisors del Sur</option>
-              <option value="Gestión Austral">Gestión Austral</option>
-              <option value="Capital Regata MFO">Capital Regata MFO</option>
-              <option value="AGF Cordillera">AGF Cordillera</option>
-              <option value="Family Office Andes">Family Office Andes</option>
+              {(txt.familias ?? []).map((f: any) => (
+                <option key={f.id} value={f.nombre}>
+                  {f.nombre}
+                </option>
+              ))}
             </select>
             <select className="mv-sel" aria-label="Custodio" value={fCus} onChange={setCus}>
               <option value="all">Todos los custodios</option>
-              <option value="Sura">Sura</option>
-              <option value="DVA">DVA</option>
-              <option value="Ameris">Ameris</option>
-              <option value="BTG Pactual">BTG Pactual</option>
+              {(txt.custodios ?? []).map((c: any) => (
+                <option key={c.id} value={c.nombre}>
+                  {c.nombre}
+                </option>
+              ))}
             </select>
             {hasF ? (
               <button className="mv-pill" type="button" onClick={clearF}>
@@ -685,37 +670,35 @@ export default function Gerencial(props: any) {
                   Tu siguiente mejor acción
                 </h2>
                 <p className="eq-lead">
-                  Preparada por varenne a las 09:40. Lo escalado a ti va primero cuando bloquea un
-                  D+0.
+                  Propuesta de varenne sobre el dato de ejemplo ({txt.corte}). Lo escalado a ti va primero.
                 </p>
               </div>
             </div>{' '}
             <div className="ed-two">
               <div className="ed-nba">
-                <div className="top">
-                  <span className="chip st-err">Escalado a ti · bloquea D+0</span>
-                  <span className="mini">Analista 03 · espera hace 35 min</span>
-                </div>{' '}
-                <h3>Decide la equivalencia X29 de Sura.</h3>{' '}
-                <p>
-                  Analista 03 la escaló con pre-análisis. Tu decisión desbloquea la cartola ACC-6050
-                  de Gestión Austral y fija el criterio para los 23 casos X29 del mes, hoy tratados
-                  de dos formas distintas.
-                </p>{' '}
-                <div className="vwhy">
-                  <span>Bloquea D+0 · vence 10:30</span>
-                  <span>Espera hace 35 min</span>
-                  <span>Afecta 3 cartolas hoy</span>
-                  <span>Criterio para 23 casos</span>
-                </div>{' '}
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  <button className="btn btn-accent tk-sm" type="button" onClick={nbaGo}>
-                    Decidir ahora
-                  </button>
-                  <button className="btn btn-secondary tk-sm" type="button" onClick={nbaCart}>
-                    Ver la cartola
-                  </button>
-                </div>
+                {hasNba ? (
+                  <>
+                    <div className="top">
+                      <span className="chip st-warn">Espera tu aprobación</span>
+                      <span className="mini">{nba?.from}</span>
+                    </div>{' '}
+                    <h3>{nba?.title}</h3> <p>{nba?.que}</p>{' '}
+                    <div className="vwhy">
+                      <span>{nba?.ago}</span>
+                      <span>Propuesta: {nba?.hip}</span>
+                    </div>{' '}
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button className="btn btn-accent tk-sm" type="button" onClick={nbaGo}>
+                        Decidir ahora
+                      </button>
+                      <button className="btn btn-secondary tk-sm" type="button" onClick={nbaCart}>
+                        Ver la cartola
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p>Sin dato: no hay ítems esperando tu aprobación en el corte.</p>
+                )}
               </div>{' '}
               <div className="ed-side ed-later" aria-label="Después">
                 <span className="mini" style={{ paddingBottom: '8px' }}>
@@ -734,19 +717,18 @@ export default function Gerencial(props: any) {
               </div>
             </div>
           </section>{' '}
-          <section className="eq-sec" aria-label="Cartolas prioritarias de la operación">
+          <section className="eq-sec" aria-label="Cuentas prioritarias de la operación">
             <div className="eq-h">
               <div>
                 <h2 className="card-t" style={{ margin: '0' }}>
-                  Cartolas prioritarias de la operación
+                  Cuentas prioritarias de la operación
                 </h2>
                 <p className="eq-lead">
-                  Las seis que más retienen el D+0. Clic abre la cartola en el panel; el resto está
-                  en el motor de ingesta, vista Por cartola.
+                  Las seis que no cuadran o siguen sin evaluar. Clic abre la cartola en el panel; el resto está en el motor de ingesta, vista Por cuenta.
                 </p>
               </div>{' '}
               <button className="btn btn-ghost" type="button" onClick={toCartView}>
-                Ver las 52
+                Ver las {nCartsAll}
               </button>
             </div>{' '}
             <div className="vk-w" data-vk-w="mo-cart">
@@ -758,9 +740,9 @@ export default function Gerencial(props: any) {
                   '--w': '1000px',
                 }}
                 role="table"
-                aria-label="Cartolas prioritarias de la operación"
+                aria-label="Cuentas prioritarias de la operación"
                 data-vk="mo-cart"
-                data-vk-name="Cartolas prioritarias de la operación"
+                data-vk-name="Cuentas prioritarias de la operación"
                 data-vk-h=".eqh"
                 data-vk-r=".eqr"
               >
@@ -1012,23 +994,23 @@ export default function Gerencial(props: any) {
                       <div className="eq-t">
                         <span className="k">
                           <i className="sq ok" />
-                          Cuadradas · 21 sep
+                          Cuadradas · corte
                         </span>
                         <span className="v">{cn?.nC}</span>
-                        <span className="s">las magnitudes cumplen las tolerancias</span>
+                        <span className="s">dentro de la tolerancia del contrato</span>
                       </div>{' '}
                       <div className="eq-t">
                         <span className="k">
                           <i className="sq proc" />
-                          Justificadas · 21 sep
+                          Con ajuste · corte
                         </span>
                         <span className="v">{cn?.nJ}</span>
-                        <span className="s">diferencia con causa, regla y evidencia</span>
+                        <span className="s">cuadran tras un ajuste del equipo</span>
                       </div>{' '}
                       <div className="eq-t">
                         <span className="k">
                           <i className="sq err" />
-                          Impiden cerrar hoy
+                          Sin cuadrar o sin evaluar
                         </span>
                         <span className="v">{cn?.nBlk}</span>
                         <span className="s">se ven en el control, nunca como resultado</span>
@@ -1036,7 +1018,7 @@ export default function Gerencial(props: any) {
                     </div>{' '}
                     <section className="cn-ctl" aria-label="Control del proceso de conciliación">
                       <div>
-                        <div className="card-t">Control del proceso · hoy, 22 sep</div>
+                        <div className="card-t">Control del proceso · corte {txt.corte}</div>
                         <div className="card-s">
                           Lo que impide declarar finalizada la conciliación de hoy: un archivo que
                           falta o una diferencia sin causa sustentada. No se completa con saldo cero
@@ -1075,11 +1057,11 @@ export default function Gerencial(props: any) {
                         </div>
                       ))}
                     </section>{' '}
-                    <section className="cn-sec" aria-label="Resultado por posición">
+                    <section className="cn-sec" aria-label="Resultado por cuenta">
                       <div className="card-h">
                         <div>
                           <div className="card-t">
-                            Resultado por posición · cierre del 21 sep · finalizado
+                            Resultado por cuenta · corte {txt.corte}
                           </div>
                           <div className="card-s">{cn?.sub}</div>
                         </div>{' '}
@@ -1093,21 +1075,16 @@ export default function Gerencial(props: any) {
                             <option value="all">Todas las monedas</option>
                             <option value="CLP">CLP</option>
                             <option value="USD">USD</option>
-                            <option value="EUR">EUR</option>
-                          </select>
+                            </select>
                           <select
                             className="mv-sel"
-                            aria-label="Tipo de glosa"
+                            aria-label="Resultado"
                             value={fGl}
                             onChange={setGl}
                           >
-                            <option value="all">Todas las glosas</option>
-                            <option value="JUS-001">JUS-001 · Precio desfasado</option>
-                            <option value="JUS-002">JUS-002 · Movimiento no informado</option>
-                            <option value="JUS-005">JUS-005 · Redondeo</option>
-                            <option value="JUS-006">JUS-006 · Fuente de precio distinta</option>
-                            <option value="JUS-011">JUS-011 · Equivalencia corregida</option>
-                            <option value="C">Sin diferencias o dentro de tolerancia</option>
+                            <option value="all">Todos los resultados</option>
+                            <option value="C">Cuadra</option>
+                            <option value="J">Cuadra con ajuste</option>
                           </select>
                           {(cn?.pills ?? []).map((p: any, i210: number) => (
                             <button
@@ -1128,13 +1105,13 @@ export default function Gerencial(props: any) {
                           className="eqt dense"
                           style={{
                             '--cols':
-                              '36px 120px 150px 110px 150px minmax(0,1.2fr) 70px 110px 110px 100px 110px 110px 100px 130px 130px 120px minmax(0,2.4fr) 140px 110px',
-                            '--w': '2340px',
+                              '36px 150px 150px 130px minmax(0,1.3fr) 70px 130px 120px minmax(0,1.4fr) 150px 110px',
+                            '--w': '1300px',
                           }}
                           role="table"
-                          aria-label="Resultado por posición"
+                          aria-label="Resultado por cuenta"
                           data-vk="mo-con"
-                          data-vk-name="Conciliación 21 sep · resultado por posición"
+                          data-vk-name="Conciliación · resultado por cuenta"
                           data-vk-h=".eqh"
                           data-vk-r=".eqr"
                           data-vk-sel="1"
@@ -1161,37 +1138,15 @@ export default function Gerencial(props: any) {
                             <span role="columnheader">Cliente</span>
                             <span role="columnheader">Custodio</span>
                             <span role="columnheader">Portafolio y cuenta</span>
-                            <span role="columnheader">Activo</span>
                             <span role="columnheader">Moneda</span>
                             <span role="columnheader" className="n">
-                              Cantidad custodio
+                              Diferencia
                             </span>
                             <span role="columnheader" className="n">
-                              Cantidad varenne
-                            </span>
-                            <span role="columnheader" className="n">
-                              Delta cantidad
-                            </span>
-                            <span role="columnheader" className="n">
-                              Precio custodio
-                            </span>
-                            <span role="columnheader" className="n">
-                              Precio varenne
-                            </span>
-                            <span role="columnheader" className="n">
-                              Delta precio
-                            </span>
-                            <span role="columnheader" className="n">
-                              Valor custodio
-                            </span>
-                            <span role="columnheader" className="n">
-                              Valor varenne
-                            </span>
-                            <span role="columnheader" className="n">
-                              Delta monetario
+                              Tolerancia
                             </span>
                             <span role="columnheader">Glosa</span>
-                            <span role="columnheader">Regla aplicada</span>
+                            <span role="columnheader">Etapa y dato</span>
                             <span role="columnheader">Detalle</span>
                           </div>{' '}
                           {(cn?.rows ?? []).map((r: any, i211: number) => (
@@ -1224,25 +1179,17 @@ export default function Gerencial(props: any) {
                                 <span>{r?.acc}</span>
                                 <span className="sub">{r?.port}</span>
                               </span>{' '}
-                              <span style={{ fontWeight: '500' }}>{r?.asset}</span>
-                              <span>{r?.ccy}</span> <span className="n">{r?.qC}</span>
-                              <span className="n">{r?.qV}</span>
-                              <span className={`n ${r?.dqCls ?? ''}`}>{r?.dq}</span>{' '}
-                              <span className="n">{r?.pC}</span>
-                              <span className="n">{r?.pV}</span>
-                              <span className={`n ${r?.dpCls ?? ''}`}>{r?.dp}</span>{' '}
-                              <span className="n">{r?.mC}</span>
-                              <span className="n">{r?.mV}</span>
-                              <span className={`n ${r?.dmCls ?? ''}`}>{r?.dm}</span>{' '}
+                              <span>{r?.ccy}</span>
+                              <span className={`n ${r?.dmCls ?? ''}`}>{r?.dm}</span>
+                              <span className="n">{r?.tol}</span>
                               <span style={{ whiteSpace: 'normal' }}>
-                                <span style={{ fontWeight: '500' }}>{r?.gT}</span>
                                 <span className="sub" style={{ whiteSpace: 'normal' }}>
                                   {r?.g}
                                 </span>
                               </span>{' '}
                               <span>
-                                <span className="mono">{r?.code}</span>
-                                <span className="sub">{r?.rule}</span>
+                                <span>{r?.etapa}</span>
+                                <span className="sub">{r?.estadoDato}</span>
                               </span>{' '}
                               <span>
                                 <button className="btn btn-ghost" type="button" onClick={r?.open}>
@@ -1253,7 +1200,7 @@ export default function Gerencial(props: any) {
                           ))}{' '}
                           {cn?.none ? (
                             <div className="fl-none2">
-                              <span>Ninguna posición cumple los filtros.</span>
+                              <span>Ninguna cuenta cumple los filtros.</span>
                               <button
                                 className="btn btn-secondary tk-sm"
                                 type="button"
@@ -1266,10 +1213,7 @@ export default function Gerencial(props: any) {
                         </div>
                       </div>{' '}
                       <p className="tk-note">
-                        Delta = custodio − varenne. Solo dos resultados finales: Cuadrado o
-                        Justificado. Justificado no es un ajuste: la diferencia sigue ahí, con su
-                        causa y su evidencia. Tolerancias y fuentes son valores de ejemplo de la
-                        política del cliente.
+                        Una cuenta cuadra o no cuadra contra la cartola del custodio; lo que no cuadra o no se evaluó queda en el control del proceso y nunca se completa con cero. Cantidad, precio y valor por posición del lado del custodio: Sin dato en este ejemplo. Tolerancias del contrato de ejemplo.
                       </p>
                     </section>
                   </>
@@ -1300,7 +1244,7 @@ export default function Gerencial(props: any) {
                       <span role="columnheader">Precios</span>
                       <span role="columnheader">Equivalencias</span>
                       <span role="columnheader" className="n">
-                        D+0
+                        Cuadran
                       </span>
                       <span role="columnheader">Estado</span>
                     </div>{' '}
@@ -1420,8 +1364,7 @@ export default function Gerencial(props: any) {
                   </div>
                 </div>{' '}
                 <p className="tk-note">
-                  8 de 52 cartolas · las 44 restantes están liberadas o sin justificaciones
-                  abiertas.
+                  {nCartsAll} cuentas del corte, primero las que no cuadran.
                 </p>
               </>
             ) : null}{' '}
@@ -1540,39 +1483,15 @@ export default function Gerencial(props: any) {
                   <div className={`fl-tr ${r?.trCls ?? ''}`}>
                     {tl?.isRec ? (
                       <>
-                        <button
-                          className="fl-bd pl"
-                          type="button"
-                          style={{
-                            left: `${r?.pl?.x ?? ''}%`,
-                            width: `${r?.pl?.w ?? ''}%`,
-                            '--i': r?.i,
-                          }}
-                          title={r?.pl?.tip}
-                          aria-label={r?.pl?.tip}
-                          onClick={r?.open}
-                        />
-                        <button
-                          className="fl-bd gr"
-                          type="button"
-                          style={{
-                            left: `${r?.gr?.x ?? ''}%`,
-                            width: `${r?.gr?.w ?? ''}%`,
-                            '--i': r?.i,
-                          }}
-                          title={r?.gr?.tip}
-                          aria-label={r?.gr?.tip}
-                          onClick={r?.open}
-                        />
-                        <span className="fl-ct" style={{ left: `${r?.cut ?? ''}%` }} />
-                        <button
+                        
+                        {r?.mk?.show ? (<button
                           className={`fl-mk ${r?.mk?.cls ?? ''}`}
                           type="button"
                           style={{ left: `${r?.mk?.x ?? ''}%` }}
                           title={r?.mk?.tip}
                           aria-label={r?.mk?.tip}
                           onClick={r?.open}
-                        />
+                        />) : null}
                       </>
                     ) : null}{' '}
                     {tl?.isEx ? (
@@ -1623,22 +1542,8 @@ export default function Gerencial(props: any) {
             <div className="fl-lg" aria-label="Leyenda">
               {tl?.isRec ? (
                 <>
-                  <span>
-                    <i className="fl-sw pl" />
-                    Ventana de recepción
-                  </span>
-                  <span>
-                    <i className="fl-sw gr" />
-                    Tolerancia hasta el corte
-                  </span>
-                  <span>
-                    <i className="fl-sw ct" />
-                    Hora de corte
-                  </span>{' '}
-                  <span>
-                    <i className="fl-mk static ok" />
-                    Recibido oportunamente
-                  </span>
+                  
+                  <span><i className="fl-mk static ok" />Recibido oportunamente</span>
                   <span>
                     <i className="fl-mk static late" />
                     Recibido con retraso
@@ -1661,7 +1566,7 @@ export default function Gerencial(props: any) {
                   </span>
                   <span>
                     <i className="fl-mk static miss" />
-                    No recibido al corte
+                    No recibido
                   </span>{' '}
                   {tl?.showNow ? (
                     <span>
@@ -1724,8 +1629,8 @@ export default function Gerencial(props: any) {
               <div
                 className="eqt dense"
                 style={{
-                  '--cols': 'minmax(0,1.4fr) minmax(0,1fr) 70px 70px 70px 76px 200px 200px 90px',
-                  '--w': '1180px',
+                  '--cols': 'minmax(0,1.4fr) minmax(0,1.2fr) 80px 76px 200px 200px 70px',
+                  '--w': '1000px',
                 }}
                 role="table"
                 aria-label="Archivos esperados"
@@ -1737,10 +1642,8 @@ export default function Gerencial(props: any) {
                 <div className="eqh" role="row">
                   <span role="columnheader">Archivo</span>
                   <span role="columnheader">Cliente</span>
-                  <span role="columnheader">Inicio</span>
-                  <span role="columnheader">Límite</span>
-                  <span role="columnheader">Corte</span>
-                  <span role="columnheader">Llegó</span>
+                  <span role="columnheader">Archivos</span>
+                  <span role="columnheader">Última llegada</span>
                   <span role="columnheader">Recepción</span>
                   <span role="columnheader">Procesamiento</span>
                   <span role="columnheader">Versión</span>
@@ -1751,9 +1654,7 @@ export default function Gerencial(props: any) {
                       <span className="cm">{r?.name}</span>
                       <span className="sub">{r?.type}</span>
                     </span>
-                    <span className="muted">{r?.cli}</span> <span className="n">{r?.ini}</span>
-                    <span className="n">{r?.lim}</span>
-                    <span className="n">{r?.cor}</span>
+                    <span className="muted">{r?.cli}</span> <span className="n">{r?.f?.n}</span>
                     <span className="n">{r?.arrT}</span>{' '}
                     <span>
                       <span className={`chip ${r?.chipCls ?? ''}`}>{r?.chipLbl}</span>
@@ -1767,8 +1668,7 @@ export default function Gerencial(props: any) {
               </div>
             </div>{' '}
             <p className="tk-note">
-              Horarios de ejemplo: los reales salen de la configuración por cliente, custodio, flujo
-              y tipo de archivo, con calendario de días hábiles de Chile y hora de Santiago.
+              Horas de llegada registradas en el dato de ejemplo (hora de Santiago). La ventana de recepción y la hora de corte no están declaradas en el contrato de ejemplo: Sin dato.
             </p>
           </section>{' '}
           <div className="eq-two">
@@ -1831,9 +1731,9 @@ export default function Gerencial(props: any) {
                   <h2 className="card-t" style={{ margin: '0' }}>
                     Equipo hoy
                   </h2>
-                  <p className="eq-lead">Casos abiertos y los que vencen antes de las 10:30.</p>
+                  <p className="eq-lead">Casos abiertos y cuántos esperan una aprobación.</p>
                 </div>
-                <button className="btn btn-ghost" type="button">
+                <button className="btn btn-ghost" type="button" onClick={aviso}>
                   Reasignar cartera
                 </button>
               </div>{' '}
@@ -1855,7 +1755,7 @@ export default function Gerencial(props: any) {
                       Abiertos
                     </span>
                     <span role="columnheader" className="n">
-                      Vencen
+                      Por aprobar
                     </span>
                     <span role="columnheader">Carga</span>
                   </div>{' '}
@@ -1880,7 +1780,7 @@ export default function Gerencial(props: any) {
                   ))}
                 </div>
               </div>{' '}
-              <p className="tk-note">Analista 03 tiene 12 de 23 casos abiertos.</p>
+              <p className="tk-note">Carga por persona del equipo según los ítems abiertos del corte.</p>
             </section>
           </div>
         </div>{' '}
@@ -2198,8 +2098,8 @@ export default function Gerencial(props: any) {
                               <div
                                 className="eqt dense"
                                 style={{
-                                  '--cols': 'minmax(0,1.4fr) 70px 70px 70px 76px 200px 200px 70px',
-                                  '--w': '1060px',
+                                  '--cols': 'minmax(0,1.4fr) 80px 76px 200px 200px 70px',
+                                  '--w': '860px',
                                 }}
                                 role="table"
                                 aria-label="Archivos del flujo"
@@ -2211,10 +2111,8 @@ export default function Gerencial(props: any) {
                               >
                                 <div className="eqh" role="row">
                                   <span role="columnheader">Archivo</span>
-                                  <span role="columnheader">Inicio</span>
-                                  <span role="columnheader">Límite</span>
-                                  <span role="columnheader">Corte</span>
-                                  <span role="columnheader">Llegó</span>
+                                  <span role="columnheader">Archivos</span>
+                  <span role="columnheader">Última llegada</span>
                                   <span role="columnheader">Recepción</span>
                                   <span role="columnheader">Procesamiento</span>
                                   <span role="columnheader">Versión</span>
@@ -2231,10 +2129,8 @@ export default function Gerencial(props: any) {
                                       <span className="cm">{r?.name}</span>
                                       <span className="sub">{r?.cli}</span>
                                     </span>
-                                    <span className="n">{r?.ini}</span>
-                                    <span className="n">{r?.lim}</span>
-                                    <span className="n">{r?.cor}</span>
-                                    <span className="n">{r?.arrT}</span>
+                                    <span className="n">{r?.f?.n}</span>
+                    <span className="n">{r?.arrT}</span>
                                     <span>
                                       <span className={`chip ${r?.chipCls ?? ''}`}>
                                         {r?.chipLbl}
@@ -2255,7 +2151,7 @@ export default function Gerencial(props: any) {
                         <>
                           <section className="fl-bk full">
                             <div className="fl-bt">
-                              Control del proceso · hoy, 22 sep
+                              Control del proceso · corte {txt.corte}
                               <small>lo que impide declarar finalizada la conciliación</small>
                             </div>{' '}
                             {(cn?.ctl ?? []).map((d: any, i232: number) => (
@@ -2292,7 +2188,7 @@ export default function Gerencial(props: any) {
                           </section>{' '}
                           <section className="eq-sec">
                             <h2 className="card-t" style={{ margin: '0' }}>
-                              Resultado por posición · cierre del 21 sep
+                              Resultado por cuenta · corte {txt.corte}
                             </h2>
                             <p className="eq-lead">{cn?.sub}</p>{' '}
                             <div className="vk-w" data-vk-w="mo-amp-con">
@@ -2301,13 +2197,13 @@ export default function Gerencial(props: any) {
                                 className="eqt dense"
                                 style={{
                                   '--cols':
-                                    '120px 150px 110px 150px minmax(0,1.2fr) 70px 110px 110px 100px 110px 110px 100px 130px 130px 120px minmax(0,2.4fr) 140px 110px',
-                                  '--w': '2300px',
+                                    '150px 150px 130px minmax(0,1.3fr) 70px 130px 120px minmax(0,1.4fr) 150px 110px',
+                                  '--w': '1260px',
                                 }}
                                 role="table"
-                                aria-label="Resultado por posición"
+                                aria-label="Resultado por cuenta"
                                 data-vk="mo-amp-con"
-                                data-vk-name="Conciliación 21 sep · resultado por posición"
+                                data-vk-name="Conciliación · resultado por cuenta"
                                 data-vk-h=".eqh"
                                 data-vk-r=".eqr"
                                 data-vk-inline="1"
@@ -2317,37 +2213,15 @@ export default function Gerencial(props: any) {
                                   <span role="columnheader">Cliente</span>
                                   <span role="columnheader">Custodio</span>
                                   <span role="columnheader">Portafolio y cuenta</span>
-                                  <span role="columnheader">Activo</span>
                                   <span role="columnheader">Moneda</span>
-                                  <span role="columnheader" className="n">
-                                    Cantidad custodio
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Cantidad varenne
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Delta cantidad
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Precio custodio
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Precio varenne
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Delta precio
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Valor custodio
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Valor varenne
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Delta monetario
-                                  </span>
-                                  <span role="columnheader">Glosa</span>
-                                  <span role="columnheader">Regla aplicada</span>
+                            <span role="columnheader" className="n">
+                              Diferencia
+                            </span>
+                            <span role="columnheader" className="n">
+                              Tolerancia
+                            </span>
+                            <span role="columnheader">Glosa</span>
+                            <span role="columnheader">Etapa y dato</span>
                                   <span role="columnheader">Detalle</span>
                                 </div>{' '}
                                 {(cn?.rows ?? []).map((r: any, i233: number) => (
@@ -2361,27 +2235,18 @@ export default function Gerencial(props: any) {
                                       <span>{r?.acc}</span>
                                       <span className="sub">{r?.port}</span>
                                     </span>
-                                    <span style={{ fontWeight: '500' }}>{r?.asset}</span>
                                     <span>{r?.ccy}</span>
-                                    <span className="n">{r?.qC}</span>
-                                    <span className="n">{r?.qV}</span>
-                                    <span className={`n ${r?.dqCls ?? ''}`}>{r?.dq}</span>
-                                    <span className="n">{r?.pC}</span>
-                                    <span className="n">{r?.pV}</span>
-                                    <span className={`n ${r?.dpCls ?? ''}`}>{r?.dp}</span>
-                                    <span className="n">{r?.mC}</span>
-                                    <span className="n">{r?.mV}</span>
-                                    <span className={`n ${r?.dmCls ?? ''}`}>{r?.dm}</span>
-                                    <span style={{ whiteSpace: 'normal' }}>
-                                      <span style={{ fontWeight: '500' }}>{r?.gT}</span>
-                                      <span className="sub" style={{ whiteSpace: 'normal' }}>
-                                        {r?.g}
-                                      </span>
-                                    </span>
-                                    <span>
-                                      <span className="mono">{r?.code}</span>
-                                      <span className="sub">{r?.rule}</span>
-                                    </span>
+                              <span className={`n ${r?.dmCls ?? ''}`}>{r?.dm}</span>
+                              <span className="n">{r?.tol}</span>
+                              <span style={{ whiteSpace: 'normal' }}>
+                                <span className="sub" style={{ whiteSpace: 'normal' }}>
+                                  {r?.g}
+                                </span>
+                              </span>{' '}
+                              <span>
+                                <span>{r?.etapa}</span>
+                                <span className="sub">{r?.estadoDato}</span>
+                              </span>
                                     <span>
                                       <button
                                         className="btn btn-ghost"
@@ -2434,7 +2299,7 @@ export default function Gerencial(props: any) {
                           >
                             <div className="eqh" role="row">
                               <span role="columnheader">Cliente</span>
-                              <span role="columnheader">Analista</span>
+                              <span role="columnheader">Banquero</span>
                               <span role="columnheader">Resultado</span>
                               <span role="columnheader">Estado</span>
                               <span role="columnheader" className="n">
@@ -2652,10 +2517,10 @@ export default function Gerencial(props: any) {
                             </span>
                           </div>
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                            <button className="btn btn-secondary tk-sm" type="button">
+                            <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
                               Previsualizar
                             </button>
-                            <button className="btn btn-secondary tk-sm" type="button">
+                            <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
                               Descargar original
                             </button>
                           </div>
@@ -2684,10 +2549,10 @@ export default function Gerencial(props: any) {
                         <button className="btn btn-accent tk-sm" type="button" onClick={itCart}>
                           Abrir la cartola
                         </button>
-                        <button className="btn btn-secondary tk-sm" type="button">
+                        <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
                           Tomar el caso
                         </button>
-                        <button className="btn btn-secondary tk-sm" type="button">
+                        <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
                           Reasignar
                         </button>
                         <span className="mini">
@@ -2737,7 +2602,7 @@ export default function Gerencial(props: any) {
                               {' · '}
                               {es?.evm}
                             </span>
-                            <button className="btn btn-secondary tk-sm" type="button">
+                            <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
                               Ver original
                             </button>
                           </div>
@@ -2778,7 +2643,7 @@ export default function Gerencial(props: any) {
                           />
                         </div>{' '}
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                          <button className="btn btn-accent tk-sm" type="button">
+                          <button className="btn btn-accent tk-sm" type="button" onClick={aviso}>
                             {es?.primary}
                           </button>
                           <button
@@ -2788,7 +2653,7 @@ export default function Gerencial(props: any) {
                           >
                             Ver la cartola
                           </button>
-                          <button className="btn btn-secondary tk-sm" type="button">
+                          <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
                             Devolver con instrucción
                           </button>
                         </div>{' '}
@@ -2815,35 +2680,14 @@ export default function Gerencial(props: any) {
                               </div>
                             </div>
                             <div className="fl-tr">
-                              <button
-                                className="fl-bd pl"
-                                type="button"
-                                style={{
-                                  left: `${fd?.pl?.x ?? ''}%`,
-                                  width: `${fd?.pl?.w ?? ''}%`,
-                                }}
-                                title={fd?.pl?.tip}
-                                aria-label={fd?.pl?.tip}
-                              />
-                              <button
-                                className="fl-bd gr"
-                                type="button"
-                                style={{
-                                  left: `${fd?.gr?.x ?? ''}%`,
-                                  width: `${fd?.gr?.w ?? ''}%`,
-                                  '--i': '1',
-                                }}
-                                title={fd?.gr?.tip}
-                                aria-label={fd?.gr?.tip}
-                              />
-                              <span className="fl-ct" style={{ left: `${fd?.cut ?? ''}%` }} />
-                              <button
+                              
+                              {fd?.mk?.show ? (<button
                                 className={`fl-mk ${fd?.mk?.cls ?? ''}`}
                                 type="button"
                                 style={{ left: `${fd?.mk?.x ?? ''}%` }}
                                 title={fd?.mk?.tip}
                                 aria-label={fd?.mk?.tip}
-                              />
+                              />) : null}
                             </div>
                           </div>{' '}
                           <div className="fl-hit">
@@ -2875,7 +2719,7 @@ export default function Gerencial(props: any) {
                             <span>Registrado por</span>
                             <b>{fd?.who}</b>
                             <span>Calendario</span>
-                            <b>Días hábiles de Chile, hora de Santiago</b>
+                            <b>{fd?.cal}</b>
                           </div>
                         </section>{' '}
                         <section className="fl-bk full" data-vk-fr="1">

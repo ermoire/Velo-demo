@@ -331,40 +331,40 @@ export default function CliSolic(props: any) {
                 </a>
                 <div className="gh">Clientes</div>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Rojas</b>
+                  <b>Familia Beltrán</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Fundación Lirquén</b>
+                  <b>Familia Altamira</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Aliaga</b>
+                  <b>Familia Cifuentes</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Undurraga</b>
+                  <b>Familia Garcés</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
+                  <b>Familia Donoso</b>
                   <span>Cartera</span>
                 </a>
                 <div className="gh">Cuentas</div>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-4471</b>
-                  <span>Familia Aliaga · cierre de septiembre</span>
+                  <b>CTA-009</b>
+                  <span>Familia Cifuentes · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-2210</b>
-                  <span>Fundación Lirquén · cierre de septiembre</span>
+                  <b>CTA-001</b>
+                  <span>Familia Altamira · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-3310</b>
-                  <span>Inversiones Pehuén · cierre de septiembre</span>
+                  <b>CTA-013</b>
+                  <span>Familia Donoso · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>ACC-1180-02</b>
+                  <b>CTA-005-02</b>
                   <span>Caja disponible</span>
                 </a>
                 <div className="gh">Activos</div>
@@ -373,7 +373,7 @@ export default function CliSolic(props: any) {
                   <span>Ficha del activo</span>
                 </a>
                 <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>FIP CHL Infraestructura</b>
+                  <b>Fondo privado infraestructura</b>
                   <span>Ficha del activo</span>
                 </a>
                 <a className="gr" href="/cliente/activos" data-k="activos">
@@ -392,15 +392,15 @@ export default function CliSolic(props: any) {
                 <div className="gh">Tickets</div>
                 <a className="gr" href="/cliente/clivalidar" data-k="por validar">
                   <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Aliaga · vence hoy 18:00</span>
+                  <span>Familia Cifuentes · vence hoy 18:00</span>
                 </a>
                 <a className="gr" href="/cliente/clivalidar" data-k="por validar">
                   <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Inversiones Pehuén · vence mañana 18:00</span>
+                  <span>Familia Donoso · vence mañana 18:00</span>
                 </a>
                 <div className="gh">Solicitudes</div>
                 <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del FIP CHL Infraestructura con atraso</b>
+                  <b>SUP-0417 · Precio del Fondo privado infraestructura con atraso</b>
                   <span>Dato · en curso</span>
                 </a>
                 <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
@@ -489,11 +489,11 @@ export default function CliSolic(props: any) {
                   </span>
                   <div className="gp-list">
                     <span className="gp-s">
-                      <b>Familia Aliaga</b>
+                      <b>Familia Cifuentes</b>
                       <span>Pregunta de varenne · vence hoy 18:00</span>
                     </span>
                     <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
+                      <b>Familia Donoso</b>
                       <span>Pregunta de varenne · vence mañana 18:00</span>
                     </span>
                     <span className="gp-s">
@@ -562,7 +562,7 @@ export default function CliSolic(props: any) {
                 del plazo.
               </p>
             </div>{' '}
-            <button className="btn btn-accent" type="button" onClick={openNew}>
+            <button className="btn btn-primary" type="button" onClick={openNew}>
               <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M10 4.5v11M4.5 10h11" />
               </svg>
@@ -711,7 +711,7 @@ export default function CliSolic(props: any) {
           ) : null}{' '}
           <div className="tk-note">
             Los plazos cuentan horas hábiles de lunes a viernes, de 09:00 a 18:00, y se detienen
-            mientras varenne espera una respuesta tuya. Datos de ejemplo, 22 sep 2026 · 10:42.
+            mientras varenne espera una respuesta tuya. Datos de ejemplo, 30 nov 2026 · 10:42.
           </div>
         </div>{' '}
         {hasDr ? (
@@ -1006,7 +1006,7 @@ export default function CliSolic(props: any) {
                         </span>
                       </div>{' '}
                       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                        <button className="btn btn-accent" type="button" onClick={nvSend}>
+                        <button className="btn btn-primary" type="button" onClick={nvSend}>
                           Enviar solicitud
                         </button>
                         <button className="btn btn-ghost" type="button" onClick={closeDr}>

@@ -486,3 +486,17 @@ svg text {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Fase 2 · el botón principal es negro; el positivo va en tinta y el verde queda para estados (DESIGN.md). */
+.btn-accent,
+.btn-commit {
+  background: var(--p-n-900);
+  color: var(--p-n-0);
+}
+.btn-accent:hover,
+.btn-commit:hover {
+  background: var(--p-n-700);
+}
+.pos {
+  color: var(--p-n-900);
+}

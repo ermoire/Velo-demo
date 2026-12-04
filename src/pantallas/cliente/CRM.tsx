@@ -6,6 +6,9 @@ import Component from './CRM.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { ROTULO, RESUMEN, embudo, actividades, montoMM, rotuloHoy } from './CRM.datos'
+import { contadoresMenu } from '@/datos/vistas-barra'
 import css from './CRM.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
@@ -102,7 +105,7 @@ export default function CRM(props: any) {
                 >
                   <span className="vk-l">Mensajes</span>
                   <span className="vk-s">
-                    <b>4</b>
+                    <b>{contadoresMenu().mensajes}</b>
                     {' sin responder'}
                   </span>
                 </a>
@@ -187,40 +190,7 @@ export default function CRM(props: any) {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Rojas</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Fundación Lirquén</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Aliaga</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Undurraga</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
-                  <span>Ficha en CRM</span>
-                </a>
-                <div className="gh">Mensajes</div>
-                <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                  <b>Familia Rojas</b>
-                  <span>2 sin responder</span>
-                </a>
-                <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                  <b>Familia Aliaga</b>
-                  <span>1 pregunta pendiente</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente o una pantalla.
-                </div>
-                <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -274,87 +244,9 @@ export default function CRM(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Mensajes, 4 sin responder"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M4 5.5h12v8H9.5L6 16v-2.5H4z" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Mensajes</b>
-                    <em>4 sin responder</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Rojas</b>
-                      <span>2 sin responder</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Familia Aliaga</b>
-                      <span>1 pregunta pendiente</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
-                      <span>1 sin responder</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
-                    Abrir Mensajes
-                  </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Macarena Vial · Gerencia · menú de tu cuenta"
-              >
-                <span className="gm">MV</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Macarena Vial · Gerencia</b>
-                  </span>
-                  <span className="gp-d">
-                    Sesión de ejemplo. Ves la firma completa y tus clientes.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta />
           </div>
         </div>{' '}
         <div className="pg">
@@ -362,8 +254,7 @@ export default function CRM(props: any) {
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>CRM: cada familia, sus personas y lo próximo que hay que hacer.</h1>{' '}
               <div className="pg-meta">
-                Módulo en construcción · vista previa con datos ficticios · todavía no está
-                conectado a tu operación
+                Módulo en construcción · vista previa con datos de ejemplo · todavía no está conectado a tu operación · {rotuloHoy()}
               </div>
             </div>
           </div>{' '}
@@ -371,7 +262,7 @@ export default function CRM(props: any) {
             <span className="vx-tag a">En construcción</span>
             <span>
               Esto es una maqueta para conversar el alcance. Nada de lo que ves aquí se guarda ni se
-              envía.
+              envía. {ROTULO}.
             </span>
             <span className="vx-fsp" />
             <a className="vx-ib" href="/cliente/clisolic">
@@ -381,86 +272,49 @@ export default function CRM(props: any) {
           <div className="vx-k">
             <div>
               <span className="l">Prospectos activos</span>
-              <span className="v">7</span>
-              <span className="s">3 llegaron por referidos</span>
+              <span className="v">{RESUMEN.prospectosActivos}</span>
+              <span className="s">{RESUMEN.referidos} llegaron por referidos</span>
             </div>{' '}
             <div>
               <span className="l">Patrimonio en conversación</span>
-              <span className="v">
-                6.400,0<small>M CLP</small>
-              </span>
-              <span className="s">13 % del patrimonio actual</span>
+              <span className="v">{montoMM(RESUMEN.patrimonioEnConversacion)}</span>
+              <span className="s">estimado por el CRM · no se compara con el patrimonio administrado</span>
             </div>{' '}
             <div>
               <span className="l">Reuniones esta semana</span>
-              <span className="v">5</span>
-              <span className="s">2 son revisiones trimestrales</span>
+              <span className="v">{RESUMEN.reunionesSemana}</span>
+              <span className="s">{RESUMEN.revisionesTrimestrales} es revisión trimestral</span>
             </div>{' '}
             <div>
               <span className="l">Seguimientos vencidos</span>
-              <span className="v vx-warn">2</span>
-              <span className="s">el más antiguo, hace 9 días</span>
+              <span className="v vx-warn">{RESUMEN.seguimientosVencidos}</span>
+              <span className="s">el más antiguo, hace {RESUMEN.vencidoMasAntiguoDias} días</span>
             </div>
           </div>{' '}
           <section className="vx-s" aria-labelledby="crm-p">
             <div className="vx-sh">
               <div>
                 <h2 id="crm-p">
-                  Siete prospectos, uno en cierre: Inversiones Calafquén por 2.100,0 M CLP.
+                  Siete prospectos, uno en cierre: {RESUMEN.enCierre.nombre} por {montoMM(RESUMEN.enCierre.monto)}.
                 </h2>
-                <p>Embudo de prospectos por etapa · M CLP estimados</p>
+                <p>Embudo de prospectos por etapa · montos estimados</p>
               </div>
             </div>{' '}
             <div className="wip-cols">
-              <div className="wip-col">
-                <h3>
-                  {'Primer contacto '}
-                  <span>3</span>
-                </h3>{' '}
-                <div className="wip-card">
-                  Familia Larraín Vial
-                  <small>referida por Familia Rojas · 900,0 · Catalina Errázuriz</small>
-                </div>{' '}
-                <div className="wip-card">
-                  Sociedad Agrícola Ñuble<small>evento de mayo · 450,0 · Tomás Valdivieso</small>
-                </div>{' '}
-                <div className="wip-card">
-                  Familia Ossandón<small>sitio web · 300,0 · sin asignar</small>
+              {embudo().map((c) => (
+                <div key={c.id} className="wip-col">
+                  <h3>
+                    {c.nombre + ' '}
+                    <span>{c.filas.length}</span>
+                  </h3>
+                  {c.filas.map((f) => (
+                    <div key={f.nombre} className="wip-card">
+                      {f.nombre}
+                      <small>{f.detalle}</small>
+                    </div>
+                  ))}
                 </div>
-              </div>{' '}
-              <div className="wip-col">
-                <h3>
-                  {'Diagnóstico '}
-                  <span>2</span>
-                </h3>{' '}
-                <div className="wip-card">
-                  Fundación Educacional Maipo
-                  <small>espera estados financieros · 1.200,0 · Tomás Valdivieso</small>
-                </div>{' '}
-                <div className="wip-card">
-                  Familia Irarrázaval
-                  <small>perfil de riesgo pendiente · 650,0 · Ignacio Subercaseaux</small>
-                </div>
-              </div>{' '}
-              <div className="wip-col">
-                <h3>
-                  {'Propuesta enviada '}
-                  <span>1</span>
-                </h3>{' '}
-                <div className="wip-card">
-                  Familia Zegers<small>enviada el 15 sep · 800,0 · Paula Recabarren</small>
-                </div>
-              </div>{' '}
-              <div className="wip-col">
-                <h3>
-                  {'Cierre '}
-                  <span>1</span>
-                </h3>{' '}
-                <div className="wip-card">
-                  Inversiones Calafquén
-                  <small>contrato en revisión legal · 2.100,0 · Catalina Errázuriz</small>
-                </div>
-              </div>
+              ))}
             </div>
           </section>{' '}
           <div className="vx-2">
@@ -468,7 +322,7 @@ export default function CRM(props: any) {
               <div className="vx-sh">
                 <div>
                   <h2 id="crm-a">
-                    Dos seguimientos están vencidos y hay cinco reuniones esta semana.
+                    Dos seguimientos están vencidos y hay dos reuniones esta semana.
                   </h2>
                   <p>Próximas actividades con clientes y prospectos</p>
                 </div>
@@ -478,11 +332,11 @@ export default function CRM(props: any) {
                 <div
                   className="vx-g"
                   data-vk="ux-crm-1"
-                  data-vk-name="Dos seguimientos están vencidos y hay cinco reuniones esta semana."
+                  data-vk-name="Dos seguimientos están vencidos y hay dos reuniones esta semana."
                   data-vk-h=".vx-r.h"
                   data-vk-r=".vx-r:not(.h):not(.t)"
                   role="table"
-                  aria-label="Dos seguimientos están vencidos y hay cinco reuniones esta semana."
+                  aria-label="Dos seguimientos están vencidos y hay dos reuniones esta semana."
                 >
                   <div
                     className="vx-r h"
@@ -492,67 +346,22 @@ export default function CRM(props: any) {
                     <span>Con quién y para qué</span>
                     <span>Banquero</span>
                     <span />
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{ gridTemplateColumns: '76px minmax(0,2.4fr) minmax(0,1fr) 110px' }}
-                  >
-                    <span>13 sep</span>
-                    <span>
-                      Familia Irarrázaval<small>enviar el cuestionario de perfil de riesgo</small>
-                    </span>
-                    <span>Ignacio Subercaseaux</span>
-                    <span>
-                      <span className="vx-tag w">Vencido</span>
-                    </span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{ gridTemplateColumns: '76px minmax(0,2.4fr) minmax(0,1fr) 110px' }}
-                  >
-                    <span>18 sep</span>
-                    <span>
-                      Familia Aliaga
-                      <small>llamar por el retiro del 9 sep y el ticket VAL-0205</small>
-                    </span>
-                    <span>Ignacio Subercaseaux</span>
-                    <span>
-                      <span className="vx-tag w">Vencido</span>
-                    </span>
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{ gridTemplateColumns: '76px minmax(0,2.4fr) minmax(0,1fr) 110px' }}
-                  >
-                    <span>23 sep</span>
-                    <span>
-                      Familia Rojas<small>revisión trimestral · llevar la cartola del 3T</small>
-                    </span>
-                    <span>Catalina Errázuriz</span>
-                    <span />
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{ gridTemplateColumns: '76px minmax(0,2.4fr) minmax(0,1fr) 110px' }}
-                  >
-                    <span>24 sep</span>
-                    <span>
-                      Familia Undurraga<small>decidir el destino del aporte de 500,0 M CLP</small>
-                    </span>
-                    <span>Ignacio Subercaseaux</span>
-                    <span />
-                  </div>{' '}
-                  <div
-                    className="vx-r"
-                    style={{ gridTemplateColumns: '76px minmax(0,2.4fr) minmax(0,1fr) 110px' }}
-                  >
-                    <span>25 sep</span>
-                    <span>
-                      Familia Echeverría<small>bienvenida y presentación de la propuesta</small>
-                    </span>
-                    <span>Catalina Errázuriz</span>
-                    <span />
                   </div>
+                  {actividades().map((a) => (
+                    <div
+                      key={a.fecha + a.con}
+                      className="vx-r"
+                      style={{ gridTemplateColumns: '76px minmax(0,2.4fr) minmax(0,1fr) 110px' }}
+                    >
+                      <span>{a.fecha}</span>
+                      <span>
+                        {a.con}
+                        <small>{a.para}</small>
+                      </span>
+                      <span>{a.banquero}</span>
+                      <span>{a.vencida ? <span className="vx-tag w">Vencido</span> : null}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>{' '}

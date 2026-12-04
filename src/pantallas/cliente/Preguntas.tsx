@@ -7,6 +7,10 @@ import Component from './Preguntas.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { avisarAccion } from '@/comp/Aviso'
+import { INTERNOS, USUARIO_INICIALES } from './Preguntas.datos'
+import { contadoresMenu } from '@/datos/vistas-barra'
 import css from './Preguntas.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
@@ -119,7 +123,7 @@ export default function Preguntas(props: any) {
                   >
                     <span className="vk-l">Mensajes</span>
                     <span className="vk-s">
-                      <b>4</b>
+                      <b>{contadoresMenu().mensajes}</b>
                       {' sin responder'}
                     </span>
                   </a>
@@ -209,40 +213,7 @@ export default function Preguntas(props: any) {
                     <b>Ajustes</b>
                     <span>Tu cuenta y tu color</span>
                   </a>
-                  <div className="gh">Clientes</div>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Rojas</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Fundación Lirquén</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Aliaga</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Undurraga</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Inversiones Pehuén</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <div className="gh">Mensajes</div>
-                  <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                    <b>Familia Rojas</b>
-                    <span>2 sin responder</span>
-                  </a>
-                  <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                    <b>Familia Aliaga</b>
-                    <span>1 pregunta pendiente</span>
-                  </a>
-                  <div className="gnone" hidden>
-                    Sin resultados. Prueba con un cliente o una pantalla.
-                  </div>
-                  <div className="gres-f">Resultados de ejemplo · corte 21 sep 2026</div>
+                  <ResultadosBusqueda />
                 </div>
               </div>
               <div className="gi gmore">
@@ -296,99 +267,16 @@ export default function Preguntas(props: any) {
                     </svg>
                   </button>
                 </div>
-                <div className="gi gw">
-                  <button
-                    className="gl"
-                    type="button"
-                    aria-haspopup="menu"
-                    aria-expanded="false"
-                    aria-label="Mensajes, 4 sin responder"
-                  >
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M4 5.5h12v8H9.5L6 16v-2.5H4z" />
-                    </svg>
-                    <span className="gb">4</span>
-                  </button>
-                  <div className="gp gp-R gp-w" role="menu">
-                    <span className="gp-h">
-                      <b>Mensajes</b>
-                      <em>4 sin responder</em>
-                    </span>
-                    <div className="gp-list">
-                      <span className="gp-s">
-                        <b>Familia Rojas</b>
-                        <span>2 sin responder</span>
-                      </span>
-                      <span className="gp-s">
-                        <b>Familia Aliaga</b>
-                        <span>1 pregunta pendiente</span>
-                      </span>
-                      <span className="gp-s">
-                        <b>Inversiones Pehuén</b>
-                        <span>1 sin responder</span>
-                      </span>
-                    </div>
-                    <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
-                      Abrir Mensajes
-                    </a>
-                    <span className="gp-ft">Datos de ejemplo · corte 21 sep 2026</span>
-                  </div>
-                </div>
+                <MenuPendientes />
               </div>
-              <div className="gi gav">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Macarena Vial · Gerencia · menú de tu cuenta"
-                >
-                  <span className="gm">MV</span>
-                </button>
-                <div className="gp gp-R" role="menu">
-                  <div className="gp-top">
-                    <span className="gp-h">
-                      <b>Macarena Vial · Gerencia</b>
-                    </span>
-                    <span className="gp-d">
-                      Sesión de ejemplo. Ves la firma completa y tus clientes.
-                    </span>
-                  </div>
-                  <div className="gp-list">
-                    <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                      <b>Ajustes</b>
-                      <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                    </a>
-                    <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                      <b>Apariencia</b>
-                      <span>Tu color. Se aplica en todas las pantallas.</span>
-                    </a>
-                    <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                      <b>Atajos de teclado</b>
-                      <span>⌘K buscar · E expandir · ? ver todos</span>
-                    </button>
-                    <a className="gp-s" role="menuitem" href="#ayuda">
-                      <b>Ayuda</b>
-                      <span>Guías y contacto con el equipo de varenne.</span>
-                    </a>
-                    <button
-                      className="gp-s gp-out"
-                      type="button"
-                      role="menuitem"
-                      data-vk-logout="1"
-                    >
-                      <b>Cerrar sesión</b>
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <MenuCuenta />
             </div>
           </div>{' '}
           <div className="ms">
             <aside className="ms-l">
               <div className="hd2">
                 <b>Mensajes</b>
-                <button className="icon-btn" type="button" aria-label="Nuevo canal">
+                <button className="icon-btn" type="button" aria-label="Nuevo canal" onClick={avisarAccion}>
                   <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M10 5v10M5 10h10" />
                   </svg>
@@ -429,26 +317,18 @@ export default function Preguntas(props: any) {
                   </button>
                 ))}{' '}
                 <div className="ms-g">Internos</div>{' '}
-                <button className="ch-i" type="button" aria-current="false">
-                  <span className="av" style={{ background: 'var(--surface-2)' }}>
-                    #
-                  </span>
-                  <span>
-                    <b>ops-cierres</b>
-                    <small>Macarena: cuadrado Pehuén</small>
-                  </span>
-                  <span className="cnt off">·</span>
-                </button>{' '}
-                <button className="ch-i" type="button" aria-current="false">
-                  <span className="av" style={{ background: 'var(--surface-2)' }}>
-                    #
-                  </span>
-                  <span>
-                    <b>varenne-soporte</b>
-                    <small>Cristian: precio FIP cargado</small>
-                  </span>
-                  <span className="cnt off">·</span>
-                </button>
+                {INTERNOS.map((n) => (
+                  <button key={n.nombre} className="ch-i" type="button" aria-current="false">
+                    <span className="av" style={{ background: 'var(--surface-2)' }}>
+                      #
+                    </span>
+                    <span>
+                      <b>{n.nombre}</b>
+                      <small>{n.ultimo}</small>
+                    </span>
+                    <span className="cnt off">·</span>
+                  </button>
+                ))}
               </div>
             </aside>{' '}
             {showCanales ? (
@@ -474,8 +354,7 @@ export default function Preguntas(props: any) {
                     <span>{ch?.meta}</span>
                   </div>
                   <div className="mem" aria-label="Participantes">
-                    <i>MV</i>
-                    <i>CR</i>
+                    <i>{USUARIO_INICIALES}</i>
                     <i>{ch?.ini}</i>
                     <i style={{ color: 'var(--fg-muted)' }}>v</i>
                   </div>
@@ -537,6 +416,7 @@ export default function Preguntas(props: any) {
                                   <button
                                     className="btn btn-secondary"
                                     type="button"
+                                    onClick={avisarAccion}
                                     style={{ height: '32px', padding: '0 14px' }}
                                   >
                                     Adjuntar instrucción
@@ -572,7 +452,7 @@ export default function Preguntas(props: any) {
                       placeholder={`Escribe a ${ch?.name ?? ''} · la familia lo ve en su portal y por correo`}
                     />{' '}
                     <div className="bar">
-                      <button className="icon-btn" type="button" aria-label="Adjuntar">
+                      <button className="icon-btn" type="button" aria-label="Adjuntar" onClick={avisarAccion}>
                         <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                           <path d="M13.5 8.5l-5 5a2.1 2.1 0 0 1-3-3l6-6a3.5 3.5 0 0 1 5 5l-6.5 6.5" />
                         </svg>
@@ -580,6 +460,7 @@ export default function Preguntas(props: any) {
                       <button
                         className="icon-btn"
                         type="button"
+                        onClick={avisarAccion}
                         aria-label="Insertar cifra de varenne"
                       >
                         <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">

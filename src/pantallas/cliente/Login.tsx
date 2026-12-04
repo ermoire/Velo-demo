@@ -1,6 +1,7 @@
 // Origen: Login.dc.html (Acceso · portal de clientes)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Login.logica.ts
 import { useDC } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { useAtributoHtml } from '@/comp/useAtributoHtml'
 import Component from './Login.logica'
@@ -111,17 +112,17 @@ export default function Login(props: any) {
                     <input type="checkbox" defaultChecked />
                     <span>Recordarme en este equipo</span>
                   </label>
-                  <button className="lg-lnk" type="button">
+                  <button className="lg-lnk" type="button" onClick={avisarAccion}>
                     ¿Olvidaste tu contraseña?
                   </button>
                 </div>
-                <button className="btn btn-accent lg-b" type="submit">
+                <button className="btn btn-primary lg-b" type="submit">
                   Entrar
                 </button>
                 <div className="lg-or">
                   <span>o</span>
                 </div>
-                <button className="btn btn-secondary lg-b" type="button">
+                <button className="btn btn-secondary lg-b" type="button" onClick={avisarAccion}>
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                     <path
                       fill="#4285F4"
@@ -142,7 +143,7 @@ export default function Login(props: any) {
                   </svg>
                   Continuar con Google
                 </button>
-                <button className="btn btn-secondary lg-b" type="button">
+                <button className="btn btn-secondary lg-b" type="button" onClick={avisarAccion}>
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                     <path fill="#F25022" d="M2 2h7.500v7.500H2z" />
                     <path fill="#7FBA00" d="M10.500 2H18v7.500h-7.500z" />
@@ -186,7 +187,7 @@ export default function Login(props: any) {
                     <span>{err}</span>
                   </div>
                 ) : null}
-                <button className="btn btn-accent lg-b" type="button" onClick={verify}>
+                <button className="btn btn-primary lg-b" type="button" onClick={verify}>
                   Verificar y entrar
                 </button>
                 <div className="lg-row">
@@ -195,7 +196,7 @@ export default function Login(props: any) {
                   </button>
                   <span className="mini">
                     {'¿No llegó? Revisa spam o '}
-                    <button className="lg-lnk" type="button">
+                    <button className="lg-lnk" type="button" onClick={avisarAccion}>
                       reenvía el código
                     </button>
                   </span>
@@ -211,7 +212,7 @@ export default function Login(props: any) {
                   </h1>
                   <p>Entrando a tu portal con el último cierre publicado.</p>
                 </div>
-                <a className="btn btn-accent lg-b" href="/cliente/insights">
+                <a className="btn btn-primary lg-b" href="/cliente/insights">
                   Continuar
                 </a>
                 <button className="lg-lnk" type="button" onClick={back}>

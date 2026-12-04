@@ -1,6 +1,7 @@
 // @ts-nocheck
 // Origen: CliValidar.dc.html · lógica heredada tal cual (clase Component). Fase 2 la reemplaza por lecturas de src/varenne.
 import { DCLogic } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
 
 class Component extends DCLogic {
   constructor(props) {
@@ -67,12 +68,12 @@ class Component extends DCLogic {
     return [
       {
         id: 'SUP-0417',
-        title: 'El precio del FIP CHL Infraestructura llega con 3 días de atraso',
-        fam: 'Fundación Lirquén',
+        title: 'El precio del Fondo privado infraestructura llega con 3 días de atraso',
+        fam: 'Familia Altamira',
         typ: 'Dato',
         sev: 'Crítico',
         st: 1,
-        asg: 'Camila Soto',
+        asg: 'Josefa Muñoz',
         r2: 50,
         t1: 60,
         t2: 240,
@@ -90,14 +91,14 @@ class Component extends DCLogic {
           },
           {
             ts: '2026-09-22 09:06',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 's',
             st: 1,
             txt: 'tomó tu solicitud',
           },
           {
             ts: '2026-09-22 09:12',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 'm',
             txt: 'te escribió',
             body: 'Estamos revisando si el proveedor publicó el precio del 21 sep. Te avisamos antes de las 11:30.',
@@ -111,7 +112,7 @@ class Component extends DCLogic {
         typ: 'Mejora',
         sev: 'Menor',
         st: 1,
-        asg: 'Valentina Ríos',
+        asg: 'Valentina Soto',
         r2: 1190,
         t1: 540,
         t2: 1620,
@@ -129,7 +130,7 @@ class Component extends DCLogic {
           },
           {
             ts: '2026-09-22 09:40',
-            who: 'Valentina Ríos',
+            who: 'Valentina Soto',
             kind: 's',
             st: 1,
             txt: 'tomó tu solicitud',
@@ -138,12 +139,12 @@ class Component extends DCLogic {
       },
       {
         id: 'SUP-0414',
-        title: 'El benchmark de Pondera Balanceado debe usar el IPSA total return',
-        fam: 'Familia Rojas',
+        title: 'El benchmark de perfil Moderado debe usar el IPSA total return',
+        fam: 'Familia Beltrán',
         typ: 'Mejora',
         sev: 'Menor',
         st: 2,
-        asg: 'Camila Soto',
+        asg: 'Josefa Muñoz',
         r2: 900,
         t1: 540,
         t2: 1620,
@@ -161,21 +162,21 @@ class Component extends DCLogic {
           },
           {
             ts: '2026-09-17 10:20',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 's',
             st: 1,
             txt: 'tomó tu solicitud',
           },
           {
             ts: '2026-09-18 09:12',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 's',
             st: 2,
             txt: 'espera tu respuesta · el plazo queda en pausa',
           },
           {
             ts: '2026-09-18 09:14',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 'm',
             txt: 'te escribió',
             body: '¿Desde qué fecha cambiamos el benchmark? Recalcular toda la historia cambia la rentabilidad ya informada.',
@@ -189,7 +190,7 @@ class Component extends DCLogic {
         typ: 'Consulta',
         sev: 'Material',
         st: 2,
-        asg: 'Camila Soto',
+        asg: 'Josefa Muñoz',
         r2: 300,
         t1: 240,
         t2: 540,
@@ -207,21 +208,21 @@ class Component extends DCLogic {
           },
           {
             ts: '2026-09-20 11:30',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 's',
             st: 1,
             txt: 'tomó tu solicitud',
           },
           {
             ts: '2026-09-20 15:02',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 's',
             st: 2,
             txt: 'espera tu respuesta · el plazo queda en pausa',
           },
           {
             ts: '2026-09-20 15:04',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 'm',
             txt: 'te escribió',
             body: 'Los 14 bonos usan ACT/360. ¿Hay alguno con otra base que debamos respetar?',
@@ -235,7 +236,7 @@ class Component extends DCLogic {
         typ: 'Dato',
         sev: 'Material',
         st: 3,
-        asg: 'Camila Soto',
+        asg: 'Josefa Muñoz',
         r2: 70,
         t1: 240,
         t2: 540,
@@ -253,14 +254,14 @@ class Component extends DCLogic {
           },
           {
             ts: '2026-09-21 16:40',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 's',
             st: 1,
             txt: 'tomó tu solicitud',
           },
           {
             ts: '2026-09-22 09:12',
-            who: 'Camila Soto',
+            who: 'Josefa Muñoz',
             kind: 's',
             st: 3,
             txt: 'la está verificando',
@@ -274,7 +275,7 @@ class Component extends DCLogic {
         typ: 'Mejora',
         sev: 'Informativo',
         st: 4,
-        asg: 'Camila Soto',
+        asg: 'Josefa Muñoz',
         r2: null,
         t1: 540,
         t2: 2700,
@@ -290,7 +291,7 @@ class Component extends DCLogic {
             txt: 'creaste la solicitud',
             body: 'Quiero ver cuánto pesa la caja en cada cuenta, junto a las posiciones.',
           },
-          { ts: '2026-09-02 11:30', who: 'Camila Soto', kind: 's', st: 4, txt: 'la resolvió' },
+          { ts: '2026-09-02 11:30', who: 'Josefa Muñoz', kind: 's', st: 4, txt: 'la resolvió' },
         ],
       },
       {
@@ -300,7 +301,7 @@ class Component extends DCLogic {
         typ: 'Mejora',
         sev: 'Informativo',
         st: 4,
-        asg: 'Valentina Ríos',
+        asg: 'Valentina Soto',
         r2: null,
         t1: 540,
         t2: 2700,
@@ -316,7 +317,7 @@ class Component extends DCLogic {
             txt: 'creaste la solicitud',
             body: 'Quiero recibir un correo cuando termine el cierre de cada mes.',
           },
-          { ts: '2026-08-26 16:40', who: 'Valentina Ríos', kind: 's', st: 4, txt: 'la resolvió' },
+          { ts: '2026-08-26 16:40', who: 'Valentina Soto', kind: 's', st: 4, txt: 'la resolvió' },
         ],
       },
     ]
@@ -325,10 +326,10 @@ class Component extends DCLogic {
     return [
       {
         id: 'VAL-0207',
-        title: 'Aporte del 16 sep que Credicorp aún no informa',
-        fam: 'Fundación Lirquén',
+        title: 'Aporte del 16 sep que Puerto Valores aún no informa',
+        fam: 'Familia Altamira',
         typ: 'Revisar',
-        ask: 'Falta en la cartola de Credicorp un aporte del 16 sep. ¿Puedes confirmar el monto y la fecha?',
+        ask: 'Falta en la cartola de Puerto Valores un aporte del 16 sep. ¿Puedes confirmar el monto y la fecha?',
         impact: 'El cierre sigue descuadrado en −4,4 M CLP y la familia no se publica.',
         limit: '2026-09-22 18:00',
         st: 2,
@@ -347,7 +348,7 @@ class Component extends DCLogic {
       {
         id: 'VAL-0206',
         title: 'Dos movimientos del 15 sep con la misma referencia',
-        fam: 'Inversiones Pehuén',
+        fam: 'Familia Donoso',
         typ: 'Aclarar',
         ask: 'Hay dos movimientos del 15 sep con la referencia 884120. ¿Son dos operaciones o una repetida?',
         impact: 'Si no respondes, se conserva uno y se deja el otro como duplicado a revisar.',
@@ -359,7 +360,7 @@ class Component extends DCLogic {
       {
         id: 'VAL-0205',
         title: 'Movimiento sin clasificar del 16 sep',
-        fam: 'Familia Aliaga',
+        fam: 'Familia Cifuentes',
         typ: 'Aclarar',
         ask: 'El 16 sep hay un egreso de CLP 3.200.000 sin clasificar. ¿Es una comisión, un retiro u otro?',
         impact: 'La familia queda sin publicar en el cierre de hoy.',
@@ -371,7 +372,7 @@ class Component extends DCLogic {
       {
         id: 'VAL-0200',
         title: 'Rescate parcial del fondo Deuda Corporativa',
-        fam: 'Familia Rojas',
+        fam: 'Familia Beltrán',
         typ: 'Confirmar',
         ask: '¿Confirmas el rescate parcial de 8.900 cuotas del 14 sep?',
         impact: 'Se mantiene como provisional.',
@@ -401,9 +402,9 @@ class Component extends DCLogic {
   }
   cliTeam() {
     return [
-      { n: 'Camila Soto', r: 'Analista BPO' },
-      { n: 'Valentina Ríos', r: 'Soporte' },
-      { n: 'Cristian', r: 'Jefe de operaciones' },
+      { n: 'Josefa Muñoz', r: 'Analista BPO' },
+      { n: 'Valentina Soto', r: 'Soporte' },
+      { n: 'Martín Rivas', r: 'Jefe de operaciones' },
     ]
   }
 
@@ -743,38 +744,7 @@ class Component extends DCLogic {
           self.setState({ errTxt: true })
           return
         }
-        const full = isC ? s.choice + (body ? '. ' + body : '') : body,
-          ts = self.stamp(s.ck),
-          id = T.id
-        const vs = s.vs.map(function (v) {
-          return v.id === id
-            ? Object.assign({}, v, {
-                st: 2,
-                si: 1,
-                reply: full,
-                acts: v.acts.concat([
-                  { ts: ts, who: 'Tú', kind: 'm', txt: 'respondiste', body: full },
-                ]),
-              })
-            : v
-        })
-        self.setState(
-          Object.assign(
-            {
-              vs: vs,
-              ck: s.ck + 1,
-              last: s.vs,
-              txt: '',
-              choice: '',
-              errTxt: false,
-              errChoice: false,
-            },
-            self.toastObj(
-              'Respuesta enviada a varenne. Un analista la revisa antes de cerrar.',
-              true,
-            ),
-          ),
-        )
+        avisarAccion()
       },
       hasToast: !!s.toast,
       toast: s.toast,

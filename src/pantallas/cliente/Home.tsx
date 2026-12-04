@@ -222,32 +222,32 @@ export default function Home(props: any) {
                   </a>
                   <div className="gh">Clientes</div>
                   <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Rojas</b>
+                    <b>Familia Beltrán</b>
                     <span>Ficha en CRM</span>
                   </a>
                   <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Fundación Lirquén</b>
+                    <b>Familia Altamira</b>
                     <span>Ficha en CRM</span>
                   </a>
                   <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Aliaga</b>
+                    <b>Familia Cifuentes</b>
                     <span>Ficha en CRM</span>
                   </a>
                   <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Undurraga</b>
+                    <b>Familia Garcés</b>
                     <span>Ficha en CRM</span>
                   </a>
                   <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Inversiones Pehuén</b>
+                    <b>Familia Donoso</b>
                     <span>Ficha en CRM</span>
                   </a>
                   <div className="gh">Mensajes</div>
                   <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                    <b>Familia Rojas</b>
+                    <b>Familia Beltrán</b>
                     <span>2 sin responder</span>
                   </a>
                   <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                    <b>Familia Aliaga</b>
+                    <b>Familia Cifuentes</b>
                     <span>1 pregunta pendiente</span>
                   </a>
                   <div className="gnone" hidden>
@@ -327,15 +327,15 @@ export default function Home(props: any) {
                     </span>
                     <div className="gp-list">
                       <span className="gp-s">
-                        <b>Familia Rojas</b>
+                        <b>Familia Beltrán</b>
                         <span>2 sin responder</span>
                       </span>
                       <span className="gp-s">
-                        <b>Familia Aliaga</b>
+                        <b>Familia Cifuentes</b>
                         <span>1 pregunta pendiente</span>
                       </span>
                       <span className="gp-s">
-                        <b>Inversiones Pehuén</b>
+                        <b>Familia Donoso</b>
                         <span>1 sin responder</span>
                       </span>
                     </div>
@@ -672,7 +672,7 @@ export default function Home(props: any) {
                   <>
                     <div style={{ display: 'grid', gap: '4px' }}>
                       <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        La familia Rojas ganó 8,1 % en 2026 y supera a su referencia por 1,3 puntos.
+                        La familia Beltrán ganó 8,1 % en 2026 y supera a su referencia por 1,3 puntos.
                       </b>
                       <span
                         style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
@@ -720,13 +720,13 @@ export default function Home(props: any) {
                       </span>
                     </div>
                     <div className="ch-mini">
-                      <span>Fundación Lirquén · ACC-2210</span>
+                      <span>Familia Altamira · CTA-001</span>
                       <span className="v">−4,4 M</span>
-                      <span>Inversiones Pehuén · ACC-3310</span>
+                      <span>Familia Donoso · CTA-013</span>
                       <span className="v">+0,7 M</span>
                       <span className="tot">Esperan respuesta</span>
                       <span className="v tot">1</span>
-                      <span>Familia Aliaga · ACC-4471</span>
+                      <span>Familia Cifuentes · CTA-009</span>
                       <span className="v">−1,2 M</span>
                     </div>
                     <a className="btn btn-secondary" href="/cliente/main">
@@ -749,7 +749,7 @@ export default function Home(props: any) {
                     <div className="ch-mini">
                       <span>Fondo Inmobiliario Rentas IV</span>
                       <span className="v">3 días</span>
-                      <span>FIP CHL Infraestructura</span>
+                      <span>Fondo privado infraestructura</span>
                       <span className="v">3 días</span>
                       <span>Bono BCU-0300-01-28</span>
                       <span className="v">1 día</span>
@@ -763,7 +763,7 @@ export default function Home(props: any) {
                   <>
                     <div style={{ display: 'grid', gap: '4px' }}>
                       <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        Solo la familia Rojas supera su política de alternativos: 16 % frente a un
+                        Solo la familia Beltrán supera su política de alternativos: 16 % frente a un
                         máximo de 15 %.
                       </b>
                       <span
@@ -773,17 +773,17 @@ export default function Home(props: any) {
                       </span>
                     </div>
                     <div className="ch-mini">
-                      <span>Familia Rojas · Alternativos</span>
+                      <span>Familia Beltrán · Alternativos</span>
                       <span className="v">16 % · política 5–15 %</span>
-                      <span>Fundación Lirquén</span>
+                      <span>Familia Altamira</span>
                       <span className="v">dentro de la banda</span>
-                      <span>Familia Aliaga</span>
+                      <span>Familia Cifuentes</span>
                       <span className="v">dentro de la banda</span>
-                      <span>Familia Undurraga</span>
+                      <span>Familia Garcés</span>
                       <span className="v">dentro de la banda</span>
                     </div>
                     <a className="btn btn-secondary" href="/cliente/carteras">
-                      Abrir la cartera Rojas
+                      Abrir la cartera Beltrán
                     </a>
                   </>
                 ) : null}{' '}
@@ -800,9 +800,9 @@ export default function Home(props: any) {
                       </span>
                     </div>
                     <div className="ch-mini">
-                      <span>FIP CHL Infraestructura · Rojas y Aliaga</span>
+                      <span>Fondo privado infraestructura · Beltrán y Cifuentes</span>
                       <span className="v">−140,0 M</span>
-                      <span>Caja disponible ACC-1180-02</span>
+                      <span>Caja disponible CTA-005-02</span>
                       <span className="v">212,4 M</span>
                       <span className="tot">Cubierto con caja</span>
                       <span className="v tot">sí</span>

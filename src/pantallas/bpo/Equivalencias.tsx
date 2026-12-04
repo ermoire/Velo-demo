@@ -26,6 +26,8 @@ export default function Equivalencias(props: any) {
     drCls,
     excl,
     fCus,
+    meta,
+    custodios,
     fTipo,
     full,
     fullLbl,
@@ -79,8 +81,8 @@ export default function Equivalencias(props: any) {
                 <a className="vk-r" href="/bpo/main" data-i="0" data-n="1" style={{ '--i': '0' }}>
                   <span className="vk-l">Mi día</span>
                   <span className="vk-s">
-                    <b>4</b>
-                    {' bloquean D+0'}
+                    <b>10</b>
+                    {' abiertos'}
                   </span>
                 </a>
                 <a
@@ -92,8 +94,8 @@ export default function Equivalencias(props: any) {
                 >
                   <span className="vk-l">Monitor</span>
                   <span className="vk-s">
-                    <b>3</b>
-                    {' escalados'}
+                    <b>2</b>
+                    {' por aprobar'}
                   </span>
                 </a>
                 <a className="vk-r" href="/bpo/flujo" data-i="2" data-n="3" style={{ '--i': '2' }}>
@@ -388,25 +390,25 @@ export default function Equivalencias(props: any) {
                 </a>
                 <div className="gh">Cartolas</div>
                 <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-1031 · Sura</b>
-                  <span>Patrimonial Lima · bloquea el D+0 de las 10:00</span>
+                  <b>INC-20261201-0001 · Atlas Global Custody</b>
+                  <span>Familia Altamira · la caja no cuadra con el libro</span>
                 </a>
                 <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-6050 · Sura</b>
-                  <span>Gestión Austral · espera al Head del BPO</span>
+                  <b>INC-20261202-0002 · Familia Cifuentes</b>
+                  <span>Espera la aprobación del Head del BPO</span>
                 </a>
                 <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-7615 · Ameris</b>
-                  <span>Capital Regata MFO · −219,45 EUR sin causa</span>
+                  <b>INC-20261203-0003 · Atlas Global Custody</b>
+                  <span>Familia Altamira · −96,30 USD sin causa</span>
                 </a>
                 <div className="gh">Clientes</div>
                 <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Patrimonial Lima</b>
-                  <span>12 portafolios · 2 bloquean D+0</span>
+                  <b>Familia Altamira</b>
+                  <span>3 carteras · 2 con diferencias abiertas</span>
                 </a>
                 <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Advisors del Sur</b>
-                  <span>12 portafolios · saldos DVA sin recibir</span>
+                  <b>Familia Beltrán</b>
+                  <span>Puerto Valores no envió la cartola de noviembre</span>
                 </a>
                 <a className="gr" href="/bpo/carteras" data-k="carteras">
                   <b>Carteras y cartola</b>
@@ -414,30 +416,30 @@ export default function Equivalencias(props: any) {
                 </a>
                 <div className="gh">Archivos</div>
                 <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Saldos de DVA</b>
-                  <span>No recibido · esperado 08:30</span>
+                  <b>Cartola de movimientos de Puerto Valores</b>
+                  <span>No recibida · noviembre</span>
                 </a>
                 <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Movimientos de Sura</b>
-                  <span>Recibido con retraso · 08:52</span>
+                  <b>Saldos de Puerto Valores</b>
+                  <span>Recibido con retraso · 02-12-2026</span>
                 </a>
                 <div className="gh">Datos</div>
                 <a className="gr" href="/bpo/precios" data-k="precios">
-                  <b>FIPASEATTLE</b>
-                  <span>Precio desfasado · último 17-09</span>
+                  <b>Fondo de inversión rentas inmobiliarias</b>
+                  <span>Precio desfasado · último 30-09</span>
                 </a>
                 <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>X29 · Sura</b>
-                  <span>Sin equivalencia aprobada · 2 registros hoy</span>
+                  <b>«DIV ETF DIVID GLOB»</b>
+                  <span>Calza con dos reglas · abierto</span>
                 </a>
                 <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>RET.DIV.EN DINERO · BTG</b>
-                  <span>Equivalencia ambigua · bloquea 3 registros</span>
+                  <b>«ABONO VARIOS REF 4471»</b>
+                  <span>Sin clasificar · espera al cliente</span>
                 </a>
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · 22 sep 2026</div>
+                <div className="gres-f">Resultados de ejemplo · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -498,37 +500,37 @@ export default function Equivalencias(props: any) {
                   type="button"
                   aria-haspopup="menu"
                   aria-expanded="false"
-                  aria-label="Por vencer, 3 casos antes de las 10:30"
+                  aria-label="Por aprobar, 2 casos esperan al Head del BPO"
                 >
                   <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M3.5 6.5h13v2.2a1.3 1.3 0 0 0 0 2.6v2.2h-13v-2.2a1.3 1.3 0 0 0 0-2.6z" />
                     <path d="M8.5 7.2v5.6" />
                   </svg>
-                  <span className="gb">3</span>
+                  <span className="gb">2</span>
                 </button>
                 <div className="gp gp-R gp-w" role="menu">
                   <span className="gp-h">
-                    <b>Por vencer</b>
-                    <em>3 casos antes de las 10:30</em>
+                    <b>Por aprobar</b>
+                    <em>2 casos esperan al Head del BPO</em>
                   </span>
                   <div className="gp-list">
                     <span className="gp-s">
-                      <b>ACC-1031 · aporte X29</b>
-                      <span>D+0 de Patrimonial Lima a las 10:00</span>
+                      <b>INC-20261201-0001 · caja de Altamira</b>
+                      <span>La caja no cuadra con el libro</span>
                     </span>
                     <span className="gp-s">
-                      <b>Equivalencia X29 · Sura</b>
-                      <span>Escalada al Head del BPO · vence 10:30</span>
+                      <b>INC-20261202-0002 · Familia Cifuentes</b>
+                      <span>Espera la aprobación del Head del BPO</span>
                     </span>
                     <span className="gp-s">
-                      <b>Saldos de DVA</b>
-                      <span>No llegaron · retienen 12 cartolas</span>
+                      <b>Cartola de movimientos de Puerto Valores</b>
+                      <span>No llegó · retiene a Beltrán · Largo plazo</span>
                     </span>
                   </div>
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · 22 sep 2026</span>
+                  <span className="gp-ft">Datos de ejemplo · corte 30-11-2026</span>
                 </div>
               </div>
             </div>
@@ -538,14 +540,14 @@ export default function Equivalencias(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Analista 03 · Asistente de inversiones · menú de tu cuenta"
+                aria-label="Josefa Muñoz · Asistente de inversiones · menú de tu cuenta"
               >
-                <span className="gm">A3</span>
+                <span className="gm">JM</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Analista 03 · Asistente de inversiones</b>
+                    <b>Josefa Muñoz · Asistente de inversiones</b>
                   </span>
                   <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
@@ -578,10 +580,7 @@ export default function Equivalencias(props: any) {
           <div className="page-head" style={{ alignItems: 'flex-end' }}>
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>Equivalencias</h1>{' '}
-              <div className="pg-meta">
-                Martes 22 sep 2026 · 09:40 · cómo se traduce cada texto de los archivos al maestro y
-                qué falta aprobar · CAP-DH-MAP-01, CAP-DH-MAP-02 · datos de ejemplo
-              </div>
+              <div className="pg-meta">{meta}</div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
               <button className="btn btn-accent tk-sm" type="button" onClick={nw?.openF}>
@@ -670,10 +669,11 @@ export default function Equivalencias(props: any) {
                 </label>{' '}
                 <select className="mv-sel" aria-label="Custodio" value={fCus} onChange={setCus}>
                   <option value="all">Todos los custodios</option>
-                  <option value="Sura">Sura</option>
-                  <option value="DVA">DVA</option>
-                  <option value="Ameris">Ameris</option>
-                  <option value="BTG Pactual">BTG Pactual</option>
+                  {(custodios ?? []).map((c: string) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </select>{' '}
                 <select className="mv-sel" aria-label="Tipo" value={fTipo} onChange={setTipo}>
                   <option value="all">Todos los tipos</option>
@@ -1056,7 +1056,13 @@ export default function Equivalencias(props: any) {
                       <label className="mf-l" htmlFor="nw-cus">
                         Custodio o fuente
                       </label>
-                      <select id="nw-cus" className="mf-in" disabled={nw?.ro} onChange={nw?.setCus}>
+                      <select
+                        id="nw-cus"
+                        className="mf-in"
+                        disabled={nw?.ro}
+                        value={(nw?.cusOpts ?? []).find((o: any) => o?.sel)?.v ?? ''}
+                        onChange={nw?.setCus}
+                      >
                         {(nw?.cusOpts ?? []).map((o: any, i163: number) => (
                           <option key={i163} value={o?.v} data-sel={o?.sel || undefined}>
                             {o?.v}
@@ -1517,7 +1523,7 @@ export default function Equivalencias(props: any) {
                           className="input"
                           rows={3}
                           style={{ height: 'auto', padding: '12px 16px' }}
-                          placeholder="Ej.: X29 de Sura no siempre es aporte: los cargos son comisión"
+                          placeholder="Ej.: la glosa coincide con una instrucción de aporte registrada por la firma"
                           onChange={setMot}
                         />
                       </div>{' '}

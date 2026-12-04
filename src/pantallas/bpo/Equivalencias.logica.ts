@@ -1,6 +1,9 @@
 // @ts-nocheck
 // Origen: Equivalencias.dc.html · lógica heredada tal cual (clase Component). Fase 2 la reemplaza por lecturas de src/varenne.
 import { DCLogic } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
+import { DATOS, nombreCartera } from '@/varenne/lectura'
+import { COLA_CASOS, REGISTROS_EVALUADOS, CORTE_ROTULO, PERSONA_SESION, PERSONA_HEAD, META } from './Equivalencias.datos'
 
 class Component extends DCLogic {
   renderVals() {
@@ -24,14 +27,9 @@ class Component extends DCLogic {
       },
       this.state || {},
     )
-    const ME = st.role === 'head' ? 'Head del BPO' : 'Analista 03'
+    const ME = st.role === 'head' ? PERSONA_HEAD : PERSONA_SESION
     const MAN = (this.state && this.state.man) || []
-    const saveMan = (m) => {
-      try {
-        window.localStorage.setItem('vk-eq-man', JSON.stringify(m))
-      } catch (e) {}
-      this.setState({ man: m })
-    }
+    const saveMan = () => avisarAccion()
     const nowT = (() => {
       const d = new Date()
       return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
@@ -66,7 +64,7 @@ class Component extends DCLogic {
               desc: '',
               dst: '',
               sign: 'preserve',
-              vig: '2026-09-22',
+              vig: '2026-11-30',
               scope: 'Todos los clientes del custodio',
               ev: '',
               mot: '',
@@ -87,7 +85,7 @@ class Component extends DCLogic {
       force_debit: 'Siempre cargo',
       force_credit: 'Siempre abono',
     }
-    const yn = (b) => (b ? 'Sí' : 'No')
+    const yn = (b) => (b === null || b === undefined ? 'Sin dato' : b ? 'Sí' : 'No')
     const effList = (p) => [
       { k: 'Tipo canónico', v: p.canon },
       { k: 'Dominio', v: p.dom === 'money' ? 'Dinero' : 'Activos' },
@@ -120,227 +118,15 @@ class Component extends DCLogic {
       (p.price ? ' y publica precio.' : ' y no publica precio.')
 
     /* cola de pendientes · work items mapping_required / mapping_ambiguous */
-    const Q = [
-      {
-        id: 'q1',
-        caso: 'C',
-        type: 'transaction_type',
-        cus: 'Sura',
-        info: 'Movimientos',
-        feed: 'Sura · movimientos · contrato v3',
-        keyCols: 'COD_MOV',
-        key: 'X29',
-        desc: 'ABONO X29 REF 5521-09 · CARGO X29 REF 5522-09',
-        ccy: 'CLP',
-        regs: 2,
-        carts: 2,
-        match: 0,
-        base: 'prop',
-        maker0: 'Analista 03',
-        at: '09:05',
-        sug: {
-          lbl: 'Aporte del cliente',
-          band: 'alta',
-          model: 'clasificador-glosas v0.3',
-          expl: 'En los últimos 30 días X29 apareció 23 veces en Sura: 14 se homologaron como aporte y 9 como ajuste de caja. Los abonos coinciden con instrucciones de aporte registradas por el cliente.',
-        },
-        prop: {
-          canon: 'Aporte del cliente',
-          dom: 'money',
-          sign: 'preserve',
-          instr: false,
-          cash: true,
-          fee: 'No aplica',
-          price: false,
-        },
-        rows: [
-          [
-            '22-09-2026',
-            'ACC-1031',
-            'Patrimonial Lima',
-            '+5.000 CLP',
-            'movimientos Sura v1 · línea 118',
-          ],
-          [
-            '22-09-2026',
-            'ACC-6050',
-            'Gestión Austral',
-            '−1.200 CLP',
-            'movimientos Sura v1 · línea 204',
-          ],
-        ],
-        imp: [2, 0, 0, 0],
-        impNote:
-          'ACC-1031 y ACC-6050 quedan listas para el D+0. Las 9 homologaciones anteriores como ajuste de caja siguen explicándose con la regla vigente ese día.',
-        hist: [
-          ['Carga de Sura encontró X29 sin regla · mapping_required', '07:44'],
-          ['varenne sugirió Aporte · certeza alta, sin calibrar', '07:45'],
-          ['Analista 03 propuso Aporte, signo del archivo, y escaló al Head del BPO', '09:05'],
-        ],
-      },
-      {
-        id: 'q2',
-        caso: 'C',
-        type: 'transaction_type',
-        cus: 'BTG Pactual',
-        info: 'Movimientos',
-        feed: 'BTG Pactual · movimientos · package BTG v2 + overlay de la organización',
-        keyCols: 'GLOSA',
-        key: 'RET.DIV.EN DINERO',
-        desc: 'RET.DIV.EN DINERO · retención sobre dividendo en dinero',
-        ccy: 'CLP',
-        regs: 3,
-        carts: 1,
-        match: 2,
-        base: 'amb',
-        matches: [
-          ['R-0151 · Dividendo · package BTG v2', 'desde 01-07-2026'],
-          ['R-0420 · Retención de dividendo · overlay AGF Cordillera', 'desde 17-09-2026'],
-        ],
-        prop: {
-          canon: 'Retención de dividendo',
-          dom: 'money',
-          sign: 'force_debit',
-          instr: true,
-          cash: true,
-          fee: 'No aplica',
-          price: false,
-        },
-        rows: [
-          [
-            '22-09-2026',
-            'ACC-8012',
-            'AGF Cordillera',
-            '−18.240 CLP',
-            'movimientos BTG v1 · línea 41',
-          ],
-          [
-            '22-09-2026',
-            'ACC-8012',
-            'AGF Cordillera',
-            '−6.120 CLP',
-            'movimientos BTG v1 · línea 42',
-          ],
-          [
-            '22-09-2026',
-            'ACC-8015',
-            'AGF Cordillera',
-            '−2.940 CLP',
-            'movimientos BTG v1 · línea 77',
-          ],
-        ],
-        imp: [1, 0, 0, 0],
-        impNote:
-          'Al cerrar la vigencia de una de las dos reglas, los 3 registros resuelven con la que queda. Ninguna corrida pasada cambia: se explica con lo vigente ese día.',
-        hist: [
-          [
-            'R-0420 aprobada como overlay de AGF Cordillera (propuso Analista 01, aprobó Head del BPO)',
-            '17-09',
-          ],
-          [
-            'Carga de BTG encontró 2 reglas vigentes · mapping_ambiguous · registros bloqueados',
-            '07:36',
-          ],
-        ],
-      },
-      {
-        id: 'q3',
-        caso: 'A',
-        type: 'asset',
-        cus: 'Sura',
-        info: 'Movimientos',
-        feed: 'Sura · movimientos · contrato v3',
-        keyCols: 'NEMOTECNICO',
-        key: 'CFIRENTAPRIV-B',
-        desc: 'COMPRA CFIRENTAPRIV-B 1250 CTAS',
-        ccy: 'CLP',
-        regs: 1,
-        carts: 1,
-        match: 0,
-        base: 'alta',
-        maker0: 'Analista 05',
-        at: '08:20',
-        cands:
-          'Sin coincidencias en el maestro (MOV-007): ningún identificador exacto, alias ni listing. Se propone alta con datos mínimos; el cliente recibe la validación del alta en su vista de cierre.',
-        prop: {
-          canon: 'CFIRENTAPRIV-B · fondo de inversión privado · CLP · emisor por confirmar',
-          dom: 'assets',
-          sign: 'preserve',
-          instr: true,
-          cash: false,
-          fee: 'No aplica',
-          price: true,
-        },
-        isAsset: true,
-        rows: [
-          [
-            '22-09-2026',
-            'ACC-1031',
-            'Patrimonial Lima',
-            '+1.250 cuotas',
-            'movimientos Sura v1 · línea 141',
-          ],
-        ],
-        imp: [1, 0, 0, 0],
-        impNote:
-          'La cartola ACC-1031 queda lista en su posición de cuotas; el precio sigue su propio control (CFIRENTAPRIV-B sin fuente asignada, PRE-002).',
-        hist: [
-          ['Maestro detectó un instrumento desconocido · mapping_required', '07:46'],
-          ['Analista 05 propuso alta con datos mínimos', '08:20'],
-        ],
-      },
-      {
-        id: 'q4',
-        caso: 'B',
-        type: 'account',
-        cus: 'Sura',
-        info: 'Saldos y posiciones',
-        feed: 'Sura · saldos · contrato v3',
-        keyCols: 'ROOT + MONEDA',
-        key: '77001122%:90:EUR',
-        desc: 'Root externo sin portafolio · abono de 3.400,00 EUR',
-        ccy: 'EUR',
-        regs: 1,
-        carts: 1,
-        match: 0,
-        base: 'sin',
-        cands:
-          'Titular en nivel referencia: Gestión Austral, por confirmar. No hay cartera en EUR abierta para ese titular. Nunca se asocia a otra organización ni a otro titular sin revisión.',
-        prop: {
-          canon: 'Alta de portafolio · Gestión Austral · EUR · cuenta Sura enmascarada',
-          dom: 'money',
-          sign: 'preserve',
-          instr: false,
-          cash: true,
-          fee: 'No aplica',
-          price: false,
-        },
-        isAcc: true,
-        rows: [
-          [
-            '22-09-2026',
-            '77001122%:90:EUR',
-            'Gestión Austral (referencia)',
-            '+3.400,00 EUR',
-            'saldos Sura v1 · línea 12',
-          ],
-        ],
-        imp: [1, 0, 0, 0],
-        impNote:
-          'El root queda reconocido en Saldos (SAL-14) y en Movimientos: proponerlo aquí o allí es la misma decisión, con la misma clave.',
-        hist: [
-          ['Carga de saldos de Sura encontró el root sin equivalencia · mapping_required', '09:14'],
-        ],
-      },
-    ]
+    const Q = COLA_CASOS
     const ST = {
       sin: ['Sin equivalencia', 'c-err', 'bloquea'],
-      amb: ['Ambigua', 'c-err', '2 reglas vigentes · bloquea'],
+      amb: ['Ambigua', 'c-err', 'dos reglas vigentes · bloquea'],
       prop: ['Propuesta', 'c-wait', 'espera a otra persona'],
       alta: ['Alta propuesta', 'c-wait', 'espera a otra persona'],
       apr: ['Aprobada', 'c-ok', 'registros resueltos'],
       rej: ['Rechazada', 'c-none', 'con motivo'],
-      cli: ['Pendiente con el cliente', 'c-resp', '«No sé» enviado'],
+      cli: ['Pendiente con el cliente', 'c-resp', 'espera la respuesta de la firma'],
     }
     const dec = st.dec || {},
       mk = st.maker || {}
@@ -350,12 +136,7 @@ class Component extends DCLogic {
       (st.fCus === 'all' || r.cus === st.fCus) &&
       (st.fTipo === 'all' || r.type === st.fTipo) &&
       (!st.q || txt.toLowerCase().indexOf(String(st.q).toLowerCase()) >= 0)
-    const DSTQ = {
-      q1: 'Aporte',
-      q2: 'Retención de dividendo',
-      q3: 'Activo nuevo (crear en Activos)',
-      q4: 'Portafolio nuevo (crear en Carteras)',
-    }
+    const DSTQ = {}
     const openQ = (id) => () => {
       const x = Q.find((y) => y.id === id)
       this.setState({
@@ -371,7 +152,7 @@ class Component extends DCLogic {
           desc: x.desc,
           dst: DSTQ[id] || '',
           sign: x.prop.sign,
-          vig: '2026-09-22',
+          vig: '2026-11-30',
           scope: 'Todos los clientes del custodio',
           ev: x.rows.map((r) => r[4]).join('; '),
           mot: x.sug
@@ -417,310 +198,8 @@ class Component extends DCLogic {
       })
 
     /* repositorio · reglas aprobadas, append-only, con vigencia */
-    const R0 = [
-      {
-        id: 'R-0412',
-        type: 'transaction_type',
-        cus: 'Sura',
-        feedS: 'movimientos · contrato v3',
-        key: 'K11',
-        desc: 'COMISION CUSTODIA',
-        eff: {
-          canon: 'Comisión de custodia',
-          dom: 'money',
-          sign: 'force_debit',
-          instr: false,
-          cash: true,
-          fee: 'Custodia',
-          price: false,
-        },
-        origin: 'Persona',
-        vig: 'desde 21-09-2026',
-        ver: 2,
-        facts: '4',
-        st: 'v',
-        maker: 'Analista 03',
-        checker: 'Head del BPO',
-        hist: [
-          ['v1 · R-0388 «Gasto» vigente del 01-03-2026 al 20-09-2026', '01-03'],
-          [
-            'Analista 03 propuso la v2 «Comisión de custodia» con la línea K11 como evidencia',
-            '21-09 10:02',
-          ],
-          ['Head del BPO aprobó la v2 · cuatro ojos', '21-09 10:12'],
-          [
-            'Cerró el caso QC-03 de ACC-1031 con causa «equivalencia corregida» (CON-01) · conciliación del 21-09: JUS-011',
-            '21-09 10:13',
-          ],
-        ],
-      },
-      {
-        id: 'R-0388',
-        type: 'transaction_type',
-        cus: 'Sura',
-        feedS: 'movimientos · contrato v3',
-        key: 'K11',
-        desc: 'COMISION CUSTODIA',
-        eff: {
-          canon: 'Gasto',
-          dom: 'money',
-          sign: 'preserve',
-          instr: false,
-          cash: true,
-          fee: 'No aplica',
-          price: false,
-        },
-        origin: 'Importada (sistema anterior)',
-        vig: '01-03 al 20-09-2026',
-        ver: 1,
-        facts: '0',
-        st: 'r',
-        maker: 'Importación',
-        checker: 'Head del BPO',
-        hist: [
-          ['Importada del sistema anterior como propuesta', '01-03'],
-          ['Aprobada por Head del BPO', '01-03'],
-          [
-            'Reemplazada por R-0412 desde el 21-09-2026; las corridas anteriores se siguen explicando con esta versión',
-            '21-09 10:12',
-          ],
-        ],
-      },
-      {
-        id: 'R-0301',
-        type: 'transaction_type',
-        cus: 'Sura',
-        feedS: 'movimientos · contrato v3',
-        key: 'C01',
-        desc: 'ABONO DIVIDENDO',
-        eff: {
-          canon: 'Dividendo',
-          dom: 'money',
-          sign: 'preserve',
-          instr: true,
-          cash: true,
-          fee: 'No aplica',
-          price: false,
-        },
-        origin: 'Persona',
-        vig: 'desde 01-03-2026',
-        ver: 1,
-        facts: '38',
-        st: 'v',
-        maker: 'Analista 05',
-        checker: 'Head del BPO',
-        hist: [
-          ['Propuso Analista 05', '01-03'],
-          ['Aprobó Head del BPO', '02-03'],
-        ],
-      },
-      {
-        id: 'R-0302',
-        type: 'transaction_type',
-        cus: 'Sura',
-        feedS: 'movimientos · contrato v3',
-        key: 'C14',
-        desc: 'COMPRA … CTAS',
-        eff: {
-          canon: 'Compra',
-          dom: 'assets',
-          sign: 'preserve',
-          instr: true,
-          cash: true,
-          fee: 'No aplica',
-          price: true,
-        },
-        origin: 'Persona',
-        vig: 'desde 01-03-2026',
-        ver: 1,
-        facts: '112',
-        st: 'v',
-        maker: 'Analista 05',
-        checker: 'Head del BPO',
-        hist: [
-          ['Propuso Analista 05', '01-03'],
-          ['Aprobó Head del BPO', '02-03'],
-        ],
-      },
-      {
-        id: 'R-0151',
-        type: 'transaction_type',
-        cus: 'BTG Pactual',
-        feedS: 'movimientos · package BTG v2',
-        key: 'RET.DIV.EN DINERO',
-        desc: 'RET.DIV.EN DINERO',
-        eff: {
-          canon: 'Dividendo',
-          dom: 'money',
-          sign: 'preserve',
-          instr: true,
-          cash: true,
-          fee: 'No aplica',
-          price: false,
-        },
-        origin: 'Package BTG v2',
-        vig: 'desde 01-07-2026',
-        ver: 1,
-        facts: '9',
-        st: 'v',
-        maker: 'Package BTG v2',
-        checker: 'Aprobación del package',
-        hist: [
-          ['Aplicada desde el package BTG v2 aprobado; sin firma nueva (MAP-02 R16)', '01-07'],
-          ['Hoy en conflicto con R-0420: mapping_ambiguous', '22-09 07:36'],
-        ],
-      },
-      {
-        id: 'R-0420',
-        type: 'transaction_type',
-        cus: 'BTG Pactual',
-        feedS: 'movimientos · overlay AGF Cordillera',
-        key: 'RET.DIV.EN DINERO',
-        desc: 'RET.DIV.EN DINERO',
-        eff: {
-          canon: 'Retención de dividendo',
-          dom: 'money',
-          sign: 'force_debit',
-          instr: true,
-          cash: true,
-          fee: 'No aplica',
-          price: false,
-        },
-        origin: 'Persona',
-        vig: 'desde 17-09-2026',
-        ver: 1,
-        facts: '0',
-        st: 'v',
-        maker: 'Analista 01',
-        checker: 'Head del BPO',
-        hist: [
-          ['Propuso Analista 01', '17-09'],
-          ['Aprobó Head del BPO', '17-09'],
-          ['Hoy en conflicto con R-0151: mapping_ambiguous', '22-09 07:36'],
-        ],
-      },
-      {
-        id: 'R-0150',
-        type: 'transaction_type',
-        cus: 'BTG Pactual',
-        feedS: 'movimientos · package BTG v2',
-        key: 'Compra:CFI',
-        desc: 'Compra de cuotas de fondo',
-        eff: {
-          canon: 'Compra',
-          dom: 'assets',
-          sign: 'preserve',
-          instr: true,
-          cash: true,
-          fee: 'No aplica',
-          price: true,
-        },
-        origin: 'Package BTG v2',
-        vig: 'desde 01-07-2026',
-        ver: 1,
-        facts: '21',
-        st: 'v',
-        maker: 'Package BTG v2',
-        checker: 'Aprobación del package',
-        hist: [['Aplicada desde el package BTG v2 aprobado', '01-07']],
-      },
-      {
-        id: 'R-0210',
-        type: 'transaction_type',
-        cus: 'DVA',
-        feedS: 'movimientos · contrato v2',
-        key: 'ABONO OPERACION DE CAMBIOS',
-        desc: 'ABONO OPERACION DE CAMBIOS',
-        eff: {
-          canon: 'Compra de divisas',
-          dom: 'money',
-          sign: 'preserve',
-          instr: false,
-          cash: true,
-          fee: 'No aplica',
-          price: false,
-        },
-        origin: 'Modelo, aprobada por persona',
-        vig: 'desde 12-05-2026',
-        ver: 1,
-        facts: '6',
-        st: 'v',
-        maker: 'Modelo · clasificador-glosas v0.2',
-        checker: 'Head del BPO',
-        hist: [
-          ['El modelo propuso la regla (proposed_by = model)', '12-05'],
-          ['Analista 03 la revisó y Head del BPO la aprobó', '12-05'],
-        ],
-      },
-      {
-        id: 'R-0230',
-        type: 'account',
-        cus: 'Sura',
-        feedS: 'saldos · contrato v3',
-        key: 'DEP. CONV',
-        desc: 'misma subcuenta escrita de otra forma',
-        dest: 'Régimen «Depósitos convenidos» · subcuenta de la cuenta Sura ···1031',
-        origin: 'Persona',
-        vig: 'desde 04-06-2026',
-        ver: 1,
-        facts: '14',
-        st: 'v',
-        maker: 'Analista 05',
-        checker: 'Head del BPO',
-        hist: [['Grafías distintas son reglas distintas, con el mismo circuito (R2)', '04-06']],
-      },
-      {
-        id: 'R-0500',
-        type: 'asset',
-        cus: 'Sura',
-        feedS: 'movimientos · contrato v3',
-        key: 'COPEC',
-        desc: 'EMPRESAS COPEC',
-        dest: 'COPEC · acción · CLP · maestro global',
-        origin: 'Persona',
-        vig: 'desde 01-03-2026',
-        ver: 1,
-        facts: '18',
-        st: 'v',
-        maker: 'Analista 02',
-        checker: 'Head del BPO',
-        hist: [['Propuso Analista 02 · aprobó Head del BPO', '01-03']],
-      },
-      {
-        id: 'R-0501',
-        type: 'asset',
-        cus: 'Ameris',
-        feedS: 'posiciones · contrato v1',
-        key: 'FIPASEATTLE',
-        desc: 'FIP SEATTLE',
-        dest: 'FIP Seattle · fondo de inversión privado · USD',
-        origin: 'Persona',
-        vig: 'desde 15-04-2026',
-        ver: 1,
-        facts: '10',
-        st: 'v',
-        maker: 'Analista 02',
-        checker: 'Head del BPO',
-        hist: [['Propuso Analista 02 · aprobó Head del BPO', '15-04']],
-      },
-      {
-        id: 'R-0600',
-        type: 'currency',
-        cus: 'DVA',
-        feedS: 'movimientos · contrato v2',
-        key: 'US$',
-        desc: 'moneda escrita por el custodio',
-        dest: 'USD',
-        origin: 'Persona',
-        vig: 'desde 12-05-2026',
-        ver: 1,
-        facts: '52',
-        st: 'v',
-        maker: 'Analista 03',
-        checker: 'Head del BPO',
-        hist: [['Propuso Analista 03 · aprobó Head del BPO', '12-05']],
-      },
-    ]
+    /* reglas aprobadas: el JSON de Quillay no trae el repositorio → vacío («Sin dato») */
+    const R0 = []
     const R = MAN.map((m) => ({
       id: m.id,
       type: m.ty,
@@ -780,31 +259,12 @@ class Component extends DCLogic {
       open: openR(r.id),
     }))
     const excl = [
-      {
-        what: 'Cuenta ···9911',
-        cus: 'Ameris',
-        why: 'Cuenta cerrada desde el 31-08-2026 según el contrato aprobado de la fuente; sus registros no entran a la conciliación y se cuentan en el lote',
-        rule: 'P-AM-007',
-        lot: 'L-2209-AM-02',
-        n: '3',
-        type: 'account',
-      },
-      {
-        what: 'Línea «SALDO ANTERIOR»',
-        cus: 'DVA',
-        why: 'Línea de control del archivo, no es un hecho: el contrato DVA v2 la declara como total de control (QC-08)',
-        rule: 'Contrato DVA v2',
-        lot: 'L-2209-DVA-01',
-        n: '12',
-        type: 'transaction_type',
-      },
     ].filter((x) => pass(x, x.what + ' ' + x.why))
 
     /* cifras: se recalculan con lo decidido en esta sesión de ejemplo */
     const affected = unresolved.reduce((a, x) => a + x.regs, 0)
-    const evaluated = 3920,
+    const evaluated = REGISTROS_EVALUADOS,
       ok = evaluated - affected
-    const pct = ((ok / evaluated) * 100).toFixed(1).replace('.', ',')
     const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
     const waiting = Q.filter((x) => ['prop', 'alta'].indexOf(stOf(x)) >= 0).length
     const ab = {
@@ -816,7 +276,7 @@ class Component extends DCLogic {
       {
         k: 'Validación de equivalencias',
         v: fmt(ok) + ' de ' + fmt(evaluated),
-        s: pct + ' % de los registros de hoy · ' + (affected ? 'con bloqueo' : 'sin bloqueo'),
+        s: 'registros del corte ' + CORTE_ROTULO + ' · ' + (affected ? 'con bloqueo' : 'sin bloqueo'),
         sq: affected ? 'err' : 'ok',
         on: false,
         pick: () => this.setState({ tab: 'cola' }),
@@ -844,8 +304,8 @@ class Component extends DCLogic {
       },
       {
         k: 'Reglas en el repositorio',
-        v: String(R.length),
-        s: R.filter((r) => r.st === 'v').length + ' vigentes · muestra de ejemplo',
+        v: 'Sin dato',
+        s: 'el cierre de ejemplo no trae el repositorio de reglas',
         sq: 'none',
         on: st.tab === 'repo',
         pick: () => this.setState({ tab: 'repo' }),
@@ -854,7 +314,7 @@ class Component extends DCLogic {
     const tabs = [
       ['cola', 'Cola de pendientes', cola.length],
       ['apr', 'Por aprobar', R.filter((r) => r.st === 'p').length],
-      ['repo', 'Repositorio', R.length],
+      ['repo', 'Repositorio', '—'],
       ['excl', 'Exclusiones', excl.length],
     ].map((t) => ({
       lbl: t[1],
@@ -864,11 +324,10 @@ class Component extends DCLogic {
     }))
 
     /* panel al 75 %: detalle de un pendiente o de una regla */
-    const setDec = (id, v, m) => {
-      const d2 = Object.assign({}, dec, { [id]: v })
-      const m2 = Object.assign({}, mk)
-      if (m) m2[id] = m
-      return { dec: d2, maker: m2 }
+    /* Prototipo: ninguna decisión cambia el estado; solo se avisa que la acción no hace nada */
+    const setDec = () => {
+      avisarAccion()
+      return { dec: Object.assign({}, dec), maker: Object.assign({}, mk) }
     }
     let d
     if (st.kind === 'r') {
@@ -1114,7 +573,7 @@ class Component extends DCLogic {
                 (x.regs === 1 ? ' registro pasa' : ' registros pasan') +
                 ' a resueltos citando la regla nueva.' +
                 (x.id === 'q1'
-                  ? ' El caso QC-03 de ACC-1031 se reevalúa y, si cuadra, cierra con causa «equivalencia corregida» (CON-01).'
+                  ? ''
                   : '') +
                 ' Dato de ejemplo.',
             },
@@ -1285,7 +744,7 @@ class Component extends DCLogic {
         eff: effList(p),
         propNote: x.isAsset
           ? 'El emisor queda «por confirmar»: no se rellena. Al aprobarse, el cliente valida el alta en su vista de cierre.'
-          : 'La política de signo vive en la regla, nunca en el parser (R7). Vigencia desde el 22-09-2026; las corridas anteriores no cambian.',
+          : 'La política de signo vive en la regla, nunca en el parser (R7). Vigencia desde el 30-11-2026; las corridas anteriores no cambian.',
         imp: x.imp.map((n, k) => ({
           k: IMPL[k],
           v: String(n) + (k === 0 ? (n === 1 ? ' cartola' : ' cartolas') : ''),
@@ -1304,12 +763,12 @@ class Component extends DCLogic {
     const nf = Object.assign(
       {
         ty: 'transaction_type',
-        cus: 'Sura',
+        cus: 'Puerto Valores',
         key: '',
         desc: '',
         dst: '',
         sign: 'preserve',
-        vig: '2026-09-22',
+        vig: '2026-11-30',
         scope: 'Todos los clientes del custodio',
         ev: '',
         mot: '',
@@ -1331,15 +790,11 @@ class Component extends DCLogic {
         'Venta',
       ],
       asset: [
-        'CFIRENTAPRIV-B · Fondo de inversión privado',
-        'CFINRENTA · Fondo de inversión',
-        'BTP0600330 · Bono Tesorería',
+        ...DATOS.instrumentos.slice(0, 3).map((i) => (i.nemotecnico ?? i.id) + ' · ' + i.nombre),
         'Activo nuevo (crear en Activos)',
       ],
       account: [
-        'ACC-1031 · Cartera conservadora',
-        'ACC-6050 · Cartera renta fija',
-        'ACC-7615 · Cartera global',
+        ...DATOS.cuentas.slice(0, 3).map((c) => c.referencia + ' · ' + nombreCartera(c.carteraId)),
         'Portafolio nuevo (crear en Carteras)',
       ],
     }
@@ -1534,7 +989,7 @@ class Component extends DCLogic {
         on: String(nf.ty === t[0]),
         pick: () => setNf({ ty: t[0], dst: '' }),
       })),
-      cusOpts: ['Sura', 'DVA', 'Ameris', 'BTG Pactual', 'MBI'].map((c) => ({
+      cusOpts: DATOS.custodios.map((c) => c.nombre).map((c) => ({
         v: c,
         sel: nf.cus === c,
       })),
@@ -1547,10 +1002,10 @@ class Component extends DCLogic {
             : 'Cuenta o root del custodio',
       keyPh:
         nf.ty === 'transaction_type'
-          ? 'Ej.: X29'
+          ? 'Ej.: ABONO VARIOS REF 4471'
           : nf.ty === 'asset'
-            ? 'Ej.: CFIRENTAPRIV-B'
-            : 'Ej.: 77001122%:90:EUR',
+            ? 'Ej.: ' + (DATOS.instrumentos[0].nemotecnico ?? DATOS.instrumentos[0].id)
+            : 'Ej.: ' + DATOS.cuentas[0].referencia,
       setKey: (e) => setNf({ key: vv(e) }),
       setDesc: (e) => setNf({ desc: vv(e) }),
       setVig: (e) => setNf({ vig: vv(e) }),
@@ -1651,9 +1106,11 @@ class Component extends DCLogic {
       },
     }
     return {
+      meta: META,
+      custodios: DATOS.custodios.map((c) => c.nombre),
       nw,
       roles: [
-        ['asis', 'Analista 03 · propone'],
+        ['asis', PERSONA_SESION + ' · propone'],
         ['head', 'Head del BPO · aprueba'],
       ].map((r) => ({
         lbl: r[1],
@@ -1663,12 +1120,12 @@ class Component extends DCLogic {
       sum: unresolved.length
         ? unresolved.length +
           (unresolved.length === 1
-            ? ' texto de los archivos de hoy no tiene equivalencia aprobada'
-            : ' textos de los archivos de hoy no tienen equivalencia aprobada') +
+            ? ' texto de los archivos del corte no tiene equivalencia aprobada'
+            : ' textos de los archivos del corte no tienen equivalencia aprobada') +
           ' y bloquean ' +
           affected +
           ' registros.'
-        : 'Todos los textos de los archivos de hoy tienen equivalencia aprobada.',
+        : 'Todos los textos de los archivos del corte tienen equivalencia aprobada.',
       sumSub:
         'Los registros afectados no se publican hasta que una persona apruebe la regla y otra distinta la haya propuesto. Ningún modelo escribe una regla (regla 16).',
       tiles,
@@ -1690,7 +1147,7 @@ class Component extends DCLogic {
       setCus: (e) => this.setState({ fCus: val(e) }),
       setTipo: (e) => this.setState({ fTipo: val(e) }),
       clearF: () => this.setState({ q: '', fCus: 'all', fTipo: 'all' }),
-      note: st.note ? { has: true, t: st.note.t, d: st.note.d } : { has: false, t: '', d: '' },
+      note: { has: false, t: '', d: '' },
       open: st.open,
       d,
       rejOpen: st.rej,

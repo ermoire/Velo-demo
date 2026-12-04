@@ -1,6 +1,7 @@
 // Origen: Ajustes.dc.html (Ajustes)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Ajustes.logica.ts
 import { useDC } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import Component from './Ajustes.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
@@ -260,32 +261,32 @@ export default function Ajustes(props: any) {
                 </a>
                 <div className="gh">Clientes</div>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Rojas</b>
+                  <b>Familia Beltrán</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Fundación Lirquén</b>
+                  <b>Familia Altamira</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Aliaga</b>
+                  <b>Familia Cifuentes</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Familia Undurraga</b>
+                  <b>Familia Garcés</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <a className="gr" href="/cliente/crm" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
+                  <b>Familia Donoso</b>
                   <span>Ficha en CRM</span>
                 </a>
                 <div className="gh">Mensajes</div>
                 <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                  <b>Familia Rojas</b>
+                  <b>Familia Beltrán</b>
                   <span>2 sin responder</span>
                 </a>
                 <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                  <b>Familia Aliaga</b>
+                  <b>Familia Cifuentes</b>
                   <span>1 pregunta pendiente</span>
                 </a>
                 <div className="gnone" hidden>
@@ -365,15 +366,15 @@ export default function Ajustes(props: any) {
                   </span>
                   <div className="gp-list">
                     <span className="gp-s">
-                      <b>Familia Rojas</b>
+                      <b>Familia Beltrán</b>
                       <span>2 sin responder</span>
                     </span>
                     <span className="gp-s">
-                      <b>Familia Aliaga</b>
+                      <b>Familia Cifuentes</b>
                       <span>1 pregunta pendiente</span>
                     </span>
                     <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
+                      <b>Familia Donoso</b>
                       <span>1 sin responder</span>
                     </span>
                   </div>
@@ -517,7 +518,7 @@ export default function Ajustes(props: any) {
                       <h2 className="card-t" id="aj-cta">
                         Cuenta
                       </h2>
-                      <div className="card-s">Quién eres en Pondera y qué puedes ver.</div>
+                      <div className="card-s">Quién eres en Quillay y qué puedes ver.</div>
                     </div>
                     <span className="mini">Se guarda solo, al cambiar.</span>
                   </div>
@@ -578,7 +579,7 @@ export default function Ajustes(props: any) {
                       <input
                         className="aj-in"
                         type="text"
-                        defaultValue="Macarena Vial · Pondera"
+                        defaultValue="Macarena Vial · Quillay"
                         aria-label="Firma en mensajes"
                       />
                     </div>
@@ -1114,7 +1115,7 @@ export default function Ajustes(props: any) {
                         <div>
                           <b>Claude · solo lectura</b>
                           <span>último uso hoy 09:12 · 3 herramientas</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Desconectar
                           </button>
                         </div>
@@ -1127,7 +1128,7 @@ export default function Ajustes(props: any) {
                       <span>Cada acceso queda registrado: quién, qué y cuándo.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Ver historial
                       </button>
                     </div>
@@ -1250,35 +1251,35 @@ export default function Ajustes(props: any) {
                         <div>
                           <b>Macarena Vial</b>
                           <span>Operaciones · toda la organización</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Cambiar
                           </button>
                         </div>
                         <div>
-                          <b>Joaquín Pérez</b>
-                          <span>Administrador · toda la organización</span>
-                          <button className="btn btn-ghost" type="button">
+                          <b>Carla Ibáñez</b>
+                          <span>Administradora · toda la organización</span>
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Cambiar
                           </button>
                         </div>
                         <div>
-                          <b>Catalina Errázuriz</b>
-                          <span>Banquera · 14 familias</span>
-                          <button className="btn btn-ghost" type="button">
+                          <b>Tomás Herrera</b>
+                          <span>Banquero · 4 familias</span>
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Cambiar
                           </button>
                         </div>
                         <div>
-                          <b>Rodrigo Silva</b>
+                          <b>Martín Rivas</b>
                           <span>Revisor · aprueba, no opera</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Cambiar
                           </button>
                         </div>
                         <div>
-                          <b>Josefina Rojas</b>
-                          <span>Familia · solo Familia Rojas</span>
-                          <button className="btn btn-ghost" type="button">
+                          <b>Inés Valdivia</b>
+                          <span>Banquera · 4 familias</span>
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Cambiar
                           </button>
                         </div>
@@ -1290,7 +1291,7 @@ export default function Ajustes(props: any) {
                       <b>Invitar a una persona</b>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Invitar
                       </button>
                     </div>
@@ -1354,7 +1355,7 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="ph-acts">
                       <span className="x-pill aj-gv">Versión 3 · vigente desde 1 sep 2026</span>
-                      <button className="btn btn-accent" type="button">
+                      <button className="btn btn-primary" type="button" onClick={avisarAccion}>
                         Proponer nueva versión
                       </button>
                     </div>
@@ -1489,16 +1490,16 @@ export default function Ajustes(props: any) {
                         <div>
                           <b>Versión 3</b>
                           <span>
-                            vigente desde 1 sep 2026 · firmó Joaquín Pérez · aprobó varenne
+                            vigente desde 1 sep 2026 · firmó Carla Ibáñez · aprobó varenne
                           </span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Ver PDF
                           </button>
                         </div>
                         <div>
                           <b>Versión 2</b>
                           <span>1 mar 2026 a 31 ago 2026</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Ver PDF
                           </button>
                         </div>
@@ -1521,7 +1522,7 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="ph-acts">
                       <span className="x-pill aj-gv">Vigente desde 1 sep 2026</span>
-                      <button className="btn btn-accent" type="button">
+                      <button className="btn btn-primary" type="button" onClick={avisarAccion}>
                         Proponer nueva versión
                       </button>
                     </div>
@@ -1539,30 +1540,30 @@ export default function Ajustes(props: any) {
                     <div className="aj-c">
                       <div className="aj-li">
                         <div>
-                          <b>BTG Pactual</b>
+                          <b>Andes Custodia</b>
                           <span>SFTP · 07:00 a 07:30 · corte 08:30 · requerido</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>Credicorp Capital</b>
+                          <b>Puerto Valores</b>
                           <span>correo · 07:30 a 08:15 · corte 09:15 · requerido</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>MBI</b>
+                          <b>Atlas Global Custody</b>
                           <span>SFTP · 08:00 a 08:30 · corte 09:30 · requerido</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>Santander AM</b>
+                          <b>Proveedor de precios de ejemplo</b>
                           <span>SFTP · 07:00 a 07:30 · corte 08:30 · opcional</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
@@ -1623,7 +1624,7 @@ export default function Ajustes(props: any) {
                       <span>varenne arma el mapeo y te lo propone.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Solicitar
                       </button>
                     </div>
@@ -1647,7 +1648,7 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="ph-acts">
                       <span className="x-pill aj-gv">Política 4 · vigente desde 1 jul 2026</span>
-                      <button className="btn btn-accent" type="button">
+                      <button className="btn btn-primary" type="button" onClick={avisarAccion}>
                         Proponer nueva versión
                       </button>
                     </div>
@@ -1735,7 +1736,7 @@ export default function Ajustes(props: any) {
                       <span>Por tipo de activo: acción ±5 %, renta fija ±1 %, fondo ±2 %.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Editar umbrales
                       </button>
                     </div>
@@ -1779,7 +1780,7 @@ export default function Ajustes(props: any) {
                       <span>Una familia puede declarar su propia lista de fuentes.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Agregar excepción
                       </button>
                     </div>
@@ -1804,7 +1805,7 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="ph-acts">
                       <span className="x-pill aj-gv">Política 2 · vigente desde 1 jun 2026</span>
-                      <button className="btn btn-accent" type="button">
+                      <button className="btn btn-primary" type="button" onClick={avisarAccion}>
                         Proponer nueva versión
                       </button>
                     </div>
@@ -1922,7 +1923,7 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="ph-acts">
                       <span className="x-pill aj-gv">Política 1 · vigente desde 1 ene 2026</span>
-                      <button className="btn btn-accent" type="button">
+                      <button className="btn btn-primary" type="button" onClick={avisarAccion}>
                         Proponer nueva versión
                       </button>
                     </div>
@@ -1952,23 +1953,23 @@ export default function Ajustes(props: any) {
                     <div className="aj-c">
                       <div className="aj-li">
                         <div>
-                          <b>BTG Pactual</b>
+                          <b>Andes Custodia</b>
                           <span>cantidad 4 · precio 4 · monto 0 · trunca</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>Credicorp Capital</b>
+                          <b>Puerto Valores</b>
                           <span>cantidad 6 · precio 6 · monto 2 · redondea</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
-                          <b>MBI</b>
+                          <b>Atlas Global Custody</b>
                           <span>cantidad 2 · precio 4 · monto 0 · redondea</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
@@ -2097,7 +2098,7 @@ export default function Ajustes(props: any) {
                       </span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Ver tabla
                       </button>
                     </div>
@@ -2173,7 +2174,7 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="ph-acts">
                       <span className="x-pill aj-gv">Vigente desde 1 ene 2026</span>
-                      <button className="btn btn-accent" type="button">
+                      <button className="btn btn-primary" type="button" onClick={avisarAccion}>
                         Proponer nueva versión
                       </button>
                     </div>
@@ -2192,21 +2193,21 @@ export default function Ajustes(props: any) {
                         <div>
                           <b>Asesoría estándar</b>
                           <span>0,35 % anual · patrimonio medio · cobro trimestral</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
                           <b>Asesoría preferente</b>
                           <span>0,25 % anual sobre 10.000 M · cobro trimestral</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
                         <div>
                           <b>Éxito</b>
                           <span>10 % sobre la referencia · marca de agua · anual</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
                         </div>
@@ -2396,7 +2397,7 @@ export default function Ajustes(props: any) {
                       <b>Idioma y moneda por familia</b>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Configurar
                       </button>
                     </div>
@@ -2426,7 +2427,7 @@ export default function Ajustes(props: any) {
                       <span>SVG o PNG. Se revisa antes de publicarse.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Subir logo
                       </button>
                     </div>
@@ -2440,7 +2441,7 @@ export default function Ajustes(props: any) {
                       <input
                         className="aj-in"
                         type="text"
-                        defaultValue="Pondera Gestión Patrimonial SpA"
+                        defaultValue="Quillay Patrimonial SpA"
                         aria-label="Nombre legal"
                       />
                     </div>
@@ -2507,7 +2508,7 @@ export default function Ajustes(props: any) {
                       <span>Por audiencia: cliente, regulador, interno.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Editar textos
                       </button>
                     </div>
@@ -2617,7 +2618,7 @@ export default function Ajustes(props: any) {
                       <span>Cada respuesta guarda sus fuentes, alcance y fecha.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Ver registro
                       </button>
                     </div>
@@ -2641,7 +2642,7 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="ph-acts">
                       <span className="x-pill aj-gv">Política vigente desde 1 ene 2026</span>
-                      <button className="btn btn-accent" type="button">
+                      <button className="btn btn-primary" type="button" onClick={avisarAccion}>
                         Proponer nueva versión
                       </button>
                     </div>
@@ -2697,7 +2698,7 @@ export default function Ajustes(props: any) {
                       <span>Entrega en 5 días hábiles, verificando identidad y alcance.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Solicitar exportación
                       </button>
                     </div>
@@ -2711,7 +2712,7 @@ export default function Ajustes(props: any) {
                       </span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Solicitar
                       </button>
                     </div>
@@ -2722,7 +2723,7 @@ export default function Ajustes(props: any) {
                       <span>Cada borrado deja constancia de qué, cuándo y bajo qué regla.</span>
                     </div>
                     <div className="aj-c">
-                      <button className="btn btn-secondary" type="button">
+                      <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                         Ver constancias
                       </button>
                     </div>
@@ -2752,35 +2753,35 @@ export default function Ajustes(props: any) {
                         <div>
                           <b>ClickUp</b>
                           <span>tareas internas desde un caso · conectado</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Configurar
                           </button>
                         </div>
                         <div>
                           <b>Correo</b>
                           <span>envío de cartolas y avisos · verificado</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Configurar
                           </button>
                         </div>
                         <div>
                           <b>Calendario</b>
                           <span>cortes, cierres y reuniones · sin conectar</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Conectar
                           </button>
                         </div>
                         <div>
                           <b>Contabilidad</b>
                           <span>exportación de asientos · sin conectar</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Conectar
                           </button>
                         </div>
                         <div>
                           <b>Firma electrónica</b>
                           <span>propuestas y acuerdos · sin conectar</span>
-                          <button className="btn btn-ghost" type="button">
+                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Conectar
                           </button>
                         </div>

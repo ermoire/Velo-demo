@@ -306,40 +306,40 @@ export default function CierreSLA(props: any) {
                 </a>
                 <div className="gh">Clientes</div>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Rojas</b>
+                  <b>Familia Beltrán</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Fundación Lirquén</b>
+                  <b>Familia Altamira</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Aliaga</b>
+                  <b>Familia Cifuentes</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Undurraga</b>
+                  <b>Familia Garcés</b>
                   <span>Cartera</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Inversiones Pehuén</b>
+                  <b>Familia Donoso</b>
                   <span>Cartera</span>
                 </a>
                 <div className="gh">Cuentas</div>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-4471</b>
-                  <span>Familia Aliaga · cierre de septiembre</span>
+                  <b>CTA-009</b>
+                  <span>Familia Cifuentes · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-2210</b>
-                  <span>Fundación Lirquén · cierre de septiembre</span>
+                  <b>CTA-001</b>
+                  <span>Familia Altamira · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>ACC-3310</b>
-                  <span>Inversiones Pehuén · cierre de septiembre</span>
+                  <b>CTA-013</b>
+                  <span>Familia Donoso · cierre de septiembre</span>
                 </a>
                 <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>ACC-1180-02</b>
+                  <b>CTA-005-02</b>
                   <span>Caja disponible</span>
                 </a>
                 <div className="gh">Activos</div>
@@ -348,7 +348,7 @@ export default function CierreSLA(props: any) {
                   <span>Ficha del activo</span>
                 </a>
                 <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>FIP CHL Infraestructura</b>
+                  <b>Fondo privado infraestructura</b>
                   <span>Ficha del activo</span>
                 </a>
                 <a className="gr" href="/cliente/activos" data-k="activos">
@@ -367,15 +367,15 @@ export default function CierreSLA(props: any) {
                 <div className="gh">Tickets</div>
                 <a className="gr" href="/cliente/clivalidar" data-k="por validar">
                   <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Aliaga · vence hoy 18:00</span>
+                  <span>Familia Cifuentes · vence hoy 18:00</span>
                 </a>
                 <a className="gr" href="/cliente/clivalidar" data-k="por validar">
                   <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Inversiones Pehuén · vence mañana 18:00</span>
+                  <span>Familia Donoso · vence mañana 18:00</span>
                 </a>
                 <div className="gh">Solicitudes</div>
                 <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del FIP CHL Infraestructura con atraso</b>
+                  <b>SUP-0417 · Precio del Fondo privado infraestructura con atraso</b>
                   <span>Dato · en curso</span>
                 </a>
                 <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
@@ -464,11 +464,11 @@ export default function CierreSLA(props: any) {
                   </span>
                   <div className="gp-list">
                     <span className="gp-s">
-                      <b>Familia Aliaga</b>
+                      <b>Familia Cifuentes</b>
                       <span>Pregunta de varenne · vence hoy 18:00</span>
                     </span>
                     <span className="gp-s">
-                      <b>Inversiones Pehuén</b>
+                      <b>Familia Donoso</b>
                       <span>Pregunta de varenne · vence mañana 18:00</span>
                     </span>
                     <span className="gp-s">
@@ -882,7 +882,7 @@ export default function CierreSLA(props: any) {
               <div className="vx-sh">
                 <div>
                   <h2 id="c-t">4 tickets esperan a tu equipo; uno vence hoy a las 18:00.</h2>
-                  <p>Lo que varenne Ops necesita de Pondera para terminar de cerrar</p>
+                  <p>Lo que varenne Ops necesita de Quillay para terminar de cerrar</p>
                 </div>
                 <a className="vx-ib" href="/cliente/clivalidar">
                   Responder tickets
@@ -918,7 +918,7 @@ export default function CierreSLA(props: any) {
                     <span>VAL-0205</span>
                     <span>
                       Movimiento sin clasificar del 16 sep
-                      <small>Familia Aliaga · frena la publicación de la familia</small>
+                      <small>Familia Cifuentes · frena la publicación de la familia</small>
                     </span>
                     <span className="vx-warn">hoy 18:00</span>
                   </a>{' '}
@@ -933,7 +933,7 @@ export default function CierreSLA(props: any) {
                     <span>VAL-0206</span>
                     <span>
                       Dos movimientos con la misma referencia
-                      <small>Inversiones Pehuén · la diferencia queda sin explicar</small>
+                      <small>Familia Donoso · la diferencia queda sin explicar</small>
                     </span>
                     <span>mañana 18:00</span>
                   </a>{' '}
@@ -976,7 +976,7 @@ export default function CierreSLA(props: any) {
             </section>
           </div>{' '}
           <p className="vx-note">
-            Datos de ejemplo de Pondera, 22 sep 2026 · 10:42. El cierre diario compromete publicar
+            Datos de ejemplo de Quillay, 22 sep 2026 · 10:42. El cierre diario compromete publicar
             antes de las 09:30 de cada día hábil. El 18 sep fue feriado en Chile.
           </p>
         </div>

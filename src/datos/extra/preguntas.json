@@ -1,0 +1,213 @@
+{
+  "rotulo": "Dato de ejemplo · propio de la pantalla",
+  "firma": "Quillay Patrimonial",
+  "corte": "2026-11-30",
+  "usuario": { "personaId": "P-10", "iniciales": "CI" },
+  "canales": [
+    {
+      "id": "beltran",
+      "familiaId": "F02",
+      "nombre": "Familia Beltrán",
+      "iniciales": "FB",
+      "tinte": "sage",
+      "meta": "F02 · 3 carteras · Raimundo Beltrán, Sofía Beltrán · correo + portal",
+      "ultimo": "Sofía: ¿el abono del 27-11 cuenta…",
+      "pendientes": 2,
+      "mensajes": [
+        { "dia": "30 nov" },
+        {
+          "quien": "varenne",
+          "iniciales": "v",
+          "tinte": "neutro",
+          "auto": true,
+          "regla": "evento de capital",
+          "hora": "09:10",
+          "texto": "Se registró un abono de la cartera de la Familia Beltrán el 27-11. Falta confirmar si es un aporte del titular.",
+          "adjunto": "Cartola de movimientos · Puerto Valores · nov 2026 · PDF"
+        },
+        {
+          "quien": "Sofía Beltrán",
+          "iniciales": "SB",
+          "tinte": "sage",
+          "hora": "11:42",
+          "texto": "¿Ese abono lo hicimos nosotros? Creo que fue una transferencia de Raimundo, pero no tengo el comprobante."
+        },
+        {
+          "quien": "Tomás Herrera",
+          "iniciales": "TH",
+          "tinte": "acento",
+          "hora": "12:05",
+          "texto": "Gracias, Sofía. Lo dejo como pregunta formal para que quede registrado y puedan adjuntar el comprobante."
+        },
+        { "dia": "2 dic" },
+        {
+          "quien": "varenne",
+          "iniciales": "v",
+          "tinte": "neutro",
+          "hora": "10:00",
+          "texto": "Hay dos solicitudes de la firma esperando tu respuesta en este canal.",
+          "tarjeta": {
+            "id": "beltran-1",
+            "codigo": "INC-20261202-0011",
+            "titulo": "¿El abono del 27-11 es un aporte del titular?",
+            "detalle": "Pregunta de la firma · cartera C05 · si no se responde, el abono queda sin clasificar",
+            "boton": "Confirmar aporte"
+          }
+        },
+        {
+          "quien": "varenne",
+          "iniciales": "v",
+          "tinte": "neutro",
+          "hora": "10:01",
+          "texto": "También necesitamos un archivo.",
+          "tarjeta": {
+            "id": "beltran-2",
+            "codigo": "INC-20261202-0013",
+            "titulo": "Necesitamos la cartola de movimientos de noviembre de Puerto Valores",
+            "detalle": "Solicitud de dato · cuenta CTA-005 · el cierre de la cuenta queda retenido hasta que llegue",
+            "boton": "Adjuntar cartola"
+          }
+        }
+      ]
+    },
+    {
+      "id": "donoso",
+      "familiaId": "F04",
+      "nombre": "Familia Donoso",
+      "iniciales": "FD",
+      "tinte": "clay",
+      "meta": "F04 · 3 carteras · Andrés Donoso · WhatsApp + portal",
+      "ultimo": "Pregunta pendiente · abono sin clasificar",
+      "pendientes": 1,
+      "mensajes": [
+        { "dia": "1 dic" },
+        {
+          "quien": "varenne",
+          "iniciales": "v",
+          "tinte": "neutro",
+          "hora": "17:05",
+          "texto": "Hay un abono en la cuenta CTA-015 que no calza con ninguna regla.",
+          "tarjeta": {
+            "id": "donoso-1",
+            "codigo": "INC-20261201-0012",
+            "titulo": "¿Qué es el abono «ABONO VARIOS REF 4471»?",
+            "detalle": "Pregunta de la firma · cuenta CTA-015 · lo preparó varenne",
+            "boton": "Confirmar origen"
+          }
+        },
+        { "dia": "28 nov" },
+        {
+          "quien": "Carla Ibáñez",
+          "iniciales": "CI",
+          "tinte": "acento",
+          "hora": "16:20",
+          "texto": "Andrés, revisamos si el dividendo de Minera Cumbre se reinvirtió. Les cuento apenas lo confirmemos con el custodio."
+        }
+      ]
+    },
+    {
+      "id": "altamira",
+      "familiaId": "F01",
+      "nombre": "Familia Altamira",
+      "iniciales": "FA",
+      "tinte": "slate",
+      "meta": "F01 · 3 carteras · Directorio familiar (3) · correo",
+      "ultimo": "varenne: cartola de noviembre disponible",
+      "pendientes": 0,
+      "mensajes": [
+        { "dia": "2 dic" },
+        {
+          "quien": "varenne",
+          "iniciales": "v",
+          "tinte": "neutro",
+          "auto": true,
+          "regla": "cartola mensual",
+          "hora": "18:05",
+          "texto": "La cartola de noviembre de 2026 está disponible en el portal. Es un cierre de ejemplo, con corte 30-11-2026.",
+          "adjunto": "Cartola 360 · nov 2026 · PDF"
+        },
+        {
+          "quien": "Valeria Altamira",
+          "iniciales": "VA",
+          "tinte": "slate",
+          "hora": "19:12",
+          "texto": "Recibido, gracias. ¿Pueden agregar a la nueva tesorera en los envíos?"
+        },
+        {
+          "quien": "Carla Ibáñez",
+          "iniciales": "CI",
+          "tinte": "acento",
+          "hora": "19:30",
+          "texto": "Quedó agregada. Les llegará desde la cartola de diciembre."
+        }
+      ]
+    },
+    {
+      "id": "garces",
+      "familiaId": "F07",
+      "nombre": "Familia Garcés",
+      "iniciales": "FG",
+      "tinte": "ochre",
+      "meta": "F07 · 2 carteras · Camilo Garcés · correo",
+      "ultimo": "Resuelto: cambio de custodio",
+      "pendientes": 0,
+      "mensajes": [
+        { "dia": "20 nov" },
+        {
+          "quien": "Camilo Garcés",
+          "iniciales": "CG",
+          "tinte": "ochre",
+          "hora": "08:50",
+          "texto": "Queremos pasar parte de la cartera a otro custodio. ¿Qué necesitan de nuestra parte?"
+        },
+        {
+          "quien": "Carla Ibáñez",
+          "iniciales": "CI",
+          "tinte": "acento",
+          "hora": "09:02",
+          "texto": "Les envío la lista de documentos. Queda registrado como consulta resuelta.",
+          "adjunto": "Lista de documentos · cambio de custodio"
+        },
+        {
+          "quien": "Camilo Garcés",
+          "iniciales": "CG",
+          "tinte": "ochre",
+          "hora": "09:05",
+          "texto": "Perfecto, gracias."
+        }
+      ]
+    },
+    {
+      "id": "irarrazaval",
+      "familiaId": "F09",
+      "nombre": "Familia Irarrázaval",
+      "iniciales": "FI",
+      "tinte": "petrol",
+      "meta": "F09 · 2 carteras · Matías Irarrázaval · portal",
+      "ultimo": "Borrador sin enviar · nueva cuenta en dólares",
+      "pendientes": 0,
+      "mensajes": [
+        { "dia": "3 dic" },
+        {
+          "quien": "varenne",
+          "iniciales": "v",
+          "tinte": "neutro",
+          "hora": "09:40",
+          "texto": "Hay un borrador de pregunta para esta familia, todavía sin enviar: confirmar la nueva cuenta en dólares (INC-20261203-0016). Solo lo ve el equipo de la firma."
+        }
+      ]
+    }
+  ],
+  "internos": [
+    { "nombre": "ops-cierres", "ultimo": "Josefa: cuadrada la cuenta CTA-004" },
+    { "nombre": "varenne-soporte", "ultimo": "Martín: precio de fondo privado cargado" }
+  ],
+  "automatizaciones": [
+    { "id": "evento", "titulo": "Evento de capital", "descripcion": "Llamados, distribuciones y vencimientos con el monto, la cuenta que lo cubre y el aviso del administrador adjunto.", "cuando": "llamado o distribución registrada", "que": "mensaje con cifra y PDF", "como": "canal + correo", "envios": "6 envíos en nov", "familias": "todas las familias", "tinte": "ochre", "activa": true, "icono": "cal" },
+    { "id": "cartola", "titulo": "Cartola mensual", "descripcion": "Cuando el cierre del mes queda aprobado, la cartola 360 se publica en el portal y se avisa.", "cuando": "cierre mensual aprobado", "que": "cartola 360 en PDF", "como": "portal + correo", "envios": "12 envíos en nov", "familias": "12 familias", "tinte": "ochre", "activa": true, "icono": "doc" },
+    { "id": "cierre", "titulo": "Cierre diario con diferencias", "descripcion": "Si un cierre queda con diferencia sin explicar más de 2 días, avisa a la familia que la cifra está en revisión.", "cuando": "diferencia > 2 días", "que": "nota de revisión", "como": "canal", "envios": "2 envíos en nov", "familias": "Altamira, Cifuentes", "tinte": "slate", "activa": true, "icono": "ring" },
+    { "id": "precio", "titulo": "Precio desfasado", "descripcion": "Avisa cuando un activo se valoriza con un precio de más de 5 días.", "cuando": "precio > 5 días", "que": "nota con el activo", "como": "canal", "envios": "0 envíos en nov", "familias": "apagado", "tinte": "petrol", "activa": false, "icono": "line" },
+    { "id": "cupon", "titulo": "Cupón o dividendo pagado", "descripcion": "Confirma a la familia cada cupón o dividendo recibido en caja.", "cuando": "cupón o dividendo en caja", "que": "mensaje con monto", "como": "canal", "envios": "23 envíos en nov", "familias": "todas las familias", "tinte": "sage", "activa": true, "icono": "coin" },
+    { "id": "pregunta", "titulo": "Pregunta de varenne enviada al cliente", "descripcion": "Cuando el analista pulsa «Enviar al cliente» en Hoy, la pregunta llega al canal con botón de confirmación y recordatorio a las 24 h.", "cuando": "analista envía desde Hoy", "que": "tarjeta con botón", "como": "canal + correo", "envios": "3 envíos en nov", "familias": "Beltrán, Donoso", "tinte": "plum", "activa": true, "icono": "chat" }
+  ]
+}
