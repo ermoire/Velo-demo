@@ -1,0 +1,7 @@
+dist
+node_modules
+public/gn.js
+src/estilos
+.claude
+docs/capturas
+package-lock.json
