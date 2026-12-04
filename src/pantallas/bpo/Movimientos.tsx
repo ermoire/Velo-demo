@@ -1239,7 +1239,7 @@ export default function Movimientos(props: any) {
                 {sel?.isDone ? (
                   <div className="mv-note" style={{ background: 'var(--ok-bg)' }}>
                     <span className="chip c-ok" style={{ justifySelf: 'start' }}>
-                      Cuadrado
+                      Confirmado
                     </span>
                     <span>{sel?.why}</span>
                   </div>
