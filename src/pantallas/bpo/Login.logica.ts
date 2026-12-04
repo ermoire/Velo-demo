@@ -1,7 +1,6 @@
 // @ts-nocheck
 // Origen: Login.dc.html · lógica heredada tal cual (clase Component). Fase 2 la reemplaza por lecturas de src/varenne.
 import { DCLogic } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
 
 class Component extends DCLogic {
   constructor(props) {
@@ -63,9 +62,8 @@ class Component extends DCLogic {
       verify: function () {
         if (s.code.length !== 6)
           return self.setState({ err: 'El código tiene 6 dígitos. Revisa el que te llegó.' })
-        // Prototipo: no hay sesión que iniciar; nunca simular el ingreso.
-        self.setState({ err: '' })
-        avisarAccion()
+        // Instancia de demo: no hay sesión real; el último paso solo entra al portal de ejemplo.
+        window.location.assign(import.meta.env.BASE_URL + 'bpo/main')
       },
       back: function () {
         self.setState({ step: 'cred', code: '', err: '' })

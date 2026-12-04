@@ -18,10 +18,10 @@ function Indice() {
         real, sin backend.
       </p>
       <div className="entradas">
-        <Link className="btn-entrada" to="/cliente/home">
+        <Link className="btn-entrada" to="/cliente/login" target="_blank" rel="noopener">
           Cliente
         </Link>
-        <Link className="btn-entrada" to="/bpo/main">
+        <Link className="btn-entrada" to="/bpo/login" target="_blank" rel="noopener">
           Equipo
         </Link>
       </div>

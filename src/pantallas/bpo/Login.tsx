@@ -52,10 +52,14 @@ export default function Login(props: any) {
                 <div className="lg-h">
                   <span className="x-pill env">
                     <i className="x-dot" style={{ background: 'var(--p-ac-menta)' }} />
-                    Producción · acceso restringido
+                    Instancia de demo · datos de ejemplo
                   </span>
                   <h1>Consola del equipo</h1>
                   <p>Solo equipo varenne y BPO autorizado. Cada ingreso queda registrado.</p>
+                  <p className="mini lg-demo">
+                    Instancia de demo: cualquier correo, una contraseña de 8 caracteres o más y
+                    cualquier código de 6 dígitos.
+                  </p>
                 </div>
                 <button className="btn btn-primary lg-b" type="button" onClick={sso}>
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -164,6 +168,10 @@ export default function Login(props: any) {
                   <p>
                     Ingresa el código de tu app autenticadora o usa tu llave de seguridad. Tu sesión
                     queda ligada a este equipo.
+                  </p>
+                  <p className="mini lg-demo">
+                    Instancia de demo: cualquier correo, una contraseña de 8 caracteres o más y
+                    cualquier código de 6 dígitos.
                   </p>
                 </div>
                 <div className="lg-f">
