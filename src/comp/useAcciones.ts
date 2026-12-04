@@ -10,8 +10,10 @@ const ASK = /ask varenne/i
 export function esAccionDePrototipo(el: Element): boolean {
   const accion = el.closest('[data-vk-a]')?.getAttribute('data-vk-a')
   if (accion && /^(csv|csvsel|xlsx|xlsxsel|book)$/.test(accion)) return true
+  // Menú «Exportar esta pantalla» de gn.js: Excel, PDF y copiar enlace.
+  if (el.closest('[data-pm]')) return true
   const ask = el.closest('button,a:not([href^="/"]),[role=button]')
-  if (ask && (ASK.test(ask.getAttribute('aria-label') ?? '') || ASK.test(ask.textContent ?? '')) && !ask.closest('[role=dialog]'))
+  if (ask && (ASK.test(ask.getAttribute('aria-label') ?? '') || ASK.test(ask.textContent ?? '')) && !ask.closest('[role=dialog]') && !ask.closest('.aj-n'))
     return true
   const item = el.closest('[role=menuitem]')
   if (item && EXPORTA.test((item.textContent ?? '').trim())) return true
@@ -27,7 +29,8 @@ export function useAcciones() {
       e.stopImmediatePropagation()
       avisarAccion()
     }
-    document.addEventListener('click', alClic, true)
-    return () => document.removeEventListener('click', alClic, true)
+    // En window y en captura: corre antes que el listener de captura que gn.js pone en document.
+    window.addEventListener('click', alClic, true)
+    return () => window.removeEventListener('click', alClic, true)
   }, [])
 }
