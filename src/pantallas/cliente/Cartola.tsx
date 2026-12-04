@@ -372,7 +372,7 @@ export default function Cartola() {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30-11-2026</div>
+                <div className="gres-f">Resultados · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -462,7 +462,7 @@ export default function Cartola() {
                   <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
                     Abrir Tickets
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30-11-2026</span>
+                  <span className="gp-ft">Datos al corte 30-11-2026</span>
                 </div>
               </div>
             </div>
@@ -482,7 +482,7 @@ export default function Cartola() {
                     <b>Carla Ibáñez · Banquera</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
+                    Ves el cierre y los datos de toda la firma.
                   </span>
                 </div>
                 <div className="gp-list">

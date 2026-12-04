@@ -154,7 +154,7 @@ export const titular = (): string => {
 }
 
 export const meta = (): string =>
-  `Preparación por propósito: identidad, términos para valorizar, flujos calculables y apto para publicar · ${DATOS.instrumentos.length} activos de ejemplo · ${rotuloCorte()}`
+  `Preparación por propósito: identidad, términos para valorizar, flujos calculables y apto para publicar · ${DATOS.instrumentos.length} activos · ${rotuloCorte()}`
 
 export const asof = (): string => `al corte ${fecha(DATOS.firma.corte)}`
 
@@ -231,7 +231,7 @@ export const ficha = (id: string): FichaActivo | null => {
     pstate: e === 'OK' ? 'Precio al día' : e === 'DESFASADO' ? 'Precio desfasado' : e === 'ARRASTRADO' ? 'Precio arrastrado' : 'Precio con reparo',
     impCls: f.impedido ? 'imp' : '',
     imp: f.impedido ? f.rdNext : 'Sin impedimentos',
-    consult: 'Estado de preparación al corte; dato de ejemplo.',
+    consult: 'Estado de preparación al corte.',
     secciones,
   }
 }

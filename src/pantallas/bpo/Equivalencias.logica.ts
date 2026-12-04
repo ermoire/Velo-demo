@@ -261,7 +261,7 @@ class Component extends DCLogic {
     const excl = [
     ].filter((x) => pass(x, x.what + ' ' + x.why))
 
-    /* cifras: se recalculan con lo decidido en esta sesión de ejemplo */
+    /* cifras: se recalculan con lo decidido en esta sesión */
     const affected = unresolved.reduce((a, x) => a + x.regs, 0)
     const evaluated = REGISTROS_EVALUADOS,
       ok = evaluated - affected
@@ -305,7 +305,7 @@ class Component extends DCLogic {
       {
         k: 'Reglas en el repositorio',
         v: 'Sin dato',
-        s: 'el cierre de ejemplo no trae el repositorio de reglas',
+        s: 'el cierre no trae el repositorio de reglas',
         sq: 'none',
         on: st.tab === 'repo',
         pick: () => this.setState({ tab: 'repo' }),
@@ -497,7 +497,7 @@ class Component extends DCLogic {
                         this.setState({
                           note: {
                             t: 'Corrección preparada para ' + r.id + '.',
-                            d: 'Queda como propuesta de una versión nueva; la aprueba otra persona y rige desde la fecha que se elija. Dato de ejemplo.',
+                            d: 'Queda como propuesta de una versión nueva; la aprueba otra persona y rige desde la fecha que se elija.',
                           },
                           open: false,
                         }),
@@ -536,7 +536,7 @@ class Component extends DCLogic {
             m +
             ' propuso ' +
             (x.isAsset ? 'el alta' : x.isAcc ? 'el alta de portafolio' : 'la equivalencia') +
-            ' en esta sesión de ejemplo',
+            ' en esta sesión',
           at: '09:41',
         })
       if (s === 'apr')
@@ -574,8 +574,7 @@ class Component extends DCLogic {
                 ' a resueltos citando la regla nueva.' +
                 (x.id === 'q1'
                   ? ''
-                  : '') +
-                ' Dato de ejemplo.',
+                  : ''),
             },
           }),
         )
@@ -847,7 +846,7 @@ class Component extends DCLogic {
                       'Se reprocesa el lote: ' +
                       qx.regs +
                       (qx.regs === 1 ? ' registro pasa' : ' registros pasan') +
-                      ' a resueltos citando la regla nueva. Dato de ejemplo.',
+                      ' a resueltos citando la regla nueva.',
                   },
                 }),
               )

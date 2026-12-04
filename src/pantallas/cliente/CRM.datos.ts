@@ -39,5 +39,5 @@ export const embudo = (): ColumnaEmbudo[] =>
 export const actividades = (): FilaActividad[] =>
   datos.actividades.map((a) => ({ fecha: fechaCorta(a.fecha), con: a.con, para: a.para, banquero: banquero(a.banqueroId), vencida: a.vencida }))
 
-export const rotuloHoy = (): string => `Datos de ejemplo propios del CRM · al ${fecha(datos.hoy)}`
+export const rotuloHoy = (): string => `Referencia interna del CRM · al ${fecha(datos.hoy)}`
 export { SIN_DATO }

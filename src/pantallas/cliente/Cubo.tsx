@@ -269,7 +269,7 @@ export default function Cubo(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con un cliente o una pantalla.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
+                <div className="gres-f">Resultados · corte 30 nov 2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -358,7 +358,7 @@ export default function Cubo(props: any) {
                   <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
                     Abrir Mensajes
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
+                  <span className="gp-ft">Datos al corte 30 nov 2026</span>
                 </div>
               </div>
             </div>
@@ -378,7 +378,7 @@ export default function Cubo(props: any) {
                     <b>Carla Ibáñez · Gerencia</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Ves la firma completa y tus clientes.
+                    Ves la firma completa y tus clientes.
                   </span>
                 </div>
                 <div className="gp-list">
@@ -803,7 +803,7 @@ export default function Cubo(props: any) {
                   </div>
                 </div>{' '}
                 <span className="pg-meta">
-                  Registros de ejemplo, ordenados de mayor a menor. La suma de las líneas es el
+                  Registros ordenados de mayor a menor. La suma de las líneas es el
                   valor de la celda.
                 </span>
               </div>

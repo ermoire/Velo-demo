@@ -545,7 +545,7 @@ class Component extends DCLogic {
       nCarts: String(D.CARTOLAS_CON_CASOS),
       vHint:
         st.view === 'case'
-          ? 'Cada caso se abre aquí; las acciones del prototipo no hacen nada.'
+          ? 'Cada caso se abre aquí; las acciones no están disponibles.'
           : 'Cada cartola con su flujo y su estado, incluidas las que esperan archivos o a otras personas.',
       rotulo: D.ROTULO,
       full: st.full,

@@ -342,7 +342,7 @@ class Component extends DCLogic {
     if (s.dr && n > 0 && det) {
       rc = {
         title: sd.name + ': ' + n + (n === 1 ? ' línea' : ' líneas'),
-        meta: 'Corte ' + diaAnio(E) + ' · ' + unit + ' · datos de ejemplo',
+        meta: 'Corte ' + diaAnio(E) + ' · ' + unit,
         n: String(n),
         valK: 'Valor, ' + unit,
         val: sd.val,
@@ -412,7 +412,7 @@ class Component extends DCLogic {
           corrida +
           ' · variación frente al ' +
           P.ref +
-          ' · valor al cierre de cada mes · datos de ejemplo',
+          ' · valor al cierre de cada mes',
         curLbl: cur,
         curAria: 'Moneda base de las carteras: ' + cur + '. Cambiar a ' + (usd ? 'CLP' : 'USD'),
         toggleCur: function () {
@@ -508,7 +508,7 @@ class Component extends DCLogic {
       this.dtVals({
         label: P.nombre,
         title: 'Período del cubo',
-        note: 'El valor es al cierre del período y la variación es contra su inicio. Datos de ejemplo.',
+        note: 'El valor es al cierre del período y la variación es contra su inicio.',
         custom: false,
         modes: false,
         cal: false,

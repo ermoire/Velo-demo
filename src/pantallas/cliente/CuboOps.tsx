@@ -418,7 +418,7 @@ export default function CuboOps(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
+                <div className="gres-f">Resultados · corte 30 nov 2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -508,7 +508,7 @@ export default function CuboOps(props: any) {
                   <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
                     Abrir Tickets
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
+                  <span className="gp-ft">Datos al corte 30 nov 2026</span>
                 </div>
               </div>
             </div>
@@ -528,7 +528,7 @@ export default function CuboOps(props: any) {
                     <b>Carla Ibáñez · Operaciones</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
+                    Ves el cierre y los datos de toda la firma.
                   </span>
                 </div>
                 <div className="gp-list">
@@ -953,7 +953,7 @@ export default function CuboOps(props: any) {
                   </div>
                 </div>{' '}
                 <span className="pg-meta">
-                  Registros de ejemplo, ordenados de mayor a menor. La suma de las líneas es el
+                  Registros ordenados de mayor a menor. La suma de las líneas es el
                   valor de la celda.
                 </span>
               </div>

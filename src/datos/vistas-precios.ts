@@ -13,7 +13,7 @@ export type VistaPrecios = 'mine' | 'ins' | 'hist'
 export type GrupoEstado = 'ok' | 'stale' | 'dif' | 'pend'
 export type FiltroEstado = 'all' | GrupoEstado
 
-export const ROTULO = `corte ${fecha(CORTE)} · dato de ejemplo`
+export const ROTULO = `corte ${fecha(CORTE)}`
 
 const GRUPO: Record<CategoriaPrecio, GrupoEstado> = {
   OK: 'ok',
@@ -179,7 +179,7 @@ export function titular(vista: VistaPrecios): string {
 export function meta(): string {
   const primero = serieDe(FILAS[0]?.id ?? '')[0]?.fecha
   const politica = DATOS.precios[0]?.politica.version ?? SIN_DATO
-  return `${ciento(FILAS.length, 'instrumento', 'instrumentos')} de ejemplo · política de precios: ${politica} · histórico desde ${primero ? mesCorto(primero) : SIN_DATO} · datos de ejemplo con ${ROTULO.replace(' · dato de ejemplo', '')}`
+  return `${ciento(FILAS.length, 'instrumento', 'instrumentos')} · política de precios: ${politica} · histórico desde ${primero ? mesCorto(primero) : SIN_DATO} · ${ROTULO}`
 }
 
 /** Tipos de cambio al corte (último valor de cada par), para la nota de la pantalla. */
@@ -190,7 +190,7 @@ export function nota(): string {
     const t = xs.slice().sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0]
     return t ? `${par} ${numero(t.valor, 2)} (${fecha(t.fecha)})` : `${par} ${SIN_DATO}`
   })
-  return `Tipos de cambio al corte: ${ultimos.join(' · ')}. Dato de ejemplo.`
+  return `Tipos de cambio al corte: ${ultimos.join(' · ')}.`
 }
 
 export interface Pastilla {
@@ -399,7 +399,7 @@ export function detalle(id: string): DetallePrecio | null {
     fila: f,
     linea: [i?.emisor ?? null, f.claseRotulo, f.moneda, i?.mercado ?? null].filter((x): x is string => x !== null).join(' · '),
     grafico: graficoSerie(id),
-    graficoSub: s.length ? `cierres mensuales, ${mesCorto(s[0]?.fecha ?? CORTE)} a ${mesCorto(s[s.length - 1]?.fecha ?? CORTE)} · dato de ejemplo` : SIN_DATO,
+    graficoSub: s.length ? `cierres mensuales, ${mesCorto(s[0]?.fecha ?? CORTE)} a ${mesCorto(s[s.length - 1]?.fecha ?? CORTE)}` : SIN_DATO,
     observacion,
     nota: notaTxt,
     recientes: s

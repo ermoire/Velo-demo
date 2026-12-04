@@ -518,7 +518,7 @@
   function xe(v) { return String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function numStr(s) { var t = String(s).replace(/[−–—]/g, '-').replace(/[\s ]/g, ''), m = NUMRE.exec(t); if (!m) return ''; return (m[1] === '-' ? '-' : '') + m[2].replace(/\./g, '') + (m[3] ? '.' + m[3] : ''); }
   function stamp() { var d = new Date(); function p(n) { return (n < 10 ? '0' : '') + n; } return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ' (hora de este navegador)'; }
-  function ctxData(m, only, d) { return { cols: [{ name: 'Dato' }, { name: 'Valor' }], rows: [['Tabla', m.name], ['Filas exportadas', String(d.rows.length)], ['Alcance', only ? 'Solo las filas seleccionadas' : 'Vista actual: con los filtros y el orden aplicados'], ['Filtros activos', String(nFilters(state(m.id)))], ['Generado', stamp()], ['Origen', 'Datos de ejemplo del piloto. No son resultados de un cliente.']] }; }
+  function ctxData(m, only, d) { return { cols: [{ name: 'Dato' }, { name: 'Valor' }], rows: [['Tabla', m.name], ['Filas exportadas', String(d.rows.length)], ['Alcance', only ? 'Solo las filas seleccionadas' : 'Vista actual: con los filtros y el orden aplicados'], ['Filtros activos', String(nFilters(state(m.id)))], ['Generado', stamp()], ['Origen', 'Datos al corte 30-11-2026.']] }; }
   function sheetXml(d) {
     var NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
     var widths = d.cols.map(function (c, i) { var w = c.name.length; d.rows.forEach(function (r) { w = Math.max(w, String(r[i]).length); }); return Math.min(60, Math.max(8, w + 2)); });
@@ -596,7 +596,7 @@
     l.forEach(function (el) { var res = apply(el); if (!res) return; var d = exportData(res.m, res, false); if (d.cols.length) sh.push({ name: res.m.name, d: d }); });
     if (!sh.length) return 0;
     var file = 'varenne-' + slug(title || 'pantalla') + '.xlsx';
-    download(xlsxBook(sh.concat([{ name: 'Contexto', d: { cols: [{ name: 'Dato' }, { name: 'Valor' }], rows: [['Pantalla', String(title || '')], ['Tablas', String(sh.length)], ['Alcance', 'Vista actual: con los filtros y el orden aplicados'], ['Generado', stamp()], ['Origen', 'Datos de ejemplo del piloto. No son resultados de un cliente.']] } }])), file);
+    download(xlsxBook(sh.concat([{ name: 'Contexto', d: { cols: [{ name: 'Dato' }, { name: 'Valor' }], rows: [['Pantalla', String(title || '')], ['Tablas', String(sh.length)], ['Alcance', 'Vista actual: con los filtros y el orden aplicados'], ['Generado', stamp()], ['Origen', 'Datos al corte 30-11-2026.']] } }])), file);
     toast('Excel listo: ' + sh.length + (sh.length === 1 ? ' tabla · ' : ' tablas · ') + file);
     return sh.length;
   };
@@ -1313,7 +1313,7 @@
   D.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
     var o = t.closest('[data-vk-fb-o]'); if (o) { var k = o.getAttribute('data-vk-fb-o'); if (OPEN === k) closeP(); else openP(k); return; }
-    var ok = t.closest('[data-vk-fb-ok]'); if (ok) { var k2 = ok.getAttribute('data-vk-fb-ok'); if (k2 === 'dt') { if (DRAFT.dt !== 'hoy' && W.__vkTables && W.__vkTables.toast) W.__vkTables.toast('Prototipo: solo hay datos al corte 30-11-2026'); } else { S[k2] = DRAFT[k2].slice(); if (k2 === 'cli' && S.por.length && S.cli.length) S.por = S.por.filter(function (v) { var p = POR.filter(function (x) { return x[0] === v; })[0]; return !p || S.cli.indexOf(p[2]) >= 0; }); } save(); closeP(); return; }
+    var ok = t.closest('[data-vk-fb-ok]'); if (ok) { var k2 = ok.getAttribute('data-vk-fb-ok'); if (k2 === 'dt') { if (DRAFT.dt !== 'hoy' && W.__vkTables && W.__vkTables.toast) W.__vkTables.toast('Solo hay datos al corte 30-11-2026'); } else { S[k2] = DRAFT[k2].slice(); if (k2 === 'cli' && S.por.length && S.cli.length) S.por = S.por.filter(function (v) { var p = POR.filter(function (x) { return x[0] === v; })[0]; return !p || S.cli.indexOf(p[2]) >= 0; }); } save(); closeP(); return; }
     var c = t.closest('[data-vk-fb-clr]'); if (c) { var k3 = c.getAttribute('data-vk-fb-clr'); if (k3 === 'dt') { S.dt = 'hoy'; } else S[k3] = []; save(); closeP(); return; }
     if (t.closest('[data-vk-fb-all]')) { S = blank(); save(); closeP(); return; }
     if (OPEN && !t.closest('.vk-fb-p')) closeP();
@@ -1872,7 +1872,7 @@
     var px = t.closest('[data-vk-pgx]'); if (px) { e.preventDefault(); if (PMT === px) closePm(); else openPm(px); return; }
     var wd = t.closest('[data-vk-wide-t]'); if (wd) { e.preventDefault(); closeAll(); toggleWide(); return; }
     var ky = t.closest('[data-vk-keys]'); if (ky) { e.preventDefault(); closeAll(); keysDialog(); return; }
-    var lo = t.closest('[data-vk-logout]'); if (lo) { e.preventDefault(); closeAll(); toast('Sesión de ejemplo: no hay nada que cerrar.'); return; }
+    var lo = t.closest('[data-vk-logout]'); if (lo) { e.preventDefault(); closeAll(); toast('Esta acción no está disponible.'); return; }
     var th = t.closest('[data-vk-theme-set]'); if (th) { var o = readTheme(); o.c = th.getAttribute('data-vk-theme-set'); W.__vkTheme.save(o); }
     var gi = t.closest('.gbar .gi');
     if (gi && !gi.classList.contains('gs')) {

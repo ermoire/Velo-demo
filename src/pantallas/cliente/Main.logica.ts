@@ -43,8 +43,8 @@ class Component extends DCLogic {
       corrida: rotuloCorrida(),
       monTitle: `Cierre de ${mesesVista.find((m) => m.id === s.mon)?.nombre.toLowerCase() ?? ''}`,
       monSub: conDatoMes
-        ? `${cnt.alDia} de ${cnt.todos} clientes al día · cada cuadrado es un cliente en un día · el ejemplo trae solo el día del corte`
-        : 'Sin dato por cliente y día en este mes del ejemplo · dato de ejemplo',
+        ? `${cnt.alDia} de ${cnt.todos} clientes al día · cada cuadrado es un cliente en un día · la fuente trae solo el día del corte`
+        : 'Sin dato por cliente y día en este mes',
       months: mesesVista.map((m) => ({ name: m.nombre, sub: m.sub, onStr: String(m.id === s.mon), pick: () => set({ mon: m.id }) })),
       mgCls: cabeceraMes(s.mon).length === 31 ? 'mg31' : 'mg30',
       dayHead: cabeceraMes(s.mon),

@@ -254,14 +254,14 @@ export default function CRM(props: any) {
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>CRM: cada familia, sus personas y lo próximo que hay que hacer.</h1>{' '}
               <div className="pg-meta">
-                Módulo en construcción · vista previa con datos de ejemplo · todavía no está conectado a tu operación · {rotuloHoy()}
+                Módulo en construcción · todavía no está conectado a tu operación · {rotuloHoy()}
               </div>
             </div>
           </div>{' '}
           <div className="wip-b">
             <span className="vx-tag a">En construcción</span>
             <span>
-              Esto es una maqueta para conversar el alcance. Nada de lo que ves aquí se guarda ni se
+              Este módulo está en construcción. Nada de lo que ves aquí se guarda ni se
               envía. {ROTULO}.
             </span>
             <span className="vx-fsp" />

@@ -254,7 +254,7 @@ const INTENCIONES: [Intencion, RegExp][] = [
   ['patrimonio', /\b(patrimonio|aum|cuanto (tiene|tienen|tengo|vale|valen|suma)|valor total|monto total|tamano)\b/g],
   ['pendientes', /\b(pendientes?|cola|casos?|preguntas?|tareas?|incidencias?|tickets?|por responder)\b/g],
   ['cuentas', /\bcuentas\b/g],
-  ['conteo', /\bcuant[oa]s (familias|clientes|carteras|cuentas|instrumentos|custodios)\b/g],
+  ['conteo', /\b(cuant[oa]s|que|cuales|lista(do)?( de)?|todos los|todas las) (familias|clientes|carteras|cuentas|instrumentos|custodios)\b|^(familias|clientes|carteras|instrumentos|custodios)$/g],
   ['ficha', /\b(que es|ficha|isin|emisor|nemotecnico|quien emite)\b/g],
 ]
 
@@ -754,6 +754,7 @@ function conteo(lado: Lado, e: Entidades): Respuesta {
   return resp(lado, 'carteras', [
     `${FIRMA} al ${fecha(CORTE)}: ${plural(DATOS.familias.length, 'familia', 'familias')}, ${plural(DATOS.carteras.length, 'cartera', 'carteras')}, ${plural(DATOS.cuentas.length, 'cuenta', 'cuentas')} en ${plural(DATOS.custodios.length, 'custodio', 'custodios')} y ${plural(DATOS.instrumentos.length, 'instrumento', 'instrumentos')}.`,
     `Custodios: ${DATOS.custodios.map((c) => `${c.nombre} (${plural(DATOS.cuentas.filter((x) => x.custodioId === c.id).length, 'cuenta', 'cuentas')})`).join(' · ')}.`,
+    `Familias: ${DATOS.familias.map((f) => f.nombre.replace(/^Familia /, '')).join(' · ')}.`,
   ], [
     {
       tipo: 'kpis',

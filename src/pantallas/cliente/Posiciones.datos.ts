@@ -322,7 +322,7 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
     kpiMM('Valor de mercado', lineaTotal?.valor ?? null, lineaTotal ? `${porcentaje(lineaTotal.peso, 1)} del alcance` : 'sin total persistido para esta combinación de filtros'),
     kpiMM('Costo', sinFiltros ? r.costo : null, sinFiltros ? 'costo de adquisición' : 'sin total persistido con filtros'),
     kpiMM('No realizado', sinFiltros ? r.noRealizado : null, 'valor menos costo', true, claseSigno(r.noRealizado)),
-    { l: 'Realizado, en el año', v: SIN_DATO, u: '', s: 'el cierre de ejemplo no separa lo realizado', cls: '' },
+    { l: 'Realizado, en el año', v: SIN_DATO, u: '', s: 'el cierre no separa lo realizado', cls: '' },
     kpiMM('Dividendos e intereses', sinFiltros ? r.dividendosPeriodo : null, 'del período'),
     rent?.pct != null
       ? { l: 'Rentabilidad, en el año', ...partirPct(porcentaje(rent.pct, 2, true)), s: noOk ? `${plural(noOk, 'precio no es del día', 'precios no son del día')}` : 'todos los precios son del día', cls: claseSigno(rent.pct) }

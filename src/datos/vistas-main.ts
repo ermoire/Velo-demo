@@ -182,7 +182,7 @@ export function celdasMes(mes: string, f: FilaCliente): CeldaMes[] {
     const esCorte = mes === CORTE.slice(0, 7) && d.n === Number(CORTE.slice(8))
     return esCorte
       ? { cls: f.estado, title: `${d.n} · ${f.nombre} · ${ETIQUETA_ESTADO[f.estado].toLowerCase()}` }
-      : { cls: 'none', title: `${d.n} · ${f.nombre} · sin dato en el ejemplo` }
+      : { cls: 'none', title: `${d.n} · ${f.nombre} · sin dato al corte` }
   })
 }
 
@@ -326,7 +326,7 @@ export function detalle(familiaId: string): DetalleCliente | null {
   return { fila, caso, textoSinCaso, cuentasTotal: fila.cuentas, cuentasPatrimonio: fila.patrimonio, precios: fila.precios }
 }
 
-export const rotuloCorrida = (): string => `Corrida ${DATOS.snapshot.runId} · generada ${fechaHora(DATOS.snapshot.generadoEn)} · cierre ${fecha(CORTE)} · dato de ejemplo`
+export const rotuloCorrida = (): string => `Corrida ${DATOS.snapshot.runId} · generada ${fechaHora(DATOS.snapshot.generadoEn)} · cierre ${fecha(CORTE)}`
 export const tituloDia = (): string => 'Cierre del corte'
 export const subDia = (): string => `Cartolas del corte ${fecha(CORTE)} · recibidas hasta el ${fechaCorta(DATOS.snapshot.generadoEn.slice(0, 10))}`
 export const nombreItem = (c: string | null) => itemPara('equipo', c)

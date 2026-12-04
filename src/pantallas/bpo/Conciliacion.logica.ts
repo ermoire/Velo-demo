@@ -45,7 +45,7 @@ class Component extends DCLogic {
     const snap = DATOS.snapshot
     const vacio = []
     return {
-      meta: 'Corte ' + fecha(DATOS.firma.corte) + ' · hora de Santiago · cómo cuadra cada cuenta contra el custodio y qué impide cerrar · dato de ejemplo',
+      meta: 'Corte ' + fecha(DATOS.firma.corte) + ' · hora de Santiago · cómo cuadra cada cuenta contra el custodio y qué impide cerrar',
       live: { cls: 'wait', txt: 'Corrida ' + snap.runId + ' · preliminar, no aprobada' },
       sum: T.sum,
       sumSub: T.sub,

@@ -552,7 +552,7 @@ export default function Preguntas(props: any) {
                   ))}
                 </div>{' '}
                 <span style={{ font: '400 12px/1.4 var(--font-sans)', color: 'var(--fg-muted)' }}>
-                  datos de ejemplo · envíos de sep 2026 · varenne prepara; la decisión es tuya.
+                  envíos de sep 2026 · varenne prepara; la decisión es tuya.
                 </span>
               </section>
             ) : null}

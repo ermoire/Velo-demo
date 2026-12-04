@@ -112,7 +112,6 @@ export default function CarterasContenido() {
             </button>
           </div>{' '}
           <div className="ca-topr">
-            <span className="tag">Datos de ejemplo</span>{' '}
             <button className="btn btn-secondary ca-b" type="button" onClick={avisarAccion}>
               Exportar PDF
             </button>
@@ -321,7 +320,7 @@ export default function CarterasContenido() {
                     <span className="pm-c" role="columnheader">
                       Total
                     </span>
-                    <span className="pm-c" role="columnheader" title="Sin dato: el ejemplo no trae el rango de política">
+                    <span className="pm-c" role="columnheader" title="Sin dato: la fuente no trae el rango de política">
                       Desvíos
                     </span>
                   </div>
@@ -482,7 +481,7 @@ export default function CarterasContenido() {
                   <span className="n" />
                 </div>
               </div>
-              <span className="ca-nn">El valor total es el patrimonio del cierre; la contribución a la rentabilidad no está en el ejemplo (Sin dato).</span>
+              <span className="ca-nn">El valor total es el patrimonio del cierre; la contribución a la rentabilidad no está disponible al corte (Sin dato).</span>
             </section>
           </>
         ) : null}
@@ -496,7 +495,7 @@ export default function CarterasContenido() {
             </li>
             <li>
               <span>
-                <b style={{ fontWeight: 500 }}>Benchmark.</b> El ejemplo no trae la serie de la referencia de cada perfil: sus cifras dicen «Sin dato».
+                <b style={{ fontWeight: 500 }}>Benchmark.</b> La fuente no trae la serie de la referencia de cada perfil: sus cifras dicen «Sin dato».
               </span>
             </li>
             <li>
@@ -511,7 +510,7 @@ export default function CarterasContenido() {
             </li>
             <li>
               <span>
-                <b style={{ fontWeight: 500 }}>Auditable.</b> Datos de ejemplo al {v.notas.corte}; no son cifras de clientes reales.
+                <b style={{ fontWeight: 500 }}>Auditable.</b> Datos al {v.notas.corte}.
               </span>
             </li>
           </ol>{' '}

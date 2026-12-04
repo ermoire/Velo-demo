@@ -354,7 +354,7 @@ export function escalados(): Escalado[] {
           { k: 'Certeza de la propuesta', v: i.propuesta ? i.propuesta.certeza : SIN_DATO },
         ],
         checks: fallas.length > 0 ? fallas : [`${reglaDe(i)} · ${i.clase}`],
-        hip: i.propuesta ? `${i.propuesta.texto} Certeza: ${i.propuesta.certeza} (dato de ejemplo).` : SIN_DATO,
+        hip: i.propuesta ? `${i.propuesta.texto} Certeza: ${i.propuesta.certeza}.` : SIN_DATO,
         ev: ent?.archivo ? `Archivo ${ent.archivo.nombre}` : SIN_DATO,
         evm: ent?.recibidoEn ? `recibido ${fechaHora(ent.recibidoEn)}` : SIN_DATO,
         primary: 'Aprobar propuesta',
@@ -664,7 +664,7 @@ export function lineasConciliacion(): LineaCon[] {
       tol: toleranciaTexto(c),
       etapa: c.etapa,
       estadoDato: c.estadoDato === 'reconciled' ? 'Definitivo' : 'Provisional',
-      g: c.veredicto === 'CUADRA_SIN_TOQUE' ? 'Dentro de la tolerancia del contrato.' : 'Cuadra con un ajuste del equipo; la causa no está en el dato de ejemplo.',
+      g: c.veredicto === 'CUADRA_SIN_TOQUE' ? 'Dentro de la tolerancia del contrato.' : 'Cuadra con un ajuste del equipo; la causa no está en la fuente.',
       items: c.itemIds.length === 0 ? 'Sin ítems' : c.itemIds.join(' · '),
     }))
 }

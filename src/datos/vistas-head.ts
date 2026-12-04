@@ -24,7 +24,7 @@ export type PuntoOperacion = 'o-ok' | 'o-stale' | 'o-proc' | 'o-wait' | 'o-resp'
 
 /** Ventana mensual del cierre vigente (p. ej. «2026-11»). */
 const VENTANA_CORTE = CORTE.slice(0, 7)
-const ROTULO = `corte ${fecha(CORTE)} · dato de ejemplo`
+const ROTULO = `corte ${fecha(CORTE)}`
 const ESTADO_CIERRE: Record<string, string> = {
   provisional: 'provisional',
   reconciled: 'conciliado',
@@ -72,7 +72,7 @@ export function titular(): Titular {
   if (partes.length === 0) return { titulo: 'Todavía no hay un cierre que mostrar', subtitulo: `${ROTULO}` }
   return {
     titulo: `Patrimonio al cierre de ${mesLargo(CORTE)}: ${partes.join(' y ')}. Cada moneda va por separado.`,
-    subtitulo: `Corte ${fecha(CORTE)} · cierre ${estado}, preliminar · corrida ${DATOS.snapshot.runId} · ${carteras.join(' y ')} · dato de ejemplo`,
+    subtitulo: `Corte ${fecha(CORTE)} · cierre ${estado}, preliminar · corrida ${DATOS.snapshot.runId} · ${carteras.join(' y ')}`,
   }
 }
 
@@ -127,7 +127,7 @@ export function sesion(): { iniciales: string; nombre: string; funcion: string }
 /** Familias de la firma para el buscador. */
 export const familiasBuscador = (): { id: string; nombre: string }[] => DATOS.familias.map((f) => ({ id: f.id, nombre: f.nombre }))
 
-export const rotuloPie = (): string => `Resultados de ejemplo · ${ROTULO}`
+export const rotuloPie = (): string => `Resultados al ${ROTULO}`
 
 // ───────────────────────── gráfico del patrimonio ─────────────────────────
 
@@ -333,7 +333,7 @@ export function composicion(moneda: Moneda): Composicion | null {
       mayorClase && mayorCustodio
         ? `${mayorClase.etiqueta} pesa ${mayorClase.peso} y ${mayorCustodio.etiqueta} custodia ${mayorCustodio.peso} del patrimonio en ${etiquetaMoneda(moneda)}.`
         : `Composición del patrimonio en ${etiquetaMoneda(moneda)}`,
-    rotulo: `Corte ${fecha(CORTE)} · dato de ejemplo`,
+    rotulo: `Corte ${fecha(CORTE)}`,
     grupos: [clase, monedaInstr, custodio],
     nota: notas.length > 0 ? `Se nombran aquí por su tamaño: ${notas.join(' · ')}.` : '',
   }
@@ -511,6 +511,6 @@ export function operacion(): Operacion {
       detalle,
     },
     filas,
-    rotulo: `Cuentas al ${fecha(CORTE)} · dato de ejemplo`,
+    rotulo: `Cuentas al ${fecha(CORTE)}`,
   }
 }

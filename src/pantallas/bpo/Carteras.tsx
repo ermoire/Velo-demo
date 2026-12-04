@@ -395,7 +395,7 @@ export default function Carteras() {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30-11-2026</div>
+                <div className="gres-f">Resultados · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -486,7 +486,7 @@ export default function Carteras() {
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30-11-2026</span>
+                  <span className="gp-ft">Corte 30-11-2026</span>
                 </div>
               </div>
             </div>
@@ -505,7 +505,6 @@ export default function Carteras() {
                   <span className="gp-h">
                     <b>Josefa Muñoz · Asistente de inversiones</b>
                   </span>
-                  <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
                 <div className="gp-list">
                   <a className="gp-s" role="menuitem" href="/bpo/ajustes">

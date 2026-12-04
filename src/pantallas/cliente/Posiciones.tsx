@@ -401,7 +401,7 @@ export default function Posiciones(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30-11-2026</div>
+                <div className="gres-f">Resultados · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -491,7 +491,7 @@ export default function Posiciones(props: any) {
                   <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
                     Abrir Tickets
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30-11-2026</span>
+                  <span className="gp-ft">Datos al corte 30-11-2026</span>
                 </div>
               </div>
             </div>
@@ -511,7 +511,7 @@ export default function Posiciones(props: any) {
                     <b>Carla Ibáñez · Banquera</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Ves el cierre y los datos de toda la firma.
+                    Ves el cierre y los datos de toda la firma.
                   </span>
                 </div>
                 <div className="gp-list">
@@ -836,7 +836,7 @@ export default function Posiciones(props: any) {
             Valor de mercado al corte, en la moneda base de cada cartera: el peso chileno y el dólar no se
             suman. Costo: costo de adquisición. No realizado: valor menos costo. Los subtotales y el
             total son los del cierre; si el cierre no trae uno para la combinación de filtros, dice
-            «Sin dato». Realizado, TIR y duración no están en el cierre de ejemplo. Datos de ejemplo.
+            «Sin dato». Realizado, TIR y duración no están en el cierre.
           </p>{' '}
           {hasToast ? (
             <div className="toast">

@@ -12,7 +12,7 @@ import { carterasCajaSobreObjetivo } from '@/datos/vistas-cliente-extra'
 import type { ClaseRaiz, ResumenMoneda } from '@/varenne/tipos'
 
 export const ROTULO = propios.rotulo
-export const rotuloCorte = (): string => `Corte ${fecha(CORTE)} · dato de ejemplo`
+export const rotuloCorte = (): string => `Corte ${fecha(CORTE)}`
 const MON = propios.moneda
 
 const orgClp = (): ResumenMoneda | undefined => resumenPorMoneda('organizacion').find((r) => r.moneda === MON)
@@ -63,7 +63,7 @@ export function kpis(): Kpi[] {
       etiqueta: 'Rentabilidad ponderada (TWR)',
       valor: SIN_DATO,
       unidad: '',
-      sub: 'el ejemplo trae el TWR por cartera, no el de la firma',
+      sub: 'la fuente trae el TWR por cartera, no el de la firma',
       cls: 'c2',
     },
     {
@@ -347,9 +347,9 @@ export function feed(): ColumnaFeed[] {
   ]
   return [
     { titulo: 'De tus carteras', rotulo: `${carteras.length} señales`, senales: carteras },
-    { titulo: 'Del mercado', rotulo: 'datos de ejemplo', senales: mercado },
+    { titulo: 'Del mercado', rotulo: 'referencia interna', senales: mercado },
     { titulo: 'De la operación', rotulo: `corte ${fecha(CORTE)}`, senales: operacion },
   ]
 }
 
-export const pie = (): string => `Datos de ejemplo de ${DATOS.firma.nombre} con corte al ${fecha(CORTE)} · corrida ${DATOS.snapshot.runId}. Los ingresos son devengados, no facturados. varenne prepara; la decisión es tuya.`
+export const pie = (): string => `Datos de ${DATOS.firma.nombre} con corte al ${fecha(CORTE)} · corrida ${DATOS.snapshot.runId}. Los ingresos son devengados, no facturados. varenne prepara; la decisión es tuya.`

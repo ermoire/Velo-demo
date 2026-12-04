@@ -44,7 +44,7 @@ const TEXTO_LEYENDA = 'más viejo que la política de su clase'
 const TEXTO_DESFASE =
   'El desfase es la edad del precio en días hábiles del calendario del mercado del instrumento; cada clase de activo tiene su política (máximo y arrastre).'
 const PIE =
-  'Cada instrumento muestra el precio vigente al corte, su fecha de origen y su edad en días hábiles. Todo es dato de ejemplo con corte al 30-11-2026. «Sin dato»: la cartola del custodio no está en el ejemplo y no se compara aquí.'
+  'Cada instrumento muestra el precio vigente al corte, su fecha de origen y su edad en días hábiles. Todo tiene corte al 30-11-2026. «Sin dato»: la cartola del custodio no está disponible y no se compara aquí.'
 
 const FILTROS_INICIALES: FiltrosHistorico = {
   serie: 'precios',
@@ -700,7 +700,7 @@ export default function Precios() {
               </div>{' '}
               <div className="lg" aria-label="Notas de los insights">
                 <span>
-                  Tendencia: cierres mensuales del ejemplo hasta el corte. Rezago medio, días con desfase y mayor salto diario: {SIN_DATO} (el ejemplo trae precios al corte y cierres mensuales, no diarios).
+                  Tendencia: cierres mensuales hasta el corte. Rezago medio, días con desfase y mayor salto diario: {SIN_DATO} (la fuente trae precios al corte y cierres mensuales, no diarios).
                 </span>
               </div>
             </>
@@ -712,8 +712,8 @@ export default function Precios() {
                   <h2>{tituloHist}</h2>
                   <p>
                     {hist.serie === 'precios'
-                      ? 'Precio al cierre de cada mes, en la moneda del instrumento. Dato de ejemplo.'
-                      : 'Dólar observado y UF al cierre de cada mes. Dato de ejemplo.'}
+                      ? 'Precio al cierre de cada mes, en la moneda del instrumento.'
+                      : 'Dólar observado y UF al cierre de cada mes.'}
                   </p>
                 </div>{' '}
                 <div className="hx-acts">
@@ -1074,7 +1074,7 @@ export default function Precios() {
                   </div>
                 </div>{' '}
                 <h3>Comparar precios</h3>{' '}
-                <span className="pg-meta">Cierres mensuales hasta el corte · dato de ejemplo · cada línea va a su propia escala</span>
+                <span className="pg-meta">Cierres mensuales hasta el corte · cada línea va a su propia escala</span>
               </div>{' '}
               <div className="dr-body">
                 <div>

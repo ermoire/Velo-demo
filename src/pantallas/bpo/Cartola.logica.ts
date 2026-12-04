@@ -33,7 +33,7 @@ class Component extends DCLogic {
     const st = this.state as Estado
     const role: string = this.props.role || 'analista'
     const cd = casoDe(this.props.cid ?? new URLSearchParams(window.location.search).get('cid') ?? undefined)
-    if (!cd) return { c: null, title: 'Sin casos de cartola en el ejemplo', tabs: [], inMain: true, tRes: true }
+    if (!cd) return { c: null, title: 'Sin casos de cartola en la fuente', tabs: [], inMain: true, tRes: true }
     const m = modeloCaso(cd)
     const set = (p: Partial<Estado>) => this.setState(p)
 

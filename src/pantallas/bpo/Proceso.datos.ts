@@ -505,14 +505,14 @@ export function detalleCaso(codigo: string): DetalleCaso | undefined {
     ev: mc?.file ?? SIN_DATO,
     evm: linea
       ? `${linea.f} · «${linea.d}» · ${linea.m} ${linea.mon}`
-      : 'sin línea del archivo asociada en el ejemplo',
+      : 'sin línea del archivo asociada en la fuente',
     sug: i.propuesta?.texto ?? SIN_DATO,
     cert: i.propuesta ? `Certeza ${i.propuesta.certeza}` : 'Sin propuesta',
     sure: i.propuesta?.certeza === 'alta',
     doubt: i.propuesta !== null && i.propuesta.certeza !== 'alta',
     miss: [
       `Causa del caso: ${i.causa}.`,
-      'El ejemplo no trae las alternativas con su porcentaje: Sin dato.',
+      'La fuente no trae las alternativas con su porcentaje: Sin dato.',
     ],
     ask: i.pregunta?.texto ?? '',
     inc: cd && incompleta(cd) ? 'la cartola de movimientos del custodio' : '',

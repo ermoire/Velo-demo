@@ -275,9 +275,9 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     {
       l: 'Frente a la referencia',
       n: SIN_DATO,
-      s: ref ? `${ref.nombre}: el ejemplo no trae su rentabilidad` : 'el ejemplo no trae la rentabilidad de la referencia',
+      s: ref ? `${ref.nombre}: la fuente no trae su rentabilidad` : 'la fuente no trae la rentabilidad de la referencia',
     },
-    { l: 'Rentabilidad del dinero (TIR)', n: SIN_DATO, s: 'el cierre de ejemplo no la calcula' },
+    { l: 'Rentabilidad del dinero (TIR)', n: SIN_DATO, s: 'el cierre no la calcula' },
     {
       l: 'Resultado del período',
       n: res.n,
@@ -292,17 +292,17 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     },
   ]
   const kpis2: Kpi[] = [
-    { l: 'Volatilidad anualizada', n: SIN_DATO, s: 'no está en el cierre de ejemplo' },
-    { l: 'Máxima caída', n: SIN_DATO, s: 'no está en el cierre de ejemplo' },
-    { l: 'Sharpe', n: SIN_DATO, s: 'no está en el cierre de ejemplo' },
-    { l: 'Beta frente a la referencia', n: SIN_DATO, s: 'no está en el cierre de ejemplo' },
-    { l: 'Liquidez a 7 días', n: SIN_DATO, s: 'no está en el cierre de ejemplo' },
+    { l: 'Volatilidad anualizada', n: SIN_DATO, s: 'no está en el cierre' },
+    { l: 'Máxima caída', n: SIN_DATO, s: 'no está en el cierre' },
+    { l: 'Sharpe', n: SIN_DATO, s: 'no está en el cierre' },
+    { l: 'Beta frente a la referencia', n: SIN_DATO, s: 'no está en el cierre' },
+    { l: 'Liquidez a 7 días', n: SIN_DATO, s: 'no está en el cierre' },
     {
       l: 'Dividendos del período',
       n: millones(r.dividendosPeriodo, mon),
       s: `${numero(String(r.posiciones))} posiciones`,
     },
-    { l: 'Costo total (TER)', n: SIN_DATO, s: 'no está en el cierre de ejemplo' },
+    { l: 'Costo total (TER)', n: SIN_DATO, s: 'no está en el cierre' },
     {
       l: 'No realizado',
       n: mmConSigno(r.noRealizado, mon),
@@ -318,7 +318,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
       primero && ultimo
         ? `El patrimonio pasó de ${millones(primero.valor, mon)} a ${millones(ultimo.valor, mon)}.`
         : 'Evolución del patrimonio',
-    sub: `Patrimonio al cierre de cada mes · últimos ${numero(String(r.serie.length))} cierres · ${etiquetaMoneda(mon)} · dato de ejemplo`,
+    sub: `Patrimonio al cierre de cada mes · últimos ${numero(String(r.serie.length))} cierres · ${etiquetaMoneda(mon)}`,
     puntos,
   }
 
@@ -336,7 +336,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
   const meses = serieCartera
     ? {
         titulo: 'Rentabilidad mes a mes.',
-        sub: 'TWR mensual de la cartera, últimos 12 cierres · la referencia no está en el ejemplo',
+        sub: 'TWR mensual de la cartera, últimos 12 cierres · la referencia no está en la fuente',
         barras: serieCartera.meses.slice(-12).map((m) => ({ etiqueta: mesCorto(m.fecha).slice(0, 3), pct: m.pct })),
       }
     : null
@@ -345,7 +345,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
   const periodos = esCartera
     ? {
         titulo: 'Rentabilidad por período.',
-        sub: 'TWR de la cartera · la referencia no está en el ejemplo',
+        sub: 'TWR de la cartera · la referencia no está en la fuente',
         col1: 'Período',
         filas: DATOS.ventanas.map((v) => {
           const x = rentabilidad(a.id ?? '', v.id)
@@ -359,7 +359,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
       }
     : {
         titulo: 'Rentabilidad por cartera.',
-        sub: `TWR de cada cartera · ${vRot} · la referencia no está en el ejemplo`,
+        sub: `TWR de cada cartera · ${vRot} · la referencia no está en la fuente`,
         col1: 'Cartera',
         filas: r.carterasIds.map((id) => {
           const c = DATOS.carteras.find((x) => x.id === id)
@@ -420,7 +420,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
   const composicion = {
     titulo: perfil ? `Peso por clase frente al objetivo del perfil ${perfil.nombre.toLowerCase()}.` : 'Peso por clase de activo.',
     sub: perfil
-      ? `Peso actual y objetivo del perfil · el ejemplo no trae rangos de política · ${rotuloCorte()}`
+      ? `Peso actual y objetivo del perfil · la fuente no trae rangos de política · ${rotuloCorte()}`
       : `Peso actual · el objetivo es del perfil de cada cartera: elige una cartera · ${rotuloCorte()}`,
     filas,
     perfil: perfil?.nombre ?? null,
@@ -459,7 +459,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     titulo: mayor
       ? `El instrumento mayor pesa ${porcentaje(mayor.peso, 1)}.`
       : 'Peso por posición.',
-    sub: 'Peso por posición dentro del alcance · siete mayores · el ejemplo no trae límites por emisor',
+    sub: 'Peso por posición dentro del alcance · siete mayores · la fuente no trae límites por emisor',
     filas: porPeso.map((p) => ({ nombre: nombreI(p), peso: r.pesoPosicion[p.id] ?? SIN_DATO })),
   }
 
@@ -538,7 +538,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
         },
     {
       tono: 'info',
-      titulo: 'Tipo de cambio y UF de ejemplo.',
+      titulo: 'Tipo de cambio y UF al corte.',
       detalle:
         fx.length === 0
           ? SIN_DATO

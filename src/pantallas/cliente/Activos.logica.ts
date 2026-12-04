@@ -150,9 +150,9 @@ export function useActivos() {
           k: 'conc',
           sq: 'dif',
           t: mayores.length ? `Mayor concentración: ${mayores.map((m) => m.nombre).join(' · ')}` : SIN_DATO,
-          s: mayores.length ? mayores.map((m) => `${m.peso} del patrimonio en ${m.moneda}`).join(' · ') : 'el ejemplo no trae concentración',
+          s: mayores.length ? mayores.map((m) => `${m.peso} del patrimonio en ${m.moneda}`).join(' · ') : 'la fuente no trae concentración',
         },
-        { k: 'norating', sq: 'dif', t: 'Rating y riesgo: Sin dato', s: 'el conjunto de ejemplo no trae rating, nota de riesgo ni volatilidad' },
+        { k: 'norating', sq: 'dif', t: 'Rating y riesgo: Sin dato', s: 'la fuente no trae rating, nota de riesgo ni volatilidad' },
         { k: 'stale', sq: 'stale', t: `${numero(String(nFuera))} con precio fuera de política`, s: 'desfasado, arrastrado, incoherente o sin testigo · detalle en Precios' },
       ]
   const pillList = lista.map((p) => ({
@@ -267,7 +267,7 @@ export function useActivos() {
         : esHist
           ? 'Qué se cambió en la definición de los activos, con autor y fecha'
           : 'El activo tal como está definido dentro de varenne; lo incompleto sale como «Otros» en la cartola'
-  } · ${numero(String(todos.length))} activos de ejemplo · posiciones al ${FECHA_CORTE} · ${ROTULO_ACTIVOS}`
+  } · ${numero(String(todos.length))} activos · posiciones al ${FECHA_CORTE} · ${ROTULO_ACTIVOS}`
 
   const todosSel = filtrados.length > 0 && filtrados.every((a) => chk[a.id])
 

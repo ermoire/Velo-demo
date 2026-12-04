@@ -50,10 +50,6 @@ export default function Login(props: any) {
                 <div className="lg-h">
                   <h1>Entra a tu portal</h1>
                   <p>Tu patrimonio, tus carteras y tus cartolas, al día.</p>
-                  <p className="mini lg-demo">
-                    Instancia de demo: cualquier correo, una contraseña de 8 caracteres o más y
-                    cualquier código de 6 dígitos.
-                  </p>
                 </div>
                 <div className="lg-f">
                   <label htmlFor="em">Correo</label>
@@ -169,10 +165,6 @@ export default function Login(props: any) {
                   <p>
                     {'Te enviamos un código de 6 dígitos a '}
                     <b>{maskEmail}</b>. Vence en 10 minutos.
-                  </p>
-                  <p className="mini lg-demo">
-                    Instancia de demo: cualquier correo, una contraseña de 8 caracteres o más y
-                    cualquier código de 6 dígitos.
                   </p>
                 </div>
                 <div className="lg-f">

@@ -425,7 +425,7 @@ export default function Main(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30-11-2026</div>
+                <div className="gres-f">Resultados · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -516,7 +516,7 @@ export default function Main(props: any) {
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30-11-2026</span>
+                  <span className="gp-ft">Corte 30-11-2026</span>
                 </div>
               </div>
             </div>
@@ -536,7 +536,7 @@ export default function Main(props: any) {
                     <b>Josefa Muñoz · Asistente de inversiones</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Ves tu cartera y, en solo lectura, la del resto del equipo.
+                    Ves tu cartera y, en solo lectura, la del resto del equipo.
                   </span>
                 </div>
                 <div className="gp-list">
@@ -954,7 +954,7 @@ export default function Main(props: any) {
               >
                 <div className="wd-h">
                   <b>Mercado</b>
-                  <span>corte 30-11-2026 · dato de ejemplo</span>
+                  <span>corte 30-11-2026</span>
                 </div>{' '}
                 <div className="wd-mk">
                   {(w?.mkt ?? []).map((m: any, i262: number) => (

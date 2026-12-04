@@ -76,7 +76,7 @@ export function gruposBusqueda(): GrupoBusqueda[] {
   ]
 }
 
-export const rotuloBusqueda = (): string => `Resultados de ejemplo · corte ${fecha(DATOS.firma.corte)}`
+export const rotuloBusqueda = (): string => `Resultados al corte ${fecha(DATOS.firma.corte)}`
 
 export interface PendientesBarra {
   cantidad: number
@@ -91,7 +91,7 @@ export function pendientesBarra(): PendientesBarra {
   return {
     cantidad: xs.length,
     items: xs.map((i) => ({ titulo: `${nombreFamilia(i.familiaId)} · ${i.codigo}`, detalle: detalleItem(i) })),
-    pie: `Datos de ejemplo · corte ${fecha(DATOS.firma.corte)}`,
+    pie: `Corte ${fecha(DATOS.firma.corte)}`,
   }
 }
 

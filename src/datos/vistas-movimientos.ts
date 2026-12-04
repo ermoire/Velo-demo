@@ -60,7 +60,7 @@ export const ROTULO_ESTADO: Record<EstadoMovimiento, string> = {
 }
 
 /** Rótulo de la fecha de corte para pies y leyendas. */
-export const rotuloMov = (): string => `corte ${fecha(CORTE)} · dato de ejemplo`
+export const rotuloMov = (): string => `corte ${fecha(CORTE)}`
 
 // ───────────────────────── períodos, clientes y cuentas ─────────────────────────
 
@@ -215,8 +215,8 @@ export function vistaLista(f: Filtro): VistaLista {
         ? `${plural(n, 'movimiento', 'movimientos')} en ${nombreMes}. El flujo neto por cuenta: ${SIN_DATO}.`
         : `${plural(n, 'movimiento', 'movimientos')} en ${nombreMes}, con flujos netos de ${netos}. Cada moneda va por separado.`
   const meta =
-    `Corte ${fecha(CORTE)} · dato de ejemplo · ${plural(DATOS.custodios.length, 'custodio', 'custodios')} · ` +
-    `movimientos de ejemplo del ${fecha(PRIMERA_FECHA)} al ${fecha(ULTIMA_FECHA)} · corrida ${DATOS.snapshot.runId}`
+    `Corte ${fecha(CORTE)} · ${plural(DATOS.custodios.length, 'custodio', 'custodios')} · ` +
+    `movimientos del ${fecha(PRIMERA_FECHA)} al ${fecha(ULTIMA_FECHA)} · corrida ${DATOS.snapshot.runId}`
   const uncl = ms.filter((m) => m.estado === 'sin_clasificar')
   const preg = ms.filter((m) => m.estado === 'pendiente_confirmar')
   const abiertos = ms.filter((m) => m.estado === 'diferencia_revision')
@@ -238,7 +238,7 @@ export function vistaLista(f: Filtro): VistaLista {
       },
       enPregunta: { t: `${plural(preg.length, 'en pregunta', 'en pregunta')}`, s: 'Con consulta abierta a la firma o al cliente' },
       noCuadra: { t: `${plural(abiertos.length, 'no cuadra con la cartola', 'no cuadran con la cartola')}`, s: 'Compra registrada sin su salida de caja en la cartola.' },
-      grande: { t: `Grande · ${SIN_DATO}`, s: 'El umbral de la firma no viene en el dato de ejemplo.' },
+      grande: { t: `Grande · ${SIN_DATO}`, s: 'El umbral de la firma no viene en la fuente.' },
     },
     filas: ms.map(fila),
     totalPeriodo: n,
@@ -423,7 +423,7 @@ export function vistaFlujo(f: Filtro): VistaFlujo {
       moneda: p.moneda,
       titulo: `Flujo en ${etiquetaMoneda(p.moneda)} · flujos netos ${conDato(p.flujosNetos, (v) => millonesFirmado(v, p.moneda))}`,
       filas,
-      nota: `Cifras persistidas del cierre de ${nombreMes} · ${fecha(cierre)} · dato de ejemplo. Las barras comparan magnitudes dentro de la moneda.`,
+      nota: `Cifras persistidas del cierre de ${nombreMes} · ${fecha(cierre)}. Las barras comparan magnitudes dentro de la moneda.`,
     }
   })
   return {
@@ -615,7 +615,7 @@ export function vistaHistorico(p: ParamsHist): VistaHist {
     min: PRIMERA_FECHA,
     max: ULTIMA_FECHA,
     titulo: 'Histórico de movimientos',
-    sub: `Todos los movimientos de ejemplo desde el ${fecha(PRIMERA_FECHA)} por día de operación, del más nuevo al más antiguo. Montos completos en la moneda de cada movimiento: no se suman monedas. Este rango es propio: el selector de fecha de la barra no se aplica aquí.`,
+    sub: `Todos los movimientos desde el ${fecha(PRIMERA_FECHA)} por día de operación, del más nuevo al más antiguo. Montos completos en la moneda de cada movimiento: no se suman monedas. Este rango es propio: el selector de fecha de la barra no se aplica aquí.`,
     columnas: COLUMNAS.map((c) => {
       const on = c.k === p.orden
       return {
@@ -651,6 +651,6 @@ export function vistaHistorico(p: ParamsHist): VistaHist {
     sinSiguiente: pg >= paginas,
     paginas,
     titular: `Histórico de movimientos: ${plural(universo.length, 'movimiento', 'movimientos')} desde el ${fecha(PRIMERA_FECHA)}.`,
-    meta: `Del más nuevo al más antiguo · filtra por fecha, cliente, tipo, estado, custodio o moneda · ordena con un clic en cada columna · datos de ejemplo con corte al ${fecha(CORTE)}`,
+    meta: `Del más nuevo al más antiguo · filtra por fecha, cliente, tipo, estado, custodio o moneda · ordena con un clic en cada columna · corte al ${fecha(CORTE)}`,
   }
 }

@@ -150,7 +150,7 @@ export default function Cartola360Cuerpo() {
               <i style={{ background: 'var(--p-d-1)' }} />
               Patrimonio
             </span>
-            <span>Capital aportado: {SIN_DATO} (el ejemplo no trae el acumulado de aportes)</span>
+            <span>Capital aportado: {SIN_DATO} (la fuente no trae el acumulado de aportes)</span>
           </div>
         </section>
 
@@ -332,7 +332,7 @@ export default function Cartola360Cuerpo() {
               <div className="x-s">Atribución por clase de activo</div>
             </div>
           </div>
-          <SinDatoBloque texto="El cierre de ejemplo no trae la atribución por clase." />
+          <SinDatoBloque texto="El cierre no trae la atribución por clase." />
         </section>
 
         <section className="x-card c6" id="s-top" aria-labelledby="s-top-t">
@@ -360,7 +360,7 @@ export default function Cartola360Cuerpo() {
               <div className="x-s">Caída desde el máximo previo</div>
             </div>
           </div>
-          <SinDatoBloque texto="El ejemplo no trae la serie diaria para medir la caída." />
+          <SinDatoBloque texto="La fuente no trae la serie diaria para medir la caída." />
         </section>
 
         <section className="x-card c4" id="s-con" aria-labelledby="s-con-t">
@@ -383,7 +383,7 @@ export default function Cartola360Cuerpo() {
               <div className="x-s">Plazo para convertir cada posición en caja</div>
             </div>
           </div>
-          <SinDatoBloque texto="El ejemplo no declara plazos de liquidación por instrumento." />
+          <SinDatoBloque texto="La fuente no declara plazos de liquidación por instrumento." />
         </section>
 
         <section className="x-card c7" id="s-fl" aria-labelledby="s-fl-t">
@@ -393,7 +393,7 @@ export default function Cartola360Cuerpo() {
               <div className="x-s">Cupones, dividendos y vencimientos proyectados</div>
             </div>
           </div>
-          <SinDatoBloque texto="El ejemplo no proyecta flujos futuros." />
+          <SinDatoBloque texto="La fuente no proyecta flujos futuros." />
         </section>
 
         <section className="x-card c5" id="s-rf" aria-labelledby="s-rf-t">
@@ -403,7 +403,7 @@ export default function Cartola360Cuerpo() {
               <div className="x-s">TIR, duración y vencimientos</div>
             </div>
           </div>
-          <SinDatoBloque texto="El ejemplo no trae TIR ni duración de la renta fija." />
+          <SinDatoBloque texto="La fuente no trae TIR ni duración de la renta fija." />
         </section>
 
         <section className="x-card c7" id="s-alt" aria-labelledby="s-alt-t">
@@ -471,7 +471,7 @@ export default function Cartola360Cuerpo() {
               <h2 id="s-pos-t">Las diez posiciones de mayor valor.</h2>
               <div className="x-s">
                 {numero(String(m.posiciones.filas.length))} de {numero(String(m.posiciones.total))} posiciones · valor en {etiquetaMoneda(m.moneda)} · corte{' '}
-                {DATOS.firma.corte.split('-').reverse().join('-')} · dato de ejemplo
+                {DATOS.firma.corte.split('-').reverse().join('-')}
               </div>
             </div>
             <a className="btn btn-secondary" href="/bpo/posiciones">
@@ -539,7 +539,7 @@ export default function Cartola360Cuerpo() {
           <div className="x-h">
             <div>
               <h2 id="s-cal-t">Qué tan firme es cada cifra.</h2>
-              <div className="x-s">Calidad del dato y supuestos · dato de ejemplo</div>
+              <div className="x-s">Calidad del dato y supuestos</div>
             </div>
           </div>
           <div className="qs">

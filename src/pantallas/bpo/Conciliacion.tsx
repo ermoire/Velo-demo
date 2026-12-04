@@ -454,7 +454,7 @@ export default function Conciliacion(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
+                <div className="gres-f">Resultados · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -558,7 +558,6 @@ export default function Conciliacion(props: any) {
                   <span className="gp-h">
                     <b>{b.analista.nombre} · {b.analista.funcion}</b>
                   </span>
-                  <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
                 <div className="gp-list">
                   <a className="gp-s" role="menuitem" href="/bpo/ajustes">
@@ -1170,7 +1169,7 @@ export default function Conciliacion(props: any) {
                     </div>
                   </div>{' '}
                   <div className="cn-foot">
-                    Diferencia = cartola del custodio − libro, en la moneda de la cuenta. La tolerancia sale del contrato de la fuente. «Cuadra con ajuste» no borra la diferencia: sigue con su causa y su evidencia. Cantidad y precio del lado del custodio: Sin dato en este ejemplo. Datos de ejemplo.
+                    Diferencia = cartola del custodio − libro, en la moneda de la cuenta. La tolerancia sale del contrato de la fuente. «Cuadra con ajuste» no borra la diferencia: sigue con su causa y su evidencia. Cantidad y precio del lado del custodio: Sin dato al corte.
                   </div>
                 </section>
               ) : null}
@@ -1353,7 +1352,7 @@ export default function Conciliacion(props: any) {
                 </div>{' '}
                 <span className="mini">
                   Todo evento queda en la bitácora con su fecha, su autor o automatización y su
-                  referencia. Datos de ejemplo.
+                  referencia.
                 </span>
               </div>
             </aside>
@@ -1609,7 +1608,7 @@ export default function Conciliacion(props: any) {
                 </div>{' '}
                 <span className="mini">
                   La corrida y el snapshot identifican exactamente qué versión de los datos produjo
-                  este resultado. Datos de ejemplo.
+                  este resultado.
                 </span>
               </div>
             </aside>

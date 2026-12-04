@@ -130,7 +130,7 @@ export function titular(): { sum: string; sub: string } {
   const k = conteoCuadre()
   return {
     sum: `${n(k.cuadran)} de ${n(k.total)} cuentas cuadran contra la cartola del custodio (${n(k.sinAjuste)} sin ajuste y ${n(k.conAjuste)} con ajuste). ${n(k.porRevisar)} por revisar: ${n(k.noCuadran)} no cuadran y ${n(k.sinEvaluar)} aún no se evalúan.`,
-    sub: 'Diferencia = cartola del custodio − libro, en la moneda de la cuenta. «Cuadra con ajuste» cuenta como cuadrada, pero no borra la diferencia: sigue con su causa y evidencia. Dato de ejemplo.',
+    sub: 'Diferencia = cartola del custodio − libro, en la moneda de la cuenta. «Cuadra con ajuste» cuenta como cuadrada, pero no borra la diferencia: sigue con su causa y evidencia.',
   }
 }
 
@@ -174,8 +174,8 @@ export function detalle(id: string): DetalleCon | null {
     resLbl: ETIQUETA_VEREDICTO[c.veredicto],
     code: c.id,
     title: `${etiquetaCuenta(c.cuentaId)} · ${ETIQUETA_VEREDICTO[c.veredicto].toLowerCase()}`,
-    meta: `${nombreCartera(c.carteraId)} · ${nombreCustodio(c.custodioId)} · corte ${fecha(c.corte)} · dato de ejemplo`,
-    lead: it ? `${it.causa}. ${it.detalle}` : grupo === 'ok' ? 'El saldo de caja de la cartola coincide con el libro dentro de la tolerancia del contrato.' : 'Cuadra con un ajuste del equipo; la causa no está en el dato de ejemplo.',
+    meta: `${nombreCartera(c.carteraId)} · ${nombreCustodio(c.custodioId)} · corte ${fecha(c.corte)}`,
+    lead: it ? `${it.causa}. ${it.detalle}` : grupo === 'ok' ? 'El saldo de caja de la cartola coincide con el libro dentro de la tolerancia del contrato.' : 'Cuadra con un ajuste del equipo; la causa no está en la fuente.',
     cmp: [
       { k: `Saldo de caja (${c.moneda})`, c: SIN_DATO, v: SIN_DATO, d: dm, cls: dm.startsWith('−') ? 'neg' : '' },
       { k: 'Tolerancia del contrato', c: '', v: '', d: toleranciaTexto(c), cls: '' },

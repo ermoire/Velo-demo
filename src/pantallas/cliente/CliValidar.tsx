@@ -521,7 +521,7 @@ export default function CliValidar(props: any) {
           <div className="tk-note">
             Cada pregunta dice qué pasa si no la respondes: puede frenar la publicación de la
             familia, aplicar una regla por defecto o dejar la diferencia sin explicar. Los plazos
-            de respuesta no vienen en el ejemplo: Sin dato.
+            de respuesta no vienen en la fuente: Sin dato.
           </div>
         </div>{' '}
         {hasDr ? (

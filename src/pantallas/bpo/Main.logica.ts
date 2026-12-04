@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Mi día · estado de la interfaz. Las cifras salen de ./Main.datos (Quillay Patrimonial); lo que el ejemplo no trae
+// Mi día · estado de la interfaz. Las cifras salen de ./Main.datos (Quillay Patrimonial); lo que la fuente no trae
 // queda en «Sin dato». Las acciones no simulan éxito: responden con el aviso «Prototipo: esta acción no hace nada».
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
@@ -66,7 +66,7 @@ class Component extends DCLogic {
     const cd = 'Sin dato'
     const libN = D.LIBERADAS
     const timePct = Math.min(100, Math.max(0, ((nowMin - 480) / 240) * 100)).toFixed(1)
-    const pace = 'Sin dato: el ejemplo no trae la meta de liberación ni la serie horaria.'
+    const pace = 'Sin dato: la fuente no trae la meta de liberación ni la serie horaria.'
     const hello = hh < 12 ? 'Buenos días' : hh < 20 ? 'Buenas tardes' : 'Buenas noches'
     /* agenda */
     const EV0 = []
@@ -217,7 +217,7 @@ class Component extends DCLogic {
         save({ hc: HC.map((x) => x[0]).filter((x) => a.indexOf(x) >= 0) })
       },
     }))
-    const MKS = { '2026-10-30': ['Corte del ejemplo · ' + D.ROTULO_CORTE] }
+    const MKS = { '2026-10-30': ['Corte · ' + D.ROTULO_CORTE] }
     const m = st.wm,
       y = 2026,
       first = new Date(y, m, 1),
@@ -340,7 +340,7 @@ class Component extends DCLogic {
       .join(' ')
     const lastP = [480, 0]
     /* hitos */
-    const hitos = [['30', 'nov', 'Corte del ejemplo', 'Cartolas del corte ' + D.ROTULO_CORTE]].map((h) => ({ d: h[0], m: h[1], t: h[2], s: h[3] }))
+    const hitos = [['30', 'nov', 'Corte', 'Cartolas del corte ' + D.ROTULO_CORTE]].map((h) => ({ d: h[0], m: h[1], t: h[2], s: h[3] }))
     /* personalización */
     const ord = (L.ord || DEF.ord)
       .filter((k) => W.some((x) => x[0] === k))
@@ -738,8 +738,8 @@ class Component extends DCLogic {
       toggleFlow: () => this.setState({ flow: !st.flow }),
       onCli: (e) => this.setState({ cli: e.target.value, nba: 0, jf: 'all' }),
       sumSub: all
-        ? 'Toda la operación: ' + D.FAMILIAS_DEL_CORTE + ' familias y ' + D.TOTAL_CUENTAS + ' cuentas-día del corte. Dato de ejemplo.'
-        : 'Tus casos: ' + D.MIS_FAMILIAS + ' familias y ' + D.MIS_CARTOLAS + ' cuentas-día. Dato de ejemplo.',
+        ? 'Toda la operación: ' + D.FAMILIAS_DEL_CORTE + ' familias y ' + D.TOTAL_CUENTAS + ' cuentas-día del corte.'
+        : 'Tus casos: ' + D.MIS_FAMILIAS + ' familias y ' + D.MIS_CARTOLAS + ' cuentas-día.',
       scopes: [
         { lbl: 'Mi cartera', on: !all, pick: () => this.setState({ scope: 'mine', cli: 'all' }) },
         {

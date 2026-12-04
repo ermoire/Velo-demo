@@ -1,4 +1,4 @@
-// Ventanas de entrega por custodio: única fuente en src/datos/extra/ventanas.json (dato propio de ejemplo).
+// Ventanas de entrega por custodio: única fuente en src/datos/extra/ventanas.json (dato propio).
 // Quillay trae la hora de llegada y si llegó a tiempo, pero no la ventana pactada.
 import VENTANAS from '@/datos/extra/ventanas.json'
 import { SIN_DATO } from '@/datos/vistas'

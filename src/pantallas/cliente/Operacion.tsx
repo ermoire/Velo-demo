@@ -368,7 +368,7 @@ export default function Operacion(props: any) {
               </h1>{' '}
               <div className="pg-meta">
                 Corte {fecha(CORTE)} · corrida generada el {R.generado} · {R.familias} familias · {R.carteras} carteras · {R.custodios} custodios ·{' '}
-                {R.cuentas} cuentas · dato de ejemplo
+                {R.cuentas} cuentas
               </div>
             </div>{' '}
             <div className="ph-acts">
@@ -417,7 +417,7 @@ export default function Operacion(props: any) {
                   ))}
                 </div>
               </div>
-              <span className="s">{kpiNov[0]?.s ?? SIN_DATO} · ejemplo de noviembre</span>
+              <span className="s">{kpiNov[0]?.s ?? SIN_DATO} · noviembre</span>
             </section>
             <section className="x-card c3 ogk ">
               <span className="l">{kpiNov[1]?.l ?? 'Hora media de publicación'}</span>
@@ -464,7 +464,7 @@ export default function Operacion(props: any) {
               <div className="x-h">
                 <div>
                   <h2 id="o-pub-t">{tituloPublicacion(dias)}</h2>
-                  <div className="x-s">Hora de publicación de cada cierre de noviembre · la línea punteada es el compromiso · ejemplo propio, el mismo de Calidad y SLA</div>
+                  <div className="x-s">Hora de publicación de cada cierre de noviembre · la línea punteada es el compromiso · el mismo dato de Calidad y SLA</div>
                 </div>
               </div>
               <GraficoPublicacion dias={dias} />
@@ -570,7 +570,7 @@ export default function Operacion(props: any) {
               <div className="x-h">
                 <div>
                   <h2 id="o-sla-t">{tituloMeses(sla)}</h2>
-                  <div className="x-s">Cierres publicados a tiempo por mes · meta {sla ? numero(sla.meta, 0) : SIN_DATO} % · ejemplo propio, el mismo de Calidad y SLA</div>
+                  <div className="x-s">Cierres publicados a tiempo por mes · meta {sla ? numero(sla.meta, 0) : SIN_DATO} % · el mismo dato de Calidad y SLA</div>
                 </div>
               </div>
               <GraficoMeses sla={sla} />
@@ -579,7 +579,7 @@ export default function Operacion(props: any) {
               <div className="x-h">
                 <div>
                   <h2 id="o-vol-t">Lo que varenne procesó por ti en el corte de noviembre.</h2>
-                  <div className="x-s">{R.rotulo} · el ejemplo trae un solo corte, sin serie diaria</div>
+                  <div className="x-s">{R.rotulo} · la fuente trae un solo corte, sin serie diaria</div>
                 </div>
               </div>
               <div className="vol">
@@ -605,7 +605,7 @@ export default function Operacion(props: any) {
               <div className="x-h">
                 <div>
                   <h2 id="o-hit-t">Lo que viene.</h2>
-                  <div className="x-s">Próximos hitos del servicio · calendario de ejemplo</div>
+                  <div className="x-s">Próximos hitos del servicio</div>
                 </div>
               </div>
               <ul className="ht">
@@ -644,7 +644,7 @@ export default function Operacion(props: any) {
                 <div className="sv">
                   <i className="x-dot" style={{ background: 'var(--p-d-1)' }} />
                   <b>Fuentes de precios</b>
-                  <span>operando · cartolas de los custodios y proveedores de precios de ejemplo</span>
+                  <span>operando · cartolas de los custodios y proveedores de precios</span>
                 </div>
                 <div className="sv">
                   <i className="x-dot" style={{ background: 'var(--p-d-1)' }} />

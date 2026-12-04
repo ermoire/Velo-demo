@@ -1,5 +1,5 @@
 {
-  "rotulo": "Dato de ejemplo · propio de la pantalla",
+  "rotulo": "Referencia interna de la pantalla",
   "firma": "Quillay Patrimonial",
   "corte": "2026-11-30",
   "usuario": { "personaId": "P-10", "iniciales": "CI" },
@@ -123,7 +123,7 @@
           "auto": true,
           "regla": "cartola mensual",
           "hora": "18:05",
-          "texto": "La cartola de noviembre de 2026 está disponible en el portal. Es un cierre de ejemplo, con corte 30-11-2026.",
+          "texto": "La cartola de noviembre de 2026 está disponible en el portal. Es el cierre con corte 30-11-2026.",
           "adjunto": "Cartola 360 · nov 2026 · PDF"
         },
         {

@@ -62,4 +62,4 @@ export const clasesDetalle = (): FilaClase[] => {
   })
 }
 
-export const rotuloHoy = (): string => `Datos de ejemplo propios de la pantalla · al ${fecha(datos.hoy)}`
+export const rotuloHoy = (): string => `Referencia interna · al ${fecha(datos.hoy)}`
