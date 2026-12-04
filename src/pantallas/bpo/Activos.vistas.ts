@@ -109,6 +109,13 @@ export function filaMercado(id: string) {
   return r
 }
 
+/** Tarjeta «Rating · riesgo» de la ficha: los mismos datos de mercado de la pestaña Mercado, en una línea. */
+export function fichaMercado(id: string) {
+  const f = filaMercado(id)
+  const vol = f.vol === 'No aplica' ? 'volatilidad de 3 años: no aplica' : `volatilidad de 3 años ${f.vol}`
+  return { rating: f.rating, sub: `${f.agency} · riesgo ${f.risk} · ${vol}` }
+}
+
 export function titularMercado(): string {
   const xs = DATOS.instrumentos.map((i) => ({ i, m: M[i.id]! }))
   const altos = xs.filter((x) => x.m.riesgo >= 6).length

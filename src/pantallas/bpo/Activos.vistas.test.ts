@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import Decimal from 'decimal.js'
 import { DATOS } from '@/varenne/lectura'
 import Component from './Activos.logica'
-import { columnasDefinicion, mercadoDe, registros } from './Activos.vistas'
+import { columnasDefinicion, fichaMercado, filaMercado, mercadoDe, registros } from './Activos.vistas'
 import { activos } from './Activos.datos'
 
 const PROHIBIDO =
@@ -111,5 +111,19 @@ describe('BPO › Activos: tabla y pestañas Mercado, Atributos e Histórico', (
     v = c.renderVals()
     expect(v.ht.count).toBe('1 cambio')
     expect(v.ht.hasClear).toBe(true)
+  })
+
+  it('la ficha muestra rating, riesgo y volatilidad de 3 años igual que la pestaña Mercado', () => {
+    for (const i of DATOS.instrumentos) {
+      const f = fichaMercado(i.id)
+      const m = filaMercado(i.id)
+      expect(f.rating, i.id).toBe(m.rating)
+      expect(f.sub, i.id).toContain(`riesgo ${m.risk}`)
+      expect(f.sub, i.id).toMatch(/volatilidad de 3 años/)
+      expect(PROHIBIDO.test(f.rating + f.sub), i.id).toBe(false)
+    }
+    const c = new Component({})
+    c.setState({ sel: DATOS.instrumentos[0]!.id })
+    expect(c.renderVals().sel!.mkt.rating).toBe(filaMercado(DATOS.instrumentos[0]!.id).rating)
   })
 })

@@ -98,7 +98,7 @@ class Component extends DCLogic {
       empty: (def || isMkt) && rowsTab.length === 0,
       clearFilters: () => this.setState({ filter: 'todos', type: 'all', pur: null }),
       hasSel: !!fi,
-      sel: fi ? fi.sel : null,
+      sel: fi ? { ...fi.sel, mkt: V.fichaMercado(s.sel) } : null,
       fullCls: s.full ? 'full' : '',
       toggleFull: () => this.setState({ full: !s.full }),
       closeAll: () => this.setState({ sel: null, full: false }),

@@ -4,7 +4,6 @@ import { DATOS } from '@/varenne/lectura'
 import { BITACORA, DIAS, RESUMEN_MES, extraDe, variacionMes } from './precios-extra'
 import EXTRA from './extra/precios-extra.json'
 import { FILAS, detalle, notaInsights } from './vistas-precios'
-import { ACTIVOS, BITACORA_ACTIVOS, fichaDe } from './vistas-activos'
 
 const tol = (t: string) => new Decimal(t.replace(/[^0-9,]/g, '').replace(',', '.'))
 const dif = (a: string, b: string) => new Decimal(a).div(b).minus(1).times(100).toDecimalPlaces(2)
@@ -72,18 +71,12 @@ describe('precios-extra: coherencia con Quillay', () => {
       expect(personas.has(e.personaId)).toBe(true)
       expect(e.fecha <= DATOS.firma.corte).toBe(true)
     }
-    expect(BITACORA_ACTIVOS[0]!.fecha).toBe('26-11-2026')
   })
 
-  it('las pantallas de precios y activos ya no muestran «Sin dato»', () => {
+  it('la pantalla de precios ya no muestra «Sin dato»', () => {
     const textos = [
       ...FILAS.map((f) => f.variacion),
       ...FILAS.flatMap((f) => detalle(f.id)!.observacion.map((o) => o.v)),
-      ...ACTIVOS.flatMap((a) => [a.ids, a.emisor, a.rating, a.riesgo, a.vol, a.varMes, a.definidoPor, a.editado, ...Object.values(a.atributos).map(String)]),
-      ...ACTIVOS.flatMap((a) => {
-        const f = fichaDe(a.id)!
-        return [f.isin, f.nemo, f.dcv, f.moneda3, f.maestro, ...f.hechos.map((h) => h.v), ...f.posiciones.map((p) => p.noRealizado)]
-      }),
     ]
     expect(textos.filter((t) => /sin dato|null/i.test(t))).toEqual([])
   })
