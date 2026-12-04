@@ -2,6 +2,7 @@
 // Ningún bloque calcula: todo llega armado desde vistaCarteras().
 import { Fragment, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { avisarAccion } from '@/comp/Aviso'
+import AuditoriaCartera from '@/comp/AuditoriaCartera'
 import {
   SEL_CARTERAS,
   SIN_DATO,
@@ -66,6 +67,8 @@ export default function CarterasContenido() {
   const [drawer, setDrawer] = useState(false)
   const [tabDrawer, setTabDrawer] = useState<'firma' | 'familia' | 'cartera'>('firma')
   const [q, setQ] = useState('')
+  // Cartera abierta en la auditoría (posiciones por clase y linaje).
+  const [auditada, setAuditada] = useState<string | null>(null)
   const v = useMemo(() => vistaCarteras(sel), [sel])
   const opciones = useMemo(opcionesAlcance, [])
 
@@ -269,10 +272,10 @@ export default function CarterasContenido() {
                 </div>
                 {v.ren.filas.map((f) => (
                   <div className="ca-tr ca-bc" key={f.id} style={{ gridTemplateColumns: 'minmax(0,1.8fr) 140px 100px 100px 100px' }}>
-                    <span>
+                    <button className="au-lk" type="button" title={`Auditar ${f.nombre}`} onClick={() => setAuditada(f.id)}>
                       <b>{f.nombre}</b>
                       <span className="sub">{f.sub}</span>
-                    </span>
+                    </button>
                     <span className="n">{f.aum}</span>
                     <span className={`n ${f.neg ? 'neg' : ''}`}>{f.ytd}</span>
                     <span className="n">{f.doce}</span>
@@ -327,8 +330,10 @@ export default function CarterasContenido() {
                   {v.expo.filas.map((f) => (
                     <div className="pm-r" role="row" key={f.id}>
                       <span className="pm-nm">
-                        <b>{f.nombre}</b>
-                        <small>{f.sub}</small>
+                        <button className="au-lk" type="button" title={`Auditar ${f.nombre}`} onClick={() => setAuditada(f.id)}>
+                          <b>{f.nombre}</b>
+                          <small>{f.sub}</small>
+                        </button>
                       </span>
                       <span className="pm-x">{f.mandato}</span>
                       <span className="pm-x">{f.custodios}</span>
@@ -357,7 +362,7 @@ export default function CarterasContenido() {
                   ) : null}
                 </div>
               </div>
-              <div className="pm-cf">Cada fila suma 100 % según el cierre. Para auditar las posiciones de una cartera, elígela como alcance y abre la pestaña Posiciones.</div>
+              <div className="pm-cf">Cada fila suma 100 % según el cierre. Para auditar las posiciones de una cartera y el linaje de cada cifra, elige su nombre.</div>
             </section>
             <div className="ca-g">
               <section className="card" aria-labelledby="ca-t7">
@@ -443,9 +448,16 @@ export default function CarterasContenido() {
                   </div>
                   <div className="card-s">de {v.pos.todas} en el alcance · valor en {v.moneda}</div>
                 </div>
-                <a className="btn btn-ghost" href="/cliente/posiciones">
-                  Ver todas en Posiciones
-                </a>
+                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                  {v.esCartera ? (
+                    <button className="btn btn-ghost" type="button" onClick={() => setAuditada(sel.scope.slice('cartera:'.length))}>
+                      Auditar la cartera
+                    </button>
+                  ) : null}
+                  <a className="btn btn-ghost" href="/cliente/posiciones">
+                    Ver todas en Posiciones
+                  </a>
+                </div>
               </div>
               <div role="table" aria-label="Posiciones del alcance" data-vk="ca-hl" data-vk-name="Posiciones del alcance" data-vk-inline="1" data-vk-h=".ca-th">
                 <div className="ca-tr ca-th ca-hl" style={{ '--hc': 'minmax(0,2.2fr) 130px 72px 110px 110px' } as CSSProperties}>
@@ -520,6 +532,7 @@ export default function CarterasContenido() {
           </div>
         </section>
       </div>
+      {auditada ? <AuditoriaCartera carteraId={auditada} ventana="ytd" onCerrar={() => setAuditada(null)} /> : null}
       {drawer ? (
         <>
           <div className="asd-v" onClick={() => setDrawer(false)} />{' '}

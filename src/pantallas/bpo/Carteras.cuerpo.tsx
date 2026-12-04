@@ -2,11 +2,14 @@
 // Benchmark, atribución, riesgo y rangos de política vienen de src/datos/referencias, como en la Cartola 360.
 import { useState } from 'react'
 import { avisarAccion } from '@/comp/Aviso'
+import AuditoriaCartera from '@/comp/AuditoriaCartera'
 import { DATOS, SIN_DATO, rotuloCorte } from '@/datos/vistas'
 import { modeloCartola360, opcionesAlcance, opcionesVentana, resumenDe } from '@/datos/vistas-cartola360'
 import { etiquetaMoneda, fecha, numero, porcentaje } from '@/varenne/formato'
 import { Apilada, BarrasMeses, COLORES_APILADA, LineaSerie, SinDatoBloque } from './Cartola360.graficos'
-import { ETIQUETA_CLASE } from '@/varenne/lectura'
+import { ETIQUETA_CLASE, carterasDe, perfilDe } from '@/varenne/lectura'
+import { cifraUnidad } from '@/datos/vistas-auditoria'
+import { twrCartera } from '@/datos/referencias'
 
 const TABS = ['Rentabilidad', 'Exposición', 'Posiciones', 'Resumen'] as const
 type Tab = (typeof TABS)[number]
@@ -21,6 +24,8 @@ export default function CarterasCuerpo() {
   const [ventana, setVentana] = useState(DATOS.ventanas[0]?.id ?? '2026-11')
   const [moneda, setMoneda] = useState('CLP')
   const [tab, setTab] = useState<Tab>('Rentabilidad')
+  // Cartera abierta en la auditoría (posiciones por clase y linaje), en el período elegido.
+  const [auditada, setAuditada] = useState<string | null>(null)
   const m = modeloCartola360(clave, ventana, moneda)
   const monedas = m ? [...new Set(m.alcance.monedas.map((x) => x.moneda))] : ['CLP']
   const monSel = m ? (resumenDe(m.alcance, moneda)?.moneda ?? monedas[0] ?? 'CLP') : 'CLP'
@@ -56,6 +61,11 @@ export default function CarterasCuerpo() {
           </select>
         </div>
         <div className="ca-topr">
+          {m?.esCartera ? (
+            <button className="btn btn-secondary ca-b" type="button" onClick={() => setAuditada(clave.slice('cartera:'.length))}>
+              Auditar la cartera
+            </button>
+          ) : null}
           <button className="btn btn-secondary ca-b" type="button" onClick={avisarAccion}>
             Exportar PDF
           </button>
@@ -245,6 +255,45 @@ export default function CarterasCuerpo() {
             </div>
           ) : null}
 
+          {tab === 'Posiciones' && !m.esCartera ? (
+            <section className="card" aria-labelledby="ca-t9">
+              <div className="card-h">
+                <div>
+                  <div className="card-t" id="ca-t9">
+                    Auditar una cartera
+                  </div>
+                  <div className="card-s">posiciones por clase de activo y linaje de cada cifra · {m.ventanaRotulo.toLowerCase()}</div>
+                </div>
+              </div>
+              <div role="table" aria-label="Carteras del alcance">
+                <div className="ca-tr ca-th ca-au">
+                  <span>Cartera</span>
+                  <span className="n ca-au-p">Patrimonio</span>
+                  <span className="n">TWR</span>
+                  <span />
+                </div>
+                {carterasDe(m.alcance).map((c) => {
+                  const t = twrCartera(c.id, ventana)
+                  return (
+                    <div className="ca-tr ca-au" key={c.id}>
+                      <button className="au-lk" type="button" title={`Auditar ${c.nombre}`} onClick={() => setAuditada(c.id)}>
+                        <b>{c.nombre}</b>
+                        <span className="sub">
+                          {c.codigo} · {perfilDe(c.perfilId)?.nombre ?? ''} · {etiquetaMoneda(c.monedaBase)}
+                        </span>
+                      </button>
+                      <span className="n ca-au-p">{cifraUnidad(DATOS.alcances[`cartera:${c.id}`]?.monedas[0]?.patrimonio ?? '0', c.monedaBase)}</span>
+                      <span className={`n ${t?.startsWith('-') ? 'neg' : ''}`}>{t === null ? '—' : porcentaje(t, 2, true)}</span>
+                      <button className="btn btn-ghost" type="button" onClick={() => setAuditada(c.id)}>
+                        Auditar
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          ) : null}
+
           {tab === 'Posiciones' ? (
             <section className="card" aria-labelledby="ca-t6">
               <div className="card-h">
@@ -322,6 +371,7 @@ export default function CarterasCuerpo() {
           ) : null}
         </>
       )}
+      {auditada ? <AuditoriaCartera carteraId={auditada} ventana={ventana} onCerrar={() => setAuditada(null)} /> : null}
     </div>
   )
 }
