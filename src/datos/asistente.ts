@@ -1,21 +1,35 @@
 // Ask varenne: preguntas sugeridas por lado y respuestas armadas SOLO con los selectores que ya usan las pantallas
 // (vistas*.ts y los .datos.ts de cada pantalla). No calcula importes: lee, cuenta y da formato. Cada respuesta dice dónde
 // verla (ruta interna) y su corte. Sin backend: el texto libre lo resuelve el intérprete de asistente-interprete.ts.
-import { fecha, fechaHora, plural } from '@/varenne/formato'
-import { cuenta as cuentaDe, nombreFamilia } from '@/varenne/lectura'
-import { CORTE, FIRMA } from './vistas'
+import { etiquetaMoneda, fecha, fechaHora, millones, plural } from '@/varenne/formato'
+import { alcancePorClave, compararDecimal, cuenta as cuentaDe, nombreFamilia } from '@/varenne/lectura'
+import { CORTE, FIRMA, resumenPorMoneda } from './vistas'
 import { titular, graficoPatrimonio, MONEDAS } from './vistas-head'
 import { vistaCartola, SEL_INICIAL } from './vistas-cartola-cliente'
 import { vistaCarteras, SEL_CARTERAS } from './vistas-carteras-cliente'
 import { filas as filasClientes, preguntas, preguntasPorResponder } from './vistas-main'
-import { DATOS, ETIQUETA_TIPO_ARCHIVO, cuadra, cuentasSinCuadrar, etiquetaCuenta } from './vistas-bpo'
+import { DATOS, ETIQUETA_TIPO_ARCHIVO, cuadra, cuentasSinCuadrar, diferenciaTexto, etiquetaCuenta, toleranciaTexto } from './vistas-bpo'
 import { ACCIONES, LIBERADAS, TOTAL_CUENTAS } from '@/pantallas/bpo/Main.datos'
 import { controles } from '@/pantallas/bpo/Conciliacion.datos'
 import { CONTROLES, EXCEPCIONES, NOMBRE_PESTANA, type Pestana } from '@/pantallas/bpo/QA.datos'
-import { ROTULO_CORTE, normalizar, r, type Lado, type Respuesta } from './asistente-base'
+import {
+  ROTULO_CORTE,
+  mayorAbs,
+  normalizar,
+  proporcion,
+  proporcionConteo,
+  chipsCuadre,
+  chipsEntregas,
+  r,
+  serieGrafico,
+  textoSerie,
+  type Bloque,
+  type Lado,
+  type Respuesta,
+} from './asistente-base'
 import { interpretar, type Intencion } from './asistente-interprete'
 
-export { ROTULO_CORTE, normalizar, type Lado, type Respuesta }
+export { ROTULO_CORTE, normalizar, type Bloque, type Lado, type Respuesta }
 
 export interface Pregunta {
   id: string
@@ -40,10 +54,40 @@ const PREGUNTAS_CLIENTE: Pregunta[] = [
     responder: () => {
       const t = titular()
       const graficos = MONEDAS.map((m) => graficoPatrimonio(m)).filter((g) => g !== null)
+      const rs = resumenPorMoneda('organizacion')
+      // Mayores familias por moneda (patrimonio y peso persistidos en el alcance de la firma).
+      const familias = rs.map((x) => {
+        const cs = [...x.componentes].sort((p, q) => compararDecimal(q.patrimonio, p.patrimonio)).slice(0, 5)
+        const max = mayorAbs(cs.map((c) => c.patrimonio))
+        return {
+          x,
+          filas: cs.map((c) => ({ etiqueta: alcancePorClave(c.clave)?.nombre ?? c.clave, valor: millones(c.patrimonio, x.moneda), proporcion: proporcion(c.patrimonio, max) })),
+          resto: x.componentes.length - cs.length,
+        }
+      })
       return r(
-        [t.titulo, ...graficos.map((g) => `${g.titulo} En ${g.resumenMes}.`)],
+        [
+          t.titulo,
+          ...graficos.map((g) => `${g.titulo} En ${g.resumenMes}.`),
+          ...familias.map(
+            ({ x, filas, resto }) =>
+              `Mayores familias en ${etiquetaMoneda(x.moneda)} (de ${plural(x.componentes.length, 'familia', 'familias')}, ${plural(x.carteras, 'cartera', 'carteras')}): ${filas.map((f) => `${f.etiqueta} ${f.valor}`).join(' · ')}${resto > 0 ? ` y ${resto} más` : ''}.`,
+          ),
+        ],
         '/cliente/head',
         'Head › Inicio (elige CLP o USD)',
+        [
+          { tipo: 'kpis', items: rs.map((x) => ({ rotulo: `Patrimonio en ${etiquetaMoneda(x.moneda)}`, valor: millones(x.patrimonio, x.moneda), nota: plural(x.carteras, 'cartera', 'carteras') })) },
+          ...rs.map((x) => serieGrafico(`Patrimonio en ${etiquetaMoneda(x.moneda)}, últimos ${x.serie.length} cierres`, x.serie, (v) => millones(v, x.moneda))),
+          ...familias.map(
+            ({ x, filas, resto }): Bloque => ({
+              tipo: 'barras',
+              titulo: `Mayores familias en ${etiquetaMoneda(x.moneda)}`,
+              filas,
+              ...(resto > 0 ? { nota: `y ${resto} más` } : {}),
+            }),
+          ),
+        ],
       )
     },
   },
@@ -53,11 +97,15 @@ const PREGUNTAS_CLIENTE: Pregunta[] = [
     claves: ['rentabilidad', 'rindio', 'rinde', 'rendimiento', 'twr', 'retorno', 'cartera'],
     responder: () => {
       const v = vistaCartola(SEL_INICIAL)
-      const kpi = (i: number) => {
-        const k = v.kpis[i]
-        return k ? `${k.l}: ${k.v}${k.u ? ` ${k.u}` : ''} (${k.s}).` : ''
-      }
-      return r([v.titulo, kpi(1), kpi(0), kpi(4)].filter(Boolean), '/cliente/cartola', 'Operación › Cartolas › Cartola 360')
+      const ks = [1, 0, 4].map((i) => v.kpis[i]).filter((k) => k !== undefined)
+      const valor = (k: (typeof ks)[number]) => `${k.v}${k.u ? ` ${k.u}` : ''}`
+      const serie = serieGrafico(`Patrimonio de ${nombreCarteraInicial}, últimos ${v.evo.puntos.length} cierres`, v.evo.puntos, (x) => millones(x, v.moneda))
+      return r(
+        [v.titulo, ...ks.map((k) => `${k.l}: ${valor(k)} (${k.s}).`), textoSerie(serie)],
+        '/cliente/cartola',
+        'Operación › Cartolas › Cartola 360',
+        [{ tipo: 'kpis', items: ks.map((k) => ({ rotulo: k.l, valor: valor(k), nota: k.s })) }, serie],
+      )
     },
   },
   {
@@ -73,6 +121,10 @@ const PREGUNTAS_CLIENTE: Pregunta[] = [
         ],
         '/cliente/carteras',
         'Operación › Cartolas › Carteras',
+        [
+          { tipo: 'estado', chips: [{ texto: 'Cumplimiento de política: sin evaluar', tono: 'neutro' }] },
+          { tipo: 'kpis', items: [{ rotulo: 'Carteras con peso objetivo', valor: String(v.expo.total), nota: 'sin rango permitido' }] },
+        ],
       )
     },
   },
@@ -90,6 +142,16 @@ const PREGUNTAS_CLIENTE: Pregunta[] = [
         ],
         '/cliente/main',
         'Operación › Cierre de hoy · Preguntas de varenne',
+        [
+          {
+            tipo: 'kpis',
+            items: [
+              { rotulo: 'Esperan tu respuesta', valor: String(preguntasPorResponder()) },
+              { rotulo: 'Preguntas en el corte', valor: String(xs.length), nota: 'abiertas o resueltas' },
+            ],
+          },
+          { tipo: 'lista', items: por.map((p) => ({ texto: p.texto, detalle: p.quien, chips: [{ texto: p.estado, tono: 'aviso' }] })) },
+        ],
       )
     },
   },
@@ -108,6 +170,19 @@ const PREGUNTAS_CLIENTE: Pregunta[] = [
             ],
         '/cliente/main',
         'Operación › Cierre de hoy · tabla de clientes',
+        con.length === 0
+          ? [{ tipo: 'estado', chips: [{ texto: 'Sin diferencias', tono: 'ok' }] }]
+          : [
+              { tipo: 'kpis', items: [{ rotulo: 'Clientes con diferencias', valor: String(con.length) }] },
+              {
+                tipo: 'lista',
+                items: con.map((f) => ({
+                  texto: f.nombre,
+                  detalle: `${f.montos.join(' y ')} · cuentas cerradas ${f.cuentas}`,
+                  chips: [{ texto: plural(f.montos.length, 'diferencia', 'diferencias'), tono: 'error' }],
+                })),
+              },
+            ],
       )
     },
   },
@@ -115,13 +190,18 @@ const PREGUNTAS_CLIENTE: Pregunta[] = [
 
 // ───────────────────────── equipo BPO ─────────────────────────
 
+
 const ABIERTAS = ['open', 'esc']
 const nombreControl = (id: string): string => Object.values(CONTROLES).flat().find((c) => c.id === id)?.name ?? id
 
 function porQueNoCuadra(cuentaDiaId: string): Respuesta | null {
   const c = controles().find((x) => x.cuentaDiaId === cuentaDiaId)
-  if (!c) return null
-  return r([`${c.name} · ${c.cli}: ${c.lbl.toLowerCase()}.`, c.why], '/bpo/conciliacion', 'Equipo › Cierre › Conciliación · Control del proceso')
+  const cd = DATOS.cuentasDia.find((x) => x.id === cuentaDiaId)
+  if (!c || !cd) return null
+  return r([`${c.name} · ${c.cli}: ${c.lbl.toLowerCase()}.`, c.why], '/bpo/conciliacion', 'Equipo › Cierre › Conciliación · Control del proceso', [
+    { tipo: 'estado', chips: [{ texto: c.lbl, tono: cd.veredicto === 'DESCUADRA' ? 'error' : 'aviso' }] },
+    { tipo: 'kpis', items: [{ rotulo: 'Diferencia', valor: diferenciaTexto(cd) }, { rotulo: 'Tolerancia', valor: toleranciaTexto(cd) }] },
+  ], 2)
 }
 
 const primeraSinCuadrar = controles().find((c) => c.cuentaDiaId !== null)
@@ -141,6 +221,17 @@ const PREGUNTAS_BPO: Pregunta[] = [
         ],
         '/bpo/main',
         'Equipo › Mi día · Tus pendientes',
+        [
+          { tipo: 'progreso', rotulo: 'Cuentas-día liberadas', valor: `${LIBERADAS} de ${TOTAL_CUENTAS}`, proporcion: proporcionConteo(LIBERADAS, TOTAL_CUENTAS) },
+          {
+            tipo: 'lista',
+            items: xs.map((a) => ({
+              texto: a.t,
+              detalle: a.cli,
+              chips: [{ texto: a.ba.find((b) => b.k === 'Estado')?.v ?? 'Sin dato', tono: 'neutro' as const }, ...(a.why.includes('Propuesta lista') ? [{ texto: 'Propuesta lista', tono: 'ok' as const }] : [])],
+            })),
+          },
+        ],
       )
     },
   },
@@ -164,10 +255,33 @@ const PREGUNTAS_BPO: Pregunta[] = [
           ...tarde.map((e) => `Llegó tarde: ${linea(e)}.`),
         ]
       })
+      const xs = DATOS.entregas
+      const aTiempo = xs.filter((e) => e.recepcion === 'a_tiempo').length
+      const tarde = xs.filter((e) => e.recepcion === 'tarde').length
+      const faltan = xs.length - aTiempo - tarde
+      const tipos = (Object.keys(ETIQUETA_TIPO_ARCHIVO) as (keyof typeof ETIQUETA_TIPO_ARCHIVO)[])
+        .map((tipo) => ({ tipo, ys: xs.filter((e) => e.tipoArchivo === tipo) }))
+        .filter((t) => t.ys.length > 0)
+      const incidencias = xs.filter((e) => e.recepcion !== 'a_tiempo')
       return r(
-        porTipo,
+        [`Archivos del corte: ${xs.length} esperados · ${aTiempo} a tiempo · ${tarde} con retraso · ${faltan} sin llegar.`, ...porTipo],
         '/bpo/flujo',
         'Equipo › Cierre › Flujo de ingesta (pestañas Movimientos y Saldos y posiciones)',
+        [
+          { tipo: 'estado', chips: chipsEntregas(aTiempo, tarde, faltan) },
+          ...tipos.map(({ tipo, ys }): Bloque => {
+            const n = ys.filter(recibida).length
+            return { tipo: 'progreso', rotulo: ETIQUETA_TIPO_ARCHIVO[tipo], valor: `${n} de ${ys.length}`, proporcion: proporcionConteo(n, ys.length) }
+          }),
+          {
+            tipo: 'lista',
+            items: incidencias.map((e) => ({
+              texto: `${ETIQUETA_TIPO_ARCHIVO[e.tipoArchivo]} · ${etiquetaCuenta(e.cuentaId)}`,
+              detalle: `${nombreFamilia(cuentaDe(e.cuentaId)?.familiaId ?? null)}${e.recibidoEn ? ` · recibido el ${fechaHora(e.recibidoEn)}` : ''}`,
+              chips: [e.recepcion === 'tarde' ? { texto: 'Llegó tarde', tono: 'aviso' as const } : { texto: 'No llegó', tono: 'error' as const }],
+            })),
+          },
+        ],
       )
     },
   },
@@ -198,6 +312,15 @@ const PREGUNTAS_BPO: Pregunta[] = [
         ],
         '/bpo/qa',
         'Equipo › Cierre › QA',
+        [
+          { tipo: 'kpis', items: tabs.map((t) => ({ rotulo: NOMBRE_PESTANA[t].charAt(0).toUpperCase() + NOMBRE_PESTANA[t].slice(1), valor: String(abiertas(t).length), nota: 'excepciones abiertas' })) },
+          {
+            tipo: 'lista',
+            titulo: 'Las de precios',
+            items: abiertas('pre').map((x) => ({ texto: x.a, detalle: `${x.ctl} ${nombreControl(x.ctl).toLowerCase()}`, chips: [{ texto: x.e, tono: 'aviso' as const }] })),
+          },
+        ],
+        1,
       )
     },
   },
@@ -214,6 +337,10 @@ const PREGUNTAS_BPO: Pregunta[] = [
         [`${ok} de ${total} cuentas cuadran al corte.`, `Sin cuadrar: ${sin.length} de ${total} (${no} no cuadran · ${sin.length - no} sin evaluar).`],
         '/bpo/gerencial',
         'Equipo › Monitor de la operación',
+        [
+          { tipo: 'progreso', rotulo: 'Cuentas que cuadran', valor: `${ok} de ${total}`, proporcion: proporcionConteo(ok, total) },
+          { tipo: 'estado', chips: chipsCuadre(ok, no, sin.length - no) },
+        ],
       )
     },
   },

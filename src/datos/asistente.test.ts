@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PREGUNTAS, buscar, ladoDeRuta, normalizar, responder, type Lado } from './asistente'
+import { PREGUNTAS, buscar, ladoDeRuta, normalizar, responder, type Bloque, type Lado, type Respuesta } from './asistente'
 import { pantallasBpo, pantallasCliente } from '@/rutas'
 
 const RUTAS = new Set([...pantallasCliente, ...pantallasBpo].map((p) => p.ruta))
@@ -109,5 +109,110 @@ describe('Ask varenne · preguntas libres', () => {
     const lineas = responder('cliente', 'posiciones hidalgo').lineas.filter((l) => / · .+: [\d.,]+ (CLP|USD)/.test(l))
     expect(lineas.length).toBeGreaterThan(0)
     for (const l of lineas) expect(l).toContain('· Hidalgo · ')
+  })
+})
+
+// ───────────────────────── bloques visuales ─────────────────────────
+
+/** Textos que el panel muestra en un bloque (lo que el lector ve como cifra o rótulo). */
+function textosDe(b: Bloque): string[] {
+  switch (b.tipo) {
+    case 'kpis':
+      return b.items.flatMap((k) => [k.rotulo, k.valor, k.nota ?? ''])
+    case 'barras':
+      return [b.titulo, b.nota ?? '', ...b.filas.flatMap((f) => [f.etiqueta, f.valor, f.objetivoTexto ?? ''])]
+    case 'serie': // los puntos intermedios van en el tooltip; el texto equivalente cita el primero y el último
+      return [b.titulo, b.puntos[0]!.valor, b.puntos[0]!.fecha, b.puntos[b.puntos.length - 1]!.valor, b.puntos[b.puntos.length - 1]!.fecha]
+    case 'tabla':
+      return [b.titulo, ...b.columnas, ...b.filas.flat()]
+    case 'estado':
+      return [b.titulo ?? '', ...b.chips.map((c) => c.texto)]
+    case 'progreso':
+      return [b.rotulo, b.valor]
+    case 'lista':
+      return [b.titulo ?? '', ...b.items.flatMap((i) => [i.texto, i.detalle ?? '', ...i.chips.map((c) => c.texto)])]
+  }
+}
+const proporciones = (b: Bloque): number[] =>
+  b.tipo === 'barras'
+    ? b.filas.flatMap((f) => [f.proporcion, ...(f.objetivo === undefined ? [] : [f.objetivo])])
+    : b.tipo === 'serie'
+      ? b.puntos.map((p) => p.y)
+      : b.tipo === 'progreso'
+        ? [b.proporcion]
+        : []
+/** Sin NaN, undefined ni null en ningún valor del bloque. */
+function sinHuecos(x: unknown): boolean {
+  if (x === null || x === undefined) return false
+  if (typeof x === 'number') return Number.isFinite(x)
+  if (Array.isArray(x)) return x.every(sinHuecos)
+  if (typeof x === 'object') return Object.values(x).every(sinHuecos)
+  return true
+}
+const CIFRA = /[+−-]?\d(?:[\d.,]*\d)?/g
+
+const CASOS: [string, Respuesta][] = [
+  ...LADOS.flatMap((lado) => PREGUNTAS[lado].map((p): [string, Respuesta] => [`${lado} · sugerida ${p.id}`, p.responder()])),
+  ...LIBRES.map(([lado, q]): [string, Respuesta] => [`${lado} · ${q}`, responder(lado, q)]),
+  ...(
+    [
+      ['cliente', 'rentabilidad altamira previsional'],
+      ['cliente', 'precio bono tesoreria uf 2030'],
+      ['cliente', 'composición altamira previsional'],
+      ['cliente', 'patrimonio altamira previsional'],
+      ['bpo', 'precios hidalgo'],
+      ['bpo', 'cuántas carteras hay'],
+    ] as [Lado, string][]
+  ).map(([lado, q]): [string, Respuesta] => [`${lado} · ${q}`, responder(lado, q)]),
+]
+
+describe('Ask varenne · bloques visuales', () => {
+  for (const [nombre, res] of CASOS) {
+    it(nombre, () => {
+      const bs = res.bloques ?? []
+      const lineas = res.lineas.join('\n')
+      for (const b of bs) {
+        expect(sinHuecos(b)).toBe(true)
+        const textos = textosDe(b).join('\n')
+        expect(textos).not.toMatch(/NaN|undefined|null|demo|ejemplo/i)
+        for (const p of proporciones(b)) {
+          expect(p).toBeGreaterThanOrEqual(0)
+          expect(p).toBeLessThanOrEqual(1)
+        }
+        // Toda cifra que muestra un bloque está también en el texto de la respuesta.
+        for (const c of textos.match(CIFRA) ?? []) expect(lineas, `«${c}» de un bloque ${b.tipo}`).toContain(c.replace(/^[+−-]/, ''))
+        if (b.tipo === 'serie') expect(b.puntos.length).toBeGreaterThanOrEqual(2)
+        if (b.tipo === 'kpis') expect(b.items.length).toBeGreaterThan(0)
+      }
+    })
+  }
+  it('las sugeridas de los dos lados traen algún bloque', () => {
+    for (const lado of LADOS) for (const p of PREGUNTAS[lado]) expect(p.responder().bloques?.length ?? 0, p.id).toBeGreaterThan(0)
+  })
+  it('las preguntas pedidas traen el gráfico que corresponde', () => {
+    const tipos = (lado: Lado, q: string) => (responder(lado, q).bloques ?? []).map((b) => b.tipo)
+    expect(tipos('cliente', 'patrimonio')).toEqual(expect.arrayContaining(['kpis', 'serie', 'barras']))
+    expect(tipos('cliente', 'posiciones hidalgo')).toEqual(expect.arrayContaining(['kpis', 'barras']))
+    expect(tipos('cliente', 'rentabilidad altamira previsional')).toEqual(expect.arrayContaining(['kpis', 'serie']))
+    expect(tipos('cliente', 'precio bono tesoreria uf 2030')).toEqual(expect.arrayContaining(['kpis', 'serie']))
+    expect(tipos('bpo', 'entregas atlas')).toEqual(expect.arrayContaining(['progreso', 'estado']))
+    expect(tipos('bpo', 'cuenta 9271')).toEqual(expect.arrayContaining(['estado', 'kpis']))
+    expect(tipos('cliente', 'composición larraín')).toContain('barras')
+    expect(tipos('cliente', 'movimientos cifuentes')).toEqual(expect.arrayContaining(['kpis', 'tabla']))
+  })
+  it('las barras de importes no mezclan monedas', () => {
+    for (const [, res] of CASOS)
+      for (const b of res.bloques ?? [])
+        if (b.tipo === 'barras' && !b.divergente) {
+          const monedas = new Set(b.filas.flatMap((f) => f.valor.match(/\b(CLP|USD|UF)\b/g) ?? []))
+          expect(monedas.size).toBeLessThanOrEqual(1)
+        }
+  })
+  it('la conciliación del equipo: 37 de 42 con chips de estado', () => {
+    const res = PREGUNTAS.bpo.find((p) => p.id === 'cuadran')!.responder()
+    const prog = res.bloques?.find((b) => b.tipo === 'progreso')
+    expect(prog?.tipo === 'progreso' && prog.valor).toBe('37 de 42')
+    const est = res.bloques?.find((b) => b.tipo === 'estado')
+    expect(est?.tipo === 'estado' && est.chips.map((c) => c.texto)).toEqual(['37 cuadran', '2 no cuadran', '3 sin evaluar'])
   })
 })

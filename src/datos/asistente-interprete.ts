@@ -19,12 +19,28 @@ import {
   rentabilidad,
 } from '@/varenne/lectura'
 import { decimalesDe, etiquetaMoneda, fecha, fechaCorta, fechaHora, mesLargo, millones, montoConMoneda, numero, plural, porcentaje, signo } from '@/varenne/formato'
-import type { Cartera, ClaseRaiz, Cuenta, Custodio, Familia, Instrumento, Persona, Posicion, TipoMovimiento } from '@/varenne/tipos'
+import type { Cartera, ClaseRaiz, ResumenMoneda, Cuenta, Custodio, Familia, Instrumento, Persona, Posicion, TipoMovimiento } from '@/varenne/tipos'
 import { CORTE, FIRMA, SIN_DATO, patrimonioCartera } from './vistas'
 import { ETIQUETA_ESTADO_ITEM, ETIQUETA_TIPO_ARCHIVO, ETIQUETA_VEREDICTO, cuadra, diferenciaTexto, etiquetaCuenta } from './vistas-bpo'
-import { FILAS as FILAS_PRECIO } from './vistas-precios'
+import { FILAS as FILAS_PRECIO, fmtPrecio } from './vistas-precios'
 import { ETIQUETA_TIPO as ETIQUETA_MOV, ROTULO_ESTADO } from './vistas-movimientos'
-import { normalizar, r, type Lado, type Respuesta } from './asistente-base'
+import {
+  chipsCuadre,
+  chipsEntregas,
+  mayorAbs,
+  normalizar,
+  proporcion,
+  proporcionConteo,
+  proporcionPeso,
+  r,
+  serieGrafico,
+  textoSerie,
+  type Bloque,
+  type Chip,
+  type FilaBarra,
+  type Lado,
+  type Respuesta,
+} from './asistente-base'
 
 // ───────────────────────── destinos (rutas que existen en src/rutas.ts) ─────────────────────────
 
@@ -44,7 +60,47 @@ const DESTINOS: Record<Destino, Record<Lado, [string, string]>> = {
   equipo: { cliente: ['/cliente/insights', 'Gerencia › Insights'], bpo: ['/bpo/gerencial', 'Equipo › Monitor de la operación'] },
 }
 
-const resp = (lado: Lado, d: Destino, lineas: string[]): Respuesta => r(lineas, DESTINOS[d][lado][0], DESTINOS[d][lado][1])
+const resp = (lado: Lado, d: Destino, lineas: string[], bloques: (Bloque | null)[] = [], resumen = 1): Respuesta =>
+  r(lineas, DESTINOS[d][lado][0], DESTINOS[d][lado][1], bloques, resumen)
+
+// ───────────────────────── bloques visuales comunes ─────────────────────────
+
+const recortarFilas = <T,>(xs: T[], max = MAX): T[] => xs.slice(0, max)
+/** Barras de importes de UNA moneda, ancho relativo a la mayor. */
+function barrasImporte(titulo: string, xs: { etiqueta: string; valor: string; monto: string }[], nota?: string): Bloque | null {
+  if (xs.length === 0) return null
+  const max = mayorAbs(xs.map((x) => x.monto))
+  return { tipo: 'barras', titulo, filas: xs.map((x) => ({ etiqueta: x.etiqueta, valor: x.valor, proporcion: proporcion(x.monto, max) })), ...(nota ? { nota } : {}) }
+}
+/** Barras divergentes de rentabilidades (%); sin dato → barra vacía con «Sin dato». */
+function barrasRentabilidad(titulo: string, xs: { etiqueta: string; pct: string | null }[], nota?: string): Bloque | null {
+  if (xs.length === 0) return null
+  const max = mayorAbs(xs.flatMap((x) => (x.pct === null ? [] : [x.pct])))
+  const filas: FilaBarra[] = xs.map((x) =>
+    x.pct === null
+      ? { etiqueta: x.etiqueta, valor: SIN_DATO, proporcion: 0 }
+      : { etiqueta: x.etiqueta, valor: porcentaje(x.pct, 2, true), proporcion: proporcion(x.pct, max), negativo: signo(x.pct) === -1 },
+  )
+  return { tipo: 'barras', titulo, divergente: true, filas, ...(nota ? { nota } : {}) }
+}
+const chipVeredicto = (v: keyof typeof ETIQUETA_VEREDICTO): Chip => ({
+  texto: ETIQUETA_VEREDICTO[v],
+  tono: cuadra(v) ? 'ok' : v === 'DESCUADRA' ? 'error' : 'aviso',
+})
+/** Precio al corte (kpi) + serie de precio persistida de un instrumento. */
+function bloquesPrecio(id: string): { bloques: (Bloque | null)[]; linea: string } {
+  const f = FILAS_PRECIO.find((x) => x.id === id)
+  if (!f) return { bloques: [], linea: '' }
+  const serie = serieGrafico(`Precio de ${f.nombre}, últimos cierres`, (DATOS.seriesPrecio[id] ?? []).slice(-13), (v) => `${fmtPrecio(v)} ${f.moneda}`)
+  return {
+    bloques: [
+      { tipo: 'kpis', items: [{ rotulo: `Precio al ${f.fechaPrecio}`, valor: `${f.precio} ${f.moneda}`, nota: f.nombre }, { rotulo: 'Variación del mes', valor: f.variacion }] },
+      { tipo: 'estado', chips: [{ texto: f.estado, tono: f.grupo === 'ok' ? 'ok' : 'aviso' }] },
+      serie,
+    ],
+    linea: textoSerie(serie),
+  }
+}
 
 // ───────────────────────── entidades ─────────────────────────
 
@@ -267,11 +323,21 @@ function posiciones(lado: Lado, e: Entidades): Respuesta {
     (e.instrumentos.length === 0 || e.instrumentos.some((i) => i.id === p.instrumentoId)) &&
     (e.cuentas.length === 0 || e.cuentas.some((c) => c.id === p.cuentaId))
   const lineas: string[] = []
+  const barras: (Bloque | null)[] = []
+  const conteos: { x: ResumenMoneda; n: number }[] = []
   let total = 0
   for (const res of resumenes(a)) {
     const xs = posicionesDe(res).filter(pasa)
     if (xs.length === 0) continue
     total += xs.length
+    conteos.push({ x: res, n: xs.length })
+    barras.push(
+      barrasImporte(
+        `Mayores posiciones en ${etiquetaMoneda(res.moneda)}`,
+        xs.slice(0, 5).map((p) => ({ etiqueta: nombreInstrumento(p.instrumentoId), valor: montoConMoneda(p.valor, p.monedaBase), monto: p.valor })),
+        xs.length > 5 ? `de ${plural(xs.length, 'posición', 'posiciones')}` : undefined,
+      ),
+    )
     lineas.push(
       `En ${etiquetaMoneda(res.moneda)} (${plural(xs.length, 'posición', 'posiciones')}${filtros.length === 0 ? `, patrimonio ${millones(res.patrimonio, res.moneda)}` : ''}); las mayores:`,
       ...xs.slice(0, 5).map((p) => lineaPosicion(p, res.pesoPosicion[p.id], a.carteras.length > 1)),
@@ -279,7 +345,20 @@ function posiciones(lado: Lado, e: Entidades): Respuesta {
   }
   const de = `${a.nombre}${e.cuentas[0] ? `, cuenta ${etiquetaCuenta(e.cuentas[0].id)}` : ''}${filtros.length ? ` (${filtros.join(' · ')})` : ''}`
   if (total === 0) return resp(lado, 'posiciones', [`${SIN_DATO}: ${de} no tiene posiciones al ${fecha(CORTE)} que calcen con lo que pediste.`])
-  return resp(lado, 'posiciones', [`Posiciones de ${de} al ${fecha(CORTE)}: ${plural(total, 'posición', 'posiciones')} en total. Valores de mercado en la moneda base de cada cartera; cada moneda va por separado.`, ...lineas])
+  // Sin filtros: patrimonio por moneda (con su número de posiciones); con filtros, solo el conteo.
+  const kpis: Bloque = {
+    tipo: 'kpis',
+    items:
+      filtros.length === 0
+        ? conteos.map(({ x, n }) => ({ rotulo: `Patrimonio en ${etiquetaMoneda(x.moneda)}`, valor: millones(x.patrimonio, x.moneda), nota: plural(n, 'posición', 'posiciones') }))
+        : [{ rotulo: 'Posiciones', valor: numero(String(total)), nota: 'en total' }],
+  }
+  return resp(
+    lado,
+    'posiciones',
+    [`Posiciones de ${de} al ${fecha(CORTE)}: ${plural(total, 'posición', 'posiciones')} en total. Valores de mercado en la moneda base de cada cartera; cada moneda va por separado.`, ...lineas],
+    [kpis, ...barras],
+  )
 }
 
 function patrimonio(lado: Lado, e: Entidades): Respuesta {
@@ -289,7 +368,16 @@ function patrimonio(lado: Lado, e: Entidades): Respuesta {
   const lineas = [
     `Patrimonio de ${a.nombre} al cierre de ${mesLargo(CORTE)}: ${rs.map((x) => millones(x.patrimonio, x.moneda)).join(' y ')}. Cada moneda va por separado.`,
   ]
+  const bloques: (Bloque | null)[] = [{ tipo: 'kpis', items: rs.map((x) => ({ rotulo: `Patrimonio en ${etiquetaMoneda(x.moneda)}`, valor: millones(x.patrimonio, x.moneda), nota: plural(x.carteras, 'cartera', 'carteras') })) }]
   if (a.familiaId !== null && a.carteras.length > 1) {
+    // Una barra por cartera, agrupadas por moneda base: nunca se comparan importes de monedas distintas.
+    for (const x of rs) {
+      const cs = a.carteras.flatMap((c) => {
+        const p = patrimonioCartera(c.id)
+        return p && p.moneda === x.moneda ? [{ etiqueta: `${c.nombre} (${c.codigo})`, valor: millones(p.valor, p.moneda), monto: p.valor }] : []
+      })
+      bloques.push(barrasImporte(`Por cartera en ${etiquetaMoneda(x.moneda)}`, cs.sort((p, q) => compararDecimal(q.monto, p.monto))))
+    }
     lineas.push(
       'Por cartera:',
       ...a.carteras.map((c) => {
@@ -299,8 +387,16 @@ function patrimonio(lado: Lado, e: Entidades): Respuesta {
     )
   } else if (a.familiaId === null) {
     lineas.push(...rs.map((x) => `En ${etiquetaMoneda(x.moneda)}: ${plural(x.carteras, 'cartera', 'carteras')}, ${plural(x.posiciones, 'posición', 'posiciones')}.`))
+  } else {
+    lineas.push(...rs.map((x) => `En ${etiquetaMoneda(x.moneda)}: ${plural(x.carteras, 'cartera', 'carteras')}.`))
   }
-  return resp(lado, a.familiaId === null ? 'patrimonio' : 'carteras', lineas)
+  if (a.carteras.length === 1) {
+    const c = a.carteras[0]!
+    const serie = serieGrafico(`Patrimonio de ${c.nombre}, últimos cierres`, (DATOS.series.find((x) => x.carteraId === c.id)?.meses ?? []).slice(-12), (v) => millones(v, c.monedaBase))
+    lineas.push(textoSerie(serie))
+    bloques.push(serie)
+  }
+  return resp(lado, a.familiaId === null ? 'patrimonio' : 'carteras', lineas, bloques)
 }
 
 function rentabilidades(lado: Lado, e: Entidades): Respuesta {
@@ -314,15 +410,48 @@ function rentabilidades(lado: Lado, e: Entidades): Respuesta {
       ? `${c.nombre} (${c.codigo}): ${porcentaje(x.pct, 2, true)}, ${x.estado.toLowerCase()}.`
       : `${c.nombre} (${c.codigo}): ${SIN_DATO}${x?.motivo ? ` (${x.motivo.toLowerCase()})` : ''}.`
   const rot = enPeriodo(v)
+  if (a.familiaId !== null && a.carteras.length === 1) {
+    const { c, x } = filas[0]!
+    const serie = serieGrafico(`Patrimonio de ${c.nombre}, últimos cierres`, (DATOS.series.find((s) => s.carteraId === c.id)?.meses ?? []).slice(-12), (v) =>
+      millones(v, c.monedaBase),
+    )
+    const pat = patrimonioCartera(c.id)
+    return resp(
+      lado,
+      'cartola',
+      [
+        `Rentabilidad (TWR, neta de gastos) de ${a.nombre} ${rot}, por cartera en su moneda base:`,
+        linea(filas[0]!),
+        pat ? `Patrimonio al ${fecha(CORTE)}: ${millones(pat.valor, pat.moneda)}.` : '',
+        textoSerie(serie),
+      ],
+      [
+        {
+          tipo: 'kpis',
+          items: [
+            { rotulo: `Rentabilidad ${rot} (TWR)`, valor: x?.pct != null ? porcentaje(x.pct, 2, true) : SIN_DATO, nota: x?.pct != null ? x.estado.toLowerCase() : (x?.motivo?.toLowerCase() ?? '') },
+            ...(pat ? [{ rotulo: `Patrimonio al ${fecha(CORTE)}`, valor: millones(pat.valor, pat.moneda) }] : []),
+          ],
+        },
+        serie,
+      ],
+    )
+  }
   if (a.familiaId !== null) {
-    return resp(lado, 'cartola', [
-      `Rentabilidad (TWR, neta de gastos) de ${a.nombre} ${rot}, por cartera en su moneda base:`,
-      ...filas.map(linea),
-      ...(a.carteras.length > 1 ? ['La rentabilidad es por cartera: no se promedia entre carteras ni monedas.'] : []),
-    ])
+    return resp(
+      lado,
+      'cartola',
+      [
+        `Rentabilidad (TWR, neta de gastos) de ${a.nombre} ${rot}, por cartera en su moneda base:`,
+        ...filas.map(linea),
+        'La rentabilidad es por cartera: no se promedia entre carteras ni monedas.',
+      ],
+      [barrasRentabilidad(`Rentabilidad ${rot}, por cartera`, filas.map(({ c, x }) => ({ etiqueta: `${c.nombre} (${c.codigo})`, pct: x?.pct ?? null })))],
+    )
   }
   const con = filas.filter((f) => f.x?.pct != null).sort((p, q) => compararDecimal(q.x!.pct!, p.x!.pct!))
   const sin = filas.filter((f) => f.x?.pct == null)
+  const extremos = [...con.slice(0, 3), ...con.slice(-3)]
   return resp(lado, 'cartola', [
     `Rentabilidad (TWR) de las ${plural(filas.length, 'cartera', 'carteras')} de ${FIRMA} ${rot}: ${con.length} con dato y ${sin.length} sin dato.`,
     'Las más altas:',
@@ -330,6 +459,9 @@ function rentabilidades(lado: Lado, e: Entidades): Respuesta {
     'Las más bajas:',
     ...con.slice(-3).reverse().map(linea),
     ...(sin.length ? ['Sin dato:', ...sin.map(linea)] : []),
+  ], [
+    { tipo: 'kpis', items: [{ rotulo: 'Carteras con dato', valor: String(con.length), nota: `de ${filas.length}` }, { rotulo: 'Sin dato', valor: String(sin.length) }] },
+    barrasRentabilidad(`Las 3 más altas y las 3 más bajas ${rot}`, extremos.map(({ c, x }) => ({ etiqueta: `${c.nombre} (${c.codigo})`, pct: x!.pct }))),
   ])
 }
 
@@ -346,6 +478,25 @@ function movimientos(lado: Lado, e: Entidades): Respuesta {
   const que = e.tipoMov ? ETIQUETA_MOV[e.tipoMov].toLowerCase() : 'movimiento'
   if (!meses.includes(mes))
     return resp(lado, 'movimientos', [`${SIN_DATO}: no hay movimientos cargados para ${mesLargo(`${mes}-01`)}. Están de ${mesLargo(`${meses[0]}-01`)} a ${mesLargo(`${meses[meses.length - 1]}-01`)}.`])
+  const vistos = recortarFilas(xs, 6)
+  const conCartera = a.carteras.length > 1 || cuentas !== null
+  const bloques: (Bloque | null)[] = [
+    { tipo: 'kpis', items: [{ rotulo: 'Movimientos', valor: numero(String(xs.length)), nota: mesLargo(`${mes}-01`) }] },
+    vistos.length
+      ? {
+          tipo: 'tabla',
+          titulo: xs.length > vistos.length ? `Los ${vistos.length} más recientes` : 'Detalle',
+          columnas: ['Fecha', 'Tipo', 'Detalle', 'Monto'],
+          filas: vistos.map((m) => [
+            fechaCorta(m.fecha).replace(' ', '\u00a0'),
+            ETIQUETA_MOV[m.tipo],
+            `${m.instrumentoId ? nombreInstrumento(m.instrumentoId) : m.glosaOrigen}${conCartera ? ` · ${nombreCartera(m.carteraId)}` : ''}`,
+            montoFirmado(m.monto, m.moneda),
+          ]),
+          derecha: [3],
+        }
+      : null,
+  ]
   const lineas = [
     xs.length === 0
       ? `${de} no tiene ${que === 'movimiento' ? 'movimientos' : `movimientos de tipo ${que}`} en ${mesLargo(`${mes}-01`)}.`
@@ -353,7 +504,7 @@ function movimientos(lado: Lado, e: Entidades): Respuesta {
     ...recortar(
       xs.map(
         (m) =>
-          `${fechaCorta(m.fecha)} · ${ETIQUETA_MOV[m.tipo]} · ${m.instrumentoId ? nombreInstrumento(m.instrumentoId) : m.glosaOrigen} · ${montoFirmado(m.monto, m.moneda)}${a.carteras.length > 1 || cuentas ? ` · ${nombreCartera(m.carteraId)}` : ''} · ${ROTULO_ESTADO[m.estado].toLowerCase()}.`,
+          `${fechaCorta(m.fecha)} · ${ETIQUETA_MOV[m.tipo]} · ${m.instrumentoId ? nombreInstrumento(m.instrumentoId) : m.glosaOrigen} · ${montoFirmado(m.monto, m.moneda)}${conCartera ? ` · ${nombreCartera(m.carteraId)}` : ''} · ${ROTULO_ESTADO[m.estado].toLowerCase()}.`,
       ),
       6,
     ),
@@ -362,9 +513,15 @@ function movimientos(lado: Lado, e: Entidades): Respuesta {
   if (!e.tipoMov && !cuentas && !e.custodios[0] && e.instrumentos.length === 0 && ventanaExiste(mes)) {
     const netos = resumenes(a).map((x) => x.ventanas[mes]?.flujosNetos ?? null)
     const rs = resumenes(a)
-    if (rs.length) lineas.push(`Flujos netos del mes: ${rs.map((x, i) => (netos[i] == null ? `${SIN_DATO} en ${x.moneda}` : mmFirmado(netos[i]!, x.moneda))).join(' y ')}.`)
+    if (rs.length) {
+      lineas.push(`Flujos netos del mes: ${rs.map((x, i) => (netos[i] == null ? `${SIN_DATO} en ${x.moneda}` : mmFirmado(netos[i]!, x.moneda))).join(' y ')}.`)
+      const k = bloques[0]
+      // Con flujos netos persistidos, el conteo ya está en el titular: los kpis son los flujos por moneda.
+      if (k?.tipo === 'kpis')
+        k.items.splice(0, 1, ...rs.map((x, i) => ({ rotulo: `Flujos netos en ${etiquetaMoneda(x.moneda)}`, valor: netos[i] == null ? SIN_DATO : mmFirmado(netos[i]!, x.moneda) })))
+    }
   }
-  return resp(lado, 'movimientos', lineas)
+  return resp(lado, 'movimientos', lineas, bloques)
 }
 
 function lineaPrecio(id: string): string {
@@ -375,21 +532,52 @@ function lineaPrecio(id: string): string {
   return `${f.nombre} (${f.ids}): ${f.precio} ${f.moneda} al ${f.fechaPrecio} · ${f.estado.toLowerCase()} · fuente ${f.fuente} · variación del mes ${f.variacion}.${atraso}${ajuste}`
 }
 
+const tablaPrecios = (ids: string[]): string[][] =>
+  ids.flatMap((id) => {
+    const f = FILAS_PRECIO.find((x) => x.id === id)
+    return f ? [[f.nombre, `${f.precio} ${f.moneda}`, f.estado]] : []
+  })
+
 function precios(lado: Lado, e: Entidades): Respuesta {
   if (e.instrumentos.length > 0) {
-    return resp(lado, 'precios', [
-      e.instrumentos.length > 1 ? `Encontré ${e.instrumentos.length} instrumentos con ese nombre; sus precios al ${fecha(CORTE)}:` : '',
-      ...e.instrumentos.map((i) => lineaPrecio(i.id)),
-    ])
+    const bp = e.instrumentos.length === 1 ? bloquesPrecio(e.instrumentos[0]!.id) : { bloques: [], linea: '' }
+    return resp(
+      lado,
+      'precios',
+      [
+        e.instrumentos.length > 1 ? `Encontré ${e.instrumentos.length} instrumentos con ese nombre; sus precios al ${fecha(CORTE)}:` : '',
+        ...e.instrumentos.map((i) => lineaPrecio(i.id)),
+        bp.linea,
+      ],
+      e.instrumentos.length > 1
+        ? [{ tipo: 'tabla', titulo: `Precios al ${fecha(CORTE)}`, columnas: ['Instrumento', 'Precio', 'Estado'], filas: tablaPrecios(e.instrumentos.map((i) => i.id)), derecha: [1] }]
+        : bp.bloques,
+      e.instrumentos.length > 1 ? 1 : 0,
+    )
   }
   const a = ambito(e)
   const ids = a.familiaId === null ? null : new Set(DATOS.posiciones.filter((p) => a.carteras.some((c) => c.id === p.carteraId)).map((p) => p.instrumentoId))
   const filas = FILAS_PRECIO.filter((f) => (ids === null || ids.has(f.id)) && (e.clase === null || f.clase === e.clase))
   const atencion = filas.filter((f) => f.grupo !== 'ok')
-  return resp(lado, 'precios', [
-    `${a.familiaId === null ? `De los ${filas.length} instrumentos` : `De los ${filas.length} instrumentos que tiene ${a.nombre}`}${e.clase ? ` de ${ETIQUETA_CLASE[e.clase].toLowerCase()}` : ''}, ${filas.length - atencion.length} tienen precio al día al ${fecha(CORTE)} y ${atencion.length} piden atención:`,
-    ...recortar(atencion.map((f) => lineaPrecio(f.id))),
-  ])
+  return resp(
+    lado,
+    'precios',
+    [
+      `${a.familiaId === null ? `De los ${filas.length} instrumentos` : `De los ${filas.length} instrumentos que tiene ${a.nombre}`}${e.clase ? ` de ${ETIQUETA_CLASE[e.clase].toLowerCase()}` : ''}, ${filas.length - atencion.length} tienen precio al día al ${fecha(CORTE)} y ${atencion.length} piden atención:`,
+      ...recortar(atencion.map((f) => lineaPrecio(f.id))),
+    ],
+    [
+      { tipo: 'progreso', rotulo: 'Precio al día', valor: `${filas.length - atencion.length} de ${filas.length}`, proporcion: proporcionConteo(filas.length - atencion.length, filas.length) },
+      {
+        tipo: 'estado',
+        chips: [
+          { texto: `${filas.length - atencion.length} al día`, tono: 'ok' },
+          { texto: `${atencion.length} piden atención`, tono: atencion.length > 0 ? 'aviso' : 'neutro' },
+        ],
+      },
+      atencion.length ? { tipo: 'tabla', titulo: 'Piden atención', columnas: ['Instrumento', 'Precio', 'Estado'], filas: tablaPrecios(recortarFilas(atencion).map((f) => f.id)), derecha: [1] } : null,
+    ],
+  )
 }
 
 function conciliacion(lado: Lado, e: Entidades): Respuesta {
@@ -400,12 +588,34 @@ function conciliacion(lado: Lado, e: Entidades): Respuesta {
   )
   const sin = cds.filter((c) => !cuadra(c.veredicto))
   const de = e.custodios[0] ? `${a.nombre} en ${e.custodios[0].nombre}` : a.nombre
-  return resp(lado, 'conciliacion', [
-    `Conciliación al ${fecha(CORTE)} de ${de}: ${cds.length - sin.length} de ${plural(cds.length, 'cuenta cuadra', 'cuentas cuadran')}.`,
-    ...(sin.length === 0
-      ? ['Ninguna cuenta queda sin cuadrar.']
-      : sin.map((c) => `${etiquetaCuenta(c.cuentaId)} · ${nombreCartera(c.carteraId)}: ${ETIQUETA_VEREDICTO[c.veredicto].toLowerCase()} · diferencia ${diferenciaTexto(c)} · etapa ${c.etapa.toLowerCase()}.`)),
-  ])
+  const no = sin.filter((c) => c.veredicto === 'DESCUADRA').length
+  return resp(
+    lado,
+    'conciliacion',
+    [
+      `Conciliación al ${fecha(CORTE)} de ${de}: ${cds.length - sin.length} de ${plural(cds.length, 'cuenta cuadra', 'cuentas cuadran')}.`,
+      ...(sin.length === 0
+        ? ['Ninguna cuenta queda sin cuadrar.']
+        : [
+            `Sin cuadrar: ${no} no cuadran · ${sin.length - no} sin evaluar.`,
+            ...sin.map((c) => `${etiquetaCuenta(c.cuentaId)} · ${nombreCartera(c.carteraId)}: ${ETIQUETA_VEREDICTO[c.veredicto].toLowerCase()} · diferencia ${diferenciaTexto(c)} · etapa ${c.etapa.toLowerCase()}.`),
+          ]),
+    ],
+    [
+      { tipo: 'progreso', rotulo: 'Cuentas que cuadran', valor: `${cds.length - sin.length} de ${cds.length}`, proporcion: proporcionConteo(cds.length - sin.length, cds.length) },
+      { tipo: 'estado', chips: chipsCuadre(cds.length - sin.length, no, sin.length - no) },
+      sin.length
+        ? {
+            tipo: 'lista',
+            items: sin.map((c) => ({
+              texto: `${etiquetaCuenta(c.cuentaId)} · ${nombreCartera(c.carteraId)}`,
+              detalle: `diferencia ${diferenciaTexto(c)} · etapa ${c.etapa.toLowerCase()}`,
+              chips: [chipVeredicto(c.veredicto)],
+            })),
+          }
+        : null,
+    ],
+  )
 }
 
 function pendientes(lado: Lado, e: Entidades): Respuesta {
@@ -413,10 +623,29 @@ function pendientes(lado: Lado, e: Entidades): Respuesta {
   const base = lado === 'bpo' ? DATOS.cola.filter((i) => i.estado !== 'borrador') : colaPara('firma')
   const xs = base.filter((i) => i.estado !== 'resuelto' && (a.familiaId === null || i.familiaId === a.familiaId) && (e.personas.length === 0 || e.personas.some((p) => p.id === i.asignadoA)))
   const de = e.personas[0] ? `asignados a ${e.personas[0].nombre}` : `de ${a.nombre}`
-  return resp(lado, 'pendientes', [
-    xs.length === 0 ? `No hay casos abiertos ${de} al ${fecha(CORTE)}.` : `${plural(xs.length, 'caso abierto', 'casos abiertos')} ${de}:`,
-    ...recortar(xs.map((i) => `${i.codigo} · ${i.titulo} · ${ETIQUETA_ESTADO_ITEM[i.estado].toLowerCase()}${a.familiaId === null && i.familiaId ? ` · ${nombreFamilia(i.familiaId)}` : ''}.`)),
-  ])
+  return resp(
+    lado,
+    'pendientes',
+    [
+      xs.length === 0 ? `No hay casos abiertos ${de} al ${fecha(CORTE)}.` : `${plural(xs.length, 'caso abierto', 'casos abiertos')} ${de}:`,
+      ...recortar(xs.map((i) => `${i.codigo} · ${i.titulo} · ${ETIQUETA_ESTADO_ITEM[i.estado].toLowerCase()}${a.familiaId === null && i.familiaId ? ` · ${nombreFamilia(i.familiaId)}` : ''}.`)),
+    ],
+    xs.length === 0
+      ? [{ tipo: 'estado', chips: [{ texto: 'Sin casos abiertos', tono: 'ok' }] }]
+      : [
+          {
+            tipo: 'lista',
+            items: recortarFilas(xs).map((i) => ({
+              texto: i.titulo,
+              detalle: `${i.codigo}${a.familiaId === null && i.familiaId ? ` · ${nombreFamilia(i.familiaId)}` : ''}`,
+              chips: [
+                { texto: ETIQUETA_ESTADO_ITEM[i.estado], tono: 'neutro' as const },
+                ...(i.asignadoA ? [{ texto: nombrePersona(i.asignadoA), tono: 'neutro' as const }] : []),
+              ],
+            })),
+          },
+        ],
+  )
 }
 
 function entregas(lado: Lado, e: Entidades): Respuesta {
@@ -431,21 +660,57 @@ function entregas(lado: Lado, e: Entidades): Respuesta {
     `${ETIQUETA_TIPO_ARCHIVO[x.tipoArchivo]} · ${etiquetaCuenta(x.cuentaId)} · ${nombreFamilia(cuentaDe(x.cuentaId)?.familiaId ?? null)}${x.recibidoEn ? ` · recibido el ${fechaHora(x.recibidoEn)}` : ''}`
   const faltan = xs.filter((x) => !recibida(x))
   const tarde = xs.filter((x) => x.recepcion === 'tarde')
-  return resp(lado, 'entregas', [
-    `Entregas de ${mesLargo(`${DATOS.firma.periodo}-01`)} (${de}): llegaron ${xs.filter(recibida).length} de ${xs.length} archivos; ${tarde.length} con retraso y ${faltan.length} sin llegar.`,
-    ...faltan.map((x) => `No llegó: ${linea(x)}.`),
-    ...tarde.map((x) => `Llegó tarde: ${linea(x)}.`),
-  ])
+  const llegaron = xs.filter(recibida).length
+  const item = (x: (typeof xs)[number], chip: Chip) => ({
+    texto: `${ETIQUETA_TIPO_ARCHIVO[x.tipoArchivo]} · ${etiquetaCuenta(x.cuentaId)}`,
+    detalle: `${nombreFamilia(cuentaDe(x.cuentaId)?.familiaId ?? null)}${x.recibidoEn ? ` · recibido el ${fechaHora(x.recibidoEn)}` : ''}`,
+    chips: [chip],
+  })
+  return resp(
+    lado,
+    'entregas',
+    [
+      `Entregas de ${mesLargo(`${DATOS.firma.periodo}-01`)} (${de}): llegaron ${llegaron} de ${xs.length} archivos; ${llegaron - tarde.length} a tiempo, ${tarde.length} con retraso y ${faltan.length} sin llegar.`,
+      ...faltan.map((x) => `No llegó: ${linea(x)}.`),
+      ...tarde.map((x) => `Llegó tarde: ${linea(x)}.`),
+    ],
+    [
+      { tipo: 'progreso', rotulo: 'Archivos recibidos', valor: `${llegaron} de ${xs.length}`, proporcion: proporcionConteo(llegaron, xs.length) },
+      { tipo: 'estado', chips: chipsEntregas(llegaron - tarde.length, tarde.length, faltan.length) },
+      faltan.length + tarde.length
+        ? { tipo: 'lista', items: [...faltan.map((x) => item(x, { texto: 'No llegó', tono: 'error' })), ...tarde.map((x) => item(x, { texto: 'Llegó tarde', tono: 'aviso' }))] }
+        : null,
+    ],
+  )
 }
 
 function composicion(lado: Lado, e: Entidades): Respuesta {
   const a = ambito(e)
   const lineas: string[] = []
+  const bloques: Bloque[] = []
+  // Peso objetivo solo cuando el alcance es una cartera (el objetivo es del perfil de la cartera).
+  const perfil = a.carteras.length === 1 ? DATOS.perfiles.find((p) => p.id === a.carteras[0]!.perfilId) : undefined
   for (const res of resumenes(a)) {
     const ls = res.asignacion.clase.filter((l) => (e.clase === null ? signo(l.valor) !== 0 : l.clave === e.clase))
     lineas.push(`En ${etiquetaMoneda(res.moneda)} (${millones(res.patrimonio, res.moneda)}): ${ls.map((l) => `${l.etiqueta} ${porcentaje(l.peso, 1)} (${millones(l.valor, res.moneda)})`).join(' · ') || SIN_DATO}.`)
+    const objetivo = (clave: string): string | undefined => (perfil ? perfil.objetivo[clave as ClaseRaiz] : undefined)
+    if (perfil) lineas.push(`Objetivo del perfil ${perfil.nombre.toLowerCase()}: ${ls.map((l) => `${l.etiqueta} ${objetivo(l.clave) !== undefined ? porcentaje(objetivo(l.clave)!, 1) : SIN_DATO}`).join(' · ')}.`)
+    if (ls.length)
+      bloques.push({
+        tipo: 'barras',
+        titulo: `Peso por clase en ${etiquetaMoneda(res.moneda)}${perfil ? ' · la marca es el objetivo del perfil' : ''}`,
+        filas: ls.map((l) => {
+          const o = objetivo(l.clave)
+          return {
+            etiqueta: l.etiqueta,
+            valor: `${porcentaje(l.peso, 1)} · ${millones(l.valor, res.moneda)}`,
+            proporcion: proporcionPeso(l.peso),
+            ...(o !== undefined ? { objetivo: proporcionPeso(o), objetivoTexto: `objetivo ${porcentaje(o, 1)}` } : {}),
+          }
+        }),
+      })
   }
-  return resp(lado, 'carteras', [`Composición por clase de activo de ${a.nombre} al ${fecha(CORTE)}:`, ...lineas])
+  return resp(lado, 'carteras', [`Composición por clase de activo de ${a.nombre} al ${fecha(CORTE)}:`, ...lineas], bloques)
 }
 
 function banquero(lado: Lado, e: Entidades): Respuesta {
@@ -463,7 +728,7 @@ function tiposDeCambio(lado: Lado, e: Entidades): Respuesta {
     `Tipos de cambio al ${fecha(xs[0]!.fecha)}:`,
     ...xs.map((x) => `${x.par === 'USD/CLP' ? 'Dólar' : 'UF'} (${x.par}): ${numero(x.valor, 2)} CLP.`),
     'Toda conversión cita el tipo de cambio de su fecha; las monedas no se mezclan en los totales.',
-  ])
+  ], [{ tipo: 'kpis', items: xs.map((x) => ({ rotulo: `${x.par === 'USD/CLP' ? 'Dólar' : 'UF'} (${x.par})`, valor: `${numero(x.valor, 2)} CLP`, nota: `al ${fecha(x.fecha)}` })) }], 0)
 }
 
 function cuentasDe(lado: Lado, e: Entidades): Respuesta {
@@ -485,15 +750,27 @@ function conteo(lado: Lado, e: Entidades): Respuesta {
   if (a.familiaId !== null) {
     return resp(lado, 'carteras', [`${a.nombre} tiene ${plural(a.carteras.length, 'cartera', 'carteras')} y ${plural(enCuentas(a).size, 'cuenta', 'cuentas')}: ${a.carteras.map((c) => `${c.nombre} (${c.codigo}, ${c.monedaBase})`).join(' · ')}.`])
   }
+  const n = (x: number) => numero(String(x))
   return resp(lado, 'carteras', [
     `${FIRMA} al ${fecha(CORTE)}: ${plural(DATOS.familias.length, 'familia', 'familias')}, ${plural(DATOS.carteras.length, 'cartera', 'carteras')}, ${plural(DATOS.cuentas.length, 'cuenta', 'cuentas')} en ${plural(DATOS.custodios.length, 'custodio', 'custodios')} y ${plural(DATOS.instrumentos.length, 'instrumento', 'instrumentos')}.`,
     `Custodios: ${DATOS.custodios.map((c) => `${c.nombre} (${plural(DATOS.cuentas.filter((x) => x.custodioId === c.id).length, 'cuenta', 'cuentas')})`).join(' · ')}.`,
-  ])
+  ], [
+    {
+      tipo: 'kpis',
+      items: [
+        { rotulo: 'Familias', valor: n(DATOS.familias.length) },
+        { rotulo: 'Carteras', valor: n(DATOS.carteras.length) },
+        { rotulo: 'Cuentas', valor: n(DATOS.cuentas.length), nota: `en ${plural(DATOS.custodios.length, 'custodio', 'custodios')}` },
+        { rotulo: 'Instrumentos', valor: n(DATOS.instrumentos.length) },
+      ],
+    },
+  ], 0)
 }
 
 // ───────────────────────── resúmenes de entidad (sin intención) ─────────────────────────
 
 function fichaInstrumento(lado: Lado, e: Entidades): Respuesta {
+  const bp = e.instrumentos.length === 1 ? bloquesPrecio(e.instrumentos[0]!.id) : { bloques: [], linea: '' }
   const lineas = e.instrumentos.flatMap((i) => {
     const carteras = new Set(DATOS.posiciones.filter((p) => p.instrumentoId === i.id).map((p) => p.carteraId))
     return [
@@ -501,7 +778,7 @@ function fichaInstrumento(lado: Lado, e: Entidades): Respuesta {
       lineaPrecio(i.id),
     ]
   })
-  return resp(lado, 'activos', lineas)
+  return resp(lado, 'activos', [...lineas, bp.linea], bp.bloques, 1)
 }
 
 function resumenFamilia(lado: Lado, e: Entidades): Respuesta {
@@ -510,13 +787,20 @@ function resumenFamilia(lado: Lado, e: Entidades): Respuesta {
   const cds = DATOS.cuentasDia.filter((c) => c.familiaId === f.id)
   const sin = cds.filter((c) => !cuadra(c.veredicto))
   const casos = (lado === 'bpo' ? DATOS.cola.filter((i) => i.estado !== 'borrador') : colaPara('firma')).filter((i) => i.familiaId === f.id && i.estado !== 'resuelto')
+  const ok = cds.length - sin.length
   return resp(lado, 'carteras', [
     `${f.nombre} al ${fecha(CORTE)} · responsable ${nombrePersona(f.banqueroId)}.`,
     `Patrimonio: ${resumenes(a).map((x) => millones(x.patrimonio, x.moneda)).join(' y ') || SIN_DATO}. Cada moneda va por separado.`,
     `Carteras (${a.carteras.length}): ${a.carteras.map((c) => `${c.nombre} (${c.codigo})`).join(' · ')}.`,
     `Conciliación: ${cds.length - sin.length} de ${plural(cds.length, 'cuenta cuadra', 'cuentas cuadran')}${sin.length ? `; sin cuadrar ${sin.map((c) => `${etiquetaCuenta(c.cuentaId)} (${ETIQUETA_VEREDICTO[c.veredicto].toLowerCase()})`).join(', ')}` : ''}.`,
     casos.length ? `Casos abiertos (${casos.length}): ${casos.map((i) => i.titulo).join(' · ')}.` : 'Sin casos abiertos.',
-  ])
+  ], [
+    { tipo: 'kpis', items: resumenes(a).map((x) => ({ rotulo: `Patrimonio en ${etiquetaMoneda(x.moneda)}`, valor: millones(x.patrimonio, x.moneda), nota: plural(x.carteras, 'cartera', 'carteras') })) },
+    { tipo: 'progreso', rotulo: 'Cuentas que cuadran', valor: `${ok} de ${cds.length}`, proporcion: proporcionConteo(ok, cds.length) },
+    casos.length
+      ? { tipo: 'lista', titulo: 'Casos abiertos', items: casos.map((i) => ({ texto: i.titulo, detalle: i.codigo, chips: [{ texto: ETIQUETA_ESTADO_ITEM[i.estado], tono: 'neutro' as const }] })) }
+      : { tipo: 'estado', chips: [{ texto: 'Sin casos abiertos', tono: 'ok' }] },
+  ], 1)
 }
 
 function resumenCartera(lado: Lado, e: Entidades): Respuesta {
@@ -525,11 +809,22 @@ function resumenCartera(lado: Lado, e: Entidades): Respuesta {
   const x = rentabilidad(c.id, DATOS.firma.periodo)
   const n = alcancePorClave(`cartera:${c.id}`)?.monedas[0]?.posiciones
   const perfil = DATOS.perfiles.find((q) => q.id === c.perfilId)?.nombre ?? SIN_DATO
+  const serie = serieGrafico(`Patrimonio de ${c.nombre}, últimos cierres`, (DATOS.series.find((s) => s.carteraId === c.id)?.meses ?? []).slice(-12), (v) => millones(v, c.monedaBase))
   return resp(lado, 'cartola', [
     `${c.nombre} (${c.codigo}) · ${nombreFamilia(c.familiaId)} · moneda base ${c.monedaBase} · perfil ${perfil.toLowerCase()}.`,
     `Patrimonio al ${fecha(CORTE)}: ${p ? millones(p.valor, p.moneda) : SIN_DATO}${n !== undefined ? ` en ${plural(n, 'posición', 'posiciones')}` : ''}.`,
     `Rentabilidad de ${rotuloPeriodo(DATOS.firma.periodo).toLowerCase()} (TWR): ${x?.pct != null ? `${porcentaje(x.pct, 2, true)}, ${x.estado.toLowerCase()}` : `${SIN_DATO}${x?.motivo ? ` (${x.motivo.toLowerCase()})` : ''}`}.`,
     `Cuentas: ${c.cuentaIds.map((id) => etiquetaCuenta(id)).join(' · ')}.`,
+    textoSerie(serie),
+  ], [
+    {
+      tipo: 'kpis',
+      items: [
+        { rotulo: `Patrimonio al ${fecha(CORTE)}`, valor: p ? millones(p.valor, p.moneda) : SIN_DATO, ...(n !== undefined ? { nota: plural(n, 'posición', 'posiciones') } : {}) },
+        { rotulo: `Rentabilidad ${rotuloPeriodo(DATOS.firma.periodo).toLowerCase()} (TWR)`, valor: x?.pct != null ? porcentaje(x.pct, 2, true) : SIN_DATO, nota: x?.pct != null ? x.estado.toLowerCase() : (x?.motivo?.toLowerCase() ?? '') },
+      ],
+    },
+    serie,
   ])
 }
 
@@ -539,6 +834,12 @@ function resumenCuenta(lado: Lado, e: Entidades): Respuesta {
   const ents = DATOS.entregas.filter((x) => x.cuentaId === c.id)
   const n = DATOS.posiciones.filter((p) => p.cuentaId === c.id).length
   const caso = cd && !cuadra(cd.veredicto) ? DATOS.cola.find((i) => i.cuentaId === c.id && i.tipo === 'reconciliation_break' && i.estado !== 'resuelto') : undefined
+  const chipArchivo = (x: (typeof ents)[number]): Chip =>
+    x.recepcion === 'a_tiempo'
+      ? { texto: `${ETIQUETA_TIPO_ARCHIVO[x.tipoArchivo]}: a tiempo`, tono: 'ok' }
+      : x.recepcion === 'tarde'
+        ? { texto: `${ETIQUETA_TIPO_ARCHIVO[x.tipoArchivo]}: con retraso`, tono: 'aviso' }
+        : { texto: `${ETIQUETA_TIPO_ARCHIVO[x.tipoArchivo]}: sin llegar`, tono: 'error' }
   return resp(lado, 'conciliacion', [
     `Cuenta ${etiquetaCuenta(c.id)} (${c.id}) · ${nombreCartera(c.carteraId)} · ${nombreFamilia(c.familiaId)} · moneda ${c.moneda} · ${plural(n, 'posición', 'posiciones')}.`,
     cd
@@ -546,6 +847,17 @@ function resumenCuenta(lado: Lado, e: Entidades): Respuesta {
       : `Conciliación: ${SIN_DATO}.`,
     ...(caso ? [`${caso.titulo}: ${caso.detalle}`] : []),
     `Archivos del mes: ${ents.map((x) => `${ETIQUETA_TIPO_ARCHIVO[x.tipoArchivo].toLowerCase()} ${x.recepcion === 'a_tiempo' ? 'a tiempo' : x.recepcion === 'tarde' ? 'con retraso' : 'sin llegar'}`).join(' · ') || SIN_DATO}.`,
+  ], [
+    { tipo: 'estado', titulo: 'Conciliación', chips: cd ? [chipVeredicto(cd.veredicto)] : [{ texto: `Conciliación: ${SIN_DATO}`, tono: 'neutro' }] },
+    {
+      tipo: 'kpis',
+      items: [
+        ...(cd && cd.diferencia !== null ? [{ rotulo: 'Diferencia', valor: diferenciaTexto(cd), nota: `etapa ${cd.etapa.toLowerCase()}` }] : []),
+        { rotulo: 'Posiciones', valor: numero(String(n)), nota: `moneda ${c.moneda}` },
+      ],
+    },
+    caso ? { tipo: 'lista', titulo: 'Caso abierto', items: [{ texto: caso.titulo, detalle: caso.detalle, chips: [{ texto: ETIQUETA_ESTADO_ITEM[caso.estado], tono: 'neutro' }] }] } : null,
+    ents.length ? { tipo: 'estado', titulo: 'Archivos del mes', chips: ents.map(chipArchivo) } : null,
   ])
 }
 
@@ -553,14 +865,24 @@ function resumenCustodio(lado: Lado, e: Entidades): Respuesta {
   const c = e.custodios[0]!
   const org = alcancePorClave('organizacion')?.monedas ?? []
   const cts = DATOS.cuentas.filter((x) => x.custodioId === c.id)
-  return resp(lado, 'entregas', [
-    `${c.nombre}: ${plural(cts.length, 'cuenta', 'cuentas')} de ${plural(new Set(cts.map((x) => x.familiaId)).size, 'familia', 'familias')}.`,
-    ...org.flatMap((m) => {
-      const x = m.porCustodio.find((p) => p.custodioId === c.id)
-      return x ? [`Custodia en ${etiquetaMoneda(m.moneda)}: ${millones(x.valor, m.moneda)} en ${plural(x.posiciones, 'posición', 'posiciones')}.`] : []
-    }),
-    ...entregas(lado, e).lineas,
-  ])
+  const ent = entregas(lado, e)
+  const custodia = org.flatMap((m) => {
+    const x = m.porCustodio.find((p) => p.custodioId === c.id)
+    return x ? [{ m, x }] : []
+  })
+  return resp(
+    lado,
+    'entregas',
+    [
+      `${c.nombre}: ${plural(cts.length, 'cuenta', 'cuentas')} de ${plural(new Set(cts.map((x) => x.familiaId)).size, 'familia', 'familias')}.`,
+      ...custodia.map(({ m, x }) => `Custodia en ${etiquetaMoneda(m.moneda)}: ${millones(x.valor, m.moneda)} en ${plural(x.posiciones, 'posición', 'posiciones')}.`),
+      ...ent.lineas,
+    ],
+    [
+      { tipo: 'kpis', items: custodia.map(({ m, x }) => ({ rotulo: `Custodia en ${etiquetaMoneda(m.moneda)}`, valor: millones(x.valor, m.moneda), nota: plural(x.posiciones, 'posición', 'posiciones') })) },
+      ...(ent.bloques ?? []),
+    ],
+  )
 }
 
 function resumenPersona(lado: Lado, e: Entidades): Respuesta {

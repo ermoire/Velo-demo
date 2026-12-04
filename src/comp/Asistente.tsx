@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as KeyboardEventReact, type MouseEvent as MouseEventReact } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Lado, Pregunta, Respuesta } from '@/datos/asistente'
+import AsistenteGraficos from './AsistenteGraficos'
 import './Asistente.css'
 
 // Ask varenne: panel de preguntas libres sobre la información de Quillay, sin backend. Se abre con cualquier [data-ask] o .gask-b
@@ -22,6 +23,29 @@ export function abrirAsistente(pregunta = '') {
 }
 
 const ENFOCABLES = 'a[href],button:not([disabled]),input:not([disabled]),summary'
+
+/** Con bloques: las primeras líneas, los gráficos y el resto del texto plegado (el texto completo sigue en la respuesta). */
+function Cuerpo({ respuesta }: { respuesta: Respuesta }) {
+  const { lineas, bloques } = respuesta
+  if (!bloques?.length) return lineas.map((l, i) => <p key={i}>{l}</p>)
+  const n = respuesta.resumen ?? 1
+  return (
+    <>
+      {lineas.slice(0, n).map((l, i) => (
+        <p key={i}>{l}</p>
+      ))}
+      <AsistenteGraficos bloques={bloques} />
+      {lineas.length > n ? (
+        <details className="vasis-texto">
+          <summary>Detalle en texto</summary>
+          {lineas.slice(n).map((l, i) => (
+            <p key={i}>{l}</p>
+          ))}
+        </details>
+      ) : null}
+    </>
+  )
+}
 
 export default function Asistente() {
   const { pathname } = useLocation()
@@ -169,9 +193,7 @@ export default function Asistente() {
               <section key={t.id} className="vasis-turno">
                 <p className="vasis-preg">{t.pregunta}</p>
                 <div className="vasis-resp">
-                  {t.respuesta.lineas.map((l, i) => (
-                    <p key={i}>{l}</p>
-                  ))}
+                  <Cuerpo respuesta={t.respuesta} />
                   {t.respuesta.enlace ? (
                     <p className="vasis-donde">
                       Dónde verlo:{' '}

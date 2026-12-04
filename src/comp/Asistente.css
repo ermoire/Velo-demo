@@ -44,3 +44,91 @@ html body .vasis-sr { position: absolute; width: 1px; height: 1px; overflow: hid
 @media (max-width: 520px) { html body .vasis-panel { top: 8px; right: 8px; bottom: 8px; width: calc(100vw - 16px); } }
 @media (prefers-reduced-motion: no-preference) { html body .vasis-panel { animation: vasis-entra 160ms ease-out; } }
 @keyframes vasis-entra { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
+/* ───── respuestas gráficas (AsistenteGraficos.tsx) · serie en foco = --series-focus (acento del tema); textos en tinta;
+   estados con punto + texto. Sin fondos oscuros. ───── */
+html body .vasis-bloques { display: grid; gap: 12px; margin: 4px 0; }
+html body .vasis-bloques p, html body .vasis-bloques ul, html body .vasis-bloques dl, html body .vasis-bloques figure { margin: 0; }
+html body .vasis-bloques ul, html body .vasis-bloques dl { padding: 0; }
+html body .vasis-bloques ul { list-style: none; }
+html body .vasis-g { border: 1px solid var(--line-1); border-radius: 12px; padding: 12px; background: var(--bg); min-width: 0; }
+html body .vasis-g figcaption, html body .vasis-gtit, html body .vasis-tabla caption { font-size: 12px; line-height: 1.4; color: var(--fg-muted); text-align: left; margin: 0 0 8px; }
+html body .vasis-gnota { margin-top: 8px !important; font-size: 12px; color: var(--fg-muted); }
+
+/* cifras grandes */
+html body .vasis-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+html body .vasis-kpis > div { border: 1px solid var(--line-1); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+html body .vasis-kpis > div:nth-child(3):last-child { grid-column: 1 / -1; }
+html body .vasis-kpis dt { font-size: 12px; line-height: 1.35; color: var(--fg-muted); }
+html body .vasis-kpis dd { margin: 0; }
+html body .vasis-kpis .v { margin-top: 2px; font: 600 20px/1.2 'Inter Tight', system-ui, sans-serif; color: var(--fg); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+html body .vasis-kpis .n { margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--fg-muted); }
+
+/* barras horizontales: etiqueta y valor en una línea, barra delgada debajo; data-end redondeado, base recta */
+html body .vasis-barras ul { display: grid; gap: 10px; }
+html body .vasis-barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: baseline; }
+html body .vasis-barras .et { font-size: 13px; color: var(--fg); min-width: 0; overflow-wrap: anywhere; }
+html body .vasis-barras .va { font-size: 13px; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+html body .vasis-barras .va small { display: block; font-size: 12px; color: var(--fg-muted); }
+html body .vasis-barras .pista { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 0; background: var(--surface-2); }
+html body .vasis-barras .barra { position: absolute; top: 0; bottom: 0; left: 0; min-width: 2px; background: var(--series-focus); border-radius: 0 4px 4px 0; }
+html body .vasis-barras .obj { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--fg); border-radius: 1px; }
+html body .vasis-barras.div .pista::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line-2); }
+html body .vasis-barras.div .barra { left: 50%; }
+html body .vasis-barras.div .barra.neg { left: auto; right: 50%; border-radius: 4px 0 0 4px; }
+html body .vasis-barras.div .barra[style*='width: 0%'] { min-width: 0; }
+
+/* serie: línea 2 px en el acento, área tenue, punto del cierre con anillo de superficie */
+html body .vasis-serie .lectura { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+html body .vasis-serie .lectura b { font: 600 16px/1.2 'Inter Tight', system-ui, sans-serif; color: var(--fg); }
+html body .vasis-serie .lectura span, html body .vasis-serie .ejes { font-size: 12px; color: var(--fg-muted); }
+html body .vasis-serie .lienzo { position: relative; height: 64px; touch-action: pan-y; cursor: crosshair; }
+html body .vasis-serie svg { display: block; width: 100%; height: 100%; overflow: visible; }
+html body .vasis-serie .linea { fill: none; stroke: var(--series-focus); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+html body .vasis-serie .area { fill: var(--series-focus); opacity: 0.08; }
+html body .vasis-serie .guia { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-2); }
+html body .vasis-serie .punto { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--series-focus); box-shadow: 0 0 0 2px var(--bg); }
+html body .vasis-serie .ejes { display: flex; justify-content: space-between; margin-top: 6px; }
+
+/* tabla breve */
+html body .vasis-tabla { overflow-x: auto; }
+html body .vasis-tabla table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
+html body .vasis-tabla th { font-weight: 500; color: var(--fg-muted); text-align: left; padding: 0 8px 6px 0; border-bottom: 1px solid var(--line-1); white-space: nowrap; }
+html body .vasis-tabla td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line-1); color: var(--fg); vertical-align: top; }
+html body .vasis-tabla tr:last-child td { border-bottom: 0; }
+html body .vasis-tabla th:last-child, html body .vasis-tabla td:last-child { padding-right: 0; }
+html body .vasis-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* chips de estado: punto de color + texto en tinta (el color nunca va solo) */
+html body .vasis-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+html body .vasis-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; line-height: 1.4; color: var(--fg); background: var(--surface-2); }
+html body .vasis-chip span { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-muted); flex: none; }
+html body .vasis-chip.t-ok { background: var(--ok-bg); }
+html body .vasis-chip.t-ok span { background: var(--ok); }
+html body .vasis-chip.t-aviso { background: var(--warn-bg); }
+html body .vasis-chip.t-aviso span { background: var(--warn); }
+html body .vasis-chip.t-error { background: var(--err-bg); }
+html body .vasis-chip.t-error span { background: var(--err); }
+html body .vasis-estado { display: grid; gap: 6px; }
+html body .vasis-estado .vasis-gtit { margin: 0; }
+
+/* barra de progreso (conteo «a de b») */
+html body .vasis-prog p { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--fg); margin-bottom: 8px; }
+html body .vasis-prog p b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html body .vasis-prog .pista { display: block; position: relative; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+html body .vasis-prog .barra { position: absolute; inset: 0 auto 0 0; background: var(--series-focus); border-radius: 999px; }
+
+/* lista con chips */
+html body .vasis-lista > ul { display: grid; }
+html body .vasis-lista > ul > li { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line-1); }
+html body .vasis-lista > ul > li:first-child { border-top: 0; padding-top: 0; }
+html body .vasis-lista > ul > li:last-child { padding-bottom: 0; }
+html body .vasis-lista .tx { font-size: 13px; color: var(--fg); }
+html body .vasis-lista .de { font-size: 12px; color: var(--fg-muted); }
+html body .vasis-lista .vasis-chips { margin-top: 2px; }
+
+html body .vasis-texto summary { cursor: pointer; color: var(--fg-muted); font-size: 13px; }
+html body .vasis-texto[open] summary { margin-bottom: 6px; }
+html body .vasis-texto p + p { margin-top: 6px; }
+@media (forced-colors: active) { html body .vasis-barras .barra, html body .vasis-prog .barra, html body .vasis-serie .punto { background: CanvasText; } html body .vasis-serie .linea { stroke: CanvasText; } }
+@media (max-width: 520px) { html body .vasis-kpis .v { font-size: 17px; } }
