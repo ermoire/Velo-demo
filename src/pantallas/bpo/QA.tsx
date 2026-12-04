@@ -63,7 +63,7 @@ export default function QA(props: any) {
               tabIndex={0}
               aria-label="Abrir el menú de varenne"
             >
-              <img src="/recursos/wordmark-negro.svg" alt="varenne" />
+              <img src={import.meta.env.BASE_URL + 'recursos/wordmark-negro.svg'} alt="varenne" />
               <svg className="gchev" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M6 8l4 4 4-4" />
               </svg>

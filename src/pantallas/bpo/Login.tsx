@@ -42,7 +42,7 @@ export default function Login(props: any) {
         <div className="lg lg-bpo">
           <header className="lg-top">
             <a className="lg-logo" href="#" aria-label="varenne">
-              <img src="/recursos/wordmark-negro.svg" alt="varenne" />
+              <img src={import.meta.env.BASE_URL + 'recursos/wordmark-negro.svg'} alt="varenne" />
             </a>
             <span className="mini">Operación y BPO</span>
           </header>

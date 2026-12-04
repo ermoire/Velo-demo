@@ -43,7 +43,7 @@ export default function Login(props: any) {
         <div className="lg lg-cli">
           <main className="lg-main">
             <a className="lg-logo" href="#" aria-label="varenne">
-              <img src="/recursos/wordmark-negro.svg" alt="varenne" />
+              <img src={import.meta.env.BASE_URL + 'recursos/wordmark-negro.svg'} alt="varenne" />
             </a>
             {isCred ? (
               <form className="lg-step" onSubmit={submit} noValidate>
@@ -231,7 +231,7 @@ export default function Login(props: any) {
             className="lg-ph"
             style={{
               backgroundImage:
-                'linear-gradient(180deg,rgba(11,11,12,.05),rgba(11,11,12,.62)),url(/recursos/foto-home.jpg)',
+                'linear-gradient(180deg,rgba(11,11,12,.05),rgba(11,11,12,.62)),url(' + import.meta.env.BASE_URL + 'recursos/foto-home.jpg)',
             }}
           >
             <div className="lg-q">
