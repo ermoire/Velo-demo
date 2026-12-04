@@ -4,10 +4,10 @@
 // responden con el aviso «Prototipo: esta acción no hace nada». Abrir fichas, pestañas, filtros y selección sí funcionan.
 import { useState, type ChangeEvent } from 'react'
 import { avisarAccion } from '@/comp/Aviso'
-import { SIN_DATO } from '@/datos/vistas'
 import {
   ACTIVOS,
   ATRIBUTOS,
+  BITACORA_ACTIVOS,
   FECHA_CORTE,
   ROTULO_ACTIVOS,
   fichaDe,
@@ -16,7 +16,7 @@ import {
   type Activo,
   type DefAtributo,
 } from '@/datos/vistas-activos'
-import { numero } from '@/varenne/formato'
+import { fecha, numero } from '@/varenne/formato'
 
 type Vista = 'def' | 'mkt' | 'attr' | 'hist'
 type Filtro = 'all' | 'miss' | 'inact' | 'stale' | 'conc' | 'norating'
@@ -56,6 +56,7 @@ export function useActivos() {
   const nIncompletos = vigentes.filter((a) => a.incompleto).length
   const nInactivos = todos.length - vigentes.length
   const nFuera = vigentes.filter((a) => a.precioFuera).length
+  const nRiesgoAlto = todos.filter((a) => a.riesgoAlto).length
   const mayores = mayoresInstrumentos()
   const idsMayores = new Set(mayores.map((m) => m.id))
   const esDef = vista === 'def'
@@ -71,6 +72,7 @@ export function useActivos() {
     if (filtro === 'inact') return a.inactivo
     if (filtro === 'stale') return !a.inactivo && a.precioFuera
     if (filtro === 'conc') return idsMayores.has(a.id)
+    if (filtro === 'norating') return a.riesgoAlto
     return true
   })
 
@@ -106,25 +108,25 @@ export function useActivos() {
     pctSub: a.pctSub,
     est: a.inactivo ? 'Inactivo' : 'Activo',
     estCls: a.inactivo ? 'c-pend' : '',
-    by: SIN_DATO,
-    bySub: '',
+    by: a.definidoPor,
+    bySub: a.definidoSub,
     cls: CLASES_FILA(a),
     openStr: sel === a.id,
     open: () => abrir(a.id),
-    rating: SIN_DATO,
-    agency: '',
-    risk: SIN_DATO,
+    rating: a.rating,
+    agency: a.clasificadora,
+    risk: a.riesgo,
     var12: a.varMes,
     v12Cls: a.varNeg ? 'neg' : '',
-    vol: SIN_DATO,
+    vol: a.vol,
     w: a.peso,
     pchip: a.inactivo ? 'c-pend' : a.estadoPrecio.cls,
     pstate: a.estadoPrecio.txt,
     chkStr: !!chk[a.id],
     toggle: () => setChk((c) => ({ ...c, [a.id]: !c[a.id] })),
-    curVal: a.atributos[cur.id] ?? SIN_DATO,
+    curVal: a.atributos[cur.id] ?? 'Sin valor',
     curCls: a.atributos[cur.id] ? '' : 'miss',
-    edited: SIN_DATO,
+    edited: a.editado,
     setOne: avisarAccion,
   }))
 
@@ -149,10 +151,15 @@ export function useActivos() {
         {
           k: 'conc',
           sq: 'dif',
-          t: mayores.length ? `Mayor concentración: ${mayores.map((m) => m.nombre).join(' · ')}` : SIN_DATO,
-          s: mayores.length ? mayores.map((m) => `${m.peso} del patrimonio en ${m.moneda}`).join(' · ') : 'la fuente no trae concentración',
+          t: mayores.length ? `Mayor concentración: ${mayores.map((m) => m.nombre).join(' · ')}` : 'Concentración repartida',
+          s: mayores.length ? mayores.map((m) => `${m.peso} del patrimonio en ${m.moneda}`).join(' · ') : 'ningún instrumento destaca por peso',
         },
-        { k: 'norating', sq: 'dif', t: 'Rating y riesgo: Sin dato', s: 'la fuente no trae rating, nota de riesgo ni volatilidad' },
+        {
+          k: 'norating',
+          sq: 'dif',
+          t: `${numero(String(nRiesgoAlto))} con riesgo alto`,
+          s: 'riesgo 6 o 7 de 7 · rating, riesgo y volatilidad de 3 años por activo',
+        },
         { k: 'stale', sq: 'stale', t: `${numero(String(nFuera))} con precio fuera de política`, s: 'desfasado, arrastrado, incoherente o sin testigo · detalle en Precios' },
       ]
   const pillList = lista.map((p) => ({
@@ -198,8 +205,8 @@ export function useActivos() {
           pxLine: ficha.fuenteLinea,
           pct: act.pct,
           pctSub: act.pctSub === 'completo' ? 'definición completa' : act.pctSub,
-          by: SIN_DATO,
-          bySub: 'definido por: Sin dato',
+          by: act.definidoPor,
+          bySub: `definido por: ${act.definidoPor}`,
           accTitle: ficha.titulo,
           posLine: ficha.linea,
           ports: ficha.posiciones.map((p) => ({
@@ -227,6 +234,8 @@ export function useActivos() {
           custs: act.custodios,
           facts: ficha.hechos,
           srcs: ficha.fuentes,
+          master: ficha.maestro,
+          docs: ficha.documentos.map((d) => ({ k: d.nombre, v: `${d.formato} · ${fecha(d.fecha)}` })),
           attrs: ATRIBUTOS.map((d) => ({ k: d.nombre, v: act.atributos[d.id] ?? 'Sin valor', cls: act.atributos[d.id] ? '' : 'miss' })),
         }
       : null
@@ -257,8 +266,8 @@ export function useActivos() {
         ? `${nFuera} de ${vigentes.length} activos tienen el precio fuera de política.`
         : 'Todos los activos tienen el precio al día.'
       : esHist
-        ? 'Histórico de cambios de definición.'
-        : 'Subclase y mercado salen del maestro; sector de reporte y región no tienen dato.'
+        ? `${cuenta(BITACORA_ACTIVOS.length, 'cambio', 'cambios')} de definición en 2026.`
+        : 'Subclase, mercado, sector de reporte y región de cada activo.'
   const meta = `${
     esMkt
       ? 'Datos de mercado · opcional: varenne no depende de esta vista para cuadrar'
@@ -298,7 +307,8 @@ export function useActivos() {
     isAttr: esAttr,
     isHist: esHist,
     nAttrs: ATRIBUTOS.length,
-    nHist: SIN_DATO,
+    nHist: numero(String(BITACORA_ACTIVOS.length)),
+    hist: BITACORA_ACTIVOS,
     nAssets: todos.length,
     showPillBtn: !esAttr && !esHist,
     showPills: pills && !esAttr && !esHist,

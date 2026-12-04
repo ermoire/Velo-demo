@@ -1,7 +1,8 @@
 // Selectores de cliente/Activos (maestro de instrumentos): leen el conjunto de ejemplo de Quillay y dan formato.
 // No suman, no ponderan ni convierten importes: todo lo que se muestra ya viene calculado en el JSON.
 // Lo único numérico que se hace aquí son CONTEOS (cuántos activos, cuántas carteras) y la GEOMETRÍA del gráfico de precio.
-// Una cifra que el JSON no trae se muestra «Sin dato» (nunca 0). Las monedas no se mezclan: cada importe lleva la suya.
+// Lo que Quillay no trae del maestro (rating, riesgo, sector, región, términos, documentos, alta, revisión y bitácora) sale de
+// src/datos/precios-extra.ts (dato propio). Las monedas no se mezclan: cada importe lleva la suya.
 import {
   DATOS,
   ETIQUETA_CLASE,
@@ -11,11 +12,13 @@ import {
   nombreCartera,
   nombreCustodio,
   nombreFamilia,
+  nombrePersona,
   precioDe,
 } from '@/varenne/lectura'
 import { anchoBarra, cantidad, etiquetaMoneda, fecha, mesCorto, millones, monto, numero, porcentaje, precio as formatoPrecio, signo } from '@/varenne/formato'
 import { CLASES_RAIZ, type CategoriaPrecio, type ClaseRaiz, type Instrumento, type Posicion, type Preparacion } from '@/varenne/tipos'
 import { CORTE, SIN_DATO, conDato } from './vistas'
+import { BITACORA, OPCIONES_ATRIBUTO, extraDe, variacionMes, hitoTxt, riesgoTxt, volTxt, type Documento, type FichaMaestro } from './precios-extra'
 
 // ───────────────────────── etiquetas ─────────────────────────
 
@@ -72,17 +75,12 @@ export interface DefAtributo {
 
 const distintos = (xs: readonly string[]): string[] => [...new Set(xs)].sort((a, b) => a.localeCompare(b, 'es'))
 
-/** Subclase y mercado salen del maestro; sector de reporte y región no existen en el ejemplo (todo «Sin dato»). */
+/** Subclase y mercado salen del maestro de Quillay; sector de reporte y región, de la ficha propia (precios-extra). */
 export const ATRIBUTOS: readonly DefAtributo[] = [
   { id: 'subclase', nombre: 'Subclase', tipo: 'lista', opciones: distintos(DATOS.instrumentos.map((i) => i.subclase)) },
   { id: 'mercado', nombre: 'Mercado', tipo: 'lista', opciones: distintos(DATOS.instrumentos.map((i) => i.mercado)) },
-  {
-    id: 'sector',
-    nombre: 'Sector de reporte',
-    tipo: 'lista',
-    opciones: ['Deuda soberana', 'Deuda corporativa', 'Financiero', 'Materiales', 'Renta variable local', 'Renta variable global', 'Caja y equivalentes', 'Inmobiliario', 'Infraestructura'],
-  },
-  { id: 'region', nombre: 'Región', tipo: 'lista', opciones: ['Chile', 'Estados Unidos', 'Latinoamérica', 'Europa', 'Global'] },
+  { id: 'sector', nombre: 'Sector de reporte', tipo: 'lista', opciones: OPCIONES_ATRIBUTO.sector },
+  { id: 'region', nombre: 'Región', tipo: 'lista', opciones: OPCIONES_ATRIBUTO.region },
 ]
 
 // ───────────────────────── activos ─────────────────────────
@@ -139,6 +137,17 @@ export interface Activo {
   varNeg: boolean
   /** Valor de cada atributo; null = «Sin valor». */
   atributos: Readonly<Record<string, string | null>>
+  /** Quién lo dio de alta en el maestro y cuándo. */
+  definidoPor: string
+  definidoSub: string
+  rating: string
+  clasificadora: string
+  riesgo: string
+  /** Riesgo 6 o 7 de 7. */
+  riesgoAlto: boolean
+  vol: string
+  /** Última edición de la definición o de los atributos («persona · fecha»). */
+  editado: string
 }
 
 const POSICIONES = new Map<string, Posicion[]>()
@@ -154,14 +163,22 @@ const carterasDistintas = (ps: readonly Posicion[]): number => new Set(ps.map((p
 const custodiosDe = (ps: readonly Posicion[]): string =>
   distintos(ps.map((p) => nombreCustodio(p.custodioId))).join(' · ')
 
-const valorAtributo = (i: Instrumento, id: string): string | null => (id === 'subclase' ? i.subclase : id === 'mercado' ? i.mercado : null)
+const maestro = (id: string): FichaMaestro | undefined => extraDe(id)?.activo
+
+function valorAtributo(i: Instrumento, id: string): string | null {
+  if (id === 'subclase') return i.subclase
+  if (id === 'mercado') return i.mercado
+  const m = maestro(i.id)
+  return id === 'sector' ? (m?.sector ?? null) : id === 'region' ? (m?.region ?? null) : null
+}
 
 const cuentaTxt = (cuentaId: string): string => {
   const c = cuenta(cuentaId)
   return c ? `${c.referencia} · ${nombreCustodio(c.custodioId)}` : SIN_DATO
 }
 
-const idsTxt = (i: Instrumento): string => [i.isin, i.nemotecnico].filter((x): x is string => !!x).join(' · ') || SIN_DATO
+const nemoDe = (i: Instrumento): string | null => i.nemotecnico ?? maestro(i.id)?.nemotecnico ?? null
+const idsTxt = (i: Instrumento): string => [i.isin, nemoDe(i)].filter((x): x is string => !!x).join(' · ') || i.id
 
 function definicion(i: Instrumento): { ok: number; total: number; faltan: string[] } {
   const aplicables = REQUISITOS.filter((r) => i.preparacion[r.campo] !== 'No aplica')
@@ -177,7 +194,8 @@ function activoDe(i: Instrumento): Activo {
   const n = carterasDistintas(ps)
   const categoria: CategoriaPrecio = pr?.categoria ?? 'SIN_PRECIO'
   const est = ESTADO_PRECIO[categoria]
-  const var_ = pr?.variacionMesPct ?? null
+  const var_ = pr ? variacionMes(pr) : null
+  const m = maestro(i.id)
   return {
     id: i.id,
     nombre: i.nombre,
@@ -187,7 +205,7 @@ function activoDe(i: Instrumento): Activo {
     tipoTxt: TIPO[i.tipo],
     claseMoneda: `${i.subclase} · ${etiquetaMoneda(i.moneda)}`,
     moneda: etiquetaMoneda(i.moneda),
-    emisor: conDato(i.emisor, (x) => x),
+    emisor: i.emisor ?? m?.emisor ?? '—',
     nCarteras: n,
     nCarterasTxt: n === 0 ? 'en ninguna' : `${numero(String(n))} ${n === 1 ? 'cartera' : 'carteras'}`,
     custodios: n === 0 ? 'sin posición' : custodiosDe(ps),
@@ -208,6 +226,14 @@ function activoDe(i: Instrumento): Activo {
     varMes: porcentaje(var_, 2, true),
     varNeg: signo(var_) === -1,
     atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, valorAtributo(i, a.id)])),
+    definidoPor: m ? nombrePersona(m.alta.personaId) : '—',
+    definidoSub: m ? `alta ${fecha(m.alta.fecha)}` : '',
+    rating: m?.rating ?? '—',
+    clasificadora: m?.clasificadora ?? '',
+    riesgo: m ? riesgoTxt(m.riesgo) : '—',
+    riesgoAlto: (m?.riesgo ?? 0) >= 6,
+    vol: volTxt(extraDe(i.id)?.vol3a ?? null),
+    editado: m ? hitoTxt(m.ultimaEdicion) : '—',
   }
 }
 
@@ -249,6 +275,9 @@ export interface FichaActivo {
   hechos: { k: string; v: string }[]
   esFondo: boolean
   fuentes: string
+  /** «alta en el maestro: … · última revisión: …». */
+  maestro: string
+  documentos: Documento[]
 }
 
 /** Puntos y área del gráfico de precio: solo geometría (posición de los puntos). Los valores se leen de seriesPrecio. */
@@ -277,15 +306,31 @@ export function fichaDe(id: string): FichaActivo | null {
   const pr = precioDe(id)
   const mayor = ps[0]
   const f = i.fondo
+  const m = maestro(id)
   const mf = (v: string | null) => conDato(v, (x) => `${monto(x, i.moneda)} ${etiquetaMoneda(i.moneda)}`)
   const hechos: { k: string; v: string }[] = []
   if (f) {
-    hechos.push({ k: 'Tipo de fondo', v: TIPO_FONDO[f.tipo] ?? SIN_DATO }, { k: 'Administradora', v: f.administradora }, { k: 'Serie', v: f.serie })
-    hechos.push({ k: 'Patrimonio del fondo', v: mf(f.patrimonio) }, { k: 'Partícipes', v: conDato(f.participes === null ? null : String(f.participes), (x) => numero(x)) })
+    const patrimonio = f.patrimonio ?? m?.fondo?.patrimonio ?? null
+    const participes = f.participes ?? m?.fondo?.participes ?? null
+    hechos.push({ k: 'Tipo de fondo', v: TIPO_FONDO[f.tipo] ?? f.tipo }, { k: 'Administradora', v: f.administradora }, { k: 'Serie', v: f.serie })
+    hechos.push(
+      { k: f.tipo === 'privado' ? 'Tamaño del fondo (compromisos)' : 'Patrimonio del fondo', v: mf(patrimonio) },
+      { k: 'Partícipes', v: conDato(participes === null ? null : String(participes), (x) => numero(x)) },
+    )
     if (f.tipo === 'privado')
       hechos.push({ k: 'Compromiso', v: mf(f.compromiso) }, { k: 'Llamado', v: mf(f.llamado) }, { k: 'Distribuido', v: mf(f.distribuido) }, { k: 'NAV', v: mf(f.nav) })
   }
-  if (i.tipo === 'bono' || i.tipo === 'deposito' || i.tipo === 'nota') hechos.push({ k: 'Cupón', v: SIN_DATO }, { k: 'Vencimiento', v: SIN_DATO })
+  const t = m?.terminos
+  if (t) {
+    hechos.push(
+      { k: i.tipo === 'deposito' ? 'Tasa' : 'Cupón', v: t.cupon === null ? 'Sin cupón' : `${numero(t.cupon, 2)} % anual` },
+      { k: i.tipo === 'derivado' ? 'Liquidación' : 'Pago', v: t.periodicidad },
+      { k: 'Vencimiento', v: fecha(t.vencimiento) },
+      { k: 'Duración', v: `${numero(t.duracion, 1)} años` },
+    )
+  }
+  if (m) hechos.push({ k: 'Rating', v: m.rating === 'No aplica' ? `No aplica (${m.clasificadora})` : `${m.rating} · ${m.clasificadora}` }, { k: 'Riesgo', v: riesgoTxt(m.riesgo) })
+  hechos.push({ k: 'Volatilidad 3 años', v: a.vol })
   hechos.push(
     { k: 'Mercado', v: i.mercado },
     { k: 'Precio al corte', v: pr ? formatoPrecio(pr.precio, pr.moneda) : SIN_DATO },
@@ -301,7 +346,8 @@ export function fichaDe(id: string): FichaActivo | null {
       valor: `${monto(p.valor, p.monedaBase)} ${etiquetaMoneda(p.monedaBase)}`,
       peso: porcentaje(p.peso, 1),
       ancho: anchoBarra(p.peso),
-      noRealizado: porcentaje(p.noRealizadoPct, 2, true),
+      // Sin costo (forward) no hay porcentaje: se muestra el resultado en la moneda de la cartera.
+      noRealizado: p.noRealizadoPct === null ? `${monto(p.noRealizado, p.monedaBase)} ${etiquetaMoneda(p.monedaBase)}` : porcentaje(p.noRealizadoPct, 2, true),
     })),
     titulo: a.nCarteras === 0 ? 'Sin posición al corte.' : `Dónde está: ${a.nCarterasTxt}${mayor ? `; pesa ${porcentaje(mayor.peso, 1)} en ${nombreCartera(mayor.carteraId)}` : ''}.`,
     linea: ps.length === 0 ? `sin posición al ${FECHA_CORTE}` : `${numero(String(ps.length))} ${ps.length === 1 ? 'posición' : 'posiciones'} al ${FECHA_CORTE}`,
@@ -310,13 +356,45 @@ export function fichaDe(id: string): FichaActivo | null {
     fuenteLinea: pr ? `último precio ${formatoPrecio(pr.precio, pr.moneda)} el ${fecha(pr.fecha)}` : 'sin precio todavía',
     precioLinea: pr ? `precio del ${fecha(pr.fecha)}` : SIN_DATO,
     vid: i.id,
-    isin: conDato(i.isin, (x) => x),
-    nemo: conDato(i.nemotecnico, (x) => x),
-    dcv: SIN_DATO,
-    moneda3: `${etiquetaMoneda(i.moneda)} · liquidación e indexación: ${SIN_DATO}`,
+    isin: i.isin ?? 'No aplica (sin ISIN)',
+    nemo: nemoDe(i) ?? '—',
+    dcv: m?.tipoDeposito ?? TIPO[i.tipo],
+    moneda3: m ? `${etiquetaMoneda(i.moneda)} · ${m.liquidacion} · ${m.indexacion}` : etiquetaMoneda(i.moneda),
     regla: pr ? `máx. ${numero(String(pr.politica.maxEdad))} d de edad · ${pr.politica.version}` : SIN_DATO,
     hechos,
     esFondo: f !== null,
     fuentes: pr ? `${pr.fuente} · ${numero(String(pr.fuentesCorroboran))} ${pr.fuentesCorroboran === 1 ? 'fuente corrobora' : 'fuentes corroboran'}` : SIN_DATO,
+    maestro: m ? `alta en el maestro: ${hitoTxt(m.alta)} · última revisión: ${hitoTxt(m.revision)}` : '',
+    documentos: m?.documentos ?? [],
   }
 }
+
+// ───────────────────────── bitácora del maestro ─────────────────────────
+
+export interface FilaBitacora {
+  id: string
+  fecha: string
+  activo: string
+  ids: string
+  campo: string
+  antes: string
+  despues: string
+  autor: string
+}
+
+/** Cambios de definición del maestro, del más nuevo al más antiguo. */
+export const BITACORA_ACTIVOS: readonly FilaBitacora[] = [...BITACORA]
+  .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.id.localeCompare(a.id)))
+  .map((e) => {
+    const a = activo(e.instrumentoId)
+    return {
+      id: e.id,
+      fecha: fecha(e.fecha),
+      activo: a?.nombre ?? e.instrumentoId,
+      ids: a?.ids ?? e.instrumentoId,
+      campo: e.campo,
+      antes: e.antes,
+      despues: e.despues,
+      autor: nombrePersona(e.personaId),
+    }
+  })

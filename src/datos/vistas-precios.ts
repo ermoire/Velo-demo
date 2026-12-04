@@ -1,12 +1,13 @@
 // Selectores de cliente/Precios (Datos · precios): leen precios, seriesPrecio, tiposDeCambio e instrumentos de Quillay
 // Patrimonial y dan formato. Nada se suma, pondera ni convierte: la categoría (PRE-16), la edad, la política y la
 // variación del mes ya vienen calculadas. Lo único numérico que se hace aquí es la POSICIÓN de los puntos del gráfico
-// (geometría de pantalla). Lo que el JSON no trae se muestra «Sin dato» (nunca 0): la comparación con la cartola del
-// custodio, la variación diaria y el rezago medio no existen en el ejemplo.
+// (geometría de pantalla). La comparación con la cartola del custodio, el testigo y los indicadores diarios del mes
+// salen de src/datos/precios-extra.ts (dato propio, ya calculado).
 import { DATOS, ETIQUETA_CLASE, compararDecimal, instrumento, nombreCartera, nombrePersona } from '@/varenne/lectura'
 import { etiquetaMoneda, fecha, fechaHora, mesCorto, numero, porcentaje, signo } from '@/varenne/formato'
 import type { CategoriaPrecio, Instrumento, PrecioAlCorte, PuntoSerie } from '@/varenne/tipos'
 import { CORTE, SIN_DATO } from './vistas'
+import { RESUMEN_MES, custodioCartola, difTxt, extraDe, rezagoTxt, variacionMes } from './precios-extra'
 
 export type VistaPrecios = 'mine' | 'ins' | 'hist'
 /** Grupo de estado de la pantalla: ok, fuera de política (desfasado/arrastrado), incoherente y sin testigo / sin precio. */
@@ -113,8 +114,8 @@ function fila(p: PrecioAlCorte): FilaPrecio {
     politica: `${numero(String(p.politica.maxEdad))} d / ${numero(String(p.politica.arrastre))} d`,
     tolerancia: p.politica.tolerancia,
     fuentes: numero(String(p.fuentesCorroboran)),
-    variacion: porcentaje(p.variacionMesPct, 2, true),
-    variacionClase: esNegativo(p.variacionMesPct) ? 'neg' : '',
+    variacion: porcentaje(variacionMes(p), 2, true),
+    variacionClase: esNegativo(variacionMes(p)) ? 'neg' : '',
     chip: est.chip,
     estado: est.texto,
     estadoTitulo: est.titulo,
@@ -377,6 +378,27 @@ export interface DetallePrecio {
   carteras: string[]
 }
 
+/** Cartola del custodio principal y segunda fuente (testigo), con su diferencia contra el precio de la firma. */
+function comparacion(id: string, moneda: string): { k: string; v: string }[] {
+  const x = extraDe(id)
+  if (!x) return []
+  const { cartola: c, testigo: t, diario } = x.precio
+  const m = etiquetaMoneda(moneda)
+  return [
+    { k: 'Según la cartola del custodio', v: `${fmtPrecio(c.precio)} ${m} · ${custodioCartola(c)}, ${fecha(c.fecha)} · dif. ${difTxt(c.difPct)}` },
+    { k: 'Testigo', v: t ? `${fmtPrecio(t.precio)} ${m} · ${t.fuente}, ${fecha(t.fecha)} · dif. ${difTxt(t.difPct)}` : 'Ninguno: una sola fuente informa este precio' },
+    { k: `Rezago medio en ${RESUMEN_MES.dias} días hábiles`, v: `${rezagoTxt(diario.rezagoMedio)} · ${numero(String(diario.diasConDesfase))} con desfase` },
+    { k: 'Mayor salto diario del mes', v: `${difTxt(diario.mayorSalto.pct)} el ${fecha(diario.mayorSalto.fecha)}` },
+  ]
+}
+
+/** Nota de la vista Insights: indicadores diarios del mes del corte, sobre todos los instrumentos. */
+export function notaInsights(): string {
+  const r = RESUMEN_MES
+  const ms = r.mayorSalto
+  return `Tendencia: cierres mensuales hasta el corte. En los ${numero(String(r.dias))} días hábiles de ${mesCorto(CORTE)}: rezago medio de ${rezagoTxt(r.rezagoMedio)} hábiles, ${numero(String(r.diasConDesfase))} días con precio desfasado en ${ciento(r.instrumentosConDesfase, 'instrumento', 'instrumentos')}, ${ciento(r.difierenDeCartola, 'instrumento difiere', 'instrumentos difieren')} de la cartola del custodio y el mayor salto diario fue ${difTxt(ms.pct)} en ${nombreInstr(instrumento(ms.instrumentoId), ms.instrumentoId)} el ${fecha(ms.fecha)}.`
+}
+
 export function detalle(id: string): DetallePrecio | null {
   const f = FILAS.find((x) => x.id === id)
   const p = DATOS.precios.find((x) => x.instrumentoId === id)
@@ -389,7 +411,7 @@ export function detalle(id: string): DetallePrecio | null {
     { k: 'Política de la clase', v: `máx. ${numero(String(p.politica.maxEdad))} d · arrastre ${numero(String(p.politica.arrastre))} d · tolerancia ${p.politica.tolerancia}` },
     { k: 'Versión de la política', v: p.politica.version },
     { k: 'Fuentes que corroboran', v: numero(String(p.fuentesCorroboran)) },
-    { k: 'Comparación con la cartola del custodio', v: SIN_DATO },
+    ...comparacion(id, p.moneda),
   ]
   const a = p.ajuste
   const notaTxt = a
