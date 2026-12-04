@@ -277,11 +277,8 @@ class Component extends DCLogic {
         ...t,
         done: !!done[t.id],
         cls: done[t.id] ? 'done' : '',
-        tog: () => {
-          const d2 = Object.assign({}, L.done)
-          d2[t.id] = !d2[t.id]
-          save({ done: d2 })
-        },
+        // Prototipo: marcar como resuelto no hace nada (no se simula el cierre).
+        tog: () => avisarAccion(),
         rm: (e) => {
           if (e && e.preventDefault) e.preventDefault()
           save({ own: (L.own || []).filter((x) => x.id !== t.id) })

@@ -170,7 +170,7 @@ class Component extends DCLogic {
       cur: st.step === s.n ? 'step' : 'false',
       pick: () => {
         if (s.n === 1) {
-          window.location.href = '/bpo/flujo'
+          window.location.href = import.meta.env.BASE_URL + 'bpo/flujo'
           return
         }
         this.setState({ step: s.n })

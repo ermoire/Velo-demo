@@ -163,7 +163,7 @@ class Component extends DCLogic {
                   }),
                 )
               } catch (e) {}
-              window.location.href = '/bpo/precios'
+              window.location.href = import.meta.env.BASE_URL + 'bpo/precios'
             },
           })
         if (s !== 'esc') acts.push({ lbl: 'Escalar', cls: 'btn-ghost', off: false, go: avisarAccion })
