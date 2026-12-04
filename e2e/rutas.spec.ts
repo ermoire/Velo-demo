@@ -13,14 +13,26 @@ test('hay 40 rutas (22 cliente + 18 BPO)', () => {
   expect(rutas.filter((r) => r.startsWith('/bpo/'))).toHaveLength(18)
 })
 
-test('la portada lleva a cliente y a equipo', async ({ page }) => {
+test('la portada abre el login de cliente y de equipo en una ventana nueva', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Varenne instancia de demo' })).toBeVisible()
-  await page.getByRole('link', { name: 'Equipo' }).click()
-  await expect(page).toHaveURL(/\/bpo\/main$/)
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Cliente' }).click()
-  await expect(page).toHaveURL(/\/cliente\/home$/)
+  for (const [boton, login, portal] of [
+    ['Cliente', /\/cliente\/login$/, /\/cliente\/home$/],
+    ['Equipo', /\/bpo\/login$/, /\/bpo\/main$/],
+  ] as const) {
+    const [ventana] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.getByRole('link', { name: boton }).click(),
+    ])
+    await expect(ventana).toHaveURL(login)
+    await ventana.locator('#em').fill('demo@quillay.example')
+    await ventana.locator('#pw').fill('demo1234')
+    await ventana.locator('#pw').press('Enter')
+    await ventana.locator('#code').fill('123456')
+    await ventana.getByRole('button', { name: 'Verificar y entrar' }).click()
+    await expect(ventana).toHaveURL(portal)
+    await ventana.close()
+  }
   await page.goto('/')
   await expect(page.getByText('Prototipo · datos de ejemplo')).toBeVisible()
 })
@@ -43,6 +55,11 @@ for (const ruta of rutas) {
       ])
       expect(sw, 'scroll lateral').toBeLessThanOrEqual(cw)
       expect(errores).toEqual([])
+      if (ancho === 1440) {
+        // D-08: los millones se escriben «MM» (en Chile «M$» se lee como miles); falla si queda una «M» suelta.
+        const texto = await page.locator('body').innerText()
+        expect(texto.match(/\bM (CLP|USD|UF)\b|\d[ \u00a0]?M\b|\bM\$/g), 'millones con «M» suelta').toBeNull()
+      }
       if (ancho === 1440 || viernes.includes(ruta)) {
         const nombre = ruta.slice(1).replace('/', '-')
         fs.mkdirSync('docs/capturas', { recursive: true })
