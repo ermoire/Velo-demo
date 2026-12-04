@@ -549,7 +549,7 @@ export default function CliSolic(props: any) {
           ) : null}{' '}
           <div className="tk-note">
             Los plazos cuentan horas hábiles de lunes a viernes, de 09:00 a 18:00, y se detienen
-            mientras varenne espera una respuesta tuya. Datos de ejemplo, 30 nov 2026 · 10:42.
+            mientras varenne espera una respuesta tuya. Al 30 nov 2026 · 10:42.
           </div>
         </div>{' '}
         {hasDr ? (

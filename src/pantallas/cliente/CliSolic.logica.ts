@@ -352,7 +352,7 @@ class Component extends DCLogic {
         sorted.length +
         ' de ' +
         s.ts.length +
-        ' solicitudes · datos de ejemplo, 30 nov 2026',
+        ' solicitudes · 30 nov 2026',
       noRes: sorted.length === 0,
       hasRows: sorted.length > 0,
       heads: heads,

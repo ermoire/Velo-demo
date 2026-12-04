@@ -293,7 +293,7 @@ export default function Ajustes(props: any) {
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con un cliente o una pantalla.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
+                <div className="gres-f">Resultados · corte 30 nov 2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -382,7 +382,7 @@ export default function Ajustes(props: any) {
                   <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
                     Abrir Mensajes
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
+                  <span className="gp-ft">Datos al corte 30 nov 2026</span>
                 </div>
               </div>
             </div>
@@ -402,7 +402,7 @@ export default function Ajustes(props: any) {
                     <b>Carla Ibáñez · Gerencia</b>
                   </span>
                   <span className="gp-d">
-                    Sesión de ejemplo. Ves la firma completa y tus clientes.
+                    Ves la firma completa y tus clientes.
                   </span>
                 </div>
                 <div className="gp-list">
@@ -1562,7 +1562,7 @@ export default function Ajustes(props: any) {
                           </button>
                         </div>
                         <div>
-                          <b>Proveedor de precios de ejemplo</b>
+                          <b>Proveedor de precios</b>
                           <span>SFTP · ventana y corte: Sin dato · opcional</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
@@ -3112,7 +3112,7 @@ export default function Ajustes(props: any) {
                       </div>
                     </div>{' '}
                     <div className="mini">
-                      Así se verá en todas tus pantallas. Datos de ejemplo.
+                      Así se verá en todas tus pantallas.
                     </div>
                   </section>{' '}
                   <section className="card" aria-labelledby="aj-reglas">

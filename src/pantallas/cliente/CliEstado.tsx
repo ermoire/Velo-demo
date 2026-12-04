@@ -352,7 +352,7 @@ export default function CliEstado(props: any) {
               <h1>Estado del servicio</h1>{' '}
               <p className="tk-sub">
                 Cómo va varenne con tus solicitudes y tu cierre. Las preguntas salen de la cola de
-                Quillay al corte 30-11-2026; los plazos por prioridad son datos de ejemplo.
+                Quillay al corte 30-11-2026; los plazos por prioridad son referencia interna.
               </p>
             </div>
           </div>{' '}
@@ -513,8 +513,8 @@ export default function CliEstado(props: any) {
             </div>
           </div>{' '}
           <div className="tk-note">
-            Preguntas: cola de Quillay Patrimonial, corte 30-11-2026 · dato de ejemplo. Solicitudes y
-            plazos por prioridad: datos de ejemplo propios de la pantalla, no vienen de un cálculo del
+            Preguntas: cola de Quillay Patrimonial, corte 30-11-2026. Solicitudes y
+            plazos por prioridad: referencia interna de la pantalla, no vienen de un cálculo del
             producto.
           </div>
         </div>

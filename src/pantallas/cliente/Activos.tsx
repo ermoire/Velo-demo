@@ -403,7 +403,7 @@ export default function Activos() {
               <div className="hx-box">
                 <div className="hx-empty">
                   <span>
-                    Sin dato: el conjunto de ejemplo de Quillay Patrimonial no trae la bitácora de
+                    Sin dato: la fuente de Quillay Patrimonial no trae la bitácora de
                     cambios de definición de los activos.
                   </span>
                 </div>
@@ -476,7 +476,7 @@ export default function Activos() {
                 </div>{' '}
                 <span className="mini">
                   {'Mayor posición de cada activo '}
-                  {asof}: valor en la moneda base de su cartera, sin sumar monedas. Dato de ejemplo.
+                  {asof}: valor en la moneda base de su cartera, sin sumar monedas.
                 </span>
               </div>{' '}
               <div className="vk-w" data-vk-w="ac-d">
@@ -869,8 +869,8 @@ export default function Activos() {
                   </div>
                 </div>{' '}
                 <span className="mini">
-                  Prototipo: asignar valores no hace nada. Subclase y mercado salen del maestro; sector
-                  de reporte y región no tienen dato en el ejemplo. ¿Es un cambio grande? Usa «Pedir
+                  Subclase y mercado salen del maestro; sector
+                  de reporte y región no tienen dato al corte. ¿Es un cambio grande? Usa «Pedir
                   ticket» y varenne lo aplica por SQL, más rápido que a mano.
                 </span>
               </div>
@@ -1046,7 +1046,7 @@ export default function Activos() {
                       <span className="mini">
                         Peso = valor de la posición sobre el patrimonio de esa cartera al corte. Valor en
                         la moneda base de cada cartera; no se suman monedas. No realizado = resultado
-                        sobre el costo, en %. Dato de ejemplo.
+                        sobre el costo, en %.
                       </span>
                     </div>{' '}
                     <div style={{ display: 'grid', gap: '8px' }}>
@@ -1060,7 +1060,7 @@ export default function Activos() {
                         <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>{sel?.chartTitle}</b>
                         <span className="pg-meta">
                           {sel?.grafico ? `${sel.grafico.desde} a ${sel.grafico.hasta} · ` : ''}
-                          precio al cierre de cada mes · dato de ejemplo
+                          precio al cierre de cada mes
                         </span>
                       </div>{' '}
                       <svg
@@ -1083,7 +1083,7 @@ export default function Activos() {
                       </svg>{' '}
                       {sel?.noPx ? (
                         <span className="mini">
-                          Sin dato: el ejemplo no trae la serie de precios de este activo.
+                          Sin dato: la fuente no trae la serie de precios de este activo.
                         </span>
                       ) : null}
                     </div>
@@ -1196,7 +1196,7 @@ export default function Activos() {
                 ) : null}{' '}
                 {dt?.isDoc ? (
                   <span className="mini">
-                    Sin dato: el conjunto de ejemplo no trae documentos (prospecto, tabla de
+                    Sin dato: la fuente no trae documentos (prospecto, tabla de
                     desarrollo, factsheet) de este activo.
                   </span>
                 ) : null}

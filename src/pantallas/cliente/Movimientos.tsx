@@ -690,7 +690,7 @@ export default function Movimientos() {
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: sobre el umbral de la firma. Umbral: Sin dato en el ejemplo.
+                      <b>Grande</b>: sobre el umbral de la firma. Umbral: Sin dato.
                     </span>
                   </li>
                 </ul>
@@ -772,7 +772,7 @@ export default function Movimientos() {
                   ))}{' '}
                   {filas.length === 0 ? (
                     <div className="mv-empty">
-                      <span>{lista.totalPeriodo === 0 ? 'No hay movimientos de ejemplo en este período.' : 'Ningún movimiento coincide con estos filtros.'}</span>
+                      <span>{lista.totalPeriodo === 0 ? 'No hay movimientos en este período.' : 'Ningún movimiento coincide con estos filtros.'}</span>
                       {hayFiltrosLista ? (
                         <button className="btn btn-secondary" type="button" onClick={quitarFiltros}>
                           Quitar filtros
@@ -827,7 +827,7 @@ export default function Movimientos() {
               <section className="panel" style={{ padding: '20px', display: 'grid', gap: '10px' }}>
                 <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>Próximos 30 días: Sin dato.</h2>{' '}
                 <span className="mini">
-                  El conjunto de ejemplo no trae el calendario de eventos futuros (cupones, vencimientos, llamados de capital ni retiros programados). Cuando exista, se mostrará aquí con su fecha de corte.
+                  La fuente no trae el calendario de eventos futuros (cupones, vencimientos, llamados de capital ni retiros programados). Cuando exista, se mostrará aquí con su fecha de corte.
                 </span>
               </section>
             </div>
@@ -996,7 +996,7 @@ export default function Movimientos() {
                     <span>{det.porque}</span>
                   </div>
                 ) : null}{' '}
-                <span className="mini">Dato de ejemplo · corte {fecha(CORTE)}. Todo registro queda en la bitácora con autor y fecha.</span>
+                <span className="mini">Corte {fecha(CORTE)}. Todo registro queda en la bitácora con autor y fecha.</span>
               </div>
             </aside>
           </>

@@ -286,7 +286,7 @@ export default function Head() {
                     <a className="gp-cta" role="menuitem" href="#aprobaciones">
                       Abrir aprobaciones
                     </a>
-                    <span className="gp-ft">Datos de ejemplo · corte {fechaCorte}</span>
+                    <span className="gp-ft">Datos al corte {fechaCorte}</span>
                   </div>
                 </div>
               </div>
@@ -305,7 +305,7 @@ export default function Head() {
                     <span className="gp-h">
                       <b>{yo.nombre}</b>
                     </span>
-                    <span className="gp-d">{yo.funcion} · sesión de ejemplo.</span>
+                    <span className="gp-d">{yo.funcion}.</span>
                   </div>
                   <div className="gp-list">
                     <a className="gp-s" role="menuitem" href="/cliente/ajustes">
@@ -386,7 +386,7 @@ export default function Head() {
                 <span className="chip c-wait">Espera tu firma</span>{' '}
                 <div style={{ display: 'grid', gap: '2px', minWidth: '0' }}>
                   <span style={{ font: '500 14px/1.3 var(--font-sans)' }}>{aprobacion.titulo}</span>{' '}
-                  <span style={ROTULO_MUTED}>{aprobacion.detalle} · dato de ejemplo</span>
+                  <span style={ROTULO_MUTED}>{aprobacion.detalle}</span>
                 </div>{' '}
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <a className="btn btn-secondary" href="/cliente/cartola">
@@ -658,7 +658,7 @@ export default function Head() {
                       <span className="c">{c.detalle}</span>
                     </a>
                   ))}
-                  {aMirar.length > 0 && <span style={{ ...ROTULO_MUTED, marginTop: '8px' }}>Al corte {fechaCorte} · dato de ejemplo</span>}
+                  {aMirar.length > 0 && <span style={{ ...ROTULO_MUTED, marginTop: '8px' }}>Al corte {fechaCorte}</span>}
                 </section>{' '}
                 <section className="panel" style={{ padding: '20px', display: 'grid', gap: '4px' }} aria-labelledby="t-op">
                   <div className="hd" style={{ marginBottom: '8px' }}>

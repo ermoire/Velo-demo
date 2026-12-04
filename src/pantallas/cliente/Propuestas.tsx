@@ -256,15 +256,15 @@ export default function Propuestas(props: any) {
                 Propuestas: de un perfil y un monto a una propuesta de inversión lista para enviar.
               </h1>{' '}
               <div className="pg-meta">
-                Módulo en construcción · vista previa con datos de ejemplo · las cifras esperadas no vienen del motor · {rotuloHoy()}
+                Módulo en construcción · las cifras esperadas no vienen del motor · {rotuloHoy()}
               </div>
             </div>
           </div>{' '}
           <div className="wip-b">
             <span className="vx-tag a">En construcción</span>
             <span>
-              Esto es una maqueta para conversar el alcance. Ninguna propuesta de esta pantalla es
-              real. {ROTULO}.
+              Este módulo está en construcción. Las propuestas de esta pantalla todavía no se envían.
+              {ROTULO}.
             </span>
             <span className="vx-fsp" />
             <a className="vx-ib" href="/cliente/clisolic">

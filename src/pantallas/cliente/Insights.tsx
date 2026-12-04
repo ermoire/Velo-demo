@@ -385,7 +385,7 @@ function Patrimonio() {
             </g>
           )
         })}
-        <text x="52" y={hCap + 4} fontSize="11" fill="#6B6B70">Sin dato de captación mensual antes de junio en el ejemplo</text>
+        <text x="52" y={hCap + 4} fontSize="11" fill="#6B6B70">Sin dato de captación mensual antes de junio</text>
       </svg>
       <div className="x-lg">
         <span>
@@ -539,7 +539,7 @@ function Banqueros() {
       <div className="x-h">
         <div>
           <h2 id="i-bk-t">{tituloBanqueros()}</h2>
-          <div className="x-s">Desempeño por banquero · en el año al corte · patrimonio y captación por moneda, sin convertir · ingresos y margen son datos de ejemplo propios de la pantalla · TWR y referencia: Sin dato en el ejemplo</div>
+          <div className="x-s">Desempeño por banquero · en el año al corte · patrimonio y captación por moneda, sin convertir · ingresos y margen son referencia interna de la pantalla · TWR y referencia: Sin dato</div>
         </div>
       </div>
       <div className="tw">

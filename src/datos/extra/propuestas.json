@@ -1,5 +1,5 @@
 {
-  "rotulo": "Dato de ejemplo · propio de la pantalla",
+  "rotulo": "Referencia interna de la pantalla",
   "firma": "Quillay Patrimonial",
   "hoy": "2026-12-02",
   "moneda": "CLP",
@@ -26,8 +26,8 @@
       { "clase": "otros", "hoy": "0", "monto": "95000000" }
     ],
     "indicadores": [
-      { "l": "Rentabilidad esperada", "v": "UF + 3,4 %", "s": "supuesto de ejemplo de la maqueta" },
-      { "l": "Volatilidad esperada", "v": "6,8 %", "s": "anual · supuesto de ejemplo" },
+      { "l": "Rentabilidad esperada", "v": "UF + 3,4 %", "s": "supuesto interno" },
+      { "l": "Volatilidad esperada", "v": "6,8 %", "s": "anual · supuesto interno" },
       { "l": "Costo total", "v": "0,94 %", "s": "comisión 0,62 % más fondos 0,32 %" }
     ]
   }

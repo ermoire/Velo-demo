@@ -315,8 +315,7 @@ class Component extends DCLogic {
         s.vs.length +
         ' preguntas · cola de ' +
         'Quillay Patrimonial, corte ' +
-        fecha(CORTE) +
-        ' · dato de ejemplo',
+        fecha(CORTE),
       noRes: sorted.length === 0,
       hasRows: sorted.length > 0,
       heads: heads,

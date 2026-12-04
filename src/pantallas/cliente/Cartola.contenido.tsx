@@ -276,7 +276,7 @@ export default function CartolaContenido() {
             <div className="sp-h">
               <b>Por región</b>
             </div>
-            <p className="mini">{SIN_DATO}: el ejemplo no clasifica por región.</p>
+            <p className="mini">{SIN_DATO}: la fuente no clasifica por región.</p>
           </div>
           <div className="sp">
             <div className="sp-h">
@@ -293,15 +293,15 @@ export default function CartolaContenido() {
             </div>
           ) : null}
         </Tarjeta>{' '}
-        <BloqueSinDato id="s-atr" ancho="c6" titulo="Atribución por clase de activo." sub="Contribución a la rentabilidad · puntos" motivo="El ejemplo no guarda la contribución por clase; no se estima en pantalla." />{' '}
+        <BloqueSinDato id="s-atr" ancho="c6" titulo="Atribución por clase de activo." sub="Contribución a la rentabilidad · puntos" motivo="La fuente no guarda la contribución por clase; no se estima en pantalla." />{' '}
         <Tarjeta id="s-top" ancho="c6" titulo="Qué subió y qué bajó." sub="Variación de precio del mes por posición · las cuatro que más subieron y las cuatro que más bajaron">
           {v.movedores.length > 0 ? <BarrasConSigno filas={v.movedores} rotulo="Posiciones con mayor variación de precio" /> : <p className="mini">{SIN_DATO}</p>}
         </Tarjeta>{' '}
-        <BloqueSinDato id="s-rie" ancho="c4" titulo="Mayor caída." sub="Caída desde el máximo previo" motivo="Sin cálculo firmado en el ejemplo (volatilidad, máxima caída, Sharpe y beta)." />{' '}
+        <BloqueSinDato id="s-rie" ancho="c4" titulo="Mayor caída." sub="Caída desde el máximo previo" motivo="Sin cálculo firmado al corte (volatilidad, máxima caída, Sharpe y beta)." />{' '}
         <Tarjeta id="s-con" ancho="c4" titulo="Mayores posiciones por peso." sub={`Peso dentro del alcance · límite por emisor: ${SIN_DATO}`}>
           <BarrasPeso filas={v.mayoresPorPeso} rotulo="Peso por instrumento" />
         </Tarjeta>{' '}
-        <BloqueSinDato id="s-liq" ancho="c4" titulo="Liquidez." sub="Plazo para convertir en caja" motivo="El ejemplo no declara el plazo de liquidación de cada instrumento." />{' '}
+        <BloqueSinDato id="s-liq" ancho="c4" titulo="Liquidez." sub="Plazo para convertir en caja" motivo="La fuente no declara el plazo de liquidación de cada instrumento." />{' '}
         <Tarjeta id="s-fl" ancho="c7" titulo="Flujos de caja de los últimos meses." sub={`Por cartera · ${etiquetaMoneda(v.moneda)} · proyección de caja a doce meses: ${SIN_DATO}`}>
           <div className="vk-w" data-vk-w="ct-fl">
             <div className="vk-tt" data-vk-for="ct-fl" />
@@ -338,7 +338,7 @@ export default function CartolaContenido() {
             </div>
           </div>
         </Tarjeta>{' '}
-        <BloqueSinDato id="s-rf" ancho="c5" titulo="Renta fija." sub="TIR, duración, DV01 y clasificación de riesgo" motivo="El ejemplo no trae TIR, duración ni DV01; no se estiman en pantalla." />{' '}
+        <BloqueSinDato id="s-rf" ancho="c5" titulo="Renta fija." sub="TIR, duración, DV01 y clasificación de riesgo" motivo="La fuente no trae TIR, duración ni DV01; no se estiman en pantalla." />{' '}
         <Tarjeta id="s-alt" ancho="c7" titulo="Alternativos." sub="Compromiso, llamado, distribuido y valor (NAV) en la moneda de cada fondo · sin totales entre monedas">
           {v.alternativos.length > 0 ? (
             <div className="vk-w" data-vk-w="ct-alt">

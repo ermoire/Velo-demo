@@ -69,7 +69,7 @@ export function MenuCuenta() {
           <span className="gp-h">
             <b>{u.nombre}</b>
           </span>
-          <span className="gp-d">{u.funcion}. Sesión de ejemplo: ves el cierre y los datos de toda la firma.</span>
+          <span className="gp-d">{u.funcion}. Ves el cierre y los datos de toda la firma.</span>
         </div>
         <div className="gp-list">
           <a className="gp-s" role="menuitem" href="/cliente/ajustes">

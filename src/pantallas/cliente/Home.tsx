@@ -260,7 +260,7 @@ export default function Home(props: any) {
                   <div className="gnone" hidden>
                     Sin resultados. Prueba con un cliente o una pantalla.
                   </div>
-                  <div className="gres-f">Resultados de ejemplo · corte 30 nov 2026</div>
+                  <div className="gres-f">Resultados · corte 30 nov 2026</div>
                 </div>
               </div>
               <div className="gi gmore">
@@ -349,7 +349,7 @@ export default function Home(props: any) {
                     <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
                       Abrir Mensajes
                     </a>
-                    <span className="gp-ft">Datos de ejemplo · corte 30 nov 2026</span>
+                    <span className="gp-ft">Datos al corte 30 nov 2026</span>
                   </div>
                 </div>
               </div>
@@ -369,7 +369,7 @@ export default function Home(props: any) {
                       <b>Carla Ibáñez · Gerencia</b>
                     </span>
                     <span className="gp-d">
-                      Sesión de ejemplo. Ves la firma completa y tus clientes.
+                      Ves la firma completa y tus clientes.
                     </span>
                   </div>
                   <div className="gp-list">
@@ -685,7 +685,7 @@ export default function Home(props: any) {
                       <span
                         style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
                       >
-                        1 ene al 21 sep 2026 · CLP · corrida 2026-09-21-B · dato de ejemplo
+                        1 ene al 21 sep 2026 · CLP · corrida 2026-09-21-B
                       </span>
                     </div>
                     <div className="ch-mini">
@@ -777,7 +777,7 @@ export default function Home(props: any) {
                       <span
                         style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
                       >
-                        21 sep 2026 · corrida 2026-09-21-B · datos de ejemplo
+                        21 sep 2026 · corrida 2026-09-21-B
                       </span>
                     </div>
                     <div className="ch-mini">
@@ -804,7 +804,7 @@ export default function Home(props: any) {
                       <span
                         style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
                       >
-                        aviso del administrador · 18 sep 2026 · datos de ejemplo
+                        aviso del administrador · 18 sep 2026
                       </span>
                     </div>
                     <div className="ch-mini">

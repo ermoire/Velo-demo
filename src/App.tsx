@@ -12,10 +12,6 @@ function Indice() {
   return (
     <main className="indice">
       <h1>Varenne instancia de demo</h1>
-      <p className="nota">
-        Datos de ejemplo de la firma ficticia «Quillay Patrimonial». Sin base de datos, sin login
-        real, sin backend.
-      </p>
       <div className="entradas">
         <Link className="btn-entrada" to="/cliente/login" target="_blank" rel="noopener">
           Cliente
