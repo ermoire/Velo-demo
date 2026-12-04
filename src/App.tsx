@@ -3,6 +3,7 @@ import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import { pantallasBpo, pantallasCliente, type Pantalla } from './rutas'
 import Franja from './comp/Franja'
 import Aviso from './comp/Aviso'
+import { useAcciones } from './comp/useAcciones'
 
 function Indice() {
   useEffect(() => {
@@ -69,6 +70,7 @@ function useEnlacesInternos() {
 
 export default function App() {
   useEnlacesInternos()
+  useAcciones()
   return (
     <>
       <Suspense fallback={null}>
