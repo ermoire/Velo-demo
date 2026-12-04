@@ -1,0 +1,495 @@
+/* varenne-2 · rev. Claro · componentes · paquete 1.2 RC · usa SOLO variables de tokens.css. Núcleo y expresión producto; la navegación y las bandas también sirven a la web. Sin modo oscuro, sin peso 700; el azul solo en la acción principal, la selección, el foco, el módulo activo, la etapa en curso y la serie en foco. */
+
+*,*::before,*::after{ box-sizing: border-box }
+html{ -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; scroll-behavior: smooth }
+body{ margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
+h1,h2,h3,h4,p,ul,ol,figure{ margin: 0 }
+ul,ol{ padding: 0; list-style: none }
+img,svg{ display: block; max-width: 100% }
+a{ color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; text-decoration-thickness: 1px }
+a:hover{ text-decoration-color: var(--fg) }
+a.btn,.nav a,.tab{ text-decoration: none }
+:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px }
+::selection{ background: var(--accent-weak); color: var(--fg) }
+.num,.tnum{ font-variant-numeric: tabular-nums }
+.mono{ font-family: var(--font-mono) }
+.muted{ color: var(--fg-muted) }
+.body-c{ color: var(--fg-body) }
+.sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.eyebrow{ font: 500 14px/1.43 var(--font-sans); letter-spacing: .14px; color: var(--fg-muted) }
+
+/* ── íconos: trazo 1,5 · terminación redonda · sin relleno · el color lo fija la versión (trío, dúo, mono) ── */
+.ic{ width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none }
+
+/* ── wordmark y monograma: contenedores del SVG de references/ (nunca se escriben con la fuente) ── */
+.wordmark{ display: inline-flex; align-items: center; height: 20px; text-decoration: none }
+.wordmark img,.wordmark svg{ height: 100%; width: auto }
+.monogram{ display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--surface-2) }
+.monogram img,.monogram svg{ width: 50%; height: auto }
+
+/* ── bandas: se distinguen por tono, sin línea entre ellas ── */
+.band{ position: relative; background: var(--bg); color: var(--fg); padding: var(--band-y) var(--margin) }
+.band--neutral{ background: var(--surface-1) }
+.band--tonal{ background: var(--surface-2) }
+.band--hero{ --band-y: var(--hero-y) }
+.band--tight{ --band-y: 64px }
+.band--clip{ overflow: hidden }
+.wrap{ position: relative; max-width: var(--container); margin: 0 auto }
+
+/* ── rejillas ── */
+.g{ display: grid; gap: var(--gutter) }
+.g-2{ grid-template-columns: repeat(2, 1fr) } .g-3{ grid-template-columns: repeat(3, 1fr) } .g-4{ grid-template-columns: repeat(4, 1fr) }
+.g-12{ grid-template-columns: repeat(12, 1fr) }
+@media (max-width: 1023px){ .g-4{ grid-template-columns: repeat(2, 1fr) } .g-3{ grid-template-columns: repeat(2, 1fr) } .g-12{ grid-template-columns: 1fr } .g-12 > *{ grid-column: 1 / -1 !important } }
+@media (max-width: 767px){ .g-2,.g-3,.g-4{ grid-template-columns: 1fr } }
+.stack > * + *{ margin-top: var(--stack, 16px) }
+.row{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.between{ justify-content: space-between }
+.head{ max-width: 760px }
+.head > * + *{ margin-top: 20px }
+
+/* ── botones: TODO lo que se pulsa es una píldora (el ghost, 8 px, no tiene fondo) ── */
+.btn{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control-h); padding: 0 28px;
+  border-radius: var(--r-full); border: 1px solid transparent; font: 500 14px/1.14 var(--font-sans); letter-spacing: .14px;
+  white-space: nowrap; cursor: pointer; transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease)}
+.btn-lg{ font-size: 16px; letter-spacing: .16px; padding: 0 32px; height: var(--control-h) }
+.btn-primary{ background: var(--action); color: var(--on-action) }
+.btn-primary:hover{ background: var(--action-pressed) }
+.btn-accent,.btn-commit{ background:var(--accent-ink); color: var(--on-accent) }
+.btn-accent:hover,.btn-commit:hover{ background: var(--accent-pressed) }
+.btn-secondary{ background: transparent; color: var(--fg); border-color: var(--line-2) }
+.btn-secondary:hover{ background: var(--vk-hover); border-color: var(--fg-muted) }
+.btn-tonal{ background: var(--surface-2); color: var(--fg) }
+.btn-tonal:hover{ background: var(--surface-3) }
+.btn-ghost{ height: 36px; padding: 0 12px; border-radius: var(--r-sm); background: transparent; color: var(--fg) }
+.btn-ghost:hover{ background: var(--vk-hover) }
+.btn:active{ transform: scale(.98) }
+.btn[disabled],.btn[aria-disabled=true]{ opacity: .38; pointer-events: none }
+.dense .btn:not(.btn-ghost){ height: var(--control-h-dense); padding: 0 20px }
+.btn-block{ width: 100% }
+
+/* ── búsqueda y pestañas ── */
+.search-pill{ white-space: nowrap; overflow: hidden; display: flex; align-items: center; gap: 12px; height: var(--control-h); padding: 0 20px; border-radius: var(--r-full); background: var(--surface-2); color: var(--fg-muted); font: 400 16px/1 var(--font-sans); min-width: 260px }
+.search-pill > span{ overflow: hidden; text-overflow: ellipsis }
+.search-pill kbd{ flex: none; white-space: nowrap; margin-left: auto; font: 500 12px/1 var(--font-sans); padding: 4px 8px; border-radius: var(--r-sm); background: var(--bg); color: var(--fg-muted) }
+.tabs{ display: flex; gap: 4px; flex-wrap: wrap }
+.tab{ white-space: nowrap; height: 36px; padding: 0 16px; border-radius: var(--r-full); border: 0; background: transparent; color: var(--fg-body); font: 500 14px/1 var(--font-sans); cursor: pointer; transition: background var(--t-fast) var(--ease)}
+.tab:hover{ background: var(--vk-hover) }
+.tab[aria-selected=true]{ background: var(--action); color: var(--on-action) }
+
+/* ── nav: blanca, sin cristal ni blur (decisión del 8 oct 2026) ── */
+.banner{ background: var(--surface-2); color: var(--fg); padding: 10px 24px; text-align: center; font: 500 14px/1.43 var(--font-sans) }
+.nav{ position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--nav-h);
+  padding: 0 var(--margin); background: var(--bg); border-bottom: 1px solid var(--line-1) }
+.nav .row{ flex-wrap: nowrap }
+@media (max-width: 1023px){ .nav .tabs{ display: none } }
+@media (max-width: 767px){ .hide-sm{ display: none !important } .nav{ gap: 12px } }
+
+/* ── chips y tags ── */
+.chip{ display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--r-full); font: 500 12px/1 var(--font-sans); letter-spacing: .24px; background: var(--surface-2); color: var(--fg-body); white-space: nowrap }
+.chip::before{ content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.chip-ok{ background: var(--ok-bg); color: var(--ok) } .chip-warn{ background: var(--warn-bg); color: var(--warn) } .chip-err{ background: var(--err-bg); color: var(--err) }
+.chip-plain::before{ display: none }
+.tag{ display: inline-block; white-space: nowrap; flex: none; padding: 3px 8px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--fg-muted); font: 500 12px/1.33 var(--font-sans) }
+.tag-code{ font: 500 13px/1.33 var(--font-mono) }
+
+/* ── formularios ── */
+.field{ display: grid; gap: 8px }
+.field > label{ font: 500 12px/1.33 var(--font-sans); letter-spacing: .24px; color: var(--fg-body) }
+.field .hint{ font: 400 12px/1.33 var(--font-sans); color: var(--fg-muted) }
+.field .err{ font: 500 12px/1.33 var(--font-sans); color: var(--err) }
+.input{ width: 100%; height: var(--control-h); padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--control-border); background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--font-sans); transition: border-color var(--t-fast) var(--ease)}
+.input::placeholder{ color: var(--fg-muted) }
+.dense .input{ height: var(--control-h-dense); padding: 0 12px; font-size: 14px }
+.input[aria-invalid=true]{ border: 2px solid var(--err) }
+.input:disabled{ opacity: .38 }
+
+/* ── superficies ── */
+.panel{ background: var(--bg); border: 1px solid var(--line-1); border-radius: var(--r-md); padding: 24px }
+.panel-tonal{ background: var(--surface-1); border: 0; padding: 16px }
+.card{ background: var(--bg); border: 1px solid var(--line-1); border-radius: var(--r-lg); padding: 32px }
+.card-tonal{ background: var(--surface-2); border-color: transparent }
+.card-tonal .chip:not(.chip-ok):not(.chip-warn):not(.chip-err){ background: var(--bg) }
+.card-accent{ background: var(--accent-weak); border-color: transparent }
+.card-featured{ border: 2px solid var(--fg) }
+.card-clip{ position: relative; overflow: hidden }
+.card-clip > *{ position: relative }
+.lift{ transition: box-shadow var(--t-base) var(--ease), transform var(--t-base) var(--ease)}
+.lift:hover{ box-shadow: var(--shadow-float); transform: translateY(-2px) }
+.snackbar{ display: inline-flex; align-items: center; gap: 24px; padding: 12px 16px; border-radius: var(--r-sm); background: var(--fg); color: var(--bg); font: 400 14px/1.43 var(--font-sans) }
+.snackbar button{ background: none; border: 0; color: var(--bg); font: 500 14px/1 var(--font-sans); text-decoration: underline; cursor: pointer; padding: 0 }
+
+/* ── formas de ilustración: planas, en tinte (nunca sólidas), grandes, recortadas por su contenedor ── */
+.art{ position: absolute; pointer-events: none }
+.art-circle{ border-radius: 50% }
+.art-pill{ border-radius: 9999px }
+.art-quarter{ border-radius: 100% 0 0 0 }
+.art-corner{ top: 0; right: 0; width: 88px; aspect-ratio: 1; border-radius: 0 0 0 100% }
+.art-tint-slate{ background: var(--slate-tint) } .art-tint-sage{ background: var(--sage-tint) } .art-tint-ochre{ background: var(--ochre-tint) } .art-tint-clay{ background: var(--clay-tint) } .art-tint-plum{ background: var(--plum-tint) } .art-tint-petrol{ background: var(--petrol-tint) }
+
+/* ── ícono de módulo (versión dúo): su tinta sobre su tinte ── */
+.mod{ display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); flex: none }
+.mod .ic{ width: 18px; height: 18px }
+.mod-slate{ background: var(--slate-tint); color: var(--slate-ink) } .mod-sage{ background: var(--sage-tint); color: var(--sage-ink) } .mod-ochre{ background: var(--ochre-tint); color: var(--ochre-ink) }
+.mod-clay{ background: var(--clay-tint); color: var(--clay-ink) } .mod-plum{ background: var(--plum-tint); color: var(--plum-ink) } .mod-petrol{ background: var(--petrol-tint); color: var(--petrol-ink) }
+.mod-lg{ width: 44px; height: 44px; border-radius: var(--r-md) } .mod-lg .ic{ width: 22px; height: 22px }
+[class*='card-'] > .mod{ background: var(--bg) }
+
+/* ── entrada: desvanecimiento y ascenso de 12 px en 250 ms, una sola vez ── */
+.reveal{ opacity: 0; transform: translateY(12px); animation: rise var(--t-base) var(--ease-out) forwards; animation-delay: var(--d, 0ms) }
+@keyframes rise{ to{ opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior: auto } .reveal{ opacity: 1; transform: none; animation: none} }
+
+/* ── producto ── */
+.mockup{ background: var(--bg); border: 1px solid var(--line-1); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow-overlay) }
+.mockup-bar{ display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line-1) }
+.avatar{ width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font: 500 14px/1 var(--font-sans); color: var(--fg); flex: none }
+
+/* tabla: sin zebra, cifras a la derecha en Google Sans 500 con tabular-nums */
+.tbl{ width: 100%; border-collapse: collapse; font: 400 14px/1.43 var(--font-sans) }
+.tbl th{ padding: 12px 16px; text-align: left; font: 500 14px/1.43 var(--font-sans); color: var(--fg-muted); border-bottom: 1px solid var(--line-2); white-space: nowrap }
+.tbl td{ padding: 14px 16px; border-bottom: 1px solid var(--line-1); vertical-align: middle; white-space: nowrap; height: 52px }
+.tbl td.wrap-cell{ white-space: normal; min-width: 220px }
+.tbl .n{ text-align: right; font: 500 14px/1.43 var(--font-sans); font-variant-numeric: tabular-nums }
+.tbl th.n{ text-align: right }
+.tbl tbody tr:hover td{ background: var(--vk-hover) }
+.tbl tr.sel td{ background: var(--accent-weak) }
+.tbl tr.sel td:first-child{ box-shadow: inset 3px 0 0 var(--accent) }
+@media (max-width: 1023px){
+  .tbl th:first-child,.tbl td:first-child{ position: sticky; left: 0; background: var(--bg); z-index: 1 }
+  .tbl tr.sel td:first-child{ background: var(--accent-weak) }
+}
+
+/* cifra héroe, variación, gráfico de línea, barras */
+.metric .n{ font: 400 56px/1 var(--font-sans); letter-spacing: -1.12px; font-variant-numeric: tabular-nums }
+.metric .n small{ font: 500 14px/1 var(--font-sans); letter-spacing: 0; color: var(--fg-muted); margin-left: 8px }
+.metric .src{ margin-top: 12px; font: 400 12px/1.33 var(--font-sans); color: var(--fg-muted) }
+.spark{ width: 100%; height: auto; overflow: visible }
+.spark .line{ fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+.spark .area{ fill: var(--accent); fill-opacity: .1; stroke: none }
+.bar-row{ display: grid; grid-template-columns: 132px 1fr 72px; align-items: center; gap: 16px; padding: 9px 0; font-size: 14px }
+.bar-track{ height: 8px; border-radius: var(--r-full); background: var(--surface-2); overflow: hidden }
+.bar-fill{ height: 100%; border-radius: var(--r-full); background: var(--chart-gray-2) }
+.bar-fill.focus{ background: var(--accent) }
+/* inversionista y marca de cliente: grises de gráfico, nunca tonos de módulo */
+.bar-fill.g1{ background: var(--chart-gray-1) } .bar-fill.g2{ background: var(--chart-gray-2) } .bar-fill.g3{ background: var(--chart-gray-3) } .bar-fill.g4{ background: var(--chart-gray-4) }
+.bar-row .v{ text-align: right; font: 500 14px/1 var(--font-sans); font-variant-numeric: tabular-nums }
+@media (max-width: 767px){ .bar-row{ grid-template-columns: 88px 1fr 56px; gap: 12px } }
+
+/* rail de decisión: flota a la derecha; en móvil, barra inferior pegajosa */
+.rail{ position: sticky; top: 92px; background: var(--bg); border: 1px solid var(--line-1); border-radius: var(--r-lg); padding: 24px; box-shadow: var(--shadow-float) }
+.rail > * + *{ margin-top: 16px }
+@media (max-width: 767px){
+  .rail{ position: sticky; top: auto; bottom: 12px; z-index: 30; padding: 16px }
+  .rail > *{ margin-top: 0 }
+  .rail .rail-hide-sm{ display: none }
+  .rail .btn{ width: 100% }
+  .rail .eyebrow{ margin-bottom: 8px }
+}
+
+/* ── acordeón ── */
+.faq details{ border-radius: var(--r-lg); background: var(--bg); padding: 0 28px }
+.faq details + details{ margin-top: 12px }
+.faq summary{ display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; cursor: pointer; list-style: none; font: 500 20px/1.4 var(--font-sans) }
+.faq summary::-webkit-details-marker{ display: none }
+.faq summary::after{ content: ""; width: 8px; height: 8px; margin-right: 4px; border-right: 1.5px solid var(--fg-muted); border-bottom: 1.5px solid var(--fg-muted); transform: rotate(45deg) translate(-2px, -2px); flex: none }
+.faq details[open] summary::after{ transform: rotate(-135deg) translate(-2px, -2px) }
+.faq details > div{ padding: 0 0 24px; color: var(--fg-body); max-width: 68ch }
+
+/* ── muestrario del sistema ── */
+.ds-swatch{ display: grid; gap: 8px }
+.ds-swatch i{ display: block; height: 64px; border-radius: var(--r-md); border: 1px solid var(--line-1) }
+.ds-swatch b{ font: 500 14px/1.3 var(--font-sans) } .ds-swatch span{ font: 400 12px/1.3 var(--font-sans); color: var(--fg-muted) }
+.specimen{ display: grid; grid-template-columns: 168px 1fr; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line-1) }
+.specimen .k{ font: 500 14px/1.3 var(--font-sans); color: var(--fg-muted) }
+.specimen .k small{ display: block; margin-top: 4px; font: 400 12px/1.3 var(--font-sans) }
+@media (max-width: 767px){ .specimen{ grid-template-columns: 1fr; gap: 6px } }
+.elev{ height: 120px; border-radius: var(--r-lg); background: var(--bg); display: grid; place-items: center; font: 500 14px/1 var(--font-sans); color: var(--fg-body) }
+
+/* ── pie ── */
+.footer{ background: var(--bg); color: var(--fg-body); padding: 64px var(--margin); border-top: 1px solid var(--line-1); font-size: 14px }
+.footline{ font: 400 12px/1.33 var(--font-sans); color: var(--fg-muted) }
+
+/* ═══ SHELL DE PRODUCTO ═══════════════════════════════════════════════
+   barra lateral (módulos con color) · barra superior · etapas · KPI-filtro · cola + detalle */
+.app{ display: grid; grid-template-columns: 240px minmax(0, 1fr); background: var(--bg); min-height: 760px }
+.side{ display: flex; flex-direction: column; gap: 2px; padding: 20px 12px; background: var(--surface-1); border-right: 1px solid var(--line-1) }
+.side-brand{ display: flex; align-items: center; height: 40px; padding: 0 12px; margin-bottom: 16px }
+.side-brand .monogram{ display: none; width: 40px; height: 40px; font-size: 22px; line-height: 40px; background: var(--bg) }
+.side-label{ padding: 16px 12px 6px; font: 500 12px/1.33 var(--font-sans); letter-spacing: .24px; color: var(--fg-muted) }
+.side-item{ display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 10px 0 6px; border-radius: var(--r-full); color: var(--fg-body); font: 500 14px/1 var(--font-sans); text-decoration: none; transition: background var(--t-fast) var(--ease)}
+.side-item:hover{ background: var(--vk-hover) }
+.side-item[aria-current=page]{ background: var(--accent-weak); color: var(--fg) }
+.side-item .count{ margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--r-full); background: var(--surface-3); color: var(--fg); font: 500 12px/22px var(--font-sans); text-align: center }
+.side-item[aria-current=page] .count{ background: var(--bg) }
+.side-item .ic-plain{ display: inline-grid; place-items: center; width: 32px; height: 32px }
+.side-bottom{ margin-top: auto }
+.app-main{ min-width: 0; display: flex; flex-direction: column }
+.topbar{ display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 28px; border-bottom: 1px solid var(--line-1) }
+.crumbs{ font: 400 14px/1.43 var(--font-sans); color: var(--fg-muted); white-space: nowrap }
+.crumbs b{ font-weight: 500; color: var(--fg) }
+.topbar .search-pill{ flex: 1; max-width: 440px; height: 44px; margin-left: auto; min-width: 0 }
+.icon-btn{ display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--fg); cursor: pointer }
+.icon-btn:hover{ background: var(--vk-hover) }
+.only-sm{ display: none !important }
+.content{ display: grid; gap: 24px; padding: 28px }
+.page-head{ display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap }
+.select-pill{ display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-full); border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); font: 500 14px/1 var(--font-sans); cursor: pointer }
+
+/* etapas del cierre: dónde estamos */
+.steps{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 20px 8px 18px; border-radius: var(--r-md); background: var(--surface-1) }
+.step{ position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; min-width: 0 }
+.step::before{ content: ""; position: absolute; top: 11px; left: calc(-50% + 18px); right: calc(50% + 18px); height: 2px; border-radius: 2px; background: var(--line-2) }
+.step:first-child::before{ display: none }
+.step.done::before,.step.now::before{ background: var(--fg) }
+.step .dot{ position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line-2); color: var(--on-action) }
+.step .dot .ic{ width: 14px; height: 14px; stroke-width: 2.2 }
+.step.done .dot{ background: var(--fg); border-color: var(--fg) }
+.step.now .dot{ background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-weak) }
+.step .name{ font: 500 14px/1.3 var(--font-sans); color: var(--fg) }
+.step.todo .name{ color: var(--fg-muted) }
+.step .meta{ font: 400 12px/1.33 var(--font-sans); color: var(--fg-muted) }
+.step.now .meta{ color: var(--accent-ink); font-weight: 500 }
+
+/* KPI: son filtros de la cola */
+.kpis{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.kpi{ display: grid; gap: 4px; padding: 16px 18px; border-radius: var(--r-md); border: 0; background: var(--surface-1); text-align: left; cursor: pointer; font: inherit; color: inherit; transition: background var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease)}
+.kpi:hover{ background: var(--vk-hover) }
+.kpi[aria-pressed=true]{ background: var(--bg); box-shadow: inset 0 0 0 2px var(--fg) }
+.kpi .k{ display: flex; align-items: center; gap: 8px; font: 500 14px/1.43 var(--font-sans); color: var(--fg-muted) }
+.kpi .v{ font: 400 24px/1.33 var(--font-sans); letter-spacing: -0.24px; font-variant-numeric: tabular-nums }
+.kpi .s{ font: 400 12px/1.33 var(--font-sans); color: var(--fg-muted) }
+.kpi .pip{ width: 8px; height: 8px; border-radius: 50% }
+
+/* cola + detalle */
+.work{ display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: start }
+.queue{ padding: 0; overflow: hidden }
+.queue-head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line-1) }
+.queue-head .tabs{ flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
+.tab .n{ margin-left: 6px; font-variant-numeric: tabular-nums; opacity: .7 }
+.queue .tbl td{ height: 60px }
+.cell-main{ display: block; font: 500 14px/1.3 var(--font-sans); color: var(--fg) }
+.cell-sub{ display: block; margin-top: 2px; font: 400 12px/1.33 var(--font-sans); color: var(--fg-muted) }
+.queue .tbl tbody tr{ cursor: pointer }
+.detail{ position: sticky; top: 24px; display: grid; gap: 20px; padding: 24px; border-radius: var(--r-lg); background: var(--bg); border: 1px solid var(--line-1); box-shadow: var(--shadow-float) }
+.detail-sec{ display: grid; gap: 10px }
+.detail-sec > .eyebrow{ font-size: 12px; letter-spacing: .24px }
+.impact{ display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px }
+.impact > div{ padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-1) }
+.impact .v{ font: 400 24px/1.33 var(--font-sans); font-variant-numeric: tabular-nums }
+.impact .k{ font: 400 12px/1.33 var(--font-sans); color: var(--fg-muted) }
+.impact .after{ background: var(--surface-2) }
+.impact .after .v{ color: var(--fg) }
+.doc-row{ display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-1); font: 400 14px/1.3 var(--font-sans) }
+.doc-row .tag{ margin-left: auto; background: var(--bg) }
+.detail-actions{ display: grid; gap: 10px }
+.detail-actions .btn{ width: 100% }
+
+@media (max-width: 1279px){
+  .app{ grid-template-columns: 72px minmax(0, 1fr) }
+  .side{ padding: 16px 12px; align-items: center }
+  .side-brand{ padding: 0; justify-content: center } .side-brand .wordmark{ display: none } .side-brand .monogram{ display: inline-block }
+  .side-item{ width: 44px; justify-content: center; padding: 0 } .side-item .lbl,.side-item .count,.side-label{ display: none }
+}
+@media (max-width: 1023px){ .work{ grid-template-columns: 1fr } .detail{ position: static } .kpis{ grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 767px){
+  .app{ grid-template-columns: 1fr } .side{ display: none } .only-sm{ display: inline-grid !important }
+  .topbar{ padding: 0 12px; gap: 8px } .topbar .search-pill{ max-width: none } .topbar .search-pill kbd,.hide-md{ display: none }
+  .content{ padding: 20px 16px }
+  .step .meta{ display: none } .step .name{ font-size: 12px }
+  .detail-actions{ position: sticky; bottom: 0; margin: 0 -24px -24px; padding: 12px 24px 16px; background: var(--bg); border-top: 1px solid var(--line-1); border-radius: 0 0 var(--r-lg) var(--r-lg) }
+}
+
+/* actividad reciente: trazabilidad, quién hizo qué y cuándo */
+.activity{ display: grid; gap: 4px; padding: 16px; border-top: 1px solid var(--line-1) }
+.activity .eyebrow{ font-size: 12px; letter-spacing: .24px; margin-bottom: 6px }
+.act{ display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 12px; padding: 8px 0; font: 400 14px/1.4 var(--font-sans) }
+.act b{ font-weight: 500 }
+.act .muted{ font-size: 12px; font-variant-numeric: tabular-nums }
+.act-dot{ width: 8px; height: 8px; border-radius: 50% }
+
+.steps-sum{ display: none; grid-column: 1 / -1; margin-top: 12px; text-align: center; font: 400 14px/1.4 var(--font-sans); color: var(--fg-muted) }
+.steps-sum b{ font-weight: 500; color: var(--fg) }
+@media (max-width: 767px){
+  .step .name{ display: none } .steps-sum{ display: block }
+  /* la cola pasa a lista: cuenta y diferencia arriba, causa debajo */
+  .queue .tbl thead{ display: none }
+  .queue .tbl tr{ display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line-1) }
+  .queue .tbl td{ display: block; height: auto; padding: 0; border: 0; white-space: normal; background: transparent !important; position: static !important }
+  .queue .tbl td:nth-child(1){ grid-column: 1; grid-row: 1 }
+  .queue .tbl td.n{ grid-column: 2; grid-row: 1 }
+  .queue .tbl td:nth-child(2){ grid-column: 1 / -1; grid-row: 2; margin-top: 8px }
+  .queue .tbl tr.sel{ background: var(--accent-weak); box-shadow: inset 3px 0 0 var(--accent) }
+  .queue .tbl tr.sel td:first-child{ box-shadow: none }
+}
+
+/* galería de casos de uso */
+.app-card{ display: block; text-decoration: none; color: inherit; border-radius: var(--r-lg); background: var(--surface-1); padding: 24px; transition: box-shadow var(--t-base) var(--ease), transform var(--t-base) var(--ease)}
+.app-card:hover{ box-shadow: var(--shadow-float); transform: translateY(-2px); text-decoration: none }
+.thumb{ height: 220px; border-radius: var(--r-md); background: var(--bg); position: relative; overflow: hidden; margin-bottom: 20px }
+
+/* ═════════════ v1.0 RC · incorporado de la mini auditoría de marca (30 sep 2026) ═════════════ */
+
+/* ── wordmark dibujado: inserta references/wordmark.svg en línea dentro de .wordmark.is-svg ── */
+.sr-only{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+.wordmark.is-svg{ display: inline-flex; align-items: flex-end; line-height: 1; letter-spacing: 0 }
+.monogram.is-svg{ display: inline-flex; align-items: center; justify-content: center; line-height: 1; letter-spacing: 0 }
+.monogram.is-svg .wm-svg{ height: .6em; margin-left: .08em }
+.wordmark.is-svg::after,.monogram.is-svg::after{ content: none }
+.wm-svg{ display: block; height: .542em; width: auto; overflow: visible }
+
+/* ── tablas: contenedor con scroll propio, encabezado fijo, primera columna y totales fijos ── */
+.tbl-scroll{ position: relative; overflow: auto; max-height: var(--tbl-h, 520px); border: 1px solid var(--line-1); border-radius: var(--r-md); background: var(--bg); overscroll-behavior: contain }
+.tbl-scroll .tbl{ border-collapse: separate; border-spacing: 0 }
+.tbl-scroll .tbl thead th{ position: sticky; top: 0; z-index: 2; height: var(--th-h); background: var(--bg); border-bottom: 0; box-shadow: inset 0 -1px 0 var(--line-2) }
+.tbl-scroll .tbl th:first-child,.tbl-scroll .tbl td:first-child{ position: sticky; left: 0; z-index: 1; background: var(--bg) }
+.tbl-scroll .tbl thead th:first-child{ z-index: 3 }
+.tbl-scroll .tbl tfoot td{ position: sticky; bottom: 0; z-index: 2; height: var(--th-h); background: var(--surface-1); font-weight: 500; border-bottom: 0; box-shadow: inset 0 1px 0 var(--line-2) }
+.tbl-scroll .tbl tfoot td:first-child{ z-index: 3; background: var(--surface-1) }
+.tbl-scroll .tbl tbody tr:hover td{ background: var(--vk-hover) }
+.tbl-scroll .tbl tr.sel td,.tbl-scroll .tbl tr.sel:hover td{ background: var(--accent-weak) }
+.tbl-scroll .tbl tbody tr{ cursor: pointer }
+.tbl-scroll .tbl tbody tr:focus-visible{ outline: 2px solid var(--accent); outline-offset: -2px }
+.tbl .sub{ display: block; font: 400 12px/1.33 var(--font-sans); color: var(--fg-muted) }
+
+/* densidad compacta: operaciones BPO */
+.tbl--compact td{ height: var(--row-h-compact); padding: 6px 12px; font-size: 13px; line-height: 1.38 }
+.tbl--compact th{ padding: 8px 12px }
+.tbl--compact td.n{ font-size: 13px }
+.tbl--compact .cell-sub{ display: none }
+.tbl--compact .chip{ background: transparent; padding: 0 }
+
+/* barra de la tabla y selector segmentado (densidad, período) */
+.tbl-bar{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px }
+.seg{ display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-full); background: var(--surface-2) }
+.seg button{ height: 30px; padding: 0 14px; border: 0; border-radius: var(--r-full); background: transparent; font: 500 14px/1 var(--font-sans); color: var(--fg-body); cursor: pointer }
+.seg button[aria-pressed=true]{ background: var(--bg); color: var(--fg); box-shadow: var(--shadow-float) }
+.kbd{ display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--r-sm); background: var(--surface-2); font: 500 12px/1 var(--font-sans); color: var(--fg-muted) }
+
+/* ── patrón B: panel al 75 % (drawer). En la app: .drawer--fixed bajo la barra superior ── */
+.drawer-host{ position: relative; overflow: hidden }
+.drawer-veil{ position: absolute; inset: 0; z-index: 4; background: var(--veil); opacity: 0; pointer-events: none; transition: opacity var(--t-base) var(--ease)}
+.drawer{ position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: var(--drawer-w); display: grid; grid-template-rows: auto auto 1fr auto; background: var(--bg); border-radius: var(--r-lg) 0 0 var(--r-lg); box-shadow: var(--shadow-overlay); transform: translateX(104%); transition: transform var(--t-base) var(--ease-out)}
+.drawer-host.is-open .drawer{ transform: none }
+.drawer-host.is-open .drawer-veil{ opacity: 1; pointer-events: auto }
+.drawer--fixed{ position: fixed; top: 64px; width: calc((100vw - 240px) * .75) }
+.drawer-head{ display: grid; gap: 8px; padding: 24px 32px 16px; border-bottom: 1px solid var(--line-1) }
+.drawer-head .top{ display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.drawer-head h3{ font: 500 24px/1.33 var(--font-sans); letter-spacing: -0.24px; margin: 0 }
+.drawer-tabs{ display: flex; gap: 4px; padding: 10px 24px; border-bottom: 1px solid var(--line-1); overflow-x: auto }
+.drawer-body{ overflow: auto; padding: 24px 32px; display: grid; gap: 24px; align-content: start }
+.drawer-foot{ display: flex; gap: 12px; justify-content: flex-end; padding: 16px 32px; border-top: 1px solid var(--line-1) }
+.drawer-grid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 1023px){ .drawer,.drawer--fixed{ width: 100%; border-radius: 0 } .drawer-grid{ grid-template-columns: 1fr 1fr } }
+
+/* ── gráficos del inversionista ── */
+.alloc{ display: flex; gap: 3px; align-items: flex-end }
+.alloc > div{ flex: var(--w) 1 0; min-width: 0; display: grid; gap: 8px }
+.alloc .lbl{ font: 500 12px/1.33 var(--font-sans); color: var(--fg-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.alloc .lbl b{ display: block; font: 400 20px/1.2 var(--font-sans); color: var(--fg); font-variant-numeric: tabular-nums }
+.alloc .bar{ height: 16px; border-radius: 4px; background: var(--c, var(--chart-gray-2)) }
+.alloc > div:first-child .bar{ border-radius: var(--r-sm) 4px 4px var(--r-sm) }
+.alloc > div:last-child .bar{ border-radius: 4px var(--r-sm) var(--r-sm) 4px }
+.alloc .small .lbl{ visibility: hidden }
+.swatch{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--chart-gray-2)); margin-right: 8px; vertical-align: 0 }
+.ret-bars .pos{ fill: var(--chart-gray-2) } .ret-bars .neg{ fill: var(--err) } .ret-bars text{ font: 500 12px var(--font-sans); fill: var(--fg-muted) } .ret-bars .v{ fill: var(--fg) }
+.vs .port{ fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+.vs .bench{ fill: none; stroke: var(--chart-gray-2); stroke-width: 2; stroke-dasharray: 5 5 }
+
+/* ── motivo de marca: las etapas ── */
+.motif{ display: flex; align-items: center; width: 100%; max-width: 360px }
+.motif i{ flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--fg) }
+.motif i.now{ background: var(--accent); box-shadow: 0 0 0 4px var(--accent-weak) }
+.motif i.todo{ background: var(--bg); box-shadow: inset 0 0 0 2px var(--line-2) }
+.motif b{ flex: 1; height: 2px; background: var(--fg) }
+.motif b.todo{ background: var(--line-2) }
+.motif--lg i{ width: 16px; height: 16px }
+
+/* ── co-marca: lo que ve el inversionista es del asesor ── */
+.client-logo{ display: inline-flex; align-items: center; gap: 10px; font: 500 16px/1 var(--font-sans); color: var(--fg); max-height: 32px }
+.client-logo .mark{ width: 28px; height: 28px; border-radius: var(--r-sm); background: var(--action); color: var(--on-action); display: grid; place-items: center; font: 500 14px/1 var(--font-sans) }
+.cobrand{ padding: 12px 24px; font: 500 12px/1.33 var(--font-sans); letter-spacing: .24px; color: var(--fg-muted); text-align: center }
+
+/* ── teléfono (mockup del inversionista) ── */
+.phone{ width: 100%; max-width: 390px; margin-inline: auto; border-radius: var(--r-xl); border: 1px solid var(--line-1); background: var(--bg); overflow: hidden; box-shadow: var(--shadow-overlay) }
+.phone-top{ display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line-1) }
+.phone-body{ display: grid; gap: 24px; padding: 20px }
+.phone .card-lite{ display: grid; gap: 12px; padding: 16px; border-radius: var(--r-md); background: var(--surface-1) }
+
+/* ═════════════ v1.0 RC · corrida de mejoras de la auditoría con panel (30 sep 2026) ═════════════ */
+/* caja del logo del asesor: 160 × 32, se escala hasta el primer límite */
+.client-logo{ max-width: 160px; height: 32px; overflow: hidden }
+.client-logo img,.client-logo svg{ max-width: 160px; max-height: 32px; width: auto; height: auto; object-fit: contain }
+/* segmentos pequeños de la barra apilada: se nombran debajo */
+.alloc-note{ font: 400 12px/1.4 var(--font-sans); color: var(--fg-muted) }
+/* el punto grande en la interfaz: solo «en curso» y el foco de la búsqueda */
+.chip-now{ background: var(--accent-weak); color: var(--fg) }
+.chip-now::before{ width: 9px; height: 9px; background: var(--accent) }
+.search-pill:focus-within,.search:focus-within{ box-shadow: 0 0 0 2px var(--accent) }
+/* waterfall de conciliación */
+.wf{ display: grid; gap: 6px }
+.wf-row{ display: grid; grid-template-columns: 170px 1fr 88px; align-items: center; gap: 14px; font: 400 14px/1.3 var(--font-sans) }
+.wf-row .track{ position: relative; height: 22px }
+.wf-row .wf-bar{ position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--fg); display: block }
+.wf-row.up .wf-bar{ background: var(--chart-gray-2) } .wf-row.down .wf-bar{ background: var(--err) }
+.wf-row .v{ text-align: right; font: 500 14px/1 var(--font-sans); font-variant-numeric: tabular-nums }
+.wf-row.total{ font-weight: 500; padding-top: 6px; border-top: 1px solid var(--line-2) }
+/* tablero del supervisor */
+.sup-row{ display: grid; grid-template-columns: 110px 1fr 64px; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-1); font: 400 14px/1.3 var(--font-sans) }
+.sup-row .bar-track{ height: 8px } .sup-row .v{ text-align: right; font: 500 13px/1 var(--font-sans); font-variant-numeric: tabular-nums }
+@media (max-width: 767px){ .wf-row{ grid-template-columns: 110px 1fr 70px; gap: 8px } }
+
+/* ═════════════ Instrumentos v3 · íconos propios y láminas (30 sep 2026) ═════════════ */
+/* cada ícono lleva un punto (clase d, relleno var(--ic-dot)); se enciende en azul cuando el ícono está activo o en curso */
+.ic-live,.side-item[aria-current=page] .ic,.tab[aria-selected=true] .ic,.chip-now .ic{ --ic-dot: var(--accent) }
+.ic-dot-ink{ --ic-dot: currentColor }
+/* láminas de instrumento: ilustración técnica del módulo, grafito + tono del módulo + un solo acento azul */
+.plate{ display: grid; place-items: center; border-radius: var(--r-lg); background: var(--surface-1); padding: 12px; aspect-ratio: 1 / 1 }
+.plate-svg{ display: block; height: 100%; width: auto; max-width: 100%; max-height: 240px }
+.plate-sm{ max-width: 160px }
+.plate-cap{ font: 500 12px/1.33 var(--font-sans); letter-spacing: .24px; color: var(--fg-muted) }
+
+/* ═════════════ Color de los íconos · alineado con los módulos (30 sep 2026) ═════════════ */
+/* ic-<tono> sin versión = dúo (DESIGN.md › Iconografía): trazo y punto en la tinta del módulo. Mapa ícono → tono en references/icons.json */
+.ic-slate{ color: var(--slate-ink); --ic-2: var(--slate); --ic-dot: currentColor }
+.ic-sage{ color: var(--sage-ink); --ic-2: var(--sage); --ic-dot: currentColor }
+.ic-plum{ color: var(--plum-ink); --ic-2: var(--plum); --ic-dot: currentColor }
+.ic-clay{ color: var(--clay-ink); --ic-2: var(--clay); --ic-dot: currentColor }
+.ic-ochre{ color: var(--ochre-ink); --ic-2: var(--ochre); --ic-dot: currentColor }
+.ic-petrol{ color: var(--petrol-ink); --ic-2: var(--petrol); --ic-dot: currentColor }
+/* estado (mono): ícono y punto en su color de estado, siempre junto a su palabra */
+.ic-ok{ color: var(--ok); --ic-dot: var(--ok) } .ic-warn{ color: var(--warn); --ic-dot: var(--warn) } .ic-err{ color: var(--err); --ic-dot: var(--err) }
+.ic-accent{ color: var(--fg); --ic-dot: var(--accent) }
+/* sobre el tinte del módulo (tile), el punto va en tinta: la forma no llega a 3:1 sobre su tinte */
+.mod .ic,.ic-tile .ic,.ic-tile{ --ic-dot: currentColor }
+/* el asistente (Ask varenne) lleva siempre el punto azul */
+.ic-asistente{ --ic-dot: var(--accent) }
+/* activo o en curso: el punto se enciende en azul, en cualquier tono */
+.ic-live,.side-item[aria-current=page] .ic,.tab[aria-selected=true] .ic,.chip-now .ic{ --ic-dot: var(--accent) }
+
+/* ═════════════ Íconos en trío · tres colores varenne (30 sep 2026) ═════════════ */
+/* estructura en grafito · detalle en la forma del módulo · punto en azul varenne. Solo sobre blanco o gris 50 */
+.ic-trio{ color: var(--fg); --ic-2: var(--chart-gray-2); --ic-dot: var(--accent) }
+.ic-trio.ic-slate{ color: var(--fg); --ic-2: var(--slate); --ic-dot: var(--accent) }
+.ic-trio.ic-sage{ color: var(--fg); --ic-2: var(--sage); --ic-dot: var(--accent) }
+.ic-trio.ic-plum{ color: var(--fg); --ic-2: var(--plum); --ic-dot: var(--accent) }
+.ic-trio.ic-clay{ color: var(--fg); --ic-2: var(--clay); --ic-dot: var(--accent) }
+.ic-trio.ic-ochre{ color: var(--fg); --ic-2: var(--ochre); --ic-dot: var(--accent) }
+.ic-trio.ic-petrol{ color: var(--fg); --ic-2: var(--petrol); --ic-dot: var(--accent) }
+/* estado en trío: detalle y punto en su color de estado */
+.ic-trio.ic-ok{ color: var(--fg); --ic-2: var(--ok); --ic-dot: var(--ok) }
+.ic-trio.ic-warn{ color: var(--fg); --ic-2: var(--warn); --ic-dot: var(--warn) }
+.ic-trio.ic-err{ color: var(--fg); --ic-2: var(--err); --ic-dot: var(--err) }
+.ic-trio.ic-accent{ color: var(--fg); --ic-2: var(--accent); --ic-dot: var(--accent) }
+/* dúo: estructura en tinta del módulo, detalle en su forma, punto en tinta (sirve también sobre el tinte) */
+.ic-duo.ic-slate{ color: var(--slate-ink); --ic-2: var(--slate); --ic-dot: var(--slate-ink) }
+.ic-duo.ic-sage{ color: var(--sage-ink); --ic-2: var(--sage); --ic-dot: var(--sage-ink) }
+.ic-duo.ic-plum{ color: var(--plum-ink); --ic-2: var(--plum); --ic-dot: var(--plum-ink) }
+.ic-duo.ic-clay{ color: var(--clay-ink); --ic-2: var(--clay); --ic-dot: var(--clay-ink) }
+.ic-duo.ic-ochre{ color: var(--ochre-ink); --ic-2: var(--ochre); --ic-dot: var(--ochre-ink) }
+.ic-duo.ic-petrol{ color: var(--petrol-ink); --ic-2: var(--petrol); --ic-dot: var(--petrol-ink) }
+/* en botones, barras y tablas: monocromo, siempre */
+.btn .ic,.tbl .ic,.tabs .ic,.chip .ic{ --ic-2: currentColor }
+/* tiles de módulo: dúo automático (el detalle toma la forma del módulo) */
+.mod-slate{ --ic-2: var(--slate) } .mod-sage{ --ic-2: var(--sage) } .mod-plum{ --ic-2: var(--plum) }
+.mod-clay{ --ic-2: var(--clay) } .mod-ochre{ --ic-2: var(--ochre) } .mod-petrol{ --ic-2: var(--petrol) }
