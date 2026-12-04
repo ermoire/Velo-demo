@@ -6,6 +6,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import Decimal from 'decimal.js'
 
 const Q = JSON.parse(readFileSync(new URL('../src/datos/quillay.json', import.meta.url), 'utf8'))
+// Rating, riesgo y volatilidad de 3 años tienen UNA fuente: precios-extra.json (los muestran también las pantallas de Precios).
+const PX = JSON.parse(readFileSync(new URL('../src/datos/extra/precios-extra.json', import.meta.url), 'utf8')).instrumentos
 const CORTE = Q.firma.corte
 const usdClp = new Decimal(
   Q.tiposDeCambio.find((t) => t.par === 'USD/CLP' && t.fecha === CORTE).valor,
@@ -75,19 +77,11 @@ for (const i of Q.instrumentos) {
           .minus(1)
           .mul(100)
       : null
-  const rs = serie.slice(1).map((v, k) => v.div(serie[k]).minus(1))
-  let vol = null
-  if (rs.length >= 2) {
-    const media = rs.reduce((s, r) => s.plus(r), new Decimal(0)).div(rs.length)
-    const varz = rs
-      .reduce((s, r) => s.plus(r.minus(media).pow(2)), new Decimal(0))
-      .div(rs.length - 1)
-    vol = varz.sqrt().mul(new Decimal(12).sqrt()).mul(100)
-  }
-  // El forward se valoriza por diferencia de tipo de cambio: variación y volatilidad del precio no aplican.
-  if (i.tipo === 'derivado') vol = null
+  // El forward se valoriza por diferencia de tipo de cambio: la variación del precio no aplica.
   const v12 = i.tipo === 'derivado' ? null : var12
-  const [rating, escala, riesgo, duracion] = DEF[i.id]
+  const [, escala, , duracion] = DEF[i.id]
+  const { rating, riesgo } = PX[i.id].activo
+  const volPx = PX[i.id].vol3a
   instrumentos[i.id] = {
     valores: [...porMoneda.entries()]
       .sort(([a], [b]) => (a === 'CLP' ? -1 : b === 'CLP' ? 1 : a.localeCompare(b)))
@@ -95,7 +89,7 @@ for (const i of Q.instrumentos) {
     valorClp: valorClp.toFixed(0),
     pesoFirma: valorClp.div(totalFirma).mul(100).toFixed(2),
     var12: v12 === null ? null : v12.toFixed(2),
-    vol3a: vol === null ? null : vol.toFixed(2),
+    vol3a: volPx ?? null,
     rating,
     escala,
     riesgo,
