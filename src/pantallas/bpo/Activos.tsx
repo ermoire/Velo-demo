@@ -1,6 +1,7 @@
 // Origen: Activos.dc.html (D2 · Datos · activos)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Activos.logica.ts
 import { useDC } from '@/comp/dc'
+import { barraBpo } from '@/datos/vistas-bpo'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { Fragment } from 'react'
 import Component from './Activos.logica'
@@ -12,6 +13,7 @@ import css from './Activos.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Activos(props: any) {
+  const b = barraBpo()
   const dc_ = useDC(Component, props)
   const {
     allChk,
@@ -74,6 +76,7 @@ export default function Activos(props: any) {
     selNone,
     showPillBtn,
     showPills,
+    sinVista,
     t,
     tHist,
     tk,
@@ -125,8 +128,8 @@ export default function Activos(props: any) {
                 <a className="vk-r" href="/bpo/main" data-i="0" data-n="1" style={{ '--i': '0' }}>
                   <span className="vk-l">Mi día</span>
                   <span className="vk-s">
-                    <b>4</b>
-                    {' bloquean D+0'}
+                    <b>{b.sinCuadrar}</b>
+                    {' sin cuadrar'}
                   </span>
                 </a>
                 <a
@@ -138,8 +141,8 @@ export default function Activos(props: any) {
                 >
                   <span className="vk-l">Monitor</span>
                   <span className="vk-s">
-                    <b>3</b>
-                    {' escalados'}
+                    <b>{b.porAprobar}</b>
+                    {' por aprobar'}
                   </span>
                 </a>
                 <a className="vk-r" href="/bpo/flujo" data-i="2" data-n="3" style={{ '--i': '2' }}>
@@ -433,57 +436,41 @@ export default function Activos(props: any) {
                   <span>Tu cuenta y tu color</span>
                 </a>
                 <div className="gh">Cartolas</div>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-1031 · Sura</b>
-                  <span>Patrimonial Lima · bloquea el D+0 de las 10:00</span>
-                </a>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-6050 · Sura</b>
-                  <span>Gestión Austral · espera al Head del BPO</span>
-                </a>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-7615 · Ameris</b>
-                  <span>Capital Regata MFO · −219,45 EUR sin causa</span>
-                </a>
+                {(b.cartolas ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="cartolas">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gh">Clientes</div>
-                <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Patrimonial Lima</b>
-                  <span>12 portafolios · 2 bloquean D+0</span>
-                </a>
-                <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Advisors del Sur</b>
-                  <span>12 portafolios · saldos DVA sin recibir</span>
-                </a>
+                {(b.clientes ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="clientes">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <a className="gr" href="/bpo/carteras" data-k="carteras">
                   <b>Carteras y cartola</b>
                   <span>Vista del cliente de operaciones</span>
                 </a>
                 <div className="gh">Archivos</div>
-                <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Saldos de DVA</b>
-                  <span>No recibido · esperado 08:30</span>
-                </a>
-                <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Movimientos de Sura</b>
-                  <span>Recibido con retraso · 08:52</span>
-                </a>
+                {(b.archivos ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="archivos">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gh">Datos</div>
-                <a className="gr" href="/bpo/precios" data-k="precios">
-                  <b>FIPASEATTLE</b>
-                  <span>Precio desfasado · último 17-09</span>
-                </a>
-                <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>X29 · Sura</b>
-                  <span>Sin equivalencia aprobada · 2 registros hoy</span>
-                </a>
-                <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>RET.DIV.EN DINERO · BTG</b>
-                  <span>Equivalencia ambigua · bloquea 3 registros</span>
-                </a>
+                {(b.datos ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k={x.clave}>
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · 22 sep 2026</div>
+                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -544,37 +531,31 @@ export default function Activos(props: any) {
                   type="button"
                   aria-haspopup="menu"
                   aria-expanded="false"
-                  aria-label="Por vencer, 3 casos antes de las 10:30"
+                  aria-label={`Por aprobar, ${b.porAprobar} casos`}
                 >
                   <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M3.5 6.5h13v2.2a1.3 1.3 0 0 0 0 2.6v2.2h-13v-2.2a1.3 1.3 0 0 0 0-2.6z" />
                     <path d="M8.5 7.2v5.6" />
                   </svg>
-                  <span className="gb">3</span>
+                  <span className="gb">{b.porAprobar}</span>
                 </button>
                 <div className="gp gp-R gp-w" role="menu">
                   <span className="gp-h">
                     <b>Por vencer</b>
-                    <em>3 casos antes de las 10:30</em>
+                    <em>{b.porAprobar} casos esperan tu aprobación</em>
                   </span>
                   <div className="gp-list">
-                    <span className="gp-s">
-                      <b>ACC-1031 · aporte X29</b>
-                      <span>D+0 de Patrimonial Lima a las 10:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Equivalencia X29 · Sura</b>
-                      <span>Escalada al Head del BPO · vence 10:30</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Saldos de DVA</b>
-                      <span>No llegaron · retienen 12 cartolas</span>
-                    </span>
+                    {(b.porVencer ?? []).map((x: any, i: number) => (
+                      <span key={i} className="gp-s">
+                        <b>{x.titulo}</b>
+                        <span>{x.detalle}</span>
+                      </span>
+                    ))}
                   </div>
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · 22 sep 2026</span>
+                  <span className="gp-ft">{b.corte}</span>
                 </div>
               </div>
             </div>
@@ -584,14 +565,14 @@ export default function Activos(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Analista 03 · Asistente de inversiones · menú de tu cuenta"
+                aria-label={`${b.analista.nombre} · ${b.analista.funcion} · menú de tu cuenta`}
               >
-                <span className="gm">A3</span>
+                <span className="gm">{b.analista.iniciales}</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Analista 03 · Asistente de inversiones</b>
+                    <b>{b.analista.nombre} · {b.analista.funcion}</b>
                   </span>
                   <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
@@ -943,6 +924,7 @@ export default function Activos(props: any) {
               </div>
             </>
           ) : null}{' '}
+          {sinVista ? <div className="ac-empty">{sinVista}</div> : null}{' '}
           {isDef ? (
             <>
               <div className="ac-types" role="group" aria-label="Filtrar por tipo de instrumento">
@@ -1015,8 +997,8 @@ export default function Activos(props: any) {
                   </span>
                 </div>{' '}
                 <span className="mini">
-                  {'Posiciones '}
-                  {asof}: el valor y el peso son un factor de ejemplo por fecha. Datos de ejemplo.
+                  {'Estado de preparación '}
+                  {asof}. La posición por activo no existe en Quillay (Sin dato). Datos de ejemplo.
                 </span>
               </div>{' '}
               <div className="vk-w" data-vk-w="ac-d">
@@ -1474,8 +1456,7 @@ export default function Activos(props: any) {
                   {sel?.issuer}
                   {' · '}
                   {sel?.nPort}
-                  {' · posiciones '}
-                  {asof}
+                    {" · "}{asof}
                 </span>{' '}
                 <div className={`ac-imp ${cf?.impCls ?? ''}`} role="status">
                   <b>{cf?.imp}</b>
@@ -1497,603 +1478,21 @@ export default function Activos(props: any) {
                 </div>
               </div>{' '}
               <div className="dr-body">
-                {dt?.isRes ? (
-                  <>
-                    <div className="rd-g" aria-label="Preparación por propósito">
-                      {(cf?.rd ?? []).map((d: any, i18: number) => (
-                        <div key={i18}>
-                          <span>{d?.l}</span>
-                          <span>
-                            <span className={`chip ${d?.c ?? ''}`}>{d?.st}</span>
-                          </span>
-                          <small>{d?.d}</small>
-                        </div>
-                      ))}
-                    </div>{' '}
-                    <div className="ac-fs">
-                      <div>
-                        <span>Tipo · clase de activo</span>
-                        <b>{sel?.tipo}</b>
-                        <span>{sel?.clsCcy}</span>
-                      </div>{' '}
-                      <div>
-                        <span>Fuente de precio · frecuencia</span>
-                        <b>{sel?.src}</b>
-                        <span>
-                          {sel?.freq}
-                          {' · '}
-                          {sel?.pxLine}
-                        </span>
-                      </div>{' '}
-                      <div>
-                        <span>Atributos de reporte</span>
-                        <b>{sel?.pct}</b>
-                        <span>
-                          {sel?.pctSub}
-                          {' · definido por '}
-                          {sel?.by}
-                          {', '}
-                          {sel?.bySub}
-                        </span>
-                      </div>
-                    </div>{' '}
-                    <div style={{ display: 'grid', gap: '8px' }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'baseline',
-                          gap: '12px',
-                          flexWrap: 'wrap',
-                        }}
-                      >
-                        <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>{sel?.accTitle}</b>
-                        <span className="pg-meta">{sel?.posLine}</span>
-                      </div>{' '}
-                      <div
-                        className="ac-acc"
-                        style={{
-                          color: 'var(--fg-muted)',
-                          fontSize: '12px',
-                          borderBottom: '1px solid var(--line-2)',
-                        }}
-                      >
-                        <span>Cartera · cliente</span>
-                        <span className="n" style={{ fontWeight: '400' }}>
-                          Cantidad
-                        </span>
-                        <span className="n" style={{ fontWeight: '400' }}>
-                          Valor, M CLP
-                        </span>
-                        <span className="n" style={{ fontWeight: '400' }}>
-                          Peso
-                        </span>
-                        <span>Peso en la cartera</span>
-                        <span className="n" style={{ fontWeight: '400' }}>
-                          Contribución
-                        </span>
-                      </div>{' '}
-                      {(sel?.ports ?? []).map((p: any, i19: number) => (
-                        <div key={i19} className="ac-acc">
-                          <span>
-                            {p?.name}
-                            <span className="sub">{p?.acc}</span>
-                          </span>
-                          <span className="n">{p?.qty}</span>
-                          <span className="n">{p?.val}</span>
-                          <span className="n">{p?.w}</span>
-                          <span className="bar">
-                            <i style={{ width: `${p?.bw ?? ''}%` }} />
-                          </span>
-                          <span className="n">{p?.contrib}</span>
-                        </div>
-                      ))}{' '}
-                      <span className="mini">
-                        Peso = valor de la posición sobre el patrimonio de esa cartera a la fecha de
-                        la barra. Contribución: aporte del activo a la rentabilidad de cada cartera
-                        en 2026, en puntos. Datos de ejemplo.
-                      </span>
-                    </div>{' '}
-                    <div style={{ display: 'grid', gap: '8px' }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'baseline',
-                        }}
-                      >
-                        <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>{sel?.chartTitle}</b>
-                        <span className="pg-meta">
-                          oct 2025 a sep 2026 · precio de la regla de la firma
-                        </span>
-                      </div>{' '}
-                      <svg
-                        className="ac-ch"
-                        viewBox="0 0 760 180"
-                        role="img"
-                        aria-label="Precio 12 meses"
-                      >
-                        <line className="grid" x1="30" y1="30" x2="750" y2="30" />
-                        <line className="grid" x1="30" y1="80" x2="750" y2="80" />
-                        <line className="grid" x1="30" y1="130" x2="750" y2="130" />
-                        <path className="area" d={sel?.area} />
-                        <path className="focus" d={sel?.path} />
-                        <text x="34" y="172">
-                          oct 25
-                        </text>
-                        <text x="700" y="172">
-                          sep 26
-                        </text>
-                      </svg>{' '}
-                      {sel?.noPx ? (
-                        <span className="mini">
-                          Sin precios todavía: la CMF publica el primer valor cuota en los próximos
-                          días y varenne lo toma de ahí.
-                        </span>
-                      ) : null}
-                    </div>
-                  </>
-                ) : null}{' '}
-                {cf?.isCond ? (
-                  <>
-                    <div className="cf-top">
-                      <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
-                        <b className="cf-h2">Condiciones del instrumento</b>
-                        <span className="mini">{cf?.condSub}</span>
-                      </div>
-                      <div className="seg" role="group" aria-label="Vista">
-                        {(cf?.vw ?? []).map((o: any, i20: number) => (
-                          <button key={i20} type="button" aria-pressed={o?.on} onClick={o?.pick}>
-                            {o?.l}
-                          </button>
-                        ))}
-                      </div>
-                    </div>{' '}
-                    {cf?.hasHidden ? <div className="ma-note">{cf?.hidden}</div> : null}{' '}
-                    {cf?.chgOpen ? (
-                      <div className="cf-chp" role="group" aria-label="Proponer cambio">
-                        <div className="cf-chh">
-                          <b>
-                            {'Proponer cambio · '}
-                            {cf?.ch?.l}
-                          </b>
-                          <span className="chip c-pend">{cf?.ch?.kind}</span>
-                        </div>{' '}
-                        <div className="ma-g2">
-                          <div className="ma-f">
-                            <span className="ma-l">Valor vigente</span>
-                            <input
-                              className="ma-in"
-                              type="text"
-                              defaultValue={cf?.ch?.ant}
-                              readOnly
-                            />
-                          </div>{' '}
-                          <div className="ma-f">
-                            <label className="ma-l">Valor propuesto *</label>
-                            <input
-                              className="ma-in"
-                              type="text"
-                              value={cf?.ch?.nue}
-                              onChange={cf?.ch?.onNue}
-                              placeholder="Valor y unidad"
-                            />
-                          </div>{' '}
-                          <div className="ma-f">
-                            <label className="ma-l">Vigente desde *</label>
-                            <input
-                              className="ma-in"
-                              type="date"
-                              value={cf?.ch?.vig}
-                              onChange={cf?.ch?.onVig}
-                            />
-                          </div>{' '}
-                          <div className="ma-f">
-                            <label className="ma-l">Evidencia *</label>
-                            <input
-                              className="ma-in"
-                              type="text"
-                              value={cf?.ch?.ev}
-                              onChange={cf?.ch?.onEv}
-                              placeholder="Documento y página"
-                            />
-                          </div>{' '}
-                          <div className="ma-f w">
-                            <label className="ma-l">Motivo</label>
-                            <input
-                              className="ma-in"
-                              type="text"
-                              value={cf?.ch?.mot}
-                              onChange={cf?.ch?.onMot}
-                              placeholder="Por qué cambia"
-                            />
-                          </div>
-                        </div>{' '}
-                        <span className="mini">{cf?.ch?.imp}</span>{' '}
-                        <div className="cf-cha">
-                          <button
-                            className="btn btn-accent tk-sm"
-                            type="button"
-                            disabled={cf?.ch?.off}
-                            onClick={cf?.ch?.send}
-                          >
-                            Proponer para aprobación
-                          </button>
-                          <button
-                            className="btn btn-ghost tk-sm"
-                            type="button"
-                            onClick={cf?.ch?.cancel}
-                          >
-                            Cancelar
-                          </button>
-                          <span className="mini">{cf?.ch?.foot}</span>
-                        </div>
-                      </div>
-                    ) : null}{' '}
-                    {(cf?.groups ?? []).map((g: any, i21: number) => (
-                      <section key={i21} className="cf-g">
-                        <div className="cf-gh">
-                          <b>{g?.t}</b>
-                          <span className="mini">{g?.s}</span>
-                        </div>{' '}
-                        <div className="cf-t" role="table" aria-label={g?.t}>
-                          <div className="cf-r cf-hd" role="row">
-                            <span>Atributo</span>
-                            <span>Valor y unidad</span>
-                            <span>Estado</span>
-                            <span>Vigencia</span>
-                            <span>Fuente y página</span>
-                            <span />
-                          </div>{' '}
-                          {(g?.rows ?? []).map((r: any, i22: number) => (
-                            <div key={i22} className="cf-r" role="row" aria-selected={r?.sel}>
-                              <span>
-                                {r?.l}
-                                <span className="sub mono">{r?.code}</span>
-                              </span>
-                              <span className="v">
-                                {r?.v}
-                                <span className="sub">{r?.u}</span>
-                              </span>
-                              <span>
-                                <span className={`chip ${r?.c ?? ''}`}>{r?.st}</span>
-                              </span>
-                              <span className="sub2">{r?.vig}</span>
-                              <span className="sub2">{r?.src}</span>
-                              <span>
-                                {r?.canChg ? (
-                                  <button className="cf-chg" type="button" onClick={r?.chg}>
-                                    Proponer cambio
-                                  </button>
-                                ) : null}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </section>
-                    ))}
-                  </>
-                ) : null}{' '}
-                {cf?.isCup ? (
-                  <>
-                    <div className="cf-kv">
-                      {(cf?.cup?.kv ?? []).map((k: any, i23: number) => (
-                        <div key={i23}>
-                          <span>{k?.k}</span>
-                          <b>{k?.v}</b>
-                        </div>
-                      ))}
-                    </div>{' '}
-                    <div className="cf-ctl">
-                      <div className="cf-sg">
-                        <span className="mini">Contexto</span>
-                        <div className="seg" role="group" aria-label="Contexto">
-                          {(cf?.cup?.ctx ?? []).map((o: any, i24: number) => (
-                            <button key={i24} type="button" aria-pressed={o?.on} onClick={o?.pick}>
-                              {o?.l}
-                            </button>
-                          ))}
-                        </div>
-                      </div>{' '}
-                      <div className="cf-sg">
-                        <span className="mini">Horizonte</span>
-                        <div className="seg" role="group" aria-label="Horizonte">
-                          {(cf?.cup?.hz ?? []).map((o: any, i25: number) => (
-                            <button key={i25} type="button" aria-pressed={o?.on} onClick={o?.pick}>
-                              {o?.l}
-                            </button>
-                          ))}
-                        </div>
-                      </div>{' '}
-                      <div className="cf-sg">
-                        <span className="mini">Tipo</span>
-                        <div className="seg" role="group" aria-label="Tipo de flujo">
-                          {(cf?.cup?.ty ?? []).map((o: any, i26: number) => (
-                            <button key={i26} type="button" aria-pressed={o?.on} onClick={o?.pick}>
-                              {o?.l}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>{' '}
-                    <span className="mini">{cf?.cup?.posNote}</span>{' '}
-                    <div className="cf-tw">
-                      <div className="cf-ct" role="table" aria-label="Cuponera y amortización">
-                        <div className="cf-cr cf-hd" role="row">
-                          <span>Período</span>
-                          <span>Tipo</span>
-                          <span>Devengo</span>
-                          <span>Fecha contractual</span>
-                          <span>Pago ajustado</span>
-                          <span className="n">Principal base</span>
-                          <span className="n">Monto contractual</span>
-                          <span className="n">Moneda de pago</span>
-                          <span>Estado</span>
-                        </div>{' '}
-                        {(cf?.cup?.rows ?? []).map((x: any, i27: number) => (
-                          <div key={i27} className={`cf-cr ${x?.tCls ?? ''}`} role="row">
-                            <span>{x?.per}</span>
-                            <span>
-                              <b>{x?.tipo}</b>
-                            </span>
-                            <span>
-                              {x?.dev}
-                              <span className="sub">{x?.dev2}</span>
-                            </span>
-                            <span>{x?.fc}</span>
-                            <span>
-                              {x?.fp}
-                              <span className="sub">{x?.adj}</span>
-                            </span>
-                            <span className="n">{x?.saldo}</span>
-                            <span className="n">
-                              {x?.monto}
-                              <span className="sub">{x?.form}</span>
-                            </span>
-                            <span className={`n ${x?.mpCls ?? ''}`}>
-                              {x?.mp}
-                              <span className="sub">
-                                {x?.conv} {x?.idx}
-                              </span>
-                            </span>
-                            <span>
-                              <span className={`chip ${x?.estC ?? ''}`}>{x?.est}</span>
-                              <span className="sub">{x?.estS}</span>
-                            </span>
-                          </div>
-                        ))}{' '}
-                        {cf?.cup?.empty ? (
-                          <div className="ac-empty">
-                            Sin flujos en este horizonte. Prueba «Hasta vencimiento» o «Con
-                            historial».
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>{' '}
-                    <div className="cf-tot">
-                      {(cf?.cup?.tot ?? []).map((t: any, i28: number) => (
-                        <div key={i28}>
-                          <span>{t?.l}</span>
-                          <b>{t?.v}</b>
-                          <small>{t?.s}</small>
-                        </div>
-                      ))}
-                    </div>{' '}
-                    <span className="mini">
-                      Proyectado no es caja disponible. Un cupón pasado sin evento de pago
-                      confirmado sigue «Proyectado»; «Cobrado» exige el evento y su vínculo de caja.
-                      Cupón y devolución de capital van separados aunque se paguen el mismo día. Los
-                      montos los entrega el motor; la pantalla no recalcula.
+                {(sel?.secciones ?? []).map((sc: any, i90: number) => (
+                  <div key={i90} style={{ display: 'grid', gap: '10px', alignContent: 'start' }}>
+                    <span className="eyebrow" style={{ fontSize: '12px' }}>
+                      {sc?.titulo}
                     </span>
-                  </>
-                ) : null}{' '}
-                {cf?.isVal ? (
-                  <>
-                    <div className="cf-top">
-                      <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
-                        <b className="cf-h2">Valor por componentes</b>
-                        <span className="mini">
-                          {cf?.val?.ctx}
-                          {' · secuencia: '}
-                          {cf?.val?.seq}
-                        </span>
-                      </div>
-                      <a className="btn btn-secondary tk-sm" href="/bpo/precios">
-                        Ver observaciones en Precios
-                      </a>
-                    </div>{' '}
-                    <div className="cf-t" role="table" aria-label="Componentes del valor">
-                      <div className="cf-r cf-vr cf-hd" role="row">
-                        <span>Componente</span>
-                        <span>Valor</span>
-                        <span>Origen</span>
-                        <span>Fecha, fuente o método</span>
-                      </div>{' '}
-                      {(cf?.val?.rows ?? []).map((r: any, i29: number) => (
-                        <div key={i29} className={`cf-r cf-vr ${r?.cls ?? ''}`} role="row">
-                          <span>{r?.l}</span>
-                          <span className="v">
-                            {r?.v}
-                            <span className="sub">{r?.note}</span>
-                          </span>
-                          <span>{r?.o}</span>
-                          <span className="sub2">{r?.src}</span>
-                        </div>
-                      ))}
-                    </div>{' '}
-                    {cf?.val?.ex ? (
-                      <span className="mini">
-                        Ejemplo del SDD: nominal 1.000.000, precio limpio 98,5 por 100 e interés
-                        corrido 8.000 dan valor limpio 985.000 y sucio 993.000. Si la observación ya
-                        es sucia, el devengo no se vuelve a sumar. Un dato faltante o no soportado
-                        nunca entra como cero.
-                      </span>
-                    ) : null}
-                  </>
-                ) : null}{' '}
-                {cf?.isComp ? (
-                  <>
-                    {cf?.comp?.has ? (
-                      <>
-                        <div className="cf-kv four">
-                          {(cf?.comp?.kv ?? []).map((k: any, i30: number) => (
-                            <div key={i30}>
-                              <span>{k?.k}</span>
-                              <b>{k?.v}</b>
-                            </div>
-                          ))}
-                        </div>{' '}
-                        <div className="cf-cov">
-                          <div className="t">
-                            <i style={{ width: `${cf?.comp?.cov ?? ''}%` }} />
-                          </div>
-                          <span>{cf?.comp?.covT}</span>
-                        </div>{' '}
-                        <div className="cf-t" role="table" aria-label="Composición">
-                          <div className="cf-r cf-pr cf-hd" role="row">
-                            <span>Subyacente</span>
-                            <span>Tipo</span>
-                            <span className="n">Peso</span>
-                            <span>Moneda</span>
-                            <span>Clase · país</span>
-                            <span>Maestro</span>
-                          </div>{' '}
-                          {(cf?.comp?.rows ?? []).map((x: any, i31: number) => (
-                            <div key={i31} className="cf-r cf-pr" role="row">
-                              <span>
-                                {x?.n}
-                                <span className="sub mono">{x?.id}</span>
-                              </span>
-                              <span>{x?.t}</span>
-                              <span className="n">{x?.w}</span>
-                              <span>{x?.ccy}</span>
-                              <span>
-                                {x?.cls}
-                                <span className="sub">{x?.pais}</span>
-                              </span>
-                              <span>
-                                <span className={`chip ${x?.lkC ?? ''}`}>{x?.lk}</span>
-                              </span>
-                            </div>
-                          ))}
-                        </div>{' '}
-                        <span className="mini">{cf?.comp?.note}</span>
-                      </>
-                    ) : null}{' '}
-                    {cf?.comp?.none ? <div className="ac-empty">{cf?.comp?.noneTxt}</div> : null}
-                  </>
-                ) : null}{' '}
-                {cf?.isCap ? (
-                  <>
-                    <div className="cf-top">
-                      <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
-                        <b className="cf-h2">Capital y NAV</b>
-                        <span className="mini">{cf?.cap?.ctx}</span>
-                      </div>
-                    </div>{' '}
-                    <div className="cf-t" role="table" aria-label="Capital y NAV">
-                      <div className="cf-r cf-vr cf-hd" role="row">
-                        <span>Concepto</span>
-                        <span>Monto</span>
-                        <span>Origen</span>
-                        <span>Detalle</span>
-                      </div>{' '}
-                      {(cf?.cap?.rows ?? []).map((r: any, i32: number) => (
-                        <div key={i32} className="cf-r cf-vr" role="row">
-                          <span>
-                            {r?.l}
-                            <span className="sub">
-                              <span className={`chip ${r?.c ?? ''}`}>{r?.st}</span>
-                            </span>
-                          </span>
-                          <span className="v">{r?.v}</span>
-                          <span>{r?.o}</span>
-                          <span className="sub2">{r?.src}</span>
-                        </div>
-                      ))}
-                    </div>{' '}
-                    <span className="mini">
-                      Aviso, obligación, pago y saldo por pagar son hechos distintos: un aviso no
-                      mueve caja. El NAV reportado conserva su fecha y la de recepción; no se
-                      reemplaza por una estimación.
-                    </span>
-                  </>
-                ) : null}{' '}
-                {dt?.isAt ? (
-                  <>
                     <div className="ac-kv" style={{ maxWidth: '520px' }}>
-                      {(sel?.attrs ?? []).map((a: any, i33: number) => (
-                        <Fragment key={i33}>
-                          <span>{a?.k}</span>
-                          <span className="v">
-                            <span className={`ac-at ${a?.cls ?? ''}`} style={{ cursor: 'default' }}>
-                              {a?.v}
-                            </span>
-                          </span>
+                      {(sc?.filas ?? []).map((f: any, i91: number) => (
+                        <Fragment key={i91}>
+                          <span>{f?.k}</span>
+                          <span className="v">{f?.v}</span>
                         </Fragment>
                       ))}
-                    </div>{' '}
-                    <button
-                      className="btn btn-secondary"
-                      type="button"
-                      onClick={editSel}
-                      style={{ justifySelf: 'start' }}
-                    >
-                      Editar atributos
-                    </button>
-                  </>
-                ) : null}{' '}
-                {dt?.isDoc ? (
-                  <>
-                    <div style={{ display: 'grid', gap: '8px', maxWidth: '640px' }}>
-                      <div className="doc-row">
-                        <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                          <rect x="4" y="3" width="12" height="14" rx="2" />
-                          <path d="M7 8h6M7 11h6" />
-                        </svg>
-                        {sel?.doc1}
-                        <span className="tag tag-code">{sel?.h1}</span>
-                      </div>
-                      <div className="doc-row">
-                        <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                          <rect x="4" y="3" width="12" height="14" rx="2" />
-                          <path d="M7 8h6M7 11h6" />
-                        </svg>
-                        {sel?.doc2}
-                        <span className="tag tag-code">{sel?.h2}</span>
-                      </div>
-                    </div>{' '}
-                    <div style={{ display: 'grid', gap: '8px' }}>
-                      <b className="cf-h2">Versiones de términos</b>{' '}
-                      <div className="cf-t" role="table" aria-label="Versiones">
-                        <div className="cf-r cf-hr cf-hd" role="row">
-                          <span>Versión</span>
-                          <span>Estado</span>
-                          <span>Vigencia</span>
-                          <span>Qué cambió</span>
-                          <span>Quién</span>
-                          <span>Evidencia</span>
-                        </div>{' '}
-                        {(cf?.vers ?? []).map((v: any, i34: number) => (
-                          <div key={i34} className="cf-r cf-hr" role="row">
-                            <span className="mono">{v?.v}</span>
-                            <span>
-                              <span className={`chip ${v?.c ?? ''}`}>{v?.st}</span>
-                            </span>
-                            <span className="sub2">{v?.vig}</span>
-                            <span>{v?.d}</span>
-                            <span className="sub2">{v?.who}</span>
-                            <span className="sub2">{v?.ev}</span>
-                          </div>
-                        ))}
-                      </div>{' '}
-                      <span className="mini">
-                        Una corrección crea una versión nueva y conserva la anterior. La aprobación
-                        es un comando auditado: quien propone no aprueba.
-                      </span>
                     </div>
-                  </>
-                ) : null}
+                  </div>
+                ))}
               </div>
             </aside>
           </>

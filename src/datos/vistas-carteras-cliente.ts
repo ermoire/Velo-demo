@@ -182,7 +182,7 @@ export function vistaCarteras(sel: SelCarteras): VistaCarteras {
 
   const nombre = a.tipo === 'organizacion' ? 'Toda la firma' : a.nombre
   const titulo = rent?.pct != null ? `${nombre}: ${porcentaje(rent.pct, 2, true)} en lo que va del año.` : `${nombre}: ${cifra(r.patrimonio, moneda)} al cierre de ${mesCorto(snap.corte)}.`
-  const meta = [`En el año`, rent ? `${fecha(rent.desde)} – ${fecha(rent.hasta)}` : `corte ${fecha(snap.corte)}`, etiquetaMoneda(moneda), `al cierre de ${mesLargo(snap.corte)}`, 'dato de ejemplo'].join(' · ')
+  const meta = [`En el año`, rent ? `${fecha(rent.desde)} – ${fecha(rent.hasta)}` : `corte ${fecha(snap.corte)}`, etiquetaMoneda(moneda), `al cierre de ${mesLargo(snap.corte)}`].join(' · ')
 
   const usd = otras.map((m) => `${etiquetaMoneda(m.moneda)} ${cifra(m.patrimonio, m.moneda)} aparte`).join(' · ')
   const strip = [

@@ -113,8 +113,10 @@ interface DatosCierre {
 export const CIERRE = datos as unknown as DatosCierre
 export const ALCANCES = CIERRE.alcances
 export const MESES = CIERRE.meses
-export const mesDe = (id: string): MesCierre => MESES.find((m) => m.id === id) ?? (MESES[0] as MesCierre)
-export const alcanceDe = (id: string): Alcance => ALCANCES.find((a) => a.id === id) ?? (ALCANCES[0] as Alcance)
+export const mesDe = (id: string): MesCierre =>
+  MESES.find((m) => m.id === id) ?? (MESES[0] as MesCierre)
+export const alcanceDe = (id: string): Alcance =>
+  ALCANCES.find((a) => a.id === id) ?? (ALCANCES[0] as Alcance)
 
 /** Reemplaza los marcadores {n}, {cuadHoy}, {cuadObs} y {sinCuad} por las carteras del alcance. */
 export function conAlcance(texto: string, a: Alcance): string {

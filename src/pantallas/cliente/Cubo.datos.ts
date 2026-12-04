@@ -56,7 +56,10 @@ interface DatosCubo {
     Moneda,
     {
       unidad: string
-      porCorte: Record<string, { rfPct: string | null; custodioTop: { nombre: string; pct: string | null } }>
+      porCorte: Record<
+        string,
+        { rfPct: string | null; custodioTop: { nombre: string; pct: string | null } }
+      >
       cubos: Record<string, CuboRenta>
     }
   >
@@ -65,7 +68,8 @@ interface DatosCubo {
 
 export const CUBO = datos as unknown as DatosCubo
 export const PERIODOS = CUBO.periodos
-export const periodo = (id: string): Periodo => PERIODOS.find((p) => p.id === id) ?? (PERIODOS[0] as Periodo)
+export const periodo = (id: string): Periodo =>
+  PERIODOS.find((p) => p.id === id) ?? (PERIODOS[0] as Periodo)
 export const cuboDe = (cur: Moneda, rd: DimFila, cd: DimCol): CuboRenta =>
   CUBO.monedas[cur].cubos[`${rd}|${cd}`] as CuboRenta
 export const resumenCorte = (cur: Moneda, corte: string) => CUBO.monedas[cur].porCorte[corte]

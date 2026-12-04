@@ -5540,3 +5540,6 @@ button.ca-dr:focus-visible {
 .xp-f .mini {
   color: var(--fg-muted, var(--p-n-600));
 }
+/* Fase 2: el botón primario es negro; lo positivo va en tinta. */
+.btn-accent { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.pos { color: var(--fg); }

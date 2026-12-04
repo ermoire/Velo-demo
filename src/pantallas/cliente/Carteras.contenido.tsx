@@ -12,7 +12,7 @@ import {
   type SelCarteras,
   type TramoApilado,
 } from '@/datos/vistas-carteras-cliente'
-import { numero, mesCorto } from '@/varenne/formato'
+import { anchoBarra, numero, mesCorto } from '@/varenne/formato'
 import { BarrasMensuales, LineaPatrimonio, PuenteBarras, intensidad, mayorAbsoluto } from './Cartola.graficos'
 
 const MESES = Array.from({ length: 12 }, (_, i) => mesCorto(`2026-${String(i + 1).padStart(2, '0')}-01`).slice(0, 3))
@@ -44,7 +44,7 @@ function Apilada({ etiqueta, tramos }: { etiqueta: string; tramos: TramoApilado[
     <div className="ca-stk">
       <small>{etiqueta}</small>
       <div className="ca-stack" role="img" aria-label={etiqueta}>
-        {tramos.map((t, i) => (
+        {tramos.filter((t) => !t.peso.startsWith('-') && t.peso !== '0.0').map((t, i) => (
           <span key={t.etiqueta} style={{ width: `${t.peso}%`, background: t.tono, color: i < 4 ? '#FFFFFF' : '#0B0B0C' }} title={`${t.etiqueta}: ${numero(t.peso, 1)} %`}>
             {numero(t.peso, 0)} %
           </span>
@@ -84,7 +84,7 @@ export default function CarterasContenido() {
   }
   const cuenta = (g: 'firma' | 'familia' | 'cartera') => opciones.filter((o) => o.grupo === g).length
   const maxMapa = v.ren.mapa ? mayorAbsoluto(v.ren.mapa.flatMap((f) => f.celdas.map((c) => c.pct ?? '0'))) : '0'
-  const pmc = 'minmax(0, 2.1fr) 92px repeat(7, minmax(66px, 1fr)) 68px 62px'
+  const pmc = 'minmax(0, 2.1fr) 120px repeat(7, minmax(66px, 1fr)) 68px 62px'
 
   return (
     <>
@@ -119,8 +119,10 @@ export default function CarterasContenido() {
           </div>
         </div>{' '}
         <div className="ca-head">
-          <h1>{v.titulo}</h1> <span className="pg-meta">{v.meta}</span>
-          <span className="pg-meta"> · {v.rotulo}</span>
+          <h1>{v.titulo}</h1>{' '}
+          <span className="pg-meta">
+            {v.meta} · {v.rotulo}
+          </span>
         </div>{' '}
         <div className="ca-strip" role="list" aria-label="Datos de la cartola">
           {v.strip.map((s) => (
@@ -331,7 +333,7 @@ export default function CarterasContenido() {
                       </span>
                       <span className="pm-x">{f.mandato}</span>
                       <span className="pm-x">{f.custodios}</span>
-                      <span className="pm-c">{f.aum}</span>
+                      <span className="pm-c" style={{ whiteSpace: 'nowrap' }}>{f.aum}</span>
                       {f.celdas.map((c, i) => (
                         <span className="pm-c" key={i}>
                           <i>obj {c.obj}</i>
@@ -390,7 +392,7 @@ export default function CarterasContenido() {
                       </span>
                       <span className="ca-eb">
                         <i className="tr" />
-                        <i className="fl" style={{ width: `${l.peso}%` }} />
+                        <i className="fl" style={{ width: `${anchoBarra(l.peso)}%` }} />
                       </span>
                       <span className="ca-ev">
                         <b>{l.valor}</b>

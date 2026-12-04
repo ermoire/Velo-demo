@@ -19,9 +19,19 @@ const DIMS = [
   ['tiempo', 'Tiempo', 't'],
 ]
 const SUB = { clase: 'tipo', cliente: 'familia', cuenta: 'cuenta', instrumento: 'instrumento' }
-const COLSQL = { custodio: 'custodian_id', moneda: 'currency', perfil: 'risk_profile', concil: 'recon_status' }
+const COLSQL = {
+  custodio: 'custodian_id',
+  moneda: 'currency',
+  perfil: 'risk_profile',
+  concil: 'recon_status',
+}
 const XL = { pos: 'Posiciones', dur: 'Duración, años' }
-const diaTxt = (iso) => fecha(iso).slice(0, 2).replace(/^0/, '') + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][+iso.slice(5, 7) - 1]
+const diaTxt = (iso) =>
+  fecha(iso).slice(0, 2).replace(/^0/, '') +
+  ' ' +
+  ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][
+    +iso.slice(5, 7) - 1
+  ]
 const diaAnio = (iso) => diaTxt(iso) + ' ' + iso.slice(0, 4)
 
 class Component extends DCLogic {
@@ -167,7 +177,9 @@ class Component extends DCLogic {
     const con = c.porCorte[CUBO.corte].celdas[0].findIndex(function (m) {
       return m.n > 0
     })
-    this.setState(Object.assign(n, { sr: c.filas[0].k, sc: con >= 0 ? c.cols[con].k : 'total', dr: false }))
+    this.setState(
+      Object.assign(n, { sr: c.filas[0].k, sc: con >= 0 ? c.cols[con].k : 'total', dr: false }),
+    )
   }
   setRd(k) {
     this.elegir({ rd: k })
@@ -340,7 +352,9 @@ class Component extends DCLogic {
           return { inst: p.i, cli: p.c, val: numero(p.v[E], dec) }
         }),
         hasMore: !!det.resto,
-        moreTxt: det.resto ? 'y ' + det.resto.n + (det.resto.n === 1 ? ' línea más' : ' líneas más') : '',
+        moreTxt: det.resto
+          ? 'y ' + det.resto.n + (det.resto.n === 1 ? ' línea más' : ' líneas más')
+          : '',
         moreVal: det.resto ? numero(det.resto.v, dec) : '',
       }
     }

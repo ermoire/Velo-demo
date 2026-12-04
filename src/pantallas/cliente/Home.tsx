@@ -672,7 +672,8 @@ export default function Home(props: any) {
                   <>
                     <div style={{ display: 'grid', gap: '4px' }}>
                       <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        La familia Beltrán ganó 8,1 % en 2026 y supera a su referencia por 1,3 puntos.
+                        La familia Beltrán ganó 8,1 % en 2026 y supera a su referencia por 1,3
+                        puntos.
                       </b>
                       <span
                         style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
