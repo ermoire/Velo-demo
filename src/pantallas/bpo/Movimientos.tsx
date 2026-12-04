@@ -1,6 +1,7 @@
 // Origen: Movimientos.dc.html (D3 · Datos · movimientos)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Movimientos.logica.ts
 import { useDC } from '@/comp/dc'
+import { barraBpo } from '@/datos/vistas-bpo'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { Fragment } from 'react'
 import Component from './Movimientos.logica'
@@ -12,6 +13,7 @@ import css from './Movimientos.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Movimientos(props: any) {
+  const b = barraBpo()
   const dc_ = useDC(Component, props)
   const {
     accts,
@@ -53,6 +55,7 @@ export default function Movimientos(props: any) {
     register,
     remind,
     sel,
+    sinVista,
     tAll,
     tBig,
     tOpen,
@@ -95,8 +98,8 @@ export default function Movimientos(props: any) {
                 <a className="vk-r" href="/bpo/main" data-i="0" data-n="1" style={{ '--i': '0' }}>
                   <span className="vk-l">Mi día</span>
                   <span className="vk-s">
-                    <b>4</b>
-                    {' bloquean D+0'}
+                    <b>{b.sinCuadrar}</b>
+                    {' sin cuadrar'}
                   </span>
                 </a>
                 <a
@@ -108,8 +111,8 @@ export default function Movimientos(props: any) {
                 >
                   <span className="vk-l">Monitor</span>
                   <span className="vk-s">
-                    <b>3</b>
-                    {' escalados'}
+                    <b>{b.porAprobar}</b>
+                    {' por aprobar'}
                   </span>
                 </a>
                 <a className="vk-r" href="/bpo/flujo" data-i="2" data-n="3" style={{ '--i': '2' }}>
@@ -403,57 +406,41 @@ export default function Movimientos(props: any) {
                   <span>Tu cuenta y tu color</span>
                 </a>
                 <div className="gh">Cartolas</div>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-1031 · Sura</b>
-                  <span>Patrimonial Lima · bloquea el D+0 de las 10:00</span>
-                </a>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-6050 · Sura</b>
-                  <span>Gestión Austral · espera al Head del BPO</span>
-                </a>
-                <a className="gr" href="/bpo/main" data-k="cartolas">
-                  <b>ACC-7615 · Ameris</b>
-                  <span>Capital Regata MFO · −219,45 EUR sin causa</span>
-                </a>
+                {(b.cartolas ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="cartolas">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gh">Clientes</div>
-                <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Patrimonial Lima</b>
-                  <span>12 portafolios · 2 bloquean D+0</span>
-                </a>
-                <a className="gr" href="/bpo/gerencial" data-k="clientes">
-                  <b>Advisors del Sur</b>
-                  <span>12 portafolios · saldos DVA sin recibir</span>
-                </a>
+                {(b.clientes ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="clientes">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <a className="gr" href="/bpo/carteras" data-k="carteras">
                   <b>Carteras y cartola</b>
                   <span>Vista del cliente de operaciones</span>
                 </a>
                 <div className="gh">Archivos</div>
-                <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Saldos de DVA</b>
-                  <span>No recibido · esperado 08:30</span>
-                </a>
-                <a className="gr" href="/bpo/flujo" data-k="archivos">
-                  <b>Movimientos de Sura</b>
-                  <span>Recibido con retraso · 08:52</span>
-                </a>
+                {(b.archivos ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k="archivos">
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gh">Datos</div>
-                <a className="gr" href="/bpo/precios" data-k="precios">
-                  <b>FIPASEATTLE</b>
-                  <span>Precio desfasado · último 17-09</span>
-                </a>
-                <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>X29 · Sura</b>
-                  <span>Sin equivalencia aprobada · 2 registros hoy</span>
-                </a>
-                <a className="gr" href="/bpo/equivalencias" data-k="equivalencias">
-                  <b>RET.DIV.EN DINERO · BTG</b>
-                  <span>Equivalencia ambigua · bloquea 3 registros</span>
-                </a>
+                {(b.datos ?? []).map((x: any, i: number) => (
+                  <a key={i} className="gr" href={x.href} data-k={x.clave}>
+                    <b>{x.titulo}</b>
+                    <span>{x.detalle}</span>
+                  </a>
+                ))}
                 <div className="gnone" hidden>
                   Sin resultados. Prueba con una cartola, un cliente, un archivo o un ISIN.
                 </div>
-                <div className="gres-f">Resultados de ejemplo · 22 sep 2026</div>
+                <div className="gres-f">Resultados de ejemplo · {b.corte}</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -514,37 +501,31 @@ export default function Movimientos(props: any) {
                   type="button"
                   aria-haspopup="menu"
                   aria-expanded="false"
-                  aria-label="Por vencer, 3 casos antes de las 10:30"
+                  aria-label={`Por aprobar, ${b.porAprobar} casos`}
                 >
                   <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M3.5 6.5h13v2.2a1.3 1.3 0 0 0 0 2.6v2.2h-13v-2.2a1.3 1.3 0 0 0 0-2.6z" />
                     <path d="M8.5 7.2v5.6" />
                   </svg>
-                  <span className="gb">3</span>
+                  <span className="gb">{b.porAprobar}</span>
                 </button>
                 <div className="gp gp-R gp-w" role="menu">
                   <span className="gp-h">
                     <b>Por vencer</b>
-                    <em>3 casos antes de las 10:30</em>
+                    <em>{b.porAprobar} casos esperan tu aprobación</em>
                   </span>
                   <div className="gp-list">
-                    <span className="gp-s">
-                      <b>ACC-1031 · aporte X29</b>
-                      <span>D+0 de Patrimonial Lima a las 10:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Equivalencia X29 · Sura</b>
-                      <span>Escalada al Head del BPO · vence 10:30</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Saldos de DVA</b>
-                      <span>No llegaron · retienen 12 cartolas</span>
-                    </span>
+                    {(b.porVencer ?? []).map((x: any, i: number) => (
+                      <span key={i} className="gp-s">
+                        <b>{x.titulo}</b>
+                        <span>{x.detalle}</span>
+                      </span>
+                    ))}
                   </div>
                   <a className="gp-cta" role="menuitem" href="/bpo/main">
                     Abrir mi día
                   </a>
-                  <span className="gp-ft">Datos de ejemplo · 22 sep 2026</span>
+                  <span className="gp-ft">{b.corte}</span>
                 </div>
               </div>
             </div>
@@ -554,14 +535,14 @@ export default function Movimientos(props: any) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded="false"
-                aria-label="Analista 03 · Asistente de inversiones · menú de tu cuenta"
+                aria-label={`${b.analista.nombre} · ${b.analista.funcion} · menú de tu cuenta`}
               >
-                <span className="gm">A3</span>
+                <span className="gm">{b.analista.iniciales}</span>
               </button>
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>Analista 03 · Asistente de inversiones</b>
+                    <b>{b.analista.nombre} · {b.analista.funcion}</b>
                   </span>
                   <span className="gp-d">Sesión de ejemplo.</span>
                 </div>
@@ -854,6 +835,7 @@ export default function Movimientos(props: any) {
               </div>
             </section>
           ) : null}{' '}
+          {sinVista ? <div className="mv-empty">{sinVista}</div> : null}{' '}
           {isLista ? (
             <>
               <div className="mv-lg" aria-label="Leyenda de estados">
@@ -864,7 +846,7 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq ok" />
                     <span>
-                      <b>Cuadrado</b>: registrado y cuadra con la cartola.
+                      <b>Confirmado</b>: registrado en el libro y confirmado.
                     </span>
                   </li>
                   <li>
@@ -877,25 +859,25 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq wait" />
                     <span>
-                      <b>En pregunta</b>: varenne preguntó y espera la respuesta.
+                      <b>Pendiente de confirmar</b>: falta la confirmación del custodio.
                     </span>
                   </li>
                   <li>
                     <i className="sq err" />
                     <span>
-                      <b>No cuadra con la cartola</b>: falta el movimiento de caja equivalente.
+                      <b>Con ítem en la cola</b>: tiene un ítem de trabajo asociado.
                     </span>
                   </li>
                   <li>
                     <i className="sq pend" />
                     <span>
-                      <b>Por liquidar</b>: operado; liquida después del corte del 21 sep.
+                      <b>Por liquidar</b>: operado; liquida después de la fecha de operación.
                     </span>
                   </li>
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: sobre 20 M CLP, firma otra persona. Es solo informativo.
+                      <b>Grande</b>: Sin dato; Quillay no define el umbral de la firma.
                     </span>
                   </li>
                 </ul>
@@ -939,7 +921,7 @@ export default function Movimientos(props: any) {
                     <span>Tipo</span>
                     <span>Instrumento</span>
                     <span className="n">Cantidad</span>
-                    <span className="n">Monto, M CLP</span>
+                    <span className="n">Monto</span>
                     <span>Mon.</span>
                     <span>Estado</span>
                   </div>{' '}
@@ -949,9 +931,6 @@ export default function Movimientos(props: any) {
                         {g?.day}
                         {' · '}
                         {g?.n}
-                        {' · neto '}
-                        {g?.net}
-                        {' M CLP'}
                       </div>{' '}
                       {(g?.rows ?? []).map((r: any, i278: number) => (
                         <button
@@ -1194,7 +1173,8 @@ export default function Movimientos(props: any) {
                   <span>Monto</span>
                   <span className="v">
                     {sel?.amt}
-                    {' M CLP'}
+                    {' '}
+                    {sel?.ccy}
                   </span>
                   <span>Custodio · cartola · línea</span>
                   <span className="v">
