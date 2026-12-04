@@ -556,7 +556,7 @@ export function linajePosicion(posicionId: string, ventana = 'ytd'): LinajeVista
   const per = periodoDe(p.carteraId, ventana)
   const lineas: NonNullable<LinajeVista['rent']>['lineas'] = []
   if (!caja) lineas.push({ l: 'Precio', v: `${precio(r[7], p.monedaInstrumento)} → ${pxTxt}`, d: porcentaje(r[3], 2, true), neg: signo(r[3]) < 0 })
-  lineas.push({ l: INGRESO[i.tipo] ?? 'Ingresos', v: signo(r[4]) === 0 ? 'sin ingresos en el período' : 'devengados en el período', d: porcentaje(r[4], 2, true), neg: signo(r[4]) < 0 })
+  lineas.push({ l: `${INGRESO[i.tipo] ?? 'Ingresos'} y otros`, v: signo(r[4]) === 0 ? 'sin efecto en el período' : 'devengo, compras y ventas, y gastos del período', d: porcentaje(r[4], 2, true), neg: signo(r[4]) < 0 })
   if (p.monedaInstrumento !== moneda && rv && fx) {
     const f0 = tc(fx.par, rv.desde)
     const f1 = tc(fx.par, rv.hasta)

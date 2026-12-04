@@ -321,7 +321,7 @@ for (const c of Q.carteras) {
       const R0 = D(1).plus(P0).times(D(1).plus(I)).times(D(1).plus(F)).minus(1).times(100)
       const v0 = p.porMes.find((m) => m.fecha === desde)?.valor
       const w0 = v0 !== undefined && vc0 ? D(v0).div(vc0).times(100) : D(p.peso)
-      return { p, i, F, I, R0, wp: w0.plus(p.peso).div(2) }
+      return { p, i, F, I, P0, s0, R0, wp: w0.plus(p.peso).div(2) }
     })
     // Peso promedio normalizado: suma 100,00 en la cartera (resto mayor sobre el de mayor peso).
     const sw = base.reduce((a, x) => a.plus(x.wp), D(0))
@@ -357,11 +357,12 @@ for (const c of Q.carteras) {
         if (x.i.tipo === 'caja') {
           P = D(0)
           I = D(1).plus(R).div(D(1).plus(x.F)).minus(1)
-        } else P = D(1).plus(R).div(D(1).plus(x.F)).div(D(1).plus(I)).minus(1)
-        const precio0 =
-          x.i.tipo === 'caja'
-            ? x.p.precio
-            : fix(D(x.p.precio).div(D(1).plus(P)), Math.max(decsDe(x.p.precio), 2))
+        } else {
+          // El efecto precio es el de la serie de Quillay; el ajuste para cuadrar con la atribución va a ingresos y otros.
+          P = x.P0
+          I = D(1).plus(R).div(D(1).plus(x.F)).div(D(1).plus(P)).minus(1)
+        }
+        const precio0 = x.i.tipo === 'caja' || !x.s0 ? x.p.precio : x.s0
         const ingreso = fix(D(x.p.valor).times(I), dpBase(mon))
         ing = ing.plus(ingreso)
         // [peso promedio, rentabilidad, contribución, efecto precio, efecto ingresos, efecto moneda, ingresos, precio inicial]
