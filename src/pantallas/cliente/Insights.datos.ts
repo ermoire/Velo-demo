@@ -1,7 +1,8 @@
 // Datos de Insights. Lo que existe en Quillay Patrimonial se lee de allí (patrimonio, serie, exposición, flujos,
 // movimientos, cola, caja contra el perfil, TWR por cartera); lo que no existe (ingresos, desempeño por banquero) es propio
-// de la pantalla en src/datos/extra/insights.json. El TWR de la firma y la referencia no existen en Quillay: «Sin dato»,
-// como en Carteras y Cartola 360. Ninguna cifra de dinero se calcula aquí.
+// de la pantalla en src/datos/extra/insights.json. El TWR de la firma, las referencias, la captación antes de junio y el
+// desempeño de cada banquero contra su referencia vienen de src/datos/referencias (los mismos de Carteras y Cartola 360).
+// Ninguna cifra de dinero se calcula aquí.
 import propios from '@/datos/extra/insights.json'
 import { DATOS, alcancePorClave, cartera, colaPara, compararDecimal, nombreCartera, nombreFamilia, nombreInstrumento, nombrePersona, perfilDe, ETIQUETA_CLASE } from '@/varenne/lectura'
 import { anchoBarra, fecha, mesCorto, millones, numero, porcentaje, signo } from '@/varenne/formato'
@@ -9,6 +10,7 @@ import { CORTE, SIN_DATO, resumenPorMoneda } from '@/datos/vistas'
 import { conteos, filas, totalCartolas } from '@/datos/vistas-main'
 import { tablaRentabilidad } from '@/datos/vistas-head'
 import { carterasCajaSobreObjetivo } from '@/datos/vistas-cliente-extra'
+import { banqueroRef, mensualAlcance, referenciaAlcance, twrAlcance } from '@/datos/referencias'
 import type { ClaseRaiz, ResumenMoneda } from '@/varenne/tipos'
 
 export const ROTULO = propios.rotulo
@@ -58,14 +60,7 @@ export function kpis(): Kpi[] {
       sub: `${propios.ingresos.margenBps} puntos base al año sobre el patrimonio · devengados`,
       cls: 'c2',
     },
-    {
-      clave: 'twr',
-      etiqueta: 'Rentabilidad ponderada (TWR)',
-      valor: SIN_DATO,
-      unidad: '',
-      sub: 'la fuente trae el TWR por cartera, no el de la firma',
-      cls: 'c2',
-    },
+    twrFirma(),
     {
       clave: 'pol',
       etiqueta: 'Caja sobre el objetivo',
@@ -75,6 +70,22 @@ export function kpis(): Kpi[] {
       cls: 'c2',
     },
   ]
+}
+
+const conSignoPct = (v: string | null, dp = 2): string => porcentaje(v, dp, true)
+
+function twrFirma(): Kpi {
+  const t = twrAlcance('organizacion', MON, 'ytd')
+  const ref = referenciaAlcance('organizacion', MON, 'ytd')
+  const usd = twrAlcance('organizacion', 'USD', 'ytd')
+  return {
+    clave: 'twr',
+    etiqueta: 'Rentabilidad ponderada (TWR), en el año',
+    valor: conSignoPct(t).replace(' %', ''),
+    unidad: '% CLP',
+    sub: `referencia ${conSignoPct(ref?.pct ?? null)} · en dólares ${conSignoPct(usd)}`,
+    cls: 'c2',
+  }
 }
 
 export const encabezado = (): string => {
@@ -132,10 +143,11 @@ export function marcasPatrimonio(serie: PuntoGrafico[]): (PuntoGrafico & { eje: 
   const xs = [orden[0], orden[orden.length - 1]].filter((p): p is PuntoGrafico => p !== undefined)
   return [...new Map(xs.map((p) => [p.valor, { ...p, eje: millones(p.valor, MON).replace(' MM CLP', '') }])).values()]
 }
+/** Captación neta de cada mes de la serie: la del cierre desde junio y, antes, la de la serie mensual (referencias). */
 export function capturaMensual(): PuntoGrafico[] {
   const r = orgClp()
-  return ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'].map((m) => {
-    const v = r?.ventanas[m]?.flujosNetos ?? null
+  return (r?.serie ?? []).map((p) => p.fecha.slice(0, 7)).map((m) => {
+    const v = r?.ventanas[m]?.flujosNetos ?? mensualAlcance('organizacion', MON, m)?.flujosNetos ?? null
     return { etiqueta: mesCorto(`${m}-01`).split(' ')[0] ?? '', valor: v ?? '0', texto: `${mesCorto(`${m}-01`)}: ${v === null ? SIN_DATO : millones(v, MON)}` }
   })
 }
@@ -185,7 +197,7 @@ export function rentabilidad(): SerieRent {
     max: barras[0]?.pct ?? '0',
     min: barras[barras.length - 1]?.pct ?? '0',
     titulo: `En noviembre, ${positivas} de ${t.filas.length} carteras en pesos tuvieron TWR positivo.`,
-    sub: `TWR preliminar de noviembre por cartera en CLP, como en Inicio${sinCifra ? ` · ${sinCifra} sin cifra` : ''} · TWR de la firma y referencia: ${SIN_DATO} · ${rotuloCorte()}`,
+    sub: `TWR preliminar de noviembre por cartera en CLP, como en Inicio${sinCifra ? ` · ${sinCifra} en cálculo` : ''} · firma ${conSignoPct(twrAlcance('organizacion', MON, CORTE.slice(0, 7)))}, referencia ${conSignoPct(referenciaAlcance('organizacion', MON, CORTE.slice(0, 7))?.pct ?? null)} · ${rotuloCorte()}`,
   }
 }
 
@@ -224,10 +236,13 @@ export interface FilaBanquero {
   captacionNeg: boolean
   ingresos: string
   margen: string
-  twr: string
-  contraRef: string
+  /** TWR en el año, CLP y USD por separado. */
+  twr: string[]
+  /** Diferencia con la referencia, en puntos, CLP y USD. */
+  contraRef: string[]
   atencion: string
 }
+const pts = (v: string | undefined): string => (v === undefined ? SIN_DATO : `${numero(v, 2, true)} pts`)
 const iniciales = (n: string) => n.split(' ').map((x) => x.charAt(0)).join('').slice(0, 2)
 export function banqueros(): FilaBanquero[] {
   return propios.banqueros.map((b) => ({
@@ -241,8 +256,8 @@ export function banqueros(): FilaBanquero[] {
     captacionNeg: signo(b.CLP.captacion) < 0,
     ingresos: millones(b.ingresos, MON).replace(' MM CLP', ''),
     margen: b.margen,
-    twr: SIN_DATO,
-    contraRef: SIN_DATO,
+    twr: (['CLP', 'USD'] as const).map((m) => `${conSignoPct(banqueroRef(b.personaId, m)?.twr ?? null)} ${m}`),
+    contraRef: (['CLP', 'USD'] as const).map((m) => pts(banqueroRef(b.personaId, m)?.exceso)),
     atencion: `${b.abiertos} ítems abiertos`,
   }))
 }
@@ -255,7 +270,8 @@ export function totalFirma() {
     captacion: [clp?.ventanas.ytd ? `${numero(clp.ventanas.ytd.flujosNetos, 0, true)} CLP` : SIN_DATO, usd?.ventanas.ytd ? `${numero(usd.ventanas.ytd.flujosNetos, 2, true)} USD` : SIN_DATO],
     ingresos: millones(propios.ingresos.total, MON).replace(' MM CLP', ''),
     margen: propios.ingresos.margenBps,
-    twr: SIN_DATO,
+    twr: (['CLP', 'USD'] as const).map((m) => `${conSignoPct(twrAlcance('organizacion', m, 'ytd'))} ${m}`),
+    contraRef: (['CLP', 'USD'] as const).map((m) => pts(referenciaAlcance('organizacion', m, 'ytd')?.exceso)),
   }
 }
 export const tituloBanqueros = (): string => {

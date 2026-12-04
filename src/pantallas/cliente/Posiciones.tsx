@@ -835,8 +835,9 @@ export default function Posiciones(props: any) {
           <p className="vx-note">
             Valor de mercado al corte, en la moneda base de cada cartera: el peso chileno y el dólar no se
             suman. Costo: costo de adquisición. No realizado: valor menos costo. Los subtotales y el
-            total son los del cierre; si el cierre no trae uno para la combinación de filtros, dice
-            «Sin dato». Realizado, TIR y duración no están en el cierre.
+            total son los del cierre; si el cierre no trae uno para la combinación de filtros, la celda
+            muestra «—». Realizado: utilidad o pérdida de las ventas desde enero. Rentabilidad: TWR
+            neta de gastos, junto a la referencia del perfil.
           </p>{' '}
           {hasToast ? (
             <div className="toast">

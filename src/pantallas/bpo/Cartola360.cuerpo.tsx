@@ -7,6 +7,8 @@ import type { Kpi } from '@/datos/vistas-cartola360'
 import { DATOS } from '@/datos/vistas'
 import { etiquetaMoneda, numero, porcentaje } from '@/varenne/formato'
 import { Apilada, BarrasH, BarrasMeses, COLORES_APILADA, LineaSerie, SinDatoBloque } from './Cartola360.graficos'
+import { BarrasContribucion, BarrasLiquidez, CurvaCaida, FlujosEsperados, RentaFijaBloque } from '@/comp/GraficosRendimiento'
+import { fecha } from '@/varenne/formato'
 
 const SECCIONES: [string, string][] = [
   ['Resumen', 's-res'],
@@ -150,7 +152,7 @@ export default function Cartola360Cuerpo() {
               <i style={{ background: 'var(--p-d-1)' }} />
               Patrimonio
             </span>
-            <span>Capital aportado: {SIN_DATO} (la fuente no trae el acumulado de aportes)</span>
+            <span>Capital aportado: {m.capitalAportado} (apertura más aportes netos)</span>
           </div>
         </section>
 
@@ -182,10 +184,22 @@ export default function Cartola360Cuerpo() {
           <div className="x-h">
             <div>
               <h2 id="s-ren-t">{m.meses ? m.meses.titulo : 'Rentabilidad mes a mes.'}</h2>
-              <div className="x-s">{m.meses ? m.meses.sub : 'La rentabilidad mensual se persiste por cartera: elige una cartera en Alcance.'}</div>
+              <div className="x-s">{m.meses ? m.meses.sub : 'TWR mensual'}</div>
             </div>
           </div>
-          {m.meses ? <BarrasMeses barras={m.meses.barras} /> : <SinDatoBloque texto="Elige una cartera en Alcance para ver su rentabilidad mensual." />}
+          {m.meses ? <BarrasMeses barras={m.meses.barras} /> : <SinDatoBloque titulo="Sin cierres" texto="Este alcance aún no tiene cierres mensuales." />}
+          {m.meses ? (
+            <div className="x-lg">
+              <span>
+                <i style={{ background: '#0B0B0C' }} />
+                TWR del mes
+              </span>
+              <span>
+                <i style={{ background: '#8393AB', height: 2 }} />
+                Referencia
+              </span>
+            </div>
+          ) : null}
         </section>
 
         <section className="x-card c5" id="s-per" aria-labelledby="s-per-t">
@@ -216,7 +230,7 @@ export default function Cartola360Cuerpo() {
         <section className="x-card c12" id="s-hm" aria-labelledby="s-hm-t">
           <div className="x-h">
             <div>
-              <h2 id="s-hm-t">Años cerrados, mes a mes.</h2>
+              <h2 id="s-hm-t">{m.calor ? 'Años cerrados, mes a mes.' : 'Mes a mes, por cartera.'}</h2>
               <div className="x-s">Rentabilidad mensual (TWR, %) · el tono crece con el tamaño del resultado · positivos en tinta, negativos en rojo</div>
             </div>
           </div>
@@ -252,7 +266,7 @@ export default function Cartola360Cuerpo() {
               ))}
             </div>
           ) : (
-            <SinDatoBloque texto="El mapa mensual se calcula por cartera: elige una cartera en Alcance." />
+            <p className="mini">El mapa de años y meses es de una cartera: elige una cartera en Alcance para verlo.</p>
           )}
         </section>
 
@@ -275,8 +289,8 @@ export default function Cartola360Cuerpo() {
                   {f.peso !== null ? <i className="ac" style={{ left: `${f.posPeso}%` }} /> : null}
                 </div>
                 <b className="num">{porcentaje(f.peso, 1)}</b>
-                <span className="mini num">{f.objetivo === null ? SIN_DATO : `objetivo ${numero(f.objetivo, 0)} %`}</span>
-                <span className="mini">{f.objetivo === null ? 'sin objetivo para este alcance' : 'rango: ' + SIN_DATO}</span>
+                <span className="mini num">{f.objetivo === null ? f.rango : `objetivo ${numero(f.objetivo, 0)} %`}</span>
+                <span className="mini">{f.objetivo === null ? 'objetivo de cada cartera' : f.rango}</span>
               </div>
             ))}
           </div>
@@ -296,12 +310,13 @@ export default function Cartola360Cuerpo() {
           <div className="x-h">
             <div>
               <h2 id="s-exp-t">Dónde está el patrimonio.</h2>
-              <div className="x-s">Exposición por moneda, custodio y cartera · región: {SIN_DATO}</div>
+              <div className="x-s">Exposición por moneda, región, custodio y cartera</div>
             </div>
           </div>
           {(
             [
               ['Por moneda', m.exposicion.moneda],
+              ['Por región', m.exposicion.region],
               ['Por custodio', m.exposicion.custodio],
               ['Por cartera', m.exposicion.cartera],
             ] as const
@@ -328,11 +343,11 @@ export default function Cartola360Cuerpo() {
         <section className="x-card c6" id="s-atr" aria-labelledby="s-atr-t">
           <div className="x-h">
             <div>
-              <h2 id="s-atr-t">Qué clase explica el resultado.</h2>
-              <div className="x-s">Atribución por clase de activo</div>
+              <h2 id="s-atr-t">{m.atribucion.titulo}</h2>
+              <div className="x-s">{m.atribucion.sub}</div>
             </div>
           </div>
-          <SinDatoBloque texto="El cierre no trae la atribución por clase." />
+          <BarrasContribucion filas={m.atribucion.filas} />
         </section>
 
         <section className="x-card c6" id="s-top" aria-labelledby="s-top-t">
@@ -356,11 +371,11 @@ export default function Cartola360Cuerpo() {
         <section className="x-card c4" id="s-rie" aria-labelledby="s-rie-t">
           <div className="x-h">
             <div>
-              <h2 id="s-rie-t">Máxima caída.</h2>
-              <div className="x-s">Caída desde el máximo previo</div>
+              <h2 id="s-rie-t">{m.caida?.titulo ?? 'Máxima caída.'}</h2>
+              <div className="x-s">{m.caida?.sub ?? 'Caída desde el máximo previo'}</div>
             </div>
           </div>
-          <SinDatoBloque texto="La fuente no trae la serie diaria para medir la caída." />
+          {m.caida ? <CurvaCaida puntos={m.caida.puntos} /> : null}
         </section>
 
         <section className="x-card c4" id="s-con" aria-labelledby="s-con-t">
@@ -374,49 +389,52 @@ export default function Cartola360Cuerpo() {
             ancho={420}
             filas={m.concentracion.filas.map((f) => ({ nombre: f.nombre, valor: f.peso, texto: `${numero(f.peso, 1)} %` }))}
           />
+          <p className="mini">
+            Cinco mayores: {m.concentracion.cinco} · diez mayores: {m.concentracion.diez}
+          </p>
         </section>
 
         <section className="x-card c4" id="s-liq" aria-labelledby="s-liq-t">
           <div className="x-h">
             <div>
-              <h2 id="s-liq-t">Liquidez.</h2>
+              <h2 id="s-liq-t">{m.liquidez?.titulo ?? 'Liquidez.'}</h2>
               <div className="x-s">Plazo para convertir cada posición en caja</div>
             </div>
           </div>
-          <SinDatoBloque texto="La fuente no declara plazos de liquidación por instrumento." />
+          {m.liquidez ? <BarrasLiquidez plazos={m.liquidez.plazos} /> : null}
         </section>
 
         <section className="x-card c7" id="s-fl" aria-labelledby="s-fl-t">
           <div className="x-h">
             <div>
-              <h2 id="s-fl-t">Flujos esperados.</h2>
-              <div className="x-s">Cupones, dividendos y vencimientos proyectados</div>
+              <h2 id="s-fl-t">{m.esperados?.titulo ?? 'Flujos esperados.'}</h2>
+              <div className="x-s">{m.esperados?.sub ?? 'Cupones, dividendos y vencimientos proyectados'}</div>
             </div>
           </div>
-          <SinDatoBloque texto="La fuente no proyecta flujos futuros." />
+          {m.esperados ? <FlujosEsperados meses={m.esperados.meses} moneda={m.moneda} /> : null}
         </section>
 
         <section className="x-card c5" id="s-rf" aria-labelledby="s-rf-t">
           <div className="x-h">
             <div>
-              <h2 id="s-rf-t">Renta fija: rendimiento y duración.</h2>
-              <div className="x-s">TIR, duración y vencimientos</div>
+              <h2 id="s-rf-t">{m.rentaFija?.titulo ?? 'Renta fija: rendimiento y duración.'}</h2>
+              <div className="x-s">{m.rentaFija?.sub ?? 'TIR, duración y vencimientos'}</div>
             </div>
           </div>
-          <SinDatoBloque texto="La fuente no trae TIR ni duración de la renta fija." />
+          {m.rentaFija ? <RentaFijaBloque rf={m.rentaFija.rf} moneda={m.moneda} corte={fecha(DATOS.firma.corte)} /> : <p className="mini">Este alcance no tiene renta fija.</p>}
         </section>
 
         <section className="x-card c7" id="s-alt" aria-labelledby="s-alt-t">
           <div className="x-h">
             <div>
               <h2 id="s-alt-t">Alternativos: compromiso, llamado y distribución.</h2>
-              <div className="x-s">Fondos privados del alcance · cada cifra en la moneda del fondo · TVPI y TIR: {SIN_DATO}</div>
+              <div className="x-s">{m.alternativosSub}</div>
             </div>
           </div>
           {m.alternativos.length === 0 ? (
-            <SinDatoBloque texto="Este alcance no tiene fondos privados." />
+            <SinDatoBloque titulo="Sin fondos privados" texto="Este alcance no tiene inversiones en fondos privados." />
           ) : (
-            <Tabla cols="minmax(0,1.5fr) repeat(5,minmax(0,.7fr))" nombre="Alternativos">
+            <Tabla cols="minmax(0,1.5fr) repeat(7,minmax(0,.62fr))" nombre="Alternativos">
               <div className="x-th" role="row">
                 <span>Fondo</span>
                 <span className="r">Comprometido</span>
@@ -424,6 +442,8 @@ export default function Cartola360Cuerpo() {
                 <span className="r">Distribuido</span>
                 <span className="r">NAV</span>
                 <span className="r">Valor en cartera</span>
+                <span className="r">TVPI</span>
+                <span className="r">TIR</span>
               </div>
               {m.alternativos.map((f, i) => (
                 <div className="x-tr" role="row" key={`${f.nombre}-${i}`}>
@@ -436,6 +456,8 @@ export default function Cartola360Cuerpo() {
                   <span className="r">{f.distribuido}</span>
                   <span className="r">{f.nav}</span>
                   <span className="r">{f.valor}</span>
+                  <span className="r">{f.tvpi}</span>
+                  <span className="r">{f.tir}</span>
                 </div>
               ))}
             </Tabla>
@@ -445,24 +467,36 @@ export default function Cartola360Cuerpo() {
         <section className="x-card c5" id="s-fee" aria-labelledby="s-fee-t">
           <div className="x-h">
             <div>
-              <h2 id="s-fee-t">Costos del período.</h2>
-              <div className="x-s">Comisiones y gastos · {etiquetaMoneda(m.moneda)} · TER: {SIN_DATO}</div>
+              <h2 id="s-fee-t">{m.costosRef?.titulo ?? 'Costos del período.'}</h2>
+              <div className="x-s">
+                Comisiones y gastos · {m.ventanaRotulo} · {etiquetaMoneda(m.moneda)} · gastos del puente {m.costos.gastos} · TER a 12 meses: {m.ter}
+              </div>
             </div>
           </div>
-          <Tabla cols="minmax(0,1.5fr) minmax(0,1fr)" nombre="Costos">
-            <div className="x-th" role="row">
-              <span>Concepto</span>
-              <span className="r">{m.ventanaRotulo}</span>
-            </div>
-            <div className="x-tr" role="row">
-              <span>Gastos y comisiones</span>
-              <span className="r">{m.costos.gastos}</span>
-            </div>
-            <div className="x-tr" role="row">
-              <span>Dividendos e intereses</span>
-              <span className="r">{m.costos.ingresos}</span>
-            </div>
-          </Tabla>
+          {m.costosRef ? (
+            <Tabla cols="minmax(0,1.3fr) minmax(0,.8fr) 84px minmax(0,1.3fr)" nombre="Comisiones y gastos">
+              <div className="x-th" role="row">
+                <span>Concepto</span>
+                <span className="r">Monto</span>
+                <span className="r">% patrim.</span>
+                <span>Cómo se calcula</span>
+              </div>
+              {m.costosRef.lineas.map((c) => (
+                <div className="x-tr" role="row" key={c.concepto}>
+                  <span>{c.concepto}</span>
+                  <span className="r">{c.monto}</span>
+                  <span className="r">{c.pct}</span>
+                  <span>{c.como}</span>
+                </div>
+              ))}
+              <div className="x-tr tot" role="row">
+                <span>Total</span>
+                <span className="r">{m.costosRef.total}</span>
+                <span className="r">{m.costosRef.pct}</span>
+                <span />
+              </div>
+            </Tabla>
+          ) : null}
         </section>
 
         <section className="x-card c12" id="s-pos" aria-labelledby="s-pos-t">
@@ -516,7 +550,7 @@ export default function Cartola360Cuerpo() {
             </div>
           </div>
           {m.senales.length === 0 ? (
-            <SinDatoBloque texto="No hay casos abiertos para este alcance." />
+            <SinDatoBloque titulo="Sin casos abiertos" texto="No hay casos abiertos para este alcance." />
           ) : (
             <ul className="sg">
               {m.senales.map((s, i) => (

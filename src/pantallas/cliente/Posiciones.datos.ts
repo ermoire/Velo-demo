@@ -1,11 +1,12 @@
 // Posiciones del cliente: todo sale del conjunto de ejemplo de Quillay (src/varenne/lectura). La pantalla no suma:
 // los subtotales y totales son los que el cierre ya trae (asignación por clase, moneda y custodio, patrimonio, costo).
-// Si un total no existe para la combinación de filtros elegida, se dice «Sin dato».
+// Si un total no existe para la combinación de filtros elegida, la celda muestra «—».
 import { DATOS, ETIQUETA_CLASE, alcancePorClave, ancestros, cartera, custodio, instrumento, nombreCartera, nombreCustodio, nombreInstrumento, perfilDe, posicionesDe, precioDe, rentabilidad } from '@/varenne/lectura'
 import { cantidad, etiquetaMoneda, fecha, fechaHora, mesCorto, monto, numero, plural, porcentaje, precio, signo } from '@/varenne/formato'
 import type { Alcance, ClaseRaiz, LineaAsignacion, Posicion, ResumenMoneda } from '@/varenne/tipos'
 import { SIN_DATO, conDato, rotuloCorte } from '@/datos/vistas'
 import { cifra, partirMM } from '@/datos/vistas-cartola-cliente'
+import { refAlcance, referenciaAlcance, twrAlcance } from '@/datos/referencias'
 
 export interface EstadoPosiciones {
   fb: { scope: string; cur: string; cls: string; cust: string }
@@ -101,9 +102,9 @@ const COLUMNAS: Record<string, Columna> = {
   cost: { l: 'Costo', s: 'moneda base', fila: ({ p }) => celda(monto(p.costo, p.monedaBase)) },
   cpx: { l: 'Costo medio', s: 'moneda del instrumento', fila: ({ p }) => celda(numero(p.costoMedio, decPrecio(p.monedaInstrumento))) },
   un: { l: 'No realizado', s: 'moneda base', fila: ({ p }) => celda(firmado(p.noRealizado, (x) => monto(x, p.monedaBase)), claseSigno(p.noRealizado)) },
-  unp: { l: 'No realizado', s: '% sobre el costo', fila: ({ p }) => celda(conDato(p.noRealizadoPct, (x) => porcentaje(x, 2, true)), claseSigno(p.noRealizadoPct)) },
+  unp: { l: 'No realizado', s: '% sobre el costo', fila: ({ p }) => celda(p.noRealizadoPct === null ? '—' : porcentaje(p.noRealizadoPct, 2, true), claseSigno(p.noRealizadoPct)) },
   inc: { l: 'Dividendos e intereses', s: 'del período', fila: ({ p }) => celda(monto(p.dividendosPeriodo, p.monedaBase)) },
-  vp: { l: 'Variación de precio', s: 'del mes', fila: ({ p }) => celda(conDato(p.variacionPrecioPct, (x) => porcentaje(x, 2, true)), claseSigno(p.variacionPrecioPct)) },
+  vp: { l: 'Variación de precio', s: 'del mes', fila: ({ p }) => celda(p.variacionPrecioPct === null ? '—' : porcentaje(p.variacionPrecioPct, 2, true), claseSigno(p.variacionPrecioPct)) },
   fte: { l: 'Fuente del precio', s: '', fila: ({ p }) => celda(precioDe(p.instrumentoId)?.fuente ?? SIN_DATO) },
   edad: { l: 'Antigüedad', s: 'días hábiles', fila: ({ p }) => celda(conDato(precioDe(p.instrumentoId)?.edad, (x) => String(x))) },
   fx: { l: 'Tipo de cambio', s: 'identificador', fila: ({ p }) => celda(p.fxRateId ?? '—') },
@@ -131,15 +132,15 @@ interface Linea {
   peso: string
 }
 
-/** Subtotal persistido por clave de columna; lo que no existe es «Sin dato» (o «—» si la columna no se totaliza). */
+/** Subtotal persistido por clave de columna; lo que el cierre no totaliza queda en «—». */
 function celdasSubtotal(claves: string[], linea: Linea | null, completo: ResumenMoneda | null, mon: string, esTotal: boolean): Celda[] {
   return claves.map((k) => {
-    if (k === 'v') return celda(linea ? monto(linea.valor, mon) : SIN_DATO, linea ? '' : 'vx-warn')
-    if (k === 'w') return celda(linea ? porcentaje(linea.peso, 1) : SIN_DATO)
+    if (k === 'v') return celda(linea ? monto(linea.valor, mon) : '—', linea ? '' : 'vx-warn')
+    if (k === 'w') return celda(linea ? porcentaje(linea.peso, 1) : '—')
     if (completo && k === 'cost') return celda(monto(completo.costo, completo.moneda))
     if (completo && k === 'un') return celda(firmado(completo.noRealizado, (x) => monto(x, completo.moneda)), claseSigno(completo.noRealizado))
     if (completo && k === 'inc') return celda(monto(completo.dividendosPeriodo, completo.moneda))
-    if (esTotal && ['cost', 'un', 'inc', 'unp'].includes(k)) return celda(SIN_DATO)
+    if (esTotal && ['cost', 'un', 'inc', 'unp'].includes(k)) return celda('—')
     return celda('')
   })
 }
@@ -192,7 +193,7 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
   }
   const celdasSub = (linea: Linea | null, completo: ResumenMoneda | null): Celda[] => {
     if (!esMes) return celdasSubtotal(claves, linea, completo, mon, false)
-    return meses.map(() => celda(s.metric === 'v' ? SIN_DATO : ''))
+    return meses.map(() => celda(s.metric === 'v' ? '—' : ''))
   }
   const celdasTotal = (): Celda[] => {
     if (!esMes) return celdasSubtotal(claves, lineaTotal, sinFiltros ? r : null, mon, true)
@@ -200,7 +201,7 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
     return meses.map((f) => {
       if (s.metric !== 'v') return celda('')
       const pt = r.serie.find((x) => x.fecha === f)
-      return sinFiltros && pt ? celda(monto(pt.valor, mon)) : celda(SIN_DATO)
+      return sinFiltros && pt ? celda(monto(pt.valor, mon)) : celda('—')
     })
   }
 
@@ -311,10 +312,13 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
 
   // Cifras de cabecera (las del cierre, sin recalcular).
   const rent = car ? rentabilidad(car.id, 'ytd') : undefined
+  const twrAnio = rent?.pct ?? twrAlcance(alc.clave, mon, 'ytd')
+  const refAnio = referenciaAlcance(alc.clave, mon, 'ytd')
+  const extra = refAlcance(alc.clave, mon)
   const perfil = car ? perfilDe(car.perfilId) : undefined
   const noOk = lista.filter((p) => p.categoriaPrecio !== 'OK').length
   const kpiMM = (l: string, valor: string | null, sub: string, conSigno = false, cls = ''): { l: string; v: string; u: string; s: string; cls: string } => {
-    if (valor === null) return { l, v: SIN_DATO, u: '', s: sub, cls: '' }
+    if (valor === null) return { l, v: '—', u: '', s: sub, cls: '' }
     const t = conSigno ? firmado(valor, (x) => cifra(x, mon)) : cifra(valor, mon)
     return { l, ...partirMM(t), s: sub, cls }
   }
@@ -322,11 +326,11 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
     kpiMM('Valor de mercado', lineaTotal?.valor ?? null, lineaTotal ? `${porcentaje(lineaTotal.peso, 1)} del alcance` : 'sin total persistido para esta combinación de filtros'),
     kpiMM('Costo', sinFiltros ? r.costo : null, sinFiltros ? 'costo de adquisición' : 'sin total persistido con filtros'),
     kpiMM('No realizado', sinFiltros ? r.noRealizado : null, 'valor menos costo', true, claseSigno(r.noRealizado)),
-    { l: 'Realizado, en el año', v: SIN_DATO, u: '', s: 'el cierre no separa lo realizado', cls: '' },
+    kpiMM('Realizado, en el año', extra?.realizado ?? null, extra ? `${plural(Number(extra.ventasAnio), 'venta', 'ventas')} desde enero` : 'sin ventas en el año', true, extra ? claseSigno(extra.realizado) : ''),
     kpiMM('Dividendos e intereses', sinFiltros ? r.dividendosPeriodo : null, 'del período'),
-    rent?.pct != null
-      ? { l: 'Rentabilidad, en el año', ...partirPct(porcentaje(rent.pct, 2, true)), s: noOk ? `${plural(noOk, 'precio no es del día', 'precios no son del día')}` : 'todos los precios son del día', cls: claseSigno(rent.pct) }
-      : { l: 'Rentabilidad, en el año', v: SIN_DATO, u: '', s: car ? 'sin dato en el cierre' : 'se calcula por cartera', cls: '' },
+    twrAnio != null
+      ? { l: 'Rentabilidad, en el año', ...partirPct(porcentaje(twrAnio, 2, true)), s: refAnio ? `${refAnio.nombre}: ${porcentaje(refAnio.pct, 2, true)}` : noOk ? `${plural(noOk, 'precio no es del día', 'precios no son del día')}` : 'todos los precios son del día', cls: claseSigno(twrAnio) }
+      : { l: 'Rentabilidad, en el año', v: '—', u: '', s: 'este alcance no tiene cierres en el año', cls: '' },
   ]
 
   const headline = sinFiltros

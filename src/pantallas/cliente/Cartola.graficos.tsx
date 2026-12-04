@@ -148,34 +148,51 @@ export function PuenteBarras({ lineas, moneda }: { lineas: LineaPuente[]; moneda
 }
 
 /** Rentabilidad mensual: positivos en tinta, negativos en rojo de estado, con su signo. */
-export function BarrasMensuales({ barras }: { barras: { fecha: string; pct: string }[] }) {
-  const maximo = px(mayorAbsoluto(barras.map((b) => b.pct)))
+export function BarrasMensuales({ barras }: { barras: { fecha: string; pct: string; ref?: string | null }[] }) {
+  const maximo = px(mayorAbsoluto(barras.flatMap((b) => (b.ref ? [b.pct, b.ref] : [b.pct]))))
   const ancho = 820 / Math.max(barras.length, 1)
   const base = 110
   const alto = (v: string) => (maximo === 0 ? 0 : (px(absoluto(v)) / maximo) * 80)
+  const conRef = barras.some((b) => b.ref)
   return (
-    <svg viewBox="0 0 820 200" width="100%" role="img" aria-label="Rentabilidad mensual" style={{ display: 'block', overflow: 'visible' }}>
-      <line x1="0" x2="820" y1={base} y2={base} stroke="#BDC1C6" />
-      {barras.map((b, i) => {
-        const cx = ancho * i + ancho / 2
-        const h = alto(b.pct)
-        const neg = signo(b.pct) < 0
-        const y = neg ? base : base - h
-        return (
-          <g key={b.fecha}>
-            <rect x={fmt(cx - ancho * 0.3)} y={fmt(y)} width={fmt(ancho * 0.6)} height={fmt(Math.max(h, 1))} rx="3" fill={neg ? '#D92F38' : '#212E42'}>
-              <title>{`${mes3(b.fecha)}: ${b.pct} %`}</title>
-            </rect>
-            <text x={fmt(cx)} y={neg ? y + h + 14 : y - 6} textAnchor="middle" fontSize="11" fill="#0B0B0C">
-              {numero(b.pct, 2, true)}
-            </text>
-            <text x={fmt(cx)} y="192" textAnchor="middle" fontSize="11" fill="#6B6B70">
-              {mes3(b.fecha)}
-            </text>
-          </g>
-        )
-      })}
-    </svg>
+    <>
+      <svg viewBox="0 0 820 200" width="100%" role="img" aria-label="Rentabilidad mensual" style={{ display: 'block', overflow: 'visible' }}>
+        <line x1="0" x2="820" y1={base} y2={base} stroke="#BDC1C6" />
+        {barras.map((b, i) => {
+          const cx = ancho * i + ancho / 2
+          const h = alto(b.pct)
+          const neg = signo(b.pct) < 0
+          const y = neg ? base : base - h
+          const yRef = b.ref ? (signo(b.ref) < 0 ? base + alto(b.ref) : base - alto(b.ref)) : null
+          return (
+            <g key={b.fecha}>
+              <rect x={fmt(cx - ancho * 0.3)} y={fmt(y)} width={fmt(ancho * 0.6)} height={fmt(Math.max(h, 1))} rx="3" fill={neg ? '#D92F38' : '#212E42'}>
+                <title>{`${mes3(b.fecha)}: ${numero(b.pct, 2, true)} %${b.ref ? ` · referencia ${numero(b.ref, 2, true)} %` : ''}`}</title>
+              </rect>
+              {yRef !== null ? <line x1={fmt(cx - ancho * 0.38)} x2={fmt(cx + ancho * 0.38)} y1={fmt(yRef)} y2={fmt(yRef)} stroke="#8393AB" strokeWidth="2" strokeLinecap="round" /> : null}
+              <text x={fmt(cx)} y={neg ? y + h + 14 : y - 6} textAnchor="middle" fontSize="11" fill="#0B0B0C">
+                {numero(b.pct, 2, true)}
+              </text>
+              <text x={fmt(cx)} y="192" textAnchor="middle" fontSize="11" fill="#6B6B70">
+                {mes3(b.fecha)}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+      {conRef ? (
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', font: '400 12px/1.4 var(--font-sans)', color: 'var(--fg-muted)' }}>
+          <span>
+            <i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: '#212E42', marginRight: 6, verticalAlign: -1 }} />
+            TWR del mes
+          </span>
+          <span>
+            <i style={{ display: 'inline-block', width: 14, height: 2, borderRadius: 1, background: '#8393AB', marginRight: 6, verticalAlign: 3 }} />
+            Referencia
+          </span>
+        </div>
+      ) : null}
+    </>
   )
 }
 

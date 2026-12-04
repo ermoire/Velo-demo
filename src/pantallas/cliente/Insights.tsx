@@ -337,7 +337,6 @@ function Patrimonio() {
   const pts = puntos(vals, e)
   const ultimo = serie[serie.length - 1]
   const ec = crearEscala(cap.map((c) => c.valor), [0, 1], [10, 90], true)
-  const hCap = 6
   const paso = 700 / Math.max(1, serie.length)
   return (
     <section className="x-card c8" id="i-pat" aria-labelledby="i-pat-t">
@@ -370,7 +369,7 @@ function Patrimonio() {
         ))}
         {ultimo ? <text x="752" y={e.y(ultimo.valor) - 10} textAnchor="end" fontSize="11" fill="#0B0B0C">{ultimo.texto}</text> : null}
       </svg>
-      <svg viewBox="0 0 760 110" width="100%" role="img" aria-label="Captación neta por mes, últimos seis cierres" style={{ display: 'block', overflow: 'visible' }}>
+      <svg viewBox="0 0 760 110" width="100%" role="img" aria-label="Captación neta por mes, doce cierres" style={{ display: 'block', overflow: 'visible' }}>
         <line x1="52" x2="760" y1={ec.yCero} y2={ec.yCero} stroke="#E8EAED" />
         {cap.map((c, i) => {
           const neg = Number(c.valor) < 0
@@ -385,7 +384,6 @@ function Patrimonio() {
             </g>
           )
         })}
-        <text x="52" y={hCap + 4} fontSize="11" fill="#6B6B70">Sin dato de captación mensual antes de junio</text>
       </svg>
       <div className="x-lg">
         <span>
@@ -539,11 +537,11 @@ function Banqueros() {
       <div className="x-h">
         <div>
           <h2 id="i-bk-t">{tituloBanqueros()}</h2>
-          <div className="x-s">Desempeño por banquero · en el año al corte · patrimonio y captación por moneda, sin convertir · ingresos y margen son referencia interna de la pantalla · TWR y referencia: Sin dato</div>
+          <div className="x-s">Desempeño por banquero · en el año al corte · patrimonio y captación por moneda, sin convertir · ingresos y margen son referencia interna de la pantalla · TWR en el año y diferencia con la referencia, por moneda</div>
         </div>
       </div>
       <div className="tw">
-        <div className="x-t" style={{ '--cols': 'minmax(150px,1.6fr) 56px 130px 110px 130px 70px 70px 80px 76px minmax(110px,1.2fr)' } as React.CSSProperties} role="table" aria-label="Desempeño por banquero">
+        <div className="x-t" style={{ '--cols': 'minmax(150px,1.6fr) 56px 130px 110px 130px 70px 70px 104px 92px minmax(110px,1.2fr)' } as React.CSSProperties} role="table" aria-label="Desempeño por banquero">
           <div className="x-th" role="row">
             <span>Banquero</span>
             <span className="r">Clientes</span>
@@ -572,8 +570,8 @@ function Banqueros() {
               </span>
               <span className="r">{b.ingresos}</span>
               <span className="r">{b.margen}</span>
-              <span className="r">{b.twr}</span>
-              <span className="r">{b.contraRef}</span>
+              <span className="r">{b.twr.map((p) => <span key={p} style={{ display: 'block' }}>{p}</span>)}</span>
+              <span className="r">{b.contraRef.map((p, i) => <span key={`${p}-${i}`} style={{ display: 'block' }}>{p}</span>)}</span>
               <span>{b.atencion}</span>
             </a>
           ))}
@@ -585,8 +583,8 @@ function Banqueros() {
             <span className="r">{t.captacion.map((p) => <span key={p} style={{ display: 'block' }}>{p}</span>)}</span>
             <span className="r">{t.ingresos}</span>
             <span className="r">{t.margen}</span>
-            <span className="r">{t.twr}</span>
-            <span className="r" />
+            <span className="r">{t.twr.map((p) => <span key={p} style={{ display: 'block' }}>{p}</span>)}</span>
+            <span className="r">{t.contraRef.map((p, i) => <span key={`${p}-${i}`} style={{ display: 'block' }}>{p}</span>)}</span>
             <span />
           </div>
         </div>

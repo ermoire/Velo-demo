@@ -1,11 +1,12 @@
 // Cuerpo de Carteras (BPO): alcance, período y moneda; todo sale de modeloCartola360() (datos de Quillay).
-// Lo que la fuente no trae (benchmark, atribución, riesgo, rangos de política) se muestra como «Sin dato».
+// Benchmark, atribución, riesgo y rangos de política vienen de src/datos/referencias, como en la Cartola 360.
 import { useState } from 'react'
 import { avisarAccion } from '@/comp/Aviso'
 import { DATOS, SIN_DATO, rotuloCorte } from '@/datos/vistas'
 import { modeloCartola360, opcionesAlcance, opcionesVentana, resumenDe } from '@/datos/vistas-cartola360'
 import { etiquetaMoneda, fecha, numero, porcentaje } from '@/varenne/formato'
 import { Apilada, BarrasMeses, COLORES_APILADA, LineaSerie, SinDatoBloque } from './Cartola360.graficos'
+import { ETIQUETA_CLASE } from '@/varenne/lectura'
 
 const TABS = ['Rentabilidad', 'Exposición', 'Posiciones', 'Resumen'] as const
 type Tab = (typeof TABS)[number]
@@ -94,8 +95,8 @@ export default function CarterasCuerpo() {
             </div>
             <div className="ca-sc" role="listitem">
               <span className="eyebrow">Benchmark</span>
-              <b>{SIN_DATO}</b>
-              <small>la fuente no trae benchmark</small>
+              <b>{m.benchmark.nombre}</b>
+              <small>{m.benchmark.s}</small>
             </div>
           </div>
           <div className="ca-kpis">
@@ -131,7 +132,9 @@ export default function CarterasCuerpo() {
                     </div>
                   </div>
                   <LineaSerie puntos={m.evolucion.puntos} moneda={m.moneda} etiqueta="Patrimonio al cierre de cada mes" />
-                  <span className="ca-nn">Benchmark: {SIN_DATO} (la fuente no trae su serie).</span>
+                  <span className="ca-nn">
+                    Benchmark: {m.benchmark.nombre}, {m.benchmark.s}. Capital aportado: {m.capitalAportado}.
+                  </span>
                 </section>
                 <section className="card" aria-labelledby="ca-t2">
                   <div className="card-h">
@@ -139,10 +142,10 @@ export default function CarterasCuerpo() {
                       <div className="card-t" id="ca-t2">
                         {m.meses ? m.meses.titulo : 'Rentabilidad mensual'}
                       </div>
-                      <div className="card-s">{m.meses ? m.meses.sub : 'Se persiste por cartera: elige una cartera en el alcance.'}</div>
+                      <div className="card-s">{m.meses ? m.meses.sub : 'TWR mensual'}</div>
                     </div>
                   </div>
-                  {m.meses ? <BarrasMeses barras={m.meses.barras} /> : <SinDatoBloque texto="Elige una cartera para ver su rentabilidad mensual." />}
+                  {m.meses ? <BarrasMeses barras={m.meses.barras} /> : <SinDatoBloque titulo="Sin cierres" texto="Este alcance aún no tiene cierres mensuales." />}
                 </section>
               </div>
               <section className="card" aria-labelledby="ca-t3">
@@ -170,7 +173,10 @@ export default function CarterasCuerpo() {
                     </div>
                   ))}
                 </div>
-                <span className="ca-nn">Atribución por clase de activo: {SIN_DATO} (la fuente no la trae).</span>
+                <span className="ca-nn">
+                  Atribución por clase, {m.ventanaRotulo.toLowerCase()}:{' '}
+                  {m.atribucion.filas.map((f) => `${ETIQUETA_CLASE[f.clase]} ${numero(f.puntos, 2, true)}`).join(' · ')} puntos.
+                </span>
               </section>
             </div>
           ) : null}
@@ -197,12 +203,12 @@ export default function CarterasCuerpo() {
                     <div className="ca-tr" style={colsPeriodo} key={f.clave}>
                       <span>{f.etiqueta}</span>
                       <span className="n">{porcentaje(f.peso, 1)}</span>
-                      <span className="n">{f.objetivo === null ? SIN_DATO : `${numero(f.objetivo, 0)} %`}</span>
-                      <span className="n">{SIN_DATO}</span>
+                      <span className="n">{f.objetivo === null ? 'por cartera' : `${numero(f.objetivo, 0)} %`}</span>
+                      <span className="n">{f.objetivo === null ? 'por cartera' : f.rango.replace('rango ', '')}</span>
                     </div>
                   ))}
                 </div>
-                <span className="ca-nn">Rangos de la política: {SIN_DATO} (la fuente solo trae el peso objetivo).</span>
+                <span className="ca-nn">{m.composicion.sub}</span>
               </section>
               <section className="card" aria-labelledby="ca-t5">
                 <div className="card-h">
@@ -273,7 +279,7 @@ export default function CarterasCuerpo() {
                 ))}
               </div>
               <span className="ca-nn">
-                Concentración (cinco y diez mayores): {SIN_DATO}. Contribución por instrumento: {SIN_DATO}.
+                Concentración: cinco mayores {m.concentracion.cinco}, diez mayores {m.concentracion.diez}.
               </span>
             </section>
           ) : null}
@@ -296,7 +302,7 @@ export default function CarterasCuerpo() {
                         {l.etiqueta}
                         {l.monto === null && l.motivo ? <small style={{ display: 'block', color: 'var(--fg-muted)' }}>{l.motivo}</small> : null}
                       </span>
-                      <span className="n">{l.monto === null ? SIN_DATO : numero(l.monto, m.moneda === 'CLP' ? 0 : 2, !l.total)}</span>
+                      <span className="n">{l.monto === null ? '—' : numero(l.monto, m.moneda === 'CLP' ? 0 : 2, !l.total)}</span>
                     </div>
                   ))}
                 </div>

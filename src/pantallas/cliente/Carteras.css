@@ -5355,3 +5355,10 @@ button.ca-dr:focus-visible {
   max-height: calc(100vh - 60px);
   overflow-y: auto;
 }
+/* Pantallas angostas: las tablas de columnas fijas se desplazan dentro de su tarjeta. */
+@media (max-width: 640px) {
+  .card [role="table"][aria-label="Rentabilidad por cartera"],
+  .card [role="table"][aria-label="Posiciones del alcance"] { overflow-x: auto; }
+  .card [role="table"][aria-label="Rentabilidad por cartera"] > *,
+  .card [role="table"][aria-label="Posiciones del alcance"] > * { min-width: max-content; }
+}
