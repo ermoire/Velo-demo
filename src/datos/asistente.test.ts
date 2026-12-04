@@ -216,3 +216,12 @@ describe('Ask varenne · bloques visuales', () => {
     expect(est?.tipo === 'estado' && est.chips.map((c) => c.texto)).toEqual(['37 cuadran', '2 no cuadran', '3 sin evaluar'])
   })
 })
+
+it('pregunta por custodios y familias de la firma', () => {
+  for (const q of ['¿Qué custodios tiene la firma?', 'custodios', 'qué familias hay']) {
+    const r = responder('cliente', q).lineas.join(' ')
+    expect(r).not.toMatch(/No encontré/)
+    expect(r).toMatch(/Andes Custodia/)
+    expect(r).toMatch(/Altamira/)
+  }
+})
