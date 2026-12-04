@@ -15,7 +15,7 @@ export function conDato<T>(v: T | null | undefined, f: (x: T) => string): string
 export const CORTE = DATOS.firma.corte
 export const FIRMA = DATOS.firma.nombre
 /** «Corte 30 nov 2026 · dato de ejemplo». Cada grupo de cifras lleva su fecha de corte. */
-export const rotuloCorte = (): string => `Corte ${fecha(CORTE)} · dato de ejemplo`
+export const rotuloCorte = (): string => `Corte ${fecha(CORTE)}`
 
 export function alcance(clave = 'organizacion'): Alcance | undefined {
   return alcancePorClave(clave)

@@ -262,8 +262,8 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
     rent?.pct != null
       ? { l: `Rentabilidad ${ven.rotulo.toLowerCase()} (TWR)`, ...partirPct(porcentaje(rent.pct, 2, true)), s: `${rent.estado.toLowerCase()} · neta de gastos` }
       : sinDato(`Rentabilidad ${ven.rotulo.toLowerCase()} (TWR)`, car ? (rent?.motivo ?? 'sin cierre suficiente') : 'se calcula por cartera: elige una cartera'),
-    sinDato('Frente a la referencia', 'el ejemplo no trae la serie de la referencia'),
-    sinDato('Rentabilidad del dinero (TIR)', 'sin cálculo firmado en el ejemplo'),
+    sinDato('Frente a la referencia', 'la fuente no trae la serie de la referencia'),
+    sinDato('Rentabilidad del dinero (TIR)', 'sin cálculo firmado al corte'),
     kpiMM(`Resultado, ${ven.rotulo.toLowerCase()}`, w?.resultado ?? null, moneda, resumenPuente, true),
     kpiMM(
       'Aportes netos',
@@ -274,7 +274,7 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
     ),
   ]
 
-  const nada = 'sin cálculo firmado en el ejemplo'
+  const nada = 'sin cálculo firmado al corte'
   const kpis2: Kpi[] = [
     sinDato('Volatilidad anualizada', nada),
     sinDato('Máxima caída', nada),
@@ -329,7 +329,7 @@ export function vistaCartola(entrada: SelCartola): VistaCartola {
 
   const composicion = {
     titulo: perfil ? `Peso actual frente al objetivo del perfil ${perfil.nombre.toLowerCase()}.` : 'Peso actual por clase de activo.',
-    sub: perfil ? 'Peso al corte y peso objetivo del perfil · el rango de política no está en el ejemplo' : 'El objetivo es por cartera: elige una cartera para compararlo',
+    sub: perfil ? 'Peso al corte y peso objetivo del perfil · el rango de política no está en la fuente' : 'El objetivo es por cartera: elige una cartera para compararlo',
     filas: r.asignacion.clase.map((l, i) => ({
       clave: l.clave,
       etiqueta: l.etiqueta,

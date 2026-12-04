@@ -21,7 +21,7 @@ import { CORTE, SIN_DATO, conDato } from './vistas'
 
 export const FECHA_CORTE = fecha(CORTE)
 /** «30-11-2026 · dato de ejemplo»: el corte y el rótulo de ejemplo de todo lo que muestra esta pantalla. */
-export const ROTULO_ACTIVOS = `corte ${FECHA_CORTE} · dato de ejemplo`
+export const ROTULO_ACTIVOS = `corte ${FECHA_CORTE}`
 
 const TIPO: Record<Instrumento['tipo'], string> = {
   accion: 'Acción',
@@ -304,7 +304,7 @@ export function fichaDe(id: string): FichaActivo | null {
       noRealizado: porcentaje(p.noRealizadoPct, 2, true),
     })),
     titulo: a.nCarteras === 0 ? 'Sin posición al corte.' : `Dónde está: ${a.nCarterasTxt}${mayor ? `; pesa ${porcentaje(mayor.peso, 1)} en ${nombreCartera(mayor.carteraId)}` : ''}.`,
-    linea: ps.length === 0 ? `sin posición al ${FECHA_CORTE}` : `${numero(String(ps.length))} ${ps.length === 1 ? 'posición' : 'posiciones'} al ${FECHA_CORTE} · dato de ejemplo`,
+    linea: ps.length === 0 ? `sin posición al ${FECHA_CORTE}` : `${numero(String(ps.length))} ${ps.length === 1 ? 'posición' : 'posiciones'} al ${FECHA_CORTE}`,
     tituloGrafico: `Precio de cierre de cada mes, en ${etiquetaMoneda(i.moneda)}.`,
     grafico: graficoDe(id),
     fuenteLinea: pr ? `último precio ${formatoPrecio(pr.precio, pr.moneda)} el ${fecha(pr.fecha)}` : 'sin precio todavía',

@@ -243,7 +243,7 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
     unit: unidad,
     infF: SIN_DATO,
     espF: SIN_DATO,
-    espSrc: 'el ejemplo guarda solo la diferencia',
+    espSrc: 'la fuente guarda solo la diferencia',
     diffF: conDato(dif, (x) => numero(x, dec, true)),
     js,
     resSt: VEREDICTO[cd.veredicto],
@@ -252,7 +252,7 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
     note:
       dif === null
         ? 'El cuadre de esta cuenta todavía no se evalúa: falta el archivo o un paso anterior.'
-        : `Tolerancia del contrato de la fuente: ${numero(cd.tolerancia, dec)} ${unidad}. El ejemplo no calcula lo que queda con lo ya aplicado.`,
+        : `Tolerancia del contrato de la fuente: ${numero(cd.tolerancia, dec)} ${unidad}. Lo que queda con lo ya aplicado no está calculado al corte.`,
   }
 
   const movs = movimientosDe({ carteraIds: [cd.carteraId], mes: periodo }).filter((m) => m.cuentaId === cd.cuentaId)
@@ -283,7 +283,7 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
       ...(primero ? [primero.detalle] : []),
       ...hayControlFalla.map((c) => `${c.qc} · ${c.nombre}: ${c.detalle}`),
     ],
-    hip: primero?.propuesta ? `${primero.propuesta.texto} Certeza ${primero.propuesta.certeza} (dato de ejemplo).` : SIN_DATO,
+    hip: primero?.propuesta ? `${primero.propuesta.texto} Certeza ${primero.propuesta.certeza}.` : SIN_DATO,
     ask: primero ? `Decidir cómo se resuelve «${primero.titulo}».` : '',
   }
 
@@ -295,7 +295,7 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
     cli: fam?.nombre ?? 'Familia no encontrada',
     port: cart?.nombre ?? 'Cartera no encontrada',
     who,
-    meta: `Prioridad ${prio} · ${fam?.nombre ?? ''} · ${cart?.nombre ?? ''} · responsable ${who} · corte ${fecha(cd.corte)} · dato de ejemplo`,
+    meta: `Prioridad ${prio} · ${fam?.nombre ?? ''} · ${cart?.nombre ?? ''} · responsable ${who} · corte ${fecha(cd.corte)}`,
     why,
     stages,
     sec,

@@ -196,7 +196,7 @@ export function resumenOperacion(): ResumenOperacion {
     diferencias,
     runId: DATOS.snapshot.runId,
     generado: fechaHora(DATOS.snapshot.generadoEn),
-    rotulo: `Corte ${fecha(CORTE)} · dato de ejemplo`,
+    rotulo: `Corte ${fecha(CORTE)}`,
   }
 }
 

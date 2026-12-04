@@ -190,7 +190,7 @@ export function vistaCarteras(sel: SelCarteras): VistaCarteras {
     { l: 'Período', v: 'En el año', s: rent ? `${fecha(rent.desde)} – ${fecha(rent.hasta)}` : `hasta el ${fecha(snap.corte)}` },
     { l: 'Moneda base', v: etiquetaMoneda(moneda), s: `cifras en MM ${etiquetaMoneda(moneda)}${usd ? ` · ${usd}` : ''}` },
     { l: 'Corte', v: `Cierre de ${mesLargo(snap.corte).split(' de ')[0]}`, s: `${fecha(snap.corte)} · ${snap.estado === 'reconciled' ? 'conciliado' : snap.estado}` },
-    { l: 'Benchmark', v: SIN_DATO, s: 'el ejemplo no trae la referencia' },
+    { l: 'Benchmark', v: SIN_DATO, s: 'la fuente no trae la referencia' },
   ]
 
   const kpis: Kpi[] = [
@@ -199,7 +199,7 @@ export function vistaCarteras(sel: SelCarteras): VistaCarteras {
       ? { k: 'Rentabilidad TWR', kSub: 'en el año', ...splitPct(porcentaje(rent.pct, 2, true)), s: 'Benchmark Sin dato', s2: rent.estado.toLowerCase() }
       : { k: 'Rentabilidad TWR', kSub: 'en el año', v: SIN_DATO, u: '', s: 'Benchmark Sin dato', s2: car ? 'sin dato en el cierre' : 'se calcula por cartera: elige una cartera' },
     kpiMM('Aporte neto', 'en el año', w?.flujosNetos ?? null, moneda, `aportes ${lineaPuente(puente, 'aportes')?.monto != null ? cifra(lineaPuente(puente, 'aportes')!.monto!, moneda) : SIN_DATO}`, `retiros ${lineaPuente(puente, 'retiros')?.monto != null ? firmado(lineaPuente(puente, 'retiros')!.monto!, (x) => cifra(x, moneda)) : SIN_DATO}`, true),
-    { k: 'Riesgo', kSub: '12 m al cierre', v: SIN_DATO, u: '', s: 'Volatilidad anualizada', s2: 'sin cálculo firmado en el ejemplo' },
+    { k: 'Riesgo', kSub: '12 m al cierre', v: SIN_DATO, u: '', s: 'Volatilidad anualizada', s2: 'sin cálculo firmado al corte' },
   ]
 
   const lineas: LineaPuente[] = puente.map((l) => ({
