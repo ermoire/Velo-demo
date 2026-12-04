@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import type { Lado, Pregunta, Respuesta } from '@/datos/asistente'
 import './Asistente.css'
 
-// Ask varenne: panel de preguntas sobre los datos de ejemplo, sin backend. Se abre con cualquier [data-ask] o .gask-b
+// Ask varenne: panel de preguntas libres sobre la información de Quillay, sin backend. Se abre con cualquier [data-ask] o .gask-b
 // de la barra superior (en cliente son enlaces a Home: se impide esa navegación) o con abrirAsistente(pregunta).
 // Las respuestas las arma src/datos/asistente.ts con los mismos selectores que las pantallas; se carga al abrir.
 
@@ -149,7 +149,7 @@ export default function Asistente() {
         <header className="vasis-cab">
           <div>
             <h2 id="vasis-titulo">Ask varenne</h2>
-            <p>{lado === 'bpo' ? 'Equipo' : 'Cliente'} · Quillay Patrimonial · datos de ejemplo</p>
+            <p>{lado === 'bpo' ? 'Equipo' : 'Cliente'} · Quillay Patrimonial</p>
           </div>
           <button type="button" className="vasis-cerrar" aria-label="Cerrar Ask varenne" onClick={() => cerrar()}>
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -160,7 +160,7 @@ export default function Asistente() {
         <div ref={cuerpo} className="vasis-cuerpo">
           {turnos.length === 0 ? (
             <div className="vasis-intro">
-              <p>Pregunta sobre el cierre del corte 30-11-2026. Respondo con las mismas cifras que ves en las pantallas y te digo dónde verlas.</p>
+              <p>Pregunta lo que quieras sobre el corte 30-11-2026: familias, carteras, cuentas, instrumentos, precios, movimientos. Respondo con las mismas cifras que ves en las pantallas y te digo dónde verlas.</p>
               {mod ? listaSugeridas : <p className="vasis-mudo">Cargando…</p>}
             </div>
           ) : null}

@@ -1,6 +1,6 @@
-// Ask varenne del prototipo: preguntas sugeridas por lado y respuestas armadas SOLO con los selectores que ya usan las
-// pantallas (vistas*.ts y los .datos.ts de cada pantalla). No calcula importes: lee, cuenta y da formato. Cada respuesta
-// dice dónde verla (ruta interna) y su corte. Sin backend: el texto libre se resuelve por palabras clave.
+// Ask varenne: preguntas sugeridas por lado y respuestas armadas SOLO con los selectores que ya usan las pantallas
+// (vistas*.ts y los .datos.ts de cada pantalla). No calcula importes: lee, cuenta y da formato. Cada respuesta dice dónde
+// verla (ruta interna) y su corte. Sin backend: el texto libre lo resuelve el intérprete de asistente-interprete.ts.
 import { fecha, fechaHora, plural } from '@/varenne/formato'
 import { cuenta as cuentaDe, nombreFamilia } from '@/varenne/lectura'
 import { CORTE, FIRMA } from './vistas'
@@ -8,20 +8,14 @@ import { titular, graficoPatrimonio, MONEDAS } from './vistas-head'
 import { vistaCartola, SEL_INICIAL } from './vistas-cartola-cliente'
 import { vistaCarteras, SEL_CARTERAS } from './vistas-carteras-cliente'
 import { filas as filasClientes, preguntas, preguntasPorResponder } from './vistas-main'
-import { DATOS, ETIQUETA_TIPO_ARCHIVO, ETIQUETA_VEREDICTO, cuadra, cuentasSinCuadrar, etiquetaCuenta } from './vistas-bpo'
+import { DATOS, ETIQUETA_TIPO_ARCHIVO, cuadra, cuentasSinCuadrar, etiquetaCuenta } from './vistas-bpo'
 import { ACCIONES, LIBERADAS, TOTAL_CUENTAS } from '@/pantallas/bpo/Main.datos'
 import { controles } from '@/pantallas/bpo/Conciliacion.datos'
 import { CONTROLES, EXCEPCIONES, NOMBRE_PESTANA, type Pestana } from '@/pantallas/bpo/QA.datos'
+import { ROTULO_CORTE, normalizar, r, type Lado, type Respuesta } from './asistente-base'
+import { interpretar, type Intencion } from './asistente-interprete'
 
-export type Lado = 'cliente' | 'bpo'
-
-export interface Respuesta {
-  /** Párrafos o líneas de la respuesta. */
-  lineas: string[]
-  /** Dónde verlo; null solo en la respuesta de «no sé». */
-  enlace: { ruta: string; etiqueta: string } | null
-  corte: string
-}
+export { ROTULO_CORTE, normalizar, type Lado, type Respuesta }
 
 export interface Pregunta {
   id: string
@@ -31,21 +25,7 @@ export interface Pregunta {
   responder: () => Respuesta
 }
 
-export const ROTULO_CORTE = `corte ${fecha(CORTE)} · dato de ejemplo`
-
 export const ladoDeRuta = (ruta: string): Lado => (ruta.startsWith('/bpo') ? 'bpo' : 'cliente')
-
-/** Minúsculas, sin acentos ni signos: «¿Cuántas?» → «cuantas». */
-export const normalizar = (s: string): string =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9•\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-
-const r = (lineas: string[], ruta: string, etiqueta: string): Respuesta => ({ lineas, enlace: { ruta, etiqueta }, corte: ROTULO_CORTE })
 
 // ───────────────────────── cliente ─────────────────────────
 
@@ -88,7 +68,7 @@ const PREGUNTAS_CLIENTE: Pregunta[] = [
       const v = vistaCarteras(SEL_CARTERAS)
       return r(
         [
-          'Con estos datos no puedo decir qué carteras están fuera de la política: el ejemplo trae el peso objetivo de cada perfil, pero no el rango permitido, así que el cumplimiento queda en «Sin dato».',
+          'No puedo decir qué carteras están fuera de la política: la información trae el peso objetivo de cada perfil, pero no el rango permitido, así que el cumplimiento queda en «Sin dato».',
           `Lo que sí puedes revisar: el peso por clase de las ${plural(v.expo.total, 'cartera', 'carteras')} junto al objetivo de su perfil, en la pestaña Exposición.`,
         ],
         '/cliente/carteras',
@@ -142,18 +122,6 @@ function porQueNoCuadra(cuentaDiaId: string): Respuesta | null {
   const c = controles().find((x) => x.cuentaDiaId === cuentaDiaId)
   if (!c) return null
   return r([`${c.name} · ${c.cli}: ${c.lbl.toLowerCase()}.`, c.why], '/bpo/conciliacion', 'Equipo › Cierre › Conciliación · Control del proceso')
-}
-
-/** Respuesta para una cuenta pedida por sus últimos cuatro dígitos («•••• 6757» o «6757»). */
-function respuestaCuenta(digitos: string): Respuesta | null {
-  const cd = DATOS.cuentasDia.find((d) => cuentaDe(d.cuentaId)?.referencia.endsWith(digitos))
-  if (!cd) return null
-  if (!cuadra(cd.veredicto)) return porQueNoCuadra(cd.id)
-  return r(
-    [`${etiquetaCuenta(cd.cuentaId)} · ${nombreFamilia(cd.familiaId)}: ${ETIQUETA_VEREDICTO[cd.veredicto].toLowerCase()} al corte. No tiene diferencia que explicar.`],
-    '/bpo/conciliacion',
-    'Equipo › Cierre › Conciliación · Resultado por cuenta',
-  )
 }
 
 const primeraSinCuadrar = controles().find((c) => c.cuentaDiaId !== null)
@@ -269,23 +237,27 @@ export function buscar(lado: Lado, texto: string): Pregunta | null {
   return mejor
 }
 
-export function noSe(lado: Lado): Respuesta {
+/** Pregunta sugerida que cubre una intención a nivel firma (misma respuesta por los dos caminos). */
+const SUGERIDA_POR_INTENCION: Record<Lado, Partial<Record<Intencion, string>>> = {
+  cliente: { patrimonio: 'patrimonio', pendientes: 'preguntas', conciliacion: 'diferencias' },
+  bpo: { pendientes: 'pendientes', entregas: 'archivos', conciliacion: 'cuadran' },
+}
+
+export function noSe(texto: string): Respuesta {
   return {
     lineas: [
-      `En esta demo respondo solo sobre los datos de ejemplo de ${FIRMA} y no encontré esa pregunta entre las que conozco.`,
-      lado === 'bpo' ? 'Prueba con una de estas, o pregunta por una cuenta con sus cuatro últimos dígitos:' : 'Prueba con una de estas:',
+      `No encontré «${texto.trim()}» en la información de ${FIRMA} al ${fecha(CORTE)}. Puedo responder sobre familias, carteras, cuentas, custodios, instrumentos, posiciones, rentabilidad, movimientos, precios, conciliación y entregas.`,
+      'Prueba con una de estas:',
     ],
     enlace: null,
     corte: ROTULO_CORTE,
   }
 }
 
-/** Responde texto libre: una cuenta por sus dígitos (equipo), una pregunta sugerida, o «no sé» con honestidad. */
+/** Responde texto libre: la sugerida si el texto es el suyo; si no, el intérprete; si no, la sugerida por palabras clave. */
 export function responder(lado: Lado, texto: string): Respuesta {
-  const digitos = /\b(\d{4})\b/.exec(texto)?.[1]
-  if (lado === 'bpo' && digitos) {
-    const c = respuestaCuenta(digitos)
-    if (c) return c
-  }
-  return buscar(lado, texto)?.responder() ?? noSe(lado)
+  const exacta = PREGUNTAS[lado].find((p) => normalizar(p.texto) === normalizar(texto))
+  if (exacta) return exacta.responder()
+  const firma = (i: Intencion) => PREGUNTAS[lado].find((p) => p.id === SUGERIDA_POR_INTENCION[lado][i])?.responder() ?? null
+  return interpretar(lado, texto, firma) ?? buscar(lado, texto)?.responder() ?? noSe(texto)
 }
