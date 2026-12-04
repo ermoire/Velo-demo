@@ -5,26 +5,59 @@ import Aviso from './comp/Aviso'
 import Asistente from './comp/Asistente'
 import { useAcciones } from './comp/useAcciones'
 
+const entradas = [
+  {
+    to: '/cliente/login',
+    titulo: 'Cliente',
+    texto: 'Tu patrimonio, tus carteras y tus mensajes en un solo lugar.',
+    img: 'portada-cliente.jpg',
+  },
+  {
+    to: '/bpo/login',
+    titulo: 'Equipo',
+    texto: 'Cierre del día, conciliación y operación de todas las cuentas.',
+    img: 'portada-equipo.jpg',
+  },
+]
+
 function Indice() {
   useEffect(() => {
     document.title = 'Varenne · instancia de demo'
   }, [])
+  const base = import.meta.env.BASE_URL
   return (
-    <main className="indice">
-      <h1>Varenne instancia de demo</h1>
-      <p className="nota">
-        Datos de ejemplo de la firma ficticia «Quillay Patrimonial». Sin base de datos, sin login
-        real, sin backend.
-      </p>
-      <div className="entradas">
-        <Link className="btn-entrada" to="/cliente/login" target="_blank" rel="noopener">
-          Cliente
-        </Link>
-        <Link className="btn-entrada" to="/bpo/login" target="_blank" rel="noopener">
-          Equipo
-        </Link>
-      </div>
-    </main>
+    <div
+      className="indice-fondo"
+      style={{ '--grano': `url(${base}recursos/grano.png)` } as React.CSSProperties}
+    >
+      <main className="indice">
+        <img className="indice-logo" src={`${base}recursos/wordmark-negro.svg`} alt="varenne" />
+        <h1>Varenne instancia de demo</h1>
+        <div className="entradas">
+          {entradas.map((e, i) => (
+            <Link
+              key={e.to}
+              className="tarjeta"
+              to={e.to}
+              target="_blank"
+              rel="noopener"
+              style={{ '--i': i } as React.CSSProperties}
+            >
+              <span className="tarjeta-img">
+                <img src={`${base}recursos/${e.img}`} alt="" loading="lazy" />
+              </span>
+              <span className="tarjeta-pie">
+                <span>
+                  <strong>{e.titulo}</strong>
+                  <small>{e.texto}</small>
+                </span>
+                <i aria-hidden="true">→</i>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </main>
+    </div>
   )
 }
 

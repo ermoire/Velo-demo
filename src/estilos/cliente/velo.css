@@ -670,3 +670,11 @@ html body .aj-gv{background:var(--p-n-100)}
 @media (max-width:767px){html body .aj-nav{position:static;display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}html body .aj-ng{display:none}html body .aj-n{width:auto;white-space:nowrap;flex:none}html body .aj-r{grid-template-columns:minmax(0,1fr)}html body .aj-c{justify-content:flex-start}html body .aj-in{min-width:0;width:100%}html body .aj-li>div{grid-template-columns:minmax(0,1fr) auto}html body .aj-li>div span{grid-column:1/-1;grid-row:2;padding-bottom:8px}}
 html body .aj-gv{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font:500 12.5px/1 var(--font-sans);color:var(--p-n-900);white-space:nowrap}
 html body .aj-n{height:auto;min-height:36px;padding:9px 14px;line-height:1.25}
+
+/* Texto de la cabecera y del inicio un paso más grande (antes 11–13px). */
+html body .gbar .crumbs{font-size:16px}
+html body .gbar .gdp,html body .gbar .gdp span,html body .gbar .gdt .vk-fb-c,html body .gbar input{font-size:15px}
+html body .gbar .vk-fb-k,html body .gbar .gdp-s{font-size:14px}
+html body .gbar [class*="gh"],html body .gbar .gp-d,html body .gbar .gp-ft{font-size:13.5px}
+html body .cmp input{font-size:20px}
+html body .hint{font-size:14px}
