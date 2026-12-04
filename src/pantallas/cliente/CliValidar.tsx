@@ -6,6 +6,7 @@ import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import { contadoresMenu } from '@/datos/vistas-barra'
 import RawSelect from '@/comp/RawSelect'
 import Component from './CliValidar.logica'
+import { PLAZO_RESPUESTA_DIAS } from '@/datos/operacion'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -520,8 +521,8 @@ export default function CliValidar(props: any) {
           ) : null}{' '}
           <div className="tk-note">
             Cada pregunta dice qué pasa si no la respondes: puede frenar la publicación de la
-            familia, aplicar una regla por defecto o dejar la diferencia sin explicar. Los plazos
-            de respuesta no vienen en la fuente: Sin dato.
+            familia, aplicar una regla por defecto o dejar la diferencia sin explicar. Cada pregunta
+            se responde dentro de {PLAZO_RESPUESTA_DIAS} días hábiles desde que se abre.
           </div>
         </div>{' '}
         {hasDr ? (

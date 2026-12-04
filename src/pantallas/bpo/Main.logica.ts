@@ -1,6 +1,6 @@
 // @ts-nocheck
-// Mi día · estado de la interfaz. Las cifras salen de ./Main.datos (Quillay Patrimonial); lo que la fuente no trae
-// queda en «Sin dato». Las acciones no simulan éxito: responden con el aviso «Prototipo: esta acción no hace nada».
+// Mi día · estado de la interfaz. Las cifras salen de ./Main.datos (Quillay Patrimonial y la operación del cierre:
+// meta y serie horaria de liberación, agenda, hitos e indicadores de mercado). Las acciones no simulan éxito: responden con el aviso «Prototipo: esta acción no hace nada».
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import * as D from './Main.datos'
@@ -23,12 +23,12 @@ class Component extends DCLogic {
       ['hm', 'Próximos hitos', 'cierre mensual y envíos', 3],
       ['nt', 'Notas', 'un bloc personal', 3],
     ]
-    const MK = D.MERCADO.map((x) => [x.id, x.n, x.s, x.v, 0, []])
+    const MK = D.MERCADO.map((x) => [x.id, x.n, x.s, x.v, x.d, x.serie, x.dTxt])
     const DEF = {
       on: { ck: 1, ag: 1, ca: 1, td: 1, cl: 1, mk: 1, rt: 1, hm: 1, nt: 1 },
       sz: {},
       ord: W.map((x) => x[0]),
-      mk: ['usd', 'uf', 'ipsa', 'spx', 'cu'],
+      mk: ['usd', 'uf', 'acl', 'aus', 'cu'],
       done: {},
       own: [],
       ev: [],
@@ -63,13 +63,13 @@ class Component extends DCLogic {
       ss = secs % 60
     const nowMin = hh * 60 + mm
     const left = Math.max(0, 12 * 60 - nowMin)
-    const cd = 'Sin dato'
+    const cd = D.TEXTO_META
     const libN = D.LIBERADAS
     const timePct = Math.min(100, Math.max(0, ((nowMin - 480) / 240) * 100)).toFixed(1)
-    const pace = 'Sin dato: la fuente no trae la meta de liberación ni la serie horaria.'
+    const pace = D.TEXTO_RITMO
     const hello = hh < 12 ? 'Buenos días' : hh < 20 ? 'Buenas tardes' : 'Buenas noches'
     /* agenda */
-    const EV0 = []
+    const EV0 = D.AGENDA_DIA.map((e) => [e.hora, e.titulo, e.sub, e.clave ? 1 : 0])
     const toMin = (t) => {
       const a = String(t).split(':')
       return +a[0] * 60 + (+a[1] || 0)
@@ -108,7 +108,7 @@ class Component extends DCLogic {
       ['pe', 'Perú'],
       ['mx', 'México'],
       ['co', 'Colombia'],
-      ['us', 'EE. UU. (NYSE)'],
+      ['us', 'EE. UU.'],
     ]
     const HD = {
       cl: [
@@ -326,21 +326,27 @@ class Component extends DCLogic {
       n: x[1],
       s: x[2],
       v: x[3],
-      d: 'Sin dato',
-      c: 'fl',
-      p: '',
+      d: x[6],
+      c: x[4] < 0 ? 'dn' : 'fl',
+      p: spark(x[5]),
     }))
     /* ritmo */
-    const RT = []
+    const RT = D.META_LIBERACION.serie.map((p) => [toMin(p.hora), p.liberadas])
     const X = (t) => 40 + ((t - 480) / 240) * 500,
-      Y = (n) => 150 - (n / 36) * 130
+      Y = (n) => 150 - (n / (D.TOTAL_CUENTAS || 1)) * 130
     const rtPts = RT
     const rtPath = rtPts
       .map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1))
       .join(' ')
-    const lastP = [480, 0]
+    const lastP = RT.length ? RT[RT.length - 1] : [480, 0]
+    const rtArea = rtPts.length
+      ? rtPath + ' L' + X(lastP[0]).toFixed(1) + ' 150 L' + X(rtPts[0][0]).toFixed(1) + ' 150 Z'
+      : ''
+    const rtNeed = 'M' + X(toMin(D.META_LIBERACION.desde)).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(toMin(D.META_LIBERACION.hasta)).toFixed(1) + ' ' + Y(D.META_LIBERACION.meta).toFixed(1)
     /* hitos */
-    const hitos = [['30', 'nov', 'Corte', 'Cartolas del corte ' + D.ROTULO_CORTE]].map((h) => ({ d: h[0], m: h[1], t: h[2], s: h[3] }))
+    const hitos = [{ d: '30', m: 'nov', t: 'Corte', s: 'Cartolas del ' + D.ROTULO_CORTE }].concat(
+      D.HITOS_CIERRE.map((h) => ({ d: h.d, m: h.m, t: h.t, s: h.s })),
+    )
     /* personalización */
     const ord = (L.ord || DEF.ord)
       .filter((k) => W.some((x) => x[0] === k))
@@ -453,7 +459,7 @@ class Component extends DCLogic {
       libN,
       /* barra de avance: cuentas liberadas sobre el total (conteo, no importes) */
       libPct: D.TOTAL_CUENTAS ? ((100 * libN) / D.TOTAL_CUENTAS).toFixed(1) : '0',
-      timePct: '0',
+      timePct,
       cd,
       pace,
       ev,
@@ -498,11 +504,12 @@ class Component extends DCLogic {
         ['12:00', 720],
       ].map((x) => ({ t: x[0], x: X(x[1]).toFixed(1) })),
       rtPath,
-      rtArea: '',
+      rtArea,
+      rtNeed,
       libTot: String(D.TOTAL_CUENTAS),
       rtNx: X(lastP[0]).toFixed(1),
       rtNy: Y(lastP[1]).toFixed(1),
-      rtTxt: 'Llevas ' + libN + ' de ' + D.TOTAL_CUENTAS + ' cuentas-día sin ítems abiertos. Sin dato de la serie horaria.',
+      rtTxt: pace,
       rtAria: 'Liberadas: ' + libN + ' de ' + D.TOTAL_CUENTAS + '. ' + pace,
       notes: ((window.__vkNotes && window.__vkNotes.list()) || [])
         .filter((n) => !n.ar)
@@ -547,9 +554,16 @@ class Component extends DCLogic {
       this._cdT0 = (window.__vkMeta && window.__vkMeta.t0()) || Date.now()
       this._cdT = setInterval(() => this.setState({ tk: Date.now() }), 1000)
     }
-    const cdLeft = 0
+    /* faltan hasta la hora de la meta, con el mismo reloj del widget «Hora y meta» */
     const p2 = (x) => String(x).padStart(2, '0')
-    const cd = 'Sin dato'
+    const nowS = 9 * 3600 + 40 * 60 + Math.floor((Date.now() - this._cdT0) / 1000)
+    const [mh, mmn] = D.META_LIBERACION.hasta.split(':').map(Number)
+    const cdLeft = Math.max(0, mh * 3600 + mmn * 60 - nowS)
+    const cd =
+      D.TEXTO_META +
+      (cdLeft > 0
+        ? ' · faltan ' + p2(Math.floor(cdLeft / 3600)) + ':' + p2(Math.floor((cdLeft % 3600) / 60)) + ':' + p2(cdLeft % 60)
+        : ' · hora cumplida')
     const open = (id) => () => this.setState({ open: true, sel: id })
     const R = D.CARTOLAS
     const okCli = (r) => st.cli === 'all' || r.cli === st.cli
@@ -755,7 +769,7 @@ class Component extends DCLogic {
         r: D.RECIBIDAS + ' de ' + D.ESPERADAS + (D.CUSTODIOS_SIN_ARCHIVO ? ' · sin recibir: ' + D.CUSTODIOS_SIN_ARCHIVO : ''),
         v: D.MAPEOS_TOTAL - D.MAPEOS_PENDIENTES + ' de ' + D.MAPEOS_TOTAL,
         c: D.CONCILIADAS + ' de ' + D.TOTAL_CUENTAS,
-        l: D.LIBERADAS + ' de ' + D.TOTAL_CUENTAS + ' · meta: Sin dato',
+        l: D.LIBERADAS + ' de ' + D.TOTAL_CUENTAS + ' · meta: ' + D.TEXTO_META,
       },
       nba,
       after,

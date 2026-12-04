@@ -697,7 +697,7 @@ export default function Gerencial(props: any) {
                     </div>
                   </>
                 ) : (
-                  <p>Sin dato: no hay ítems esperando tu aprobación en el corte.</p>
+                  <p>No hay ítems esperando tu aprobación en el corte.</p>
                 )}
               </div>{' '}
               <div className="ed-side ed-later" aria-label="Después">
@@ -1213,7 +1213,7 @@ export default function Gerencial(props: any) {
                         </div>
                       </div>{' '}
                       <p className="tk-note">
-                        Una cuenta cuadra o no cuadra contra la cartola del custodio; lo que no cuadra o no se evaluó queda en el control del proceso y nunca se completa con cero. Cantidad, precio y valor por posición del lado del custodio: Sin dato al corte. Tolerancias del contrato.
+                        Una cuenta cuadra o no cuadra contra la cartola del custodio; lo que no cuadra o no se evaluó queda en el control del proceso y nunca se completa con cero. El saldo de caja de cada lado sale de la cartola del custodio y del libro al corte. Tolerancias del contrato.
                       </p>
                     </section>
                   </>

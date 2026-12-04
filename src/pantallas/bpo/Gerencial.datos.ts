@@ -1,8 +1,10 @@
 // Datos del Monitor de la operación (Head del BPO), leídos de Quillay Patrimonial.
-// Solo busca, filtra, cuenta y da formato: no suma ni pondera importes. Lo que el JSON no trae va como «Sin dato».
+// Solo busca, filtra, cuenta y da formato: no suma ni pondera importes. Plazos, propuestas, saldos de caja y horas
+// límite de la operación salen de src/datos/operacion.
 import { DATOS, compararDecimal } from '@/varenne/lectura'
 import { fechaHora, numero, fecha } from '@/varenne/formato'
 import type { CuentaDia, Entrega, ItemCola, ResultadoControl } from '@/varenne/tipos'
+import { causaAjuste, diferenciaConEstado, horaCuentaDia, importeItem, propuestaDe, textoPropuesta, venceItem } from '@/datos/operacion'
 import {
   ANALISTA_ID,
   ETAPAS,
@@ -160,18 +162,18 @@ export function casos(): Caso[] {
       bottom: fuenteDeItem(i),
       causa: i.causa,
       regla: reglaDe(i),
-      imp: residualTexto(i),
-      vence: SIN_DATO,
+      imp: i.residual ? residualTexto(i) : importeItem(i),
+      vence: venceItem(i),
       vCls: '',
       who: nombrePersona(i.asignadoA),
       expl: i.detalle,
       ba: [
-        { k: 'Importe residual', v: residualTexto(i) },
-        { k: 'Fecha del residual', v: i.residual ? fecha(i.residual.fecha) : SIN_DATO },
+        { k: i.residual ? 'Importe residual' : 'Importe asociado', v: i.residual ? residualTexto(i) : importeItem(i) },
+        { k: 'Fecha del residual', v: i.residual ? fecha(i.residual.fecha) : 'No aplica' },
         { k: 'Estado', v: ETIQUETA_ESTADO_ITEM[i.estado] },
       ],
-      ev: ent?.archivo ? `Archivo ${ent.archivo.nombre}` : SIN_DATO,
-      evm: ent?.recibidoEn ? `recibido ${fechaHora(ent.recibidoEn)}` : SIN_DATO,
+      ev: ent?.archivo ? `Archivo ${ent.archivo.nombre}` : 'Archivo no recibido',
+      evm: ent?.recibidoEn ? `recibido ${fechaHora(ent.recibidoEn)}` : 'el caso se abrió por su ausencia',
       hist: i.actividad.map((a) => ({ t: `${a.que} · ${a.quien}`, at: fechaHora(a.en) })),
       estado: ETIQUETA_ESTADO_ITEM[i.estado],
       esc: i.estado === 'esperando_aprobacion',
@@ -206,7 +208,7 @@ type Medida = { a: number; b: number; cls: Tono; st: string; sub: string }
 
 function etapaDe(id: string, k: string, rule: string, total: Medida, porFamilia: (familiaId: string) => Medida | null, unica?: { n: string; an: string }): Etapa {
   const fila = (cid: string, nombre: string, an: string, m: Medida | null): CeldaCliente =>
-    m === null ? { id: cid, n: nombre, an, v: 'No aplica', c: '', st: 'Sin dato' } : { id: cid, n: nombre, an, v: par(m.a, m.b), c: m.cls, st: m.st }
+    m === null ? { id: cid, n: nombre, an, v: 'No aplica', c: '', st: 'Sin cuentas en esta etapa' } : { id: cid, n: nombre, an, v: par(m.a, m.b), c: m.cls, st: m.st }
   const cli = unica ? [fila('px', unica.n, unica.an, total)] : listaFamilias().map((f) => fila(f.id, f.nombre, banqueroDe(f.id), porFamilia(f.id)))
   return { id, k, v: n(total.a), b: n(total.b), cls: total.cls, st: total.st, sub: total.sub, w: ancho(total.a, total.b), rule, cli }
 }
@@ -341,7 +343,7 @@ export function escalados(): Escalado[] {
         id: i.codigo,
         top: `${i.codigo} · ${objetoDeItem(i)}`,
         bottom: `${nombreFamilia(i.familiaId)} · ${fuenteDeItem(i)} · de ${nombrePersona(i.asignadoA)}`,
-        ask: i.propuesta ? i.propuesta.texto.charAt(0).toLowerCase() + i.propuesta.texto.slice(1).replace(/\.$/, '') : i.titulo,
+        ask: propuestaDe(i) ? (propuestaDe(i)?.texto ?? '').charAt(0).toLowerCase() + (propuestaDe(i)?.texto ?? '').slice(1).replace(/\.$/, '') : i.titulo,
         chip: 'chip-warn',
         prio: 'Espera tu aprobación',
         ago: `abierto el ${fechaHora(i.abiertoEn)}`,
@@ -349,14 +351,14 @@ export function escalados(): Escalado[] {
         title: `${nombrePersona(i.asignadoA)} pide decidir: ${i.titulo}`,
         que: i.detalle,
         ba: [
-          { k: 'Importe residual', v: residualTexto(i) },
-          { k: 'Fecha del residual', v: i.residual ? fecha(i.residual.fecha) : SIN_DATO },
-          { k: 'Certeza de la propuesta', v: i.propuesta ? i.propuesta.certeza : SIN_DATO },
+          { k: i.residual ? 'Importe residual' : 'Importe asociado', v: i.residual ? residualTexto(i) : importeItem(i) },
+          { k: 'Fecha del residual', v: i.residual ? fecha(i.residual.fecha) : 'No aplica' },
+          { k: 'Certeza de la propuesta', v: propuestaDe(i)?.certeza ?? 'No aplica' },
         ],
         checks: fallas.length > 0 ? fallas : [`${reglaDe(i)} · ${i.clase}`],
-        hip: i.propuesta ? `${i.propuesta.texto} Certeza: ${i.propuesta.certeza}.` : SIN_DATO,
-        ev: ent?.archivo ? `Archivo ${ent.archivo.nombre}` : SIN_DATO,
-        evm: ent?.recibidoEn ? `recibido ${fechaHora(ent.recibidoEn)}` : SIN_DATO,
+        hip: textoPropuesta(i),
+        ev: ent?.archivo ? `Archivo ${ent.archivo.nombre}` : 'Archivo no recibido',
+        evm: ent?.recibidoEn ? `recibido ${fechaHora(ent.recibidoEn)}` : 'el caso se abrió por su ausencia',
         primary: 'Aprobar propuesta',
         cartera: i.carteraId,
       }
@@ -422,8 +424,8 @@ export function filasCuenta(): FilaCuenta[] {
       port: nombreCartera(c.carteraId),
       pipe: pipeDe(c),
       j: items.length > 0 ? `${n(items.length)} ${items.length === 1 ? 'ítem' : 'ítems'} · ${ETAPAS[ETAPAS.indexOf(c.etapa)]?.toLowerCase() ?? ''}` : `${ETIQUETA_VEREDICTO[c.veredicto]} · ${c.etapa.toLowerCase()}`,
-      q: diferenciaTexto(c),
-      v: SIN_DATO,
+      q: diferenciaConEstado(c),
+      v: horaCuentaDia(c),
       vCls: '',
       who: nombrePersona(dueno),
       veredicto: ETIQUETA_VEREDICTO[c.veredicto],
@@ -546,7 +548,7 @@ export function porCustodio(): FilaCustodio[] {
       const sinCuad = cds.filter((c) => !cuadra(c.veredicto)).length
       const prov = cds.filter((c) => c.estadoDato !== 'reconciled').length
       const x: { t: string; tono: Tono }[] = [
-        { t: faltan > 0 ? `${n(faltan)} sin recibir` : ultima?.recibidoEn ? `${fechaHora(ultima.recibidoEn)}${tardes > 0 ? ' · tarde' : ''}` : SIN_DATO, tono: faltan > 0 ? 'err' : tardes > 0 ? 'warn' : 'ok' },
+        { t: faltan > 0 ? `${n(faltan)} sin recibir` : ultima?.recibidoEn ? `${fechaHora(ultima.recibidoEn)}${tardes > 0 ? ' · tarde' : ''}` : 'Sin archivos', tono: faltan > 0 ? 'err' : tardes > 0 ? 'warn' : 'ok' },
         { t: falla > 0 ? `${n(falla)} con falla` : controles(es).length === 0 ? 'No aplica' : 'Superados', tono: falla > 0 ? 'warn' : controles(es).length === 0 ? '' : 'ok' },
         { t: faltan > 0 ? 'Pendiente' : 'Cargado', tono: faltan > 0 ? '' : 'ok' },
         { t: tipo === 'movimientos' ? 'No aplica' : sinCuad > 0 ? `${n(sinCuad)} sin cuadrar` : 'Cuadra', tono: tipo === 'movimientos' ? '' : sinCuad > 0 ? 'warn' : 'ok' },
@@ -608,7 +610,7 @@ export function archivosDelDia(diaIso: string): ArchivoDia[] {
         {
           id: `${cu.id}-${tipo}`,
           name: `${cu.nombre} · ${tipo === 'saldos' ? 'saldos' : 'movimientos'}`,
-          cli: [...fam].filter(Boolean).map((f) => nombreFamilia(f)).join(' · ') || SIN_DATO,
+          cli: [...fam].filter(Boolean).map((f) => nombreFamilia(f)).join(' · ') || 'Sin archivos ese día',
           cus: cu.nombre,
           cusId: cu.id,
           type: ETIQUETA_TIPO_ARCHIVO[tipo],
@@ -660,11 +662,11 @@ export function lineasConciliacion(): LineaCon[] {
       acc: referenciaCuenta(c.cuentaId),
       port: nombreCartera(c.carteraId),
       ccy: c.moneda,
-      dm: diferenciaTexto(c),
+      dm: diferenciaConEstado(c),
       tol: toleranciaTexto(c),
       etapa: c.etapa,
       estadoDato: c.estadoDato === 'reconciled' ? 'Definitivo' : 'Provisional',
-      g: c.veredicto === 'CUADRA_SIN_TOQUE' ? 'Dentro de la tolerancia del contrato.' : 'Cuadra con un ajuste del equipo; la causa no está en la fuente.',
+      g: c.veredicto === 'CUADRA_SIN_TOQUE' ? 'Dentro de la tolerancia del contrato.' : `Cuadra con un ajuste del equipo: ${(causaAjuste(c) ?? 'ajuste manual').toLowerCase()}.`,
       items: c.itemIds.length === 0 ? 'Sin ítems' : c.itemIds.join(' · '),
     }))
 }

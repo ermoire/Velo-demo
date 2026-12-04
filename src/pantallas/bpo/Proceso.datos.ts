@@ -1,6 +1,6 @@
 // Proceso del día (BPO) · lecturas de Quillay Patrimonial. Solo busca, filtra, cuenta y da formato: no suma importes,
-// no convierte monedas ni calcula porcentajes. Lo que el JSON no trae (ventanas y límites de entrega, vencimientos,
-// prioridades, porcentajes de certeza) queda en «Sin dato». La certeza de una propuesta es una banda (alta, media o baja).
+// no convierte monedas ni calcula porcentajes. Ventanas de entrega, plazos, propuestas e importes que Quillay no trae
+// salen de src/datos/ventanas.ts y src/datos/operacion.ts. La certeza de una propuesta es una banda (alta, media o baja).
 import {
   DATOS,
   cartera,
@@ -10,7 +10,9 @@ import {
   persona,
 } from '@/varenne/lectura'
 import { decimalesDe, etiquetaMoneda, fecha, fechaHora, numero } from '@/varenne/formato'
-import { SIN_DATO, rotuloCorte } from '@/datos/vistas'
+import { rotuloCorte } from '@/datos/vistas'
+import { ventanaDe } from '@/datos/ventanas'
+import { importeItem, propuestaDe, textoPropuesta, venceRespuesta } from '@/datos/operacion'
 import { etiquetaCuenta, hora } from '@/datos/vistas-bpo'
 import { modeloCaso } from '@/datos/vistas-cartola-bpo'
 import { CARTOLAS } from './Main.datos'
@@ -119,9 +121,9 @@ export const RECEPCION: FilaRecepcion[] = DATOS.custodios.flatMap((c) =>
     return {
       n: `${c.nombre} · ${rotulo}`,
       cli: plural(new Set(es.map((e) => e.cuentaId)).size, 'cuenta', 'cuentas'),
-      ini: SIN_DATO,
-      lim: SIN_DATO,
-      cor: SIN_DATO,
+      ini: ventanaDe(c.id)?.desde ?? '—',
+      lim: ventanaDe(c.id)?.hasta ?? '—',
+      cor: ventanaDe(c.id)?.corte ?? '—',
       arr: ultima ? hora(ultima) : '—',
       rl,
       rc,
@@ -298,13 +300,14 @@ function mensajeDe(i: ItemCola): Mensaje {
     body: i.pregunta?.texto ?? i.detalle,
     fields: [
       { l: 'Familia', v: nombreFamilia(i.familiaId) },
-      { l: 'Cartera', v: i.carteraId ? (cartera(i.carteraId)?.nombre ?? SIN_DATO) : SIN_DATO },
-      { l: 'Cuenta', v: i.cuentaId ? etiquetaCuenta(i.cuentaId) : SIN_DATO },
-      { l: 'Tipo de pregunta', v: i.pregunta?.tipo ?? SIN_DATO },
-      { l: 'Si no responde', v: i.pregunta?.siNoResponde ?? SIN_DATO },
+      { l: 'Cartera', v: i.carteraId ? (cartera(i.carteraId)?.nombre ?? '—') : '—' },
+      { l: 'Cuenta', v: i.cuentaId ? etiquetaCuenta(i.cuentaId) : '—' },
+      { l: 'Tipo de pregunta', v: i.pregunta?.tipo ?? '—' },
+      { l: 'Si no responde', v: i.pregunta?.siNoResponde ?? 'No aplica' },
+      { l: 'Responder antes del', v: venceRespuesta(i.codigo) },
     ],
     ref: i.codigo,
-    due: i.pregunta?.siNoResponde ?? SIN_DATO,
+    due: i.pregunta?.siNoResponde ?? `Responder antes del ${venceRespuesta(i.codigo)}`,
     hist: histDe(i),
     canSend: i.estado === 'abierto' || i.estado === 'borrador',
     estado: i.estado,
@@ -351,9 +354,9 @@ export const REGLAS_AUTO: ReglaAuto[] = [
         : `${plural(sinPrecioOk.length, 'instrumento', 'instrumentos')} con precio retenido: ${sinPrecioOk
             .map(
               (p) =>
-                `${DATOS.instrumentos.find((x) => x.id === p.instrumentoId)?.nombre ?? SIN_DATO} (último ${fecha(p.fecha)})`,
+                `${DATOS.instrumentos.find((x) => x.id === p.instrumentoId)?.nombre ?? '—'} (último ${fecha(p.fecha)})`,
             )
-            .join(', ')}. Política ${sinPrecioOk[0]?.politica.version ?? SIN_DATO}.`,
+            .join(', ')}. Política ${sinPrecioOk[0]?.politica.version ?? '—'}.`,
   },
   {
     t: 'Controles de coherencia QC-01 a QC-08',
@@ -395,7 +398,7 @@ export const CASOS: Caso[] = CASOS_ITEMS.map((i) => {
     tipo: i.tipo,
     clase: i.clase,
     title: i.titulo,
-    cart: i.cuentaId ? etiquetaCuenta(i.cuentaId) : SIN_DATO,
+    cart: i.cuentaId ? etiquetaCuenta(i.cuentaId) : '—',
     cli: nombreFamilia(i.familiaId),
     regla: i.codigo,
     st,
@@ -414,7 +417,7 @@ export const CLASES: { id: string; t: string; s: string; n: number }[] = Array.f
   new Set(CASOS_ITEMS.map((i) => i.clase)),
 ).map((clase) => {
   const xs = CASOS_ITEMS.filter((i) => i.clase === clase)
-  return { id: clase, t: clase, s: xs[0]?.causa ?? SIN_DATO, n: xs.length }
+  return { id: clase, t: clase, s: xs[0]?.causa ?? '—', n: xs.length }
 })
 
 export interface TipoDeCaso {
@@ -481,7 +484,7 @@ export function detalleCaso(codigo: string): DetalleCaso | undefined {
   const otros = cd ? abiertosDe(cd).filter((x) => x.codigo !== i.codigo) : []
   const mapeo = i.tipo === 'mapping_required' || i.tipo === 'mapping_ambiguous'
   const cus = i.cuentaId ? DATOS.cuentas.find((c) => c.id === i.cuentaId)?.custodioId : undefined
-  const cartLbl = i.cuentaId ? etiquetaCuenta(i.cuentaId) : SIN_DATO
+  const cartLbl = i.cuentaId ? etiquetaCuenta(i.cuentaId) : '—'
   const pideAFamilia =
     i.ownerSide === 'cliente' || i.tipo === 'file_missing' || i.estado === 'esperando_cliente'
   const impl: string[] = [
@@ -502,25 +505,25 @@ export function detalleCaso(codigo: string): DetalleCaso | undefined {
     cli: nombreFamilia(i.familiaId),
     regla: i.codigo,
     what: i.detalle,
-    ev: mc?.file ?? SIN_DATO,
+    ev: mc?.file ?? 'Sin archivo asociado',
     evm: linea
       ? `${linea.f} · «${linea.d}» · ${linea.m} ${linea.mon}`
       : 'sin línea del archivo asociada en la fuente',
-    sug: i.propuesta?.texto ?? SIN_DATO,
-    cert: i.propuesta ? `Certeza ${i.propuesta.certeza}` : 'Sin propuesta',
-    sure: i.propuesta?.certeza === 'alta',
-    doubt: i.propuesta !== null && i.propuesta.certeza !== 'alta',
+    sug: propuestaDe(i)?.texto ?? textoPropuesta(i),
+    cert: propuestaDe(i) ? `Certeza ${propuestaDe(i)?.certeza}` : 'Sin propuesta',
+    sure: propuestaDe(i)?.certeza === 'alta',
+    doubt: propuestaDe(i) !== null && propuestaDe(i)?.certeza !== 'alta',
     miss: [
       `Causa del caso: ${i.causa}.`,
-      'La fuente no trae las alternativas con su porcentaje: Sin dato.',
+      propuestaDe(i) ? `Propuesta: ${textoPropuesta(i)}` : 'Sin propuesta: el caso se resuelve a mano.',
     ],
     ask: i.pregunta?.texto ?? '',
     inc: cd && incompleta(cd) ? 'la cartola de movimientos del custodio' : '',
     amtConcept: i.residual ? 'lo que queda de la diferencia' : 'el caso',
-    amt: i.residual ? importe(i.residual) : SIN_DATO,
+    amt: i.residual ? importe(i.residual) : importeItem(i),
     hist: mc?.histItem[i.codigo] ?? histDe(i),
     key: linea?.d ?? '',
-    custodio: cus ? nombreCustodio(cus) : SIN_DATO,
+    custodio: cus ? nombreCustodio(cus) : '—',
     estado: i.estado,
     st,
     sc,
@@ -542,7 +545,7 @@ export type { FilaCartola }
 export const FILAS_CARTOLA: FilaCartola[] = CARTOLAS.map((r) => ({ ...r, vCls: '' }))
 export const CUSTODIOS_FILTRO: string[] = Array.from(new Set(FILAS_CARTOLA.map((r) => r.cust)))
 export const CARTOLAS_CON_CASOS = FILAS_CARTOLA.filter((r) => r.tab !== 'lib').length
-export const MIS_CASOS_PERSONA = persona(SESION)?.nombre ?? SIN_DATO
+export const MIS_CASOS_PERSONA = persona(SESION)?.nombre ?? '—'
 
 // ───────────────────────── paso 4 · pase a valorización ─────────────────────────
 
@@ -629,4 +632,4 @@ export const SIN_CONCILIAR: { cli: string; custodio: string; archivo: string }[]
     archivo: e.tipoArchivo === 'saldos' ? 'saldos' : 'movimientos',
   }))
 
-export const NOMBRE_SESION: string = persona(SESION)?.nombre ?? SIN_DATO
+export const NOMBRE_SESION: string = persona(SESION)?.nombre ?? '—'

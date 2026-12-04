@@ -1,0 +1,4356 @@
+{
+ "corte": "2026-11-30",
+ "liberacion": {
+  "meta": 42,
+  "desde": "08:00",
+  "hasta": "12:00",
+  "registro": "09:40",
+  "necesariasAlRegistro": 18,
+  "serie": [
+   {
+    "hora": "08:00",
+    "liberadas": 0
+   },
+   {
+    "hora": "08:20",
+    "liberadas": 6
+   },
+   {
+    "hora": "08:40",
+    "liberadas": 12
+   },
+   {
+    "hora": "09:00",
+    "liberadas": 21
+   },
+   {
+    "hora": "09:20",
+    "liberadas": 29
+   },
+   {
+    "hora": "09:40",
+    "liberadas": 34
+   }
+  ]
+ },
+ "agenda": [
+  {
+   "hora": "08:00",
+   "titulo": "Empieza la liberación",
+   "sub": "ventana 08:00 a 12:00",
+   "clave": true
+  },
+  {
+   "hora": "09:00",
+   "titulo": "Cierra la ventana de entrega de los custodios",
+   "sub": "06:00 a 09:00 · SFTP y correo",
+   "clave": false
+  },
+  {
+   "hora": "10:00",
+   "titulo": "Corte de recepción de archivos",
+   "sub": "lo que no llegue queda como faltante",
+   "clave": true
+  },
+  {
+   "hora": "10:30",
+   "titulo": "Revisión de casos con el Head del BPO",
+   "sub": "aprobaciones pendientes · cuatro ojos",
+   "clave": false
+  },
+  {
+   "hora": "12:00",
+   "titulo": "Meta de liberación",
+   "sub": "42 cuentas-día liberadas",
+   "clave": true
+  },
+  {
+   "hora": "15:00",
+   "titulo": "Preguntas a las familias",
+   "sub": "seguimiento de respuestas pendientes",
+   "clave": false
+  },
+  {
+   "hora": "17:30",
+   "titulo": "Envío de informes preliminares",
+   "sub": "a las 12 familias",
+   "clave": false
+  }
+ ],
+ "hitos": [
+  {
+   "fecha": "2026-12-01",
+   "titulo": "Recepción de cartolas",
+   "sub": "primer día hábil · corte de recepción 10:00"
+  },
+  {
+   "fecha": "2026-12-02",
+   "titulo": "Corrida de valorización",
+   "sub": "VAL-20261130-1 · 18:05"
+  },
+  {
+   "fecha": "2026-12-04",
+   "titulo": "Revisión del Head del BPO",
+   "sub": "aprobación de residuales y ajustes"
+  },
+  {
+   "fecha": "2026-12-07",
+   "titulo": "Certificación del cierre",
+   "sub": "el cierre pasa a definitivo"
+  },
+  {
+   "fecha": "2026-12-09",
+   "titulo": "Envío de informes a las familias",
+   "sub": "12 familias · noviembre 2026"
+  }
+ ],
+ "mercado": {
+  "periodo": "variación contra el cierre de octubre",
+  "indicadores": [
+   {
+    "id": "usd",
+    "nombre": "Dólar observado",
+    "sub": "USD/CLP",
+    "decimales": 2,
+    "unidad": "",
+    "valor": "899.80",
+    "variacion": "0.49",
+    "serie": [
+     "867.35",
+     "847.31",
+     "858.24",
+     "866.31",
+     "873.67",
+     "892.63",
+     "873.97",
+     "885.07",
+     "897.46",
+     "918.37",
+     "895.41",
+     "899.80"
+    ],
+    "fuente": "quillay"
+   },
+   {
+    "id": "uf",
+    "nombre": "UF",
+    "sub": "CLP",
+    "decimales": 2,
+    "unidad": "",
+    "valor": "40749.21",
+    "variacion": "0.40",
+    "serie": [
+     "39534.90",
+     "39606.06",
+     "39724.88",
+     "39804.33",
+     "39911.80",
+     "40055.48",
+     "40167.64",
+     "40348.39",
+     "40396.81",
+     "40449.33",
+     "40586.86",
+     "40749.21"
+    ],
+    "fuente": "quillay"
+   },
+   {
+    "id": "eur",
+    "nombre": "Euro",
+    "sub": "EUR/CLP",
+    "decimales": 2,
+    "unidad": "",
+    "valor": "1046.18",
+    "variacion": "-1.38",
+    "serie": [
+     "1041.40",
+     "1048.74",
+     "1043.52",
+     "1062.65",
+     "1067.99",
+     "1060.57",
+     "1075.63",
+     "1064.98",
+     "1074.65",
+     "1071.43",
+     "1060.83",
+     "1046.18"
+    ]
+   },
+   {
+    "id": "acl",
+    "nombre": "Índice accionario local",
+    "sub": "puntos",
+    "decimales": 2,
+    "unidad": "",
+    "valor": "7912.44",
+    "variacion": "-0.10",
+    "serie": [
+     "7921.47",
+     "7720.73",
+     "7591.67",
+     "7746.60",
+     "7731.14",
+     "7945.67",
+     "8141.06",
+     "7896.27",
+     "7856.99",
+     "7856.99",
+     "7920.35",
+     "7912.44"
+    ]
+   },
+   {
+    "id": "aus",
+    "nombre": "Índice accionario EE. UU.",
+    "sub": "puntos",
+    "decimales": 2,
+    "unidad": "",
+    "valor": "6488.20",
+    "variacion": "-1.96",
+    "serie": [
+     "6193.47",
+     "6300.58",
+     "6403.03",
+     "6364.84",
+     "6521.35",
+     "6547.54",
+     "6495.58",
+     "6574.47",
+     "6722.36",
+     "6558.40",
+     "6617.96",
+     "6488.20"
+    ]
+   },
+   {
+    "id": "cu",
+    "nombre": "Cobre",
+    "sub": "USD por libra",
+    "decimales": 2,
+    "unidad": "",
+    "valor": "4.62",
+    "variacion": "1.52",
+    "serie": [
+     "4.24",
+     "4.14",
+     "4.26",
+     "4.32",
+     "4.29",
+     "4.39",
+     "4.44",
+     "4.55",
+     "4.57",
+     "4.48",
+     "4.55",
+     "4.62"
+    ]
+   },
+   {
+    "id": "tpm",
+    "nombre": "Tasa de política monetaria",
+    "sub": "anual",
+    "decimales": 2,
+    "unidad": "%",
+    "valor": "4.25",
+    "variacion": "0.00",
+    "serie": [
+     "5.00",
+     "5.00",
+     "4.75",
+     "4.75",
+     "4.75",
+     "4.50",
+     "4.50",
+     "4.50",
+     "4.25",
+     "4.25",
+     "4.25",
+     "4.25"
+    ]
+   },
+   {
+    "id": "b10",
+    "nombre": "Bono en pesos a 10 años",
+    "sub": "tasa anual",
+    "decimales": 2,
+    "unidad": "%",
+    "valor": "5.38",
+    "variacion": "2.35",
+    "serie": [
+     "5.07",
+     "5.13",
+     "5.20",
+     "5.25",
+     "5.13",
+     "5.19",
+     "5.12",
+     "5.17",
+     "5.14",
+     "5.15",
+     "5.26",
+     "5.38"
+    ]
+   }
+  ]
+ },
+ "cuentasDia": {
+  "CD-CTA-001-20261130": {
+   "saldoCartola": "14213400",
+   "saldoLibro": "14213000",
+   "diferencia": "400",
+   "preliminar": false,
+   "sinExplicar": "400",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": null,
+   "vence": "11:45"
+  },
+  "CD-CTA-002-20261130": {
+   "saldoCartola": "38167350",
+   "saldoLibro": "38167000",
+   "diferencia": "350",
+   "preliminar": false,
+   "sinExplicar": "350",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:07",
+   "vence": null
+  },
+  "CD-CTA-003-20261130": {
+   "saldoCartola": "128771.68",
+   "saldoLibro": "130612.23",
+   "diferencia": "-1840.55",
+   "preliminar": false,
+   "sinExplicar": "-1840.55",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "DESCUADRA",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": null,
+   "vence": "11:00"
+  },
+  "CD-CTA-004-20261130": {
+   "saldoCartola": "365040.59",
+   "saldoLibro": "365136.89",
+   "diferencia": "-96.30",
+   "preliminar": false,
+   "sinExplicar": "-96.30",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "DESCUADRA",
+    "CUADRA_CON_TOQUE",
+    "DESCUADRA",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": null,
+   "vence": "10:30"
+  },
+  "CD-CTA-005-20261130": {
+   "saldoCartola": "47921500",
+   "saldoLibro": "51042000",
+   "diferencia": "-3120500",
+   "preliminar": true,
+   "sinExplicar": "-3120500",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": null,
+   "vence": "11:15"
+  },
+  "CD-CTA-006-20261130": {
+   "saldoCartola": "320146.26",
+   "saldoLibro": "320146.26",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:11",
+   "vence": null
+  },
+  "CD-CTA-007-20261130": {
+   "saldoCartola": "45549650",
+   "saldoLibro": "45550000",
+   "diferencia": "-350",
+   "preliminar": false,
+   "sinExplicar": "-350",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": null,
+   "vence": "12:00"
+  },
+  "CD-CTA-008-20261130": {
+   "saldoCartola": "179495.67",
+   "saldoLibro": "179496.07",
+   "diferencia": "-0.40",
+   "preliminar": false,
+   "sinExplicar": "-0.40",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:12",
+   "vence": null
+  },
+  "CD-CTA-009-20261130": {
+   "saldoCartola": "82508000",
+   "saldoLibro": "82508000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:18",
+   "vence": null
+  },
+  "CD-CTA-010-20261130": {
+   "saldoCartola": "67311000",
+   "saldoLibro": "66927000",
+   "diferencia": "384000",
+   "preliminar": false,
+   "sinExplicar": "384000",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "DESCUADRA",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": null,
+   "vence": "10:45"
+  },
+  "CD-CTA-011-20261130": {
+   "saldoCartola": "334173.48",
+   "saldoLibro": "334173.48",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:20",
+   "vence": null
+  },
+  "CD-CTA-012-20261130": {
+   "saldoCartola": "346287.06",
+   "saldoLibro": "346287.06",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:20",
+   "vence": null
+  },
+  "CD-CTA-013-20261130": {
+   "saldoCartola": "12942250",
+   "saldoLibro": "12942000",
+   "diferencia": "250",
+   "preliminar": false,
+   "sinExplicar": "250",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:23",
+   "vence": null
+  },
+  "CD-CTA-014-20261130": {
+   "saldoCartola": "368238.31",
+   "saldoLibro": "368238.13",
+   "diferencia": "0.18",
+   "preliminar": false,
+   "sinExplicar": "0.18",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:29",
+   "vence": null
+  },
+  "CD-CTA-015-20261130": {
+   "saldoCartola": "45941000",
+   "saldoLibro": "33491000",
+   "diferencia": "12450000",
+   "preliminar": true,
+   "sinExplicar": "12450000",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "DESCUADRA",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": null,
+   "vence": "11:30"
+  },
+  "CD-CTA-016-20261130": {
+   "saldoCartola": "44065000",
+   "saldoLibro": "44065000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:33",
+   "vence": null
+  },
+  "CD-CTA-017-20261130": {
+   "saldoCartola": "396816.76",
+   "saldoLibro": "396819.96",
+   "diferencia": "-3.20",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": {
+    "monto": "3.20",
+    "causa": "Cargo de custodia registrado al día siguiente"
+   },
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:34",
+   "vence": null
+  },
+  "CD-CTA-018-20261130": {
+   "saldoCartola": "25708950",
+   "saldoLibro": "25709000",
+   "diferencia": "-50",
+   "preliminar": false,
+   "sinExplicar": "-50",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:37",
+   "vence": null
+  },
+  "CD-CTA-019-20261130": {
+   "saldoCartola": "88496900",
+   "saldoLibro": "88497000",
+   "diferencia": "-100",
+   "preliminar": false,
+   "sinExplicar": "-100",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:38",
+   "vence": null
+  },
+  "CD-CTA-020-20261130": {
+   "saldoCartola": "276899.04",
+   "saldoLibro": "276899.04",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:43",
+   "vence": null
+  },
+  "CD-CTA-021-20261130": {
+   "saldoCartola": "9532000",
+   "saldoLibro": "9532000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:43",
+   "vence": null
+  },
+  "CD-CTA-022-20261130": {
+   "saldoCartola": "12454000",
+   "saldoLibro": "12454000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:44",
+   "vence": null
+  },
+  "CD-CTA-023-20261130": {
+   "saldoCartola": "171707.12",
+   "saldoLibro": "171707.12",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": null,
+   "vence": "12:00"
+  },
+  "CD-CTA-024-20261130": {
+   "saldoCartola": "34747354",
+   "saldoLibro": "34744000",
+   "diferencia": "3354",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": {
+    "monto": "-3354",
+    "causa": "Redondeo de la comisión de administración"
+   },
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:46",
+   "vence": null
+  },
+  "CD-CTA-025-20261130": {
+   "saldoCartola": "224124.12",
+   "saldoLibro": "224124.40",
+   "diferencia": "-0.28",
+   "preliminar": false,
+   "sinExplicar": "-0.28",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "08:48",
+   "vence": null
+  },
+  "CD-CTA-026-20261130": {
+   "saldoCartola": "66775000",
+   "saldoLibro": "66775000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:49",
+   "vence": null
+  },
+  "CD-CTA-027-20261130": {
+   "saldoCartola": "34642300",
+   "saldoLibro": "34642000",
+   "diferencia": "300",
+   "preliminar": false,
+   "sinExplicar": "300",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:52",
+   "vence": null
+  },
+  "CD-CTA-028-20261130": {
+   "saldoCartola": "59090.42",
+   "saldoLibro": "59090.42",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:53",
+   "vence": null
+  },
+  "CD-CTA-029-20261130": {
+   "saldoCartola": "181227.81",
+   "saldoLibro": "181228.16",
+   "diferencia": "-0.35",
+   "preliminar": false,
+   "sinExplicar": "-0.35",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "08:56",
+   "vence": null
+  },
+  "CD-CTA-030-20261130": {
+   "saldoCartola": "34535000",
+   "saldoLibro": "34535000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "09:01",
+   "vence": null
+  },
+  "CD-CTA-031-20261130": {
+   "saldoCartola": "16930.64",
+   "saldoLibro": "16921.77",
+   "diferencia": "8.87",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": {
+    "monto": "-8.87",
+    "causa": "Diferencia de tipo de cambio en un abono"
+   },
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "09:05",
+   "vence": null
+  },
+  "CD-CTA-032-20261130": {
+   "saldoCartola": "191159.20",
+   "saldoLibro": "191159.42",
+   "diferencia": "-0.22",
+   "preliminar": false,
+   "sinExplicar": "-0.22",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "09:06",
+   "vence": null
+  },
+  "CD-CTA-033-20261130": {
+   "saldoCartola": "16026700",
+   "saldoLibro": "16027000",
+   "diferencia": "-300",
+   "preliminar": false,
+   "sinExplicar": "-300",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "09:08",
+   "vence": null
+  },
+  "CD-CTA-034-20261130": {
+   "saldoCartola": "254917.77",
+   "saldoLibro": "254917.41",
+   "diferencia": "0.36",
+   "preliminar": false,
+   "sinExplicar": "0.36",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "09:14",
+   "vence": null
+  },
+  "CD-CTA-035-20261130": {
+   "saldoCartola": "326623.42",
+   "saldoLibro": "326623.46",
+   "diferencia": "-0.04",
+   "preliminar": false,
+   "sinExplicar": "-0.04",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "09:14",
+   "vence": null
+  },
+  "CD-CTA-036-20261130": {
+   "saldoCartola": "71922000",
+   "saldoLibro": "71922000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "09:15",
+   "vence": null
+  },
+  "CD-CTA-037-20261130": {
+   "saldoCartola": "70566.58",
+   "saldoLibro": "70566.58",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "09:17",
+   "vence": null
+  },
+  "CD-CTA-038-20261130": {
+   "saldoCartola": "44370633",
+   "saldoLibro": "44367000",
+   "diferencia": "3633",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": {
+    "monto": "-3633",
+    "causa": "Interés de la cuenta corriente sin registrar"
+   },
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "09:22",
+   "vence": null
+  },
+  "CD-CTA-039-20261130": {
+   "saldoCartola": "63842000",
+   "saldoLibro": "63842000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "09:22",
+   "vence": null
+  },
+  "CD-CTA-040-20261130": {
+   "saldoCartola": "292221.12",
+   "saldoLibro": "292221.12",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_CON_TOQUE"
+   ],
+   "responsable": "P-03",
+   "liberadaA": "09:23",
+   "vence": null
+  },
+  "CD-CTA-041-20261130": {
+   "saldoCartola": "64019000",
+   "saldoLibro": "64019000",
+   "diferencia": "0",
+   "preliminar": false,
+   "sinExplicar": "0",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "09:27",
+   "vence": null
+  },
+  "CD-CTA-042-20261130": {
+   "saldoCartola": "285361.49",
+   "saldoLibro": "285361.49",
+   "diferencia": "0.00",
+   "preliminar": false,
+   "sinExplicar": "0.00",
+   "ajuste": null,
+   "historial": [
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE",
+    "CUADRA_SIN_TOQUE"
+   ],
+   "responsable": "P-01",
+   "liberadaA": "09:40",
+   "vence": null
+  }
+ },
+ "items": {
+  "INC-20261201-0001": {
+   "vence": "2026-12-02T09:10:00-03:00",
+   "propuesta": null,
+   "importe": null,
+   "quedaSiSeAprueba": {
+    "monto": "0.00",
+    "moneda": "USD"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261202-0002": {
+   "vence": "2026-12-03T09:17:00-03:00",
+   "propuesta": {
+    "texto": "Cerrar con residual de 384.000 CLP explicado por la diferencia de precio de la cartola contra el libro.",
+    "certeza": "alta"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": {
+    "monto": "0",
+    "moneda": "CLP"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261203-0003": {
+   "vence": "2026-12-04T09:24:00-03:00",
+   "propuesta": {
+    "texto": "Registrar la comisión de custodia de 96,30 USD con una regla nueva para su glosa.",
+    "certeza": "media"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": {
+    "monto": "0.00",
+    "moneda": "USD"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261201-0004": {
+   "vence": "2026-12-02T08:52:00-03:00",
+   "propuesta": null,
+   "importe": {
+    "monto": "12450000",
+    "moneda": "CLP"
+   },
+   "quedaSiSeAprueba": {
+    "monto": "12450000",
+    "moneda": "CLP"
+   },
+   "efectos": {
+    "instrumento": false,
+    "caja": true,
+    "comision": "No aplica"
+   },
+   "reglasCandidatas": null
+  },
+  "INC-20261201-0005": {
+   "vence": "2026-12-02T09:03:00-03:00",
+   "propuesta": null,
+   "importe": {
+    "monto": "312.40",
+    "moneda": "USD"
+   },
+   "quedaSiSeAprueba": {
+    "monto": "-1840.55",
+    "moneda": "USD"
+   },
+   "efectos": {
+    "instrumento": true,
+    "caja": true,
+    "comision": "No aplica"
+   },
+   "reglasCandidatas": [
+    "EQ-ATL-DIV-01",
+    "EQ-ATL-DIV-02"
+   ]
+  },
+  "INC-20261201-0006": {
+   "vence": "2026-12-03T08:40:00-03:00",
+   "propuesta": {
+    "texto": "Pedir el valor cuota de octubre a la administradora y, mientras tanto, valorizar con el último disponible marcado como desfasado.",
+    "certeza": "media"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": {
+    "monto": "-3120500",
+    "moneda": "CLP"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261201-0007": {
+   "vence": "2026-12-03T08:40:00-03:00",
+   "propuesta": {
+    "texto": "Mantener el valor arrastrado del 25-11-2026: está dentro de la política de arrastre.",
+    "certeza": "alta"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": {
+    "monto": "0.00",
+    "moneda": "USD"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261201-0008": {
+   "vence": "2026-12-02T08:41:00-03:00",
+   "propuesta": {
+    "texto": "Aceptar el salto de precio: coincide con el anuncio de resultados del emisor del 27-11-2026.",
+    "certeza": "media"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": {
+    "monto": "400",
+    "moneda": "CLP"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261202-0009": {
+   "vence": "2026-12-02T17:30:00-03:00",
+   "propuesta": {
+    "texto": "Reiterar la solicitud a Puerto Valores y dejar la cuenta-día sin evaluar hasta recibir el archivo.",
+    "certeza": "alta"
+   },
+   "importe": {
+    "monto": "-3120500",
+    "moneda": "CLP"
+   },
+   "quedaSiSeAprueba": {
+    "monto": "-3120500",
+    "moneda": "CLP"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261202-0010": {
+   "vence": "2026-12-04T10:02:00-03:00",
+   "propuesta": {
+    "texto": "Liberar la valorización con el precio retenido marcado como desfasado.",
+    "certeza": "media"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": {
+    "monto": "-350",
+    "moneda": "CLP"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261202-0011": {
+   "vence": "2026-12-07T15:20:00-03:00",
+   "propuesta": {
+    "texto": "Registrar el abono del 27-11 como aporte del titular si la familia lo confirma.",
+    "certeza": "media"
+   },
+   "importe": {
+    "monto": "85000000",
+    "moneda": "CLP"
+   },
+   "quedaSiSeAprueba": {
+    "monto": "-350",
+    "moneda": "CLP"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261201-0012": {
+   "vence": "2026-12-04T09:15:00-03:00",
+   "propuesta": {
+    "texto": "Clasificar el abono como aporte del titular, a la espera de la respuesta de la familia.",
+    "certeza": "baja"
+   },
+   "importe": {
+    "monto": "12450000",
+    "moneda": "CLP"
+   },
+   "quedaSiSeAprueba": {
+    "monto": "12450000",
+    "moneda": "CLP"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261202-0013": {
+   "vence": "2026-12-07T09:45:00-03:00",
+   "propuesta": {
+    "texto": "Pedir a la familia que descargue la cartola desde el portal del custodio.",
+    "certeza": "alta"
+   },
+   "importe": {
+    "monto": "-3120500",
+    "moneda": "CLP"
+   },
+   "quedaSiSeAprueba": {
+    "monto": "-3120500",
+    "moneda": "CLP"
+   },
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261128-0014": {
+   "vence": "2026-12-02T23:00:00-03:00",
+   "propuesta": {
+    "texto": "Registrar el dividendo como pagado en efectivo, según la respuesta de la familia.",
+    "certeza": "alta"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": null,
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261120-0015": {
+   "vence": "2026-11-25T10:00:00-03:00",
+   "propuesta": {
+    "texto": "Cerrar el aviso: la familia sigue operando con el mismo custodio.",
+    "certeza": "alta"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": null,
+   "efectos": null,
+   "reglasCandidatas": null
+  },
+  "INC-20261203-0016": {
+   "vence": "2026-12-08T08:30:00-03:00",
+   "propuesta": {
+    "texto": "Enviar la pregunta a la familia una vez revisada.",
+    "certeza": "media"
+   },
+   "importe": null,
+   "quedaSiSeAprueba": null,
+   "efectos": null,
+   "reglasCandidatas": null
+  }
+ },
+ "umbralGrande": {
+  "CLP": "20000000",
+  "USD": "25000",
+  "CLF": "600"
+ },
+ "grandes": [
+  "MOV-00065",
+  "MOV-00071",
+  "MOV-00122",
+  "MOV-00032",
+  "MOV-00031",
+  "MOV-00051",
+  "MOV-00005",
+  "MOV-00135",
+  "MOV-00136",
+  "MOV-00154",
+  "MOV-00168",
+  "MOV-00006",
+  "MOV-00082",
+  "MOV-00088",
+  "MOV-00127",
+  "MOV-00095",
+  "MOV-00186",
+  "MOV-00187",
+  "MOV-00049",
+  "MOV-00113",
+  "MOV-00160",
+  "MOV-00023",
+  "MOV-00106",
+  "MOV-00010",
+  "MOV-00152",
+  "MOV-00174",
+  "MOV-00056",
+  "MOV-00086",
+  "MOV-00104",
+  "MOV-00047",
+  "MOV-00119",
+  "MOV-00166",
+  "MOV-00158"
+ ],
+ "movimientos": {
+  "MOV-00029": {
+   "hash": "44466783bbdf3eca507fa7fbc571c7b8b50140c668958c2e2023d9151f4619ce",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00065": {
+   "hash": "29586e7f834bf6e57ecbf76a814fd634972ce0b613e73e67a739316fbd510c61",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00071": {
+   "hash": "420e50e5d11d15dd8ed6c3a153cac8eab9a44794ed310f2f42a87cd2e4503e71",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00089": {
+   "hash": "35ee16c78ba1e5b544af0182dffbb8abc8c40024cc55f12dea48a3cf691d469e",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00096": {
+   "hash": "b11ae8e0561bbfaebd1564d4286edd2315f13aede1ab934fef068ba34a833e82",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00115": {
+   "hash": "d60f82feb4b1220cca0abbe8728ecec6f212fdd0bcace0dc790b8e4f995257f4",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00121": {
+   "hash": "0856ff531af066a85388857cf3b7321785b4377c55f4a70e42cc59d01c622adf",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00122": {
+   "hash": "06059a363b125545153a160bfa06d79aba2d04a67503226015c11ff38ff84bdc",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00140": {
+   "hash": "66fbf20c86264f942fdd2991b3b45acaeb6fd88afc01fd98937f05aebeaf349b",
+   "liquidacion": "2026-11-30",
+   "precio": null
+  },
+  "MOV-00013": {
+   "hash": "ae5278ab728cb88a41be43e29d2049e6758c76ea025f9b363ec0f733c054fdb6",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00018": {
+   "hash": "be809163e60266af1e53c4bb7d4f0f4d84ea9f1c817d55afddf4ede6747e9c14",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00019": {
+   "hash": "1bac392bae0b68b70bcd81b4576d7a9a6e27db95b2468f1cd54944d9193ae6ab",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00032": {
+   "hash": "66efb235d395a9d073ec14279738b7797e024139cbeea29a478415d613c545ba",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00044": {
+   "hash": "d2f1c87fabfc7fbc4e5b7c6e9889a8208c45baee47e1dba277b42aaad098223a",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00101": {
+   "hash": "5acf1a2caa5664d04f29fcb6449d20035503f6e10efa9e69c4369bb236630ef2",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00147": {
+   "hash": "e327c3afff70740c4b3873b3ea13b7fc5d87ae88fbf7cb41d22f04abe3978f9d",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00148": {
+   "hash": "7cab07502be8b99281d2fcbcb1e2ee698264f20fcdf6fd5748d08fa591cf90a3",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00155": {
+   "hash": "bf15e66bfce71b139b55c8f98ee58599820581032a61d4537481b2e437d8b71e",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00169": {
+   "hash": "2616e0acba4675ef5d4eb480a64777604f439c5830e338297dbe792d9b7bd4c1",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00188": {
+   "hash": "2145c518d1b66d75362f7c8a586f400351c92e33da86013f74a7b07bf4454223",
+   "liquidacion": "2026-11-27",
+   "precio": null
+  },
+  "MOV-00031": {
+   "hash": "1662ca103e9e2ae8dd6e984dad862144a4cc39bd4073dcd5dd8101c1efed08bf",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00038": {
+   "hash": "243f6fba1ee9a120c871f071606ae003ff3de9dc38d3b491e1f2025d985bb48b",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00039": {
+   "hash": "aa2206f10ec813ab8aa4b2b7fc8570baca391915cd3fc7fa249b785b8b092d70",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00051": {
+   "hash": "3247c1257d88ea89be7bfa31045cf8c8926756fcaf44d1f63aa75e15a7a975c4",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00070": {
+   "hash": "d5997ce54f8faef11ab9d4fb33c6e2b7e41a517c0fa823cc195a3ce3ab57fdba",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00072": {
+   "hash": "78534b987bf54ff9ae2e568528fde398167abe4fc332fe0db6cf20940f955052",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00078": {
+   "hash": "5e8f368c5256dcdfaa17a826a7e870d4e8032faee1fc24e7bf10af7519c0dcbc",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00107": {
+   "hash": "dc306a247dfd140cd69f489e301faddb180f8eda75be85f09af29cecbfbf8480",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00182": {
+   "hash": "f4d72f5472a1bc7938b48c61dcf3cd959b7974369d4ceb59cc3f407d39f31f72",
+   "liquidacion": "2026-11-26",
+   "precio": null
+  },
+  "MOV-00007": {
+   "hash": "e18f3509e64fec9a4ba08da5486b68a5edd08ed292ef3504e012c79f98d28af8",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00012": {
+   "hash": "02792eb5d4617d2932cb693c25b564cbbe36d4c0c6de0976bd70d2bebce5116c",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00024": {
+   "hash": "7b7dce67b04ea601532a156b3fb0d019a40852c0ea7e0f6cacaeb3320dc05142",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00030": {
+   "hash": "75590c740fd00e2932cc34b20eb7524adce9b2db462f9f508844cfcf44913500",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00050": {
+   "hash": "52cbdaf4763da3bac4e6c88ffbef6436e90b84a4da9c84c01a2a7e1faac5fc05",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00069": {
+   "hash": "63248df0807c95eb0b7bdf20e3c2f2ec1b3cb97df60f9c70853cfad27d43267f",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00108": {
+   "hash": "abe768a7765cb67906831e72b0d73cef4bc71edc8e3f5b3054046e9571188d94",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00128": {
+   "hash": "0410c073e2f6bfded60f37cc0aa9b98bd3c1a6d3bbcd7d3bedf27ea94a8f251d",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00137": {
+   "hash": "a67c9ab32db1acb063915ec710d9e0c8b327d8ef4ec22ec38150b238a284fb77",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00161": {
+   "hash": "a2dd99af290e4b784fe7d4df75cffe923db5e552622c0330bbbbb10b601602e8",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00177": {
+   "hash": "7b7e8efbb036e38e53354defe4dd60d74dc66e3b05d9d67af6993ce72f59719d",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00191": {
+   "hash": "e4b5152970979df933922569763ec736a8f5fe7e40790dca8d453e41c19cb3e2",
+   "liquidacion": "2026-11-25",
+   "precio": null
+  },
+  "MOV-00059": {
+   "hash": "c8fc5083e5b80398753f99eedec696b191d98fbb6184710af7db1c8de8556bfb",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00064": {
+   "hash": "a2ea1826987bf700729ea72ea03181abe25e85818b6c4ecc8553d5ae381baee9",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00083": {
+   "hash": "d5b9b153afd315439006c50c9de9cfdbff6cba2b55f27e47819ea57aca2d2e08",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00084": {
+   "hash": "801ceb4b6baa7c5f55449261e0b2f3ae516db97aa5847adea5a35915452204e0",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00090": {
+   "hash": "ac8199c6ea47e7723d0d9c6e6c6a46283aea1859d639615b0813ad308ddc993d",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00114": {
+   "hash": "e5b14fa5e19d07907a9bca490dd00a00f6a7bfe88c1fa8e85b8874044963303b",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00141": {
+   "hash": "77e53c1cfd35c0e4e53d5d330e3cc48995d9252bf981dac946861782374abe74",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00142": {
+   "hash": "8bd3fb0bff4a1a5a24e3176aeccb294bdaca24cbb79f089c7019d88b9c77cabb",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00162": {
+   "hash": "48cce15272d6d51ca1753fc6ca4f2024166f2ab54f01dbb512fe3c4df1af6a98",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00176": {
+   "hash": "a69c21c7bcb2068910486fbb6707a70dfd71f85f27a45c581a8565655a6017dc",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00192": {
+   "hash": "ab67bb934dcc11aa2ff1b4a9fae96800fb56cdc6ec778ee52372ac62e7a27893",
+   "liquidacion": "2026-11-24",
+   "precio": null
+  },
+  "MOV-00005": {
+   "hash": "c31c282eff993b13ca9b5f937ac69609ed683aa61bdefd74f83689aabfc0dbb9",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00011": {
+   "hash": "bd6d4b4ef517e72b78931bb96c62f54c2419c1595556246a84aa2aa39616bab3",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00016": {
+   "hash": "a0ba92a19ab3486f2530f68b1fc75c4653349ded8f140cc54cfdfb23673f8c4c",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00022": {
+   "hash": "502f87a74da0cbdbb3c878a17a37bde933dccd2e5815435664cb42b8a27ff0a8",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00027": {
+   "hash": "c828b61df761ee50576047f717078fe58588ed6783b21dadb17c8835e8b13e19",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00036": {
+   "hash": "40a798b9c40411fec2f2d41e02159261d64e619ffae5661dc42a2c85556083de",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00037": {
+   "hash": "a12f4d1440da0cda27cf1ca5a3f327177f34103a734fb3552378934a00f35d5f",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00135": {
+   "hash": "ae6dbff709a6e8848d5f3e5590d520b4cfdc501723ccfaaa68941b846c9bc6d5",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00136": {
+   "hash": "2b787852a79111cb442c7b2a0f09bb9d6fc73aa19cf5d66754889c431016b1ce",
+   "liquidacion": "2026-10-31",
+   "precio": "441.8545"
+  },
+  "MOV-00153": {
+   "hash": "0a4f46befec4535bfde84fa5699a3b1d54ff7b8746adcf2ac2cc8e933b63b305",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00154": {
+   "hash": "9279d4f93a2cc243e109a338554119ec34baabc78687131889c6692f3d371d5a",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00159": {
+   "hash": "adfe95cffda082c1bdaf44236707bda0bc1b719e1859f0f91f1752f6c5336943",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00168": {
+   "hash": "4262f961dbade78d55546dd685d8efb0db310b961a4f0f02ed649a5b95f62bf6",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00175": {
+   "hash": "57fa73c4631330cec2b5d738279013c1295d31441d1f45ba8bdad492a30f748e",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00190": {
+   "hash": "843ddcca91feb5ef53d081c22f5691f082b08d076c33d25e94465cfdf9c1669d",
+   "liquidacion": "2026-10-30",
+   "precio": null
+  },
+  "MOV-00006": {
+   "hash": "aff71a0e88855bc5324d67e484d754171a150cbd508952da12e5f337af94ce8e",
+   "liquidacion": "2026-10-31",
+   "precio": "3630.97"
+  },
+  "MOV-00017": {
+   "hash": "0f8b3013db042d6fe2f6a050a531a5ec129ec78aa665502903e90be39e416e1e",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00043": {
+   "hash": "7c77f7c3e7ef92c46923af1e585345e067cc8d4dcb998a5c9b18773ac8cb063b",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00058": {
+   "hash": "668e96779e0bd20a4dbea72db9268368aa13667db4bce03aeeb6bbde4324ae13",
+   "liquidacion": "2026-10-31",
+   "precio": "441.8545"
+  },
+  "MOV-00063": {
+   "hash": "7903fcca19ca637c466a911e5af511fe85e5cbc571cf23544014104a05ca84c3",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00081": {
+   "hash": "59c9d429114019c7bfb86185586b4fbb1d8012122c158ec5f0ee02bf18d75810",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00082": {
+   "hash": "ddecf5160bc7d6d04c9548d96cb3176cddb205d3e5703fc07db824f0e8d5ad8b",
+   "liquidacion": "2026-10-31",
+   "precio": "1905.13"
+  },
+  "MOV-00087": {
+   "hash": "e343d4e3724874ecf6362a10e5411551eea72bd52cea9697ee96e086271a375f",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00088": {
+   "hash": "b685557921dfec1c963eca21df10799c9cca78d99cbfb24f1ed13dad5d67a92a",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00105": {
+   "hash": "2514f63a630eeaa603ee88514f1fc73642e0530fdf968deafea2151936391ff1",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00112": {
+   "hash": "12f5df08c7b65e9d69f0e14d093e32324be3a88e0e9f5548559012146f4652b6",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00120": {
+   "hash": "ba87bde443fbcabe32423e9f841176ec4772b970c9437f53bc473c755e50d12b",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00127": {
+   "hash": "33c3bec400b70805ae96a25bc2ee39020c640e206eb661f7b3efa0487a227842",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00146": {
+   "hash": "33ea7efc661c77da065b022290d4813bb3c90d19d9256bcddf286269506896db",
+   "liquidacion": "2026-10-29",
+   "precio": null
+  },
+  "MOV-00095": {
+   "hash": "cd513438be9fec5548bda0ba1779944716898b6e603f6f52ecb187893db19f78",
+   "liquidacion": "2026-10-28",
+   "precio": null
+  },
+  "MOV-00126": {
+   "hash": "fdd08ef18756fd1c51bf2654877283246aa811a3cf991bc4740311888715cbe1",
+   "liquidacion": "2026-10-28",
+   "precio": null
+  },
+  "MOV-00186": {
+   "hash": "1d5267e912195f35a5d143c08c9258f117732b0f59ac6342ad30bc4b4663949c",
+   "liquidacion": "2026-10-28",
+   "precio": null
+  },
+  "MOV-00187": {
+   "hash": "0ce160e7e3c37283aac984e3a122b672c7aadaebf2674b1258858fef87dabfff",
+   "liquidacion": "2026-10-31",
+   "precio": "119.50"
+  },
+  "MOV-00004": {
+   "hash": "259e97e67125b8d2c6daae717ff6db038ed0c182eb15875d810a8364c79a864c",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00048": {
+   "hash": "6e7abb3ed28c09f935a876cafed885ba7ba4cd4cc9e9f3f50a014718b2913eb8",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00049": {
+   "hash": "e3d02fe87f7359deb4c8a92fedc8bb0f3188c5fb0ad94721239dc05c73f1615c",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00057": {
+   "hash": "af08c2218a2324dce60493809d2d8053d1a21f98f9a45c3579f4e694edb2f0d4",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00068": {
+   "hash": "bd2fef43ded4d606adf3a6912f9b518572529b19fb82fcadc93a5c0d14f00f95",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00094": {
+   "hash": "a9547589dd5899108a98ff385c0f7b44d078a18f59385c929966b6eea72c2ec0",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00100": {
+   "hash": "8f7344dad17ba1de0169289cbf83b739f204fe9ddad5557d2886f99c22c760c9",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00113": {
+   "hash": "42e477fca1f798238407a92ec0aa3470f9d7cd32cff1c8b07a14dfadb59fd709",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00134": {
+   "hash": "71412281a2636a51e53c292834a78100c1544f207a28076e5198ad79a403fc60",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00139": {
+   "hash": "05bbaf0896c4c23f5a1723b8f8a8d2765cb90f5a89b9d1f42b347b23622e88fb",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00160": {
+   "hash": "6bb18eb7405f61fe42273f5120729e2a703ec7647b6e2efae8763d084e915381",
+   "liquidacion": "2026-10-31",
+   "precio": "53.4240"
+  },
+  "MOV-00167": {
+   "hash": "0300229d3b6dc00f7bc6edcca3e75dab144ae6d77de9a77a01d749b4ab6cfb23",
+   "liquidacion": "2026-10-27",
+   "precio": null
+  },
+  "MOV-00023": {
+   "hash": "78fa09fcd84d774263a0696713d77459968a7651126429b456ae196a2f3a33c5",
+   "liquidacion": "2026-10-26",
+   "precio": null
+  },
+  "MOV-00028": {
+   "hash": "1aade53a778ded060b882fb4c5cfda1f18bb6d2c9e35775b2f84f073d9e28c8e",
+   "liquidacion": "2026-10-31",
+   "precio": "6560.16"
+  },
+  "MOV-00077": {
+   "hash": "460af7eeae0b587ef0ed06ea4c7ac372d75a4e534f33e114fad98e95a7a17a87",
+   "liquidacion": "2026-10-26",
+   "precio": null
+  },
+  "MOV-00106": {
+   "hash": "90b813bc59406f128d69508f50cb1f9be955d51a623003cd3d379cae2110256a",
+   "liquidacion": "2026-10-31",
+   "precio": "1905.13"
+  },
+  "MOV-00181": {
+   "hash": "9391146fd6b47631595aff3c975dd25d7c4494be8d64b74d13ae20dd0314a0a3",
+   "liquidacion": "2026-10-26",
+   "precio": null
+  },
+  "MOV-00185": {
+   "hash": "6b66fe836e06c709bbb0b7dce77a1c1bda9b36ab916231083e646fb58dca1396",
+   "liquidacion": "2026-10-26",
+   "precio": null
+  },
+  "MOV-00010": {
+   "hash": "03216fd005a75e231f2bccc856c4ebe0e5c3411e206dfbd374ec5dba35f4d6de",
+   "liquidacion": "2026-09-30",
+   "precio": "3645.55"
+  },
+  "MOV-00054": {
+   "hash": "126e70ff1ecfd1b6d83173f1c4a3288da195ee8c722a54bf3f156205349763d4",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00060": {
+   "hash": "ef5e1f6e838088b862c84ebd10a8bca64ff0c1c1b7dfbb4286310554bf9c1927",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00085": {
+   "hash": "e0b9cd4b2f65de99d2a2219f2a2dae02eec76cbb138aa1be21c93936ef2832df",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00092": {
+   "hash": "8e10ca58604546dc4a8048fb2f360e72a26e974082694e123dcc62f4690d730c",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00110": {
+   "hash": "e0b2601b7b0a9e39992eb104caf1785f7fd6c4d32e7c9149466f0594bfde7bb4",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00118": {
+   "hash": "5e34612f09073a3945b33089b0786809c0a50f9aaa0fc4cabce6b16a73b1112a",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00150": {
+   "hash": "5de0f0aea59d29c053b12619957c7eb167f68819dfa015355ab961cb5dda4756",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00151": {
+   "hash": "0385068e56c78e121f5630a0392f024f9847e8092c091b623e7a4f33b20fe58a",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00152": {
+   "hash": "29e6daabae986cc8417092062850f1eccedf775bd859b0923c5ea293a2c98064",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00170": {
+   "hash": "d1a85bd536d9a4bdd6aefaffa6dd659934952449198511942ad770d882440723",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00174": {
+   "hash": "fe8051e1f576bdc7c6fa575f3bf5a3d3dd45fab6ab66dbae3a05cc82a29aa6e2",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00179": {
+   "hash": "3656749d18c7d21fb90c465fba7005e2e78b7b81fd7f3766f53a6a0f7d1a5a19",
+   "liquidacion": "2026-09-30",
+   "precio": null
+  },
+  "MOV-00025": {
+   "hash": "b8c4e4525f97a28df4e9fda0ee7a6606871654a48a3606d71984cb772a5dd1cf",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00035": {
+   "hash": "65cf04b3b5d1a85591890196fa2e95df8be11bb417303426328ba6e2c7c694dd",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00040": {
+   "hash": "33de914831bfba1d5d27dd31338e47c037a990b66025e9dcaca2abbd78eb01ff",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00052": {
+   "hash": "3d68c6dcb92e44530baaae0889acc54d55ec514820beaa1ae3fc15bcbbd5a8f7",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00056": {
+   "hash": "9d7814299ec75ed5b73ddbd4e23e247af06d228f4e8c3499c80fd685bc0edaaf",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00062": {
+   "hash": "e13af9666535febebdee35066de85528f944b190e116ad380ae4418e416842e5",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00067": {
+   "hash": "3f491ffa2dabc460f0c08796406cc1f85af3e2b055d46b525202e574e380acb5",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00086": {
+   "hash": "913b06b20d92750acc7a416576c4800af5b271f9a3375c616bc808a4988c3a1f",
+   "liquidacion": "2026-09-30",
+   "precio": "49092.48"
+  },
+  "MOV-00098": {
+   "hash": "725f6ad1c30c82e40484a7c87a7cdfce0ef503384b5058ce249360e98115847b",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00104": {
+   "hash": "ed1bed148ecb9cf00bdc15f54071ca6b781424580c2ef87739d8c9ddc9dd3a88",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00117": {
+   "hash": "00fb2505a864a3fc36687059ae16001c29c8e34e639cb6786be0686801d04837",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00133": {
+   "hash": "3a3688ae9d0640356560e1cd6c26a2dbf8c0093188bbe33e1e323b650431ebba",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00143": {
+   "hash": "ea36060be6c0b498a91c076b34eb1e6a8c733aa09f8ed3eef17c288a61f6016b",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00156": {
+   "hash": "bfb8cc26b3697bf96a5f51caa26d651bb6527286fa18b986a7335971662f23e5",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00165": {
+   "hash": "778c6c5defeea277134ba99a4fa176ab04d1c16e26e7928e3547e812852c1e76",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00171": {
+   "hash": "c96b34990594d8b4a8b882f93410743eddcbd45388a322148a009f5432806b3d",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00183": {
+   "hash": "591ab8afa4a436009c7286317dc0fb2b7a6b8be45fd2b1afcfcdd704c03f89d1",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00184": {
+   "hash": "285f5659d28838fd9a1f64045f253a480975d2e6416e31e6cb876c6a2060a788",
+   "liquidacion": "2026-09-29",
+   "precio": null
+  },
+  "MOV-00003": {
+   "hash": "1ad58d52174a3b0ac50584470cf9cc17f4e923719ce154d5ab9eb43c199e8cec",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00014": {
+   "hash": "0f096ca51a9478aea03d8d3b9c89b96cbc6dda2b7d15fc8be4bd00fc1315db9f",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00015": {
+   "hash": "4f062e6757c522ef0023742daa4c4dd9f83d1252d9ced435427c8eb7e07ef23c",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00026": {
+   "hash": "b7d50878c39d37f83011543411ded1805dd27c639129351e49c45c78111319e9",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00034": {
+   "hash": "4ac3ca7a56aa1320cf4a6c8be8bf3e736298514203e2a67b88f3bc8d6cbba422",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00041": {
+   "hash": "91930d1f10e83330c151615784d17d6b66d4a6bb35ca3b44f1c720076b2dc036",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00045": {
+   "hash": "e3206bb4e4e082cb9d466a58a3aa0189a8ff5f02f20aa80ddc35d87ee0992cbf",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00047": {
+   "hash": "93e03ee232bf832b35f5763851f06e4f6206e04fa6da79433badbf758ef7fcc2",
+   "liquidacion": "2026-09-30",
+   "precio": "1914.71"
+  },
+  "MOV-00053": {
+   "hash": "9b1be455634cdf11522507086151f28aae6934b2265d1fa0382960c104e9b8c0",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00073": {
+   "hash": "73f9d744d2226a48ab5028395d05fd699109be51d0bab8183729d6868a167a9f",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00080": {
+   "hash": "da50e3dee1264bc53e431bb67e45046d4f2ecdd0e7bfb7bd68fcbfb50bc5c869",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00119": {
+   "hash": "02e34c7d971646f92e70061de34ea54c30b472e65a5290fd51feedd3c8a7c244",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00123": {
+   "hash": "e6f4575487ea94703bf5c0964ddf88811e23ce850e9eb3a50cadf7afec7855e5",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00124": {
+   "hash": "43de1713472300a593cdf03e660b64e45cbab9e66d5ecac31ed6874e58f84272",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00125": {
+   "hash": "6fcd400cce8599f363032b46f54084abea86b9076ee201bd0349e230bfa00321",
+   "liquidacion": "2026-09-30",
+   "precio": "118.61"
+  },
+  "MOV-00129": {
+   "hash": "a97d2fc372281ebb02e51d54913111b6527bd6b8868f86db234fb1ca33636abb",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00132": {
+   "hash": "3cdeff264750df128b74f07ec72b5ae6345afad62bc1506df56549cd021bf223",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00145": {
+   "hash": "da0fb751e139ba322e5497e872e2d552a2b9eba9f9596bd6eece604d4c3bf050",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00149": {
+   "hash": "d514af1e3de8098f535c3f8daa3044713f0b05e4e0b294780951e3c77bdfc6e3",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00163": {
+   "hash": "2f78afa5a65bd85acb00ac65a761ac6a129ef5818adb38d7e39526df3d5f49d7",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00172": {
+   "hash": "6787b39c079e0a777e702a4c7a4731b86e5c66c0021f32966fd02551870ac321",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00180": {
+   "hash": "6fbf4e4d4f6dc4ffa50eb03dae574391a9421e78e07579499b1faff997785737",
+   "liquidacion": "2026-09-28",
+   "precio": null
+  },
+  "MOV-00002": {
+   "hash": "5da13eaf5913654a8fa7e1bae5f248b763c3b07a552280c64aaa503fcdfa5d0e",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00021": {
+   "hash": "a3378d66c985747505eaddcd2dcbb176f96d0143ac3a17b0ac6f90f377eebb29",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00033": {
+   "hash": "a3c6d56a158f9ea6c2c3a4e3099c8b8fde021c2ce9aecfe31569c8905b443375",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00046": {
+   "hash": "add0a70319db5a734b3418e13175e010f47b54fe0db193447f1999006185b4b0",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00055": {
+   "hash": "d8612a343591cd964091b7b318c3ec240121054d1b8a3dc140da40eaac3dd8e5",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00075": {
+   "hash": "c228e6d1aacabdc34557a97e708fe3634e16195445b8024b1bca2a64df0e5b26",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00076": {
+   "hash": "43b241a0e31fb1cf4595268dc7fdc9eb02609fe71aa786959cad94e7bdd73022",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00079": {
+   "hash": "a27db57b7bdd88aac413a6df5a96831d40c02fd731c6f0c1af4f5188671d33d6",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00091": {
+   "hash": "662023e226b0b3ddf7f802fc97baf715d1df3f1175f715e081b9075bc9ae32e4",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00093": {
+   "hash": "7badff0c6787980308d993e4292a0441e8f2ad5bb939d4463a45199ea0de67dc",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00099": {
+   "hash": "d7d648de49891d8d65aca8124fdae20ea900200371d3fcf820034823055b4f01",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00103": {
+   "hash": "a46f7abdd8cc803e678bc389a285b06da45126513dca16601171d8f8a961967f",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00109": {
+   "hash": "91c7bec597c2e361b32a6eab7d361b55d66a51e2257e25682a89ac175726f5de",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00116": {
+   "hash": "591e8061f7ad1cc95ea30516f3b2a96aa04a53bead4386c2ab8864098c8c6ec2",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00130": {
+   "hash": "95f79985a84fc2dca981d43d31a0a0070a495fc77bf22910d46d60d745ce92a9",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00157": {
+   "hash": "789c75604390ae11075954c64ae3e35eb27dff7f083aea5a70427ac0c0d58e26",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00164": {
+   "hash": "b92e0fd92783ee61a62ec65e34ca2b3ec1e206ea43be23082e8be518208fca77",
+   "liquidacion": "2026-09-25",
+   "precio": null
+  },
+  "MOV-00166": {
+   "hash": "5ce29402bec9baa0c922d78e049a3a3ab69d4845fef6e642a34754fec164b917",
+   "liquidacion": "2026-09-30",
+   "precio": "3645.55"
+  },
+  "MOV-00001": {
+   "hash": "ec7f301866c72741a3c7d187567fe6629fa3ecd43416e2b7adfc5c63d23cc8c9",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00008": {
+   "hash": "7a724c004493cb398ff3b06276d06d4bbab6b5dcd2edadb0ce6358f7520f258e",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00009": {
+   "hash": "ee15b01af8ea3db60b5b59229fd93e0425664b392ba1475cb653a8b04fe82f90",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00020": {
+   "hash": "465e906a8183100935d401a20de17aa5671954b8ffa7f797a3d09d0ea4976e66",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00042": {
+   "hash": "3985fc1467d448949c41937eed0b02006cf2072e410b574efb44e421e0be0d33",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00061": {
+   "hash": "18e63706666c5a7910ca63a320e50afc74c31672a4e9cd32ee2ba335a6979c17",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00066": {
+   "hash": "867647e7889da01a87625d8cc02929c1cbb8824a20c82bc1e2338e9ebc0775ba",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00074": {
+   "hash": "8c07a2801567896cc0486c424912b124cb13abab39d0bcdbb0ab9d8eb80ac07d",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00097": {
+   "hash": "5c5148647dcf610fc01e015f3bafde59ab8097327d6d80c81539c2064c6a800c",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00102": {
+   "hash": "42ddb345a850c35bb84a4dec16b86be5b9dae112144753e77ec3c668065ce86a",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00111": {
+   "hash": "a647e3a443a05a86fc4e342142a4a4457c30cf0e73285107aaa68866dc6d6daa",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00131": {
+   "hash": "0a4814b755d8ea0edf100cc4cff4f478e6a26fe9c070e44dcc6d7578089ed981",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00138": {
+   "hash": "c21b37fd10c768b691db315503370c57261f0cd24564b07feed564048f70dc5a",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00144": {
+   "hash": "cece65521c5efc01419027ac046c30d1146d5193b62271aebca84e0f78034439",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00158": {
+   "hash": "e49df9429d10a21be2d7fcba5a696ecb3837784368ef62ea0fdb4720f7a0e41a",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00173": {
+   "hash": "8c10279e33bb8cb6390147c4cb087cb7d26077915ab129ecc14d8374b1458f5b",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00178": {
+   "hash": "b9e744d8a1f1b6a6e244fa8e827329c72ef580e7f791a098d36498affe96e3d7",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  },
+  "MOV-00189": {
+   "hash": "719b1ca4f7aa6daf4f77241b3eaf5ff8425e84f8ea3cedefa883e97f6f6050e1",
+   "liquidacion": "2026-09-24",
+   "precio": null
+  }
+ },
+ "plazoRespuestaDiasHabiles": 3,
+ "feriados": {
+  "2026-08-15": "Asunción de la Virgen",
+  "2026-09-18": "Fiestas Patrias",
+  "2026-09-19": "Glorias del Ejército",
+  "2026-10-12": "Encuentro de Dos Mundos",
+  "2026-10-31": "Iglesias Evangélicas",
+  "2026-11-01": "Todos los Santos"
+ },
+ "porDia": {
+  "2026-11": {
+   "F01": [
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "proc",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "err",
+    "ok2",
+    "ok2",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F02": [
+    "fds",
+    "ok",
+    "proc",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F03": [
+    "fds",
+    "err",
+    "proc",
+    "ok",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F04": [
+    "fds",
+    "err",
+    "ok",
+    "ok2",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "stale",
+    "proc",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "stale",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "wait",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F05": [
+    "fds",
+    "ok",
+    "proc",
+    "ok2",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "err",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F06": [
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "stale",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "stale",
+    "wait",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F07": [
+    "fds",
+    "ok",
+    "ok2",
+    "wait",
+    "ok",
+    "err",
+    "fds",
+    "fds",
+    "proc",
+    "ok",
+    "ok",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "wait",
+    "ok",
+    "err",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F08": [
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "stale",
+    "ok",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "stale",
+    "err",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F09": [
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "wait",
+    "fds",
+    "fds",
+    "ok2",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F10": [
+    "fds",
+    "ok",
+    "proc",
+    "proc",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "wait",
+    "ok",
+    "ok",
+    "wait",
+    "fds",
+    "fds",
+    "ok",
+    "err",
+    "ok",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F11": [
+    "fds",
+    "ok2",
+    "ok",
+    "ok2",
+    "err",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "proc",
+    "wait",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "corte"
+   ],
+   "F12": [
+    "fds",
+    "ok",
+    "ok2",
+    "err",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "stale",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "stale",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "stale",
+    "ok",
+    "fds",
+    "fds",
+    "corte"
+   ]
+  },
+  "2026-10": {
+   "F01": [
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok2",
+    "wait",
+    "fds",
+    "fds",
+    "feriado",
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "wait",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "wait",
+    "ok",
+    "ok2",
+    "ok",
+    "fds"
+   ],
+   "F02": [
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "proc",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "stale",
+    "ok2",
+    "ok2",
+    "ok",
+    "ok",
+    "fds"
+   ],
+   "F03": [
+    "wait",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "proc",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "proc",
+    "ok",
+    "fds"
+   ],
+   "F04": [
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok2",
+    "wait",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds"
+   ],
+   "F05": [
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "wait",
+    "ok",
+    "ok",
+    "ok",
+    "stale",
+    "fds",
+    "fds",
+    "feriado",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "wait",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "proc",
+    "ok",
+    "fds"
+   ],
+   "F06": [
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "wait",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "stale",
+    "wait",
+    "ok2",
+    "ok",
+    "fds"
+   ],
+   "F07": [
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "ok",
+    "ok2",
+    "stale",
+    "ok",
+    "fds",
+    "fds",
+    "err",
+    "ok2",
+    "ok",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok2",
+    "stale",
+    "ok2",
+    "ok2",
+    "fds"
+   ],
+   "F08": [
+    "stale",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "ok2",
+    "wait",
+    "ok",
+    "err",
+    "fds",
+    "fds",
+    "ok2",
+    "proc",
+    "ok2",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "err",
+    "stale",
+    "ok",
+    "ok",
+    "ok",
+    "fds"
+   ],
+   "F09": [
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "ok",
+    "err",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds"
+   ],
+   "F10": [
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "proc",
+    "wait",
+    "proc",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "wait",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "err",
+    "ok",
+    "ok2",
+    "fds"
+   ],
+   "F11": [
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "err",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "feriado",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "proc",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "stale",
+    "ok",
+    "fds"
+   ],
+   "F12": [
+    "wait",
+    "stale",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "wait",
+    "fds",
+    "fds",
+    "feriado",
+    "ok2",
+    "stale",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "stale",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "stale",
+    "ok",
+    "ok",
+    "proc",
+    "ok",
+    "fds"
+   ]
+  },
+  "2026-09": {
+   "F01": [
+    "ok",
+    "wait",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "err",
+    "wait",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "stale",
+    "ok",
+    "ok"
+   ],
+   "F02": [
+    "ok2",
+    "err",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "stale",
+    "ok2",
+    "fds",
+    "fds",
+    "proc",
+    "ok2",
+    "ok",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "err",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "F03": [
+    "ok",
+    "proc",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok2",
+    "ok",
+    "wait",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "wait",
+    "ok",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "ok",
+    "wait",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "stale",
+    "ok2"
+   ],
+   "F04": [
+    "proc",
+    "ok",
+    "ok",
+    "err",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "err",
+    "fds",
+    "fds",
+    "ok",
+    "stale",
+    "stale",
+    "ok2",
+    "feriado",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "stale",
+    "fds",
+    "fds",
+    "ok2",
+    "proc",
+    "ok"
+   ],
+   "F05": [
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "stale",
+    "proc",
+    "ok",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "proc",
+    "ok",
+    "ok2",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "proc",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "wait"
+   ],
+   "F06": [
+    "ok2",
+    "ok",
+    "ok",
+    "err",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "proc",
+    "ok2",
+    "wait",
+    "fds",
+    "fds",
+    "wait",
+    "ok",
+    "ok2"
+   ],
+   "F07": [
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "F08": [
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "stale",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "stale",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "stale",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok"
+   ],
+   "F09": [
+    "ok2",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok2",
+    "wait",
+    "feriado",
+    "fds",
+    "fds",
+    "ok",
+    "err",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "wait",
+    "ok",
+    "proc"
+   ],
+   "F10": [
+    "ok",
+    "proc",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "F11": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "wait",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "wait",
+    "stale",
+    "ok",
+    "feriado",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "proc",
+    "ok2",
+    "ok"
+   ],
+   "F12": [
+    "stale",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "wait",
+    "feriado",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "stale",
+    "ok"
+   ]
+  },
+  "2026-08": {
+   "F01": [
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok",
+    "wait",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "stale",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2"
+   ],
+   "F02": [
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "proc",
+    "ok",
+    "stale",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F03": [
+    "fds",
+    "fds",
+    "ok2",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "wait",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2"
+   ],
+   "F04": [
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "stale",
+    "fds",
+    "fds",
+    "ok",
+    "err",
+    "ok",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "err",
+    "ok2",
+    "ok",
+    "ok",
+    "stale",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F05": [
+    "fds",
+    "fds",
+    "stale",
+    "wait",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "proc",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F06": [
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "proc",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F07": [
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "err",
+    "fds",
+    "fds",
+    "proc",
+    "ok2",
+    "proc",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F08": [
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "err",
+    "ok",
+    "err",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "wait",
+    "ok",
+    "wait",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "stale",
+    "err",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "stale",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F09": [
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "proc",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "err",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "err",
+    "proc",
+    "ok2",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F10": [
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok2",
+    "ok2",
+    "ok2",
+    "proc",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "err",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "proc",
+    "ok",
+    "err",
+    "stale",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F11": [
+    "fds",
+    "fds",
+    "err",
+    "err",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "err",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok2",
+    "ok2",
+    "fds",
+    "fds",
+    "ok"
+   ],
+   "F12": [
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "ok",
+    "ok2",
+    "fds",
+    "fds",
+    "ok",
+    "ok",
+    "ok2",
+    "ok",
+    "wait",
+    "fds",
+    "fds",
+    "ok",
+    "ok2",
+    "ok",
+    "ok2",
+    "ok",
+    "fds",
+    "fds",
+    "ok2",
+    "ok",
+    "ok",
+    "stale",
+    "proc",
+    "fds",
+    "fds",
+    "ok"
+   ]
+  }
+ },
+ "reglasEquivalencia": [
+  {
+   "id": "EQ-AND-APO-01",
+   "custodioId": "CUS-AND",
+   "clave": "ABONO TRANSFERENCIA *",
+   "descripcion": "Glosas que empiezan con «ABONO TRANSFERENCIA»",
+   "canon": "Aporte",
+   "signo": "force_credit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-03-01",
+   "version": 2,
+   "hechos": 6,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-AND-RET-01",
+   "custodioId": "CUS-AND",
+   "clave": "CARGO TRANSFERENCIA *",
+   "descripcion": "Glosas que empiezan con «CARGO TRANSFERENCIA»",
+   "canon": "Retiro",
+   "signo": "force_debit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-03-01",
+   "version": 2,
+   "hechos": 2,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-AND-COM-01",
+   "custodioId": "CUS-AND",
+   "clave": "COMISION ADMINISTRACION *",
+   "descripcion": "Glosas que empiezan con «COMISION ADMINISTRACION»",
+   "canon": "Comisión",
+   "signo": "force_debit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "Administración",
+   "precio": false,
+   "vigenteDesde": "2024-01-02",
+   "version": 1,
+   "hechos": 33,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-AND-CPA-01",
+   "custodioId": "CUS-AND",
+   "clave": "COMPRA *",
+   "descripcion": "Glosas que empiezan con «COMPRA»",
+   "canon": "Compra",
+   "signo": "force_debit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": true,
+   "vigenteDesde": "2024-03-01",
+   "version": 1,
+   "hechos": 3,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-AND-VTA-01",
+   "custodioId": "CUS-AND",
+   "clave": "VENTA *",
+   "descripcion": "Glosas que empiezan con «VENTA»",
+   "canon": "Venta",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": true,
+   "vigenteDesde": "2024-07-01",
+   "version": 1,
+   "hechos": 3,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-AND-CUP-01",
+   "custodioId": "CUS-AND",
+   "clave": "CORTE CUPON *",
+   "descripcion": "Glosas que empiezan con «CORTE CUPON»",
+   "canon": "Cupón",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-01-02",
+   "version": 1,
+   "hechos": 5,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-AND-DIV-01",
+   "custodioId": "CUS-AND",
+   "clave": "DIVIDENDO *",
+   "descripcion": "Glosas que empiezan con «DIVIDENDO»",
+   "canon": "Dividendo en efectivo",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-07-01",
+   "version": 2,
+   "hechos": 11,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-PUE-APO-01",
+   "custodioId": "CUS-PUE",
+   "clave": "ABONO TRANSFERENCIA *",
+   "descripcion": "Glosas que empiezan con «ABONO TRANSFERENCIA»",
+   "canon": "Aporte",
+   "signo": "force_credit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-07-01",
+   "version": 1,
+   "hechos": 9,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-PUE-RET-01",
+   "custodioId": "CUS-PUE",
+   "clave": "CARGO TRANSFERENCIA *",
+   "descripcion": "Glosas que empiezan con «CARGO TRANSFERENCIA»",
+   "canon": "Retiro",
+   "signo": "force_debit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-03-01",
+   "version": 1,
+   "hechos": 4,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-PUE-COM-01",
+   "custodioId": "CUS-PUE",
+   "clave": "COMISION ADMINISTRACION *",
+   "descripcion": "Glosas que empiezan con «COMISION ADMINISTRACION»",
+   "canon": "Comisión",
+   "signo": "force_debit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "Administración",
+   "precio": false,
+   "vigenteDesde": "2025-06-02",
+   "version": 1,
+   "hechos": 42,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-PUE-CPA-01",
+   "custodioId": "CUS-PUE",
+   "clave": "COMPRA *",
+   "descripcion": "Glosas que empiezan con «COMPRA»",
+   "canon": "Compra",
+   "signo": "force_debit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": true,
+   "vigenteDesde": "2024-03-01",
+   "version": 1,
+   "hechos": 3,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-PUE-VTA-01",
+   "custodioId": "CUS-PUE",
+   "clave": "VENTA *",
+   "descripcion": "Glosas que empiezan con «VENTA»",
+   "canon": "Venta",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": true,
+   "vigenteDesde": "2024-01-02",
+   "version": 1,
+   "hechos": 1,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-PUE-CUP-01",
+   "custodioId": "CUS-PUE",
+   "clave": "CORTE CUPON *",
+   "descripcion": "Glosas que empiezan con «CORTE CUPON»",
+   "canon": "Cupón",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-07-01",
+   "version": 2,
+   "hechos": 7,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-PUE-DIV-01",
+   "custodioId": "CUS-PUE",
+   "clave": "DIVIDENDO *",
+   "descripcion": "Glosas que empiezan con «DIVIDENDO»",
+   "canon": "Dividendo en efectivo",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-07-01",
+   "version": 1,
+   "hechos": 16,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-APO-01",
+   "custodioId": "CUS-ATL",
+   "clave": "ABONO TRANSFERENCIA *",
+   "descripcion": "Glosas que empiezan con «ABONO TRANSFERENCIA»",
+   "canon": "Aporte",
+   "signo": "force_credit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-07-01",
+   "version": 1,
+   "hechos": 3,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-RET-01",
+   "custodioId": "CUS-ATL",
+   "clave": "CARGO TRANSFERENCIA *",
+   "descripcion": "Glosas que empiezan con «CARGO TRANSFERENCIA»",
+   "canon": "Retiro",
+   "signo": "force_debit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2024-01-02",
+   "version": 1,
+   "hechos": 3,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-COM-01",
+   "custodioId": "CUS-ATL",
+   "clave": "COMISION ADMINISTRACION *",
+   "descripcion": "Glosas que empiezan con «COMISION ADMINISTRACION»",
+   "canon": "Comisión",
+   "signo": "force_debit",
+   "instrumento": false,
+   "caja": true,
+   "comision": "Administración",
+   "precio": false,
+   "vigenteDesde": "2025-06-02",
+   "version": 1,
+   "hechos": 15,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-CPA-01",
+   "custodioId": "CUS-ATL",
+   "clave": "COMPRA *",
+   "descripcion": "Glosas que empiezan con «COMPRA»",
+   "canon": "Compra",
+   "signo": "force_debit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": true,
+   "vigenteDesde": "2025-06-02",
+   "version": 1,
+   "hechos": 2,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-VTA-01",
+   "custodioId": "CUS-ATL",
+   "clave": "VENTA *",
+   "descripcion": "Glosas que empiezan con «VENTA»",
+   "canon": "Venta",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": true,
+   "vigenteDesde": "2025-06-02",
+   "version": 2,
+   "hechos": 1,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-CUP-01",
+   "custodioId": "CUS-ATL",
+   "clave": "CORTE CUPON *",
+   "descripcion": "Glosas que empiezan con «CORTE CUPON»",
+   "canon": "Cupón",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2025-01-02",
+   "version": 1,
+   "hechos": 6,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-DIV-01",
+   "custodioId": "CUS-ATL",
+   "clave": "DIVIDENDO *",
+   "descripcion": "Glosas que empiezan con «DIVIDENDO»",
+   "canon": "Dividendo en efectivo",
+   "signo": "force_credit",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2025-01-02",
+   "version": 1,
+   "hechos": 16,
+   "propuso": "P-01",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-DIV-02",
+   "custodioId": "CUS-ATL",
+   "clave": "DIV ETF *",
+   "descripcion": "Dividendos de fondos cotizados abreviados como «DIV ETF»",
+   "canon": "Dividendo reinvertido",
+   "signo": "preserve",
+   "instrumento": true,
+   "caja": false,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2025-06-02",
+   "version": 1,
+   "hechos": 0,
+   "propuso": "P-03",
+   "aprobo": "P-02"
+  }
+ ],
+ "duracionControles": {
+  "recepcion": "4 s",
+  "QC-01": "2 s",
+  "QC-02": "7 s",
+  "QC-03": "3 s",
+  "QC-04": "5 s",
+  "QC-08": "1 s"
+ },
+ "formatoArchivo": {
+  "CUS-AND": "CSV · separado por punto y coma",
+  "CUS-PUE": "CSV · separado por comas",
+  "CUS-ATL": "CSV · separado por comas"
+ },
+ "proximos30": {
+  "desde": "2026-12-01",
+  "hasta": "2026-12-30",
+  "eventos": [
+   {
+    "fecha": "2026-12-01",
+    "texto": "Cupón Bono Tesorería UF 2030",
+    "carteras": 5,
+    "moneda": "CLP",
+    "monto": "21596546"
+   },
+   {
+    "fecha": "2026-12-04",
+    "texto": "Llamado de capital · Fondo privado capital de crecimiento II",
+    "carteras": 1,
+    "moneda": "CLP",
+    "monto": "-22001943"
+   },
+   {
+    "fecha": "2026-12-10",
+    "texto": "Vencimiento Depósito a plazo 180 días",
+    "carteras": 5,
+    "moneda": "CLP",
+    "monto": "1854449340"
+   },
+   {
+    "fecha": "2026-12-15",
+    "texto": "Cupón Bono corporativo Atlas 2031",
+    "carteras": 2,
+    "moneda": "CLP",
+    "monto": "17370352"
+   },
+   {
+    "fecha": "2026-12-15",
+    "texto": "Cupón Bono corporativo Atlas 2031",
+    "carteras": 6,
+    "moneda": "USD",
+    "monto": "41698.53"
+   },
+   {
+    "fecha": "2026-12-17",
+    "texto": "Retiro programado · Familia Irarrázaval",
+    "carteras": 1,
+    "moneda": "CLP",
+    "monto": "-80000000"
+   },
+   {
+    "fecha": "2026-12-18",
+    "texto": "Dividendo Banco Cordillera",
+    "carteras": 7,
+    "moneda": "CLP",
+    "monto": "13465489"
+   },
+   {
+    "fecha": "2026-12-22",
+    "texto": "Distribución Fondo de inversión rentas inmobiliarias",
+    "carteras": 9,
+    "moneda": "CLP",
+    "monto": "20574629"
+   },
+   {
+    "fecha": "2026-12-28",
+    "texto": "Retiro programado · Familia Garcés",
+    "carteras": 1,
+    "moneda": "CLP",
+    "monto": "-25000000"
+   }
+  ],
+  "resumen": [
+   {
+    "moneda": "CLP",
+    "entran": "1927456356",
+    "salen": "127001943"
+   },
+   {
+    "moneda": "USD",
+    "entran": "41698.53",
+    "salen": "0.00"
+   }
+  ]
+ }
+}

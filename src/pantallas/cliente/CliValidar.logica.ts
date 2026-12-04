@@ -5,6 +5,7 @@ import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { preguntasFirma } from '@/datos/vistas-cliente-extra'
 import { CORTE } from '@/datos/vistas'
+import { venceRespuesta } from '@/datos/operacion'
 import { fecha } from '@/varenne/formato'
 
 class Component extends DCLogic {
@@ -97,7 +98,7 @@ class Component extends DCLogic {
   limState(v) {
     if (v.si === 2) return { sq: 'none', sub: 'Cerrada' }
     if (v.si === 1) return { sq: 'none', sub: 'Ya respondiste' }
-    return { sq: 'wait', sub: 'Espera tu respuesta' }
+    return { sq: 'wait', sub: 'Responde antes del ' + venceRespuesta(v.id) }
   }
   dec(v) {
     const st = this.ST()[v.si],

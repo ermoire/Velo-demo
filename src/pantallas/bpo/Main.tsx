@@ -1010,6 +1010,7 @@ export default function Main(props: any) {
                     <text x="540" y="170" textAnchor="middle">
                       12:00
                     </text>
+                    <path className="need" d={w?.rtNeed} />
                     <path className="ar" d={w?.rtArea} />
                     <path className="act" d={w?.rtPath} />
                     {w?.rtPath ? <circle className="dot" cx={w?.rtNx} cy={w?.rtNy} r="5" /> : null}

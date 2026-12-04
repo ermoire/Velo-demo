@@ -1,6 +1,7 @@
 // Vista de la «Slide de cartola» del lado BPO: un caso es una cuenta-día (cuenta × corte) con sus ítems de la cola,
 // la entrega del custodio y sus movimientos. Solo busca y da formato: no calcula diferencias ni saldos.
-// Lo que el JSON no trae (los dos saldos que originan la diferencia, la hora de liberación) queda en «Sin dato».
+// Los dos saldos que originan la diferencia, lo que queda sin explicar y las propuestas que Quillay no trae salen de
+// src/datos/operacion.
 import { DATOS, SIN_DATO, conDato } from '@/datos/vistas'
 import {
   cartera,
@@ -14,6 +15,7 @@ import {
 } from '@/varenne/lectura'
 import { decimalesDe, etiquetaMoneda, fecha, fechaCorta, fechaHora, numero, precio } from '@/varenne/formato'
 import type { CuentaDia, EstadoItem, ItemCola, Movimiento } from '@/varenne/tipos'
+import { cajaDe, importeItem, propuestaDe, quedaSiSeAprueba, textoPropuesta } from '@/datos/operacion'
 
 /** Casos que el equipo trabaja hoy: todas las cuentas-día que no cuadran «sin toque», en el orden del modelo. */
 export function casosCartola(): readonly CuentaDia[] {
@@ -78,6 +80,8 @@ export interface Justificacion {
   det: string
   tipo: string
   amtF: string
+  /** Lo que queda de la diferencia si se aprueba esta justificación. */
+  queda: string
   stL: string
   sc: Tono
   who: string
@@ -169,12 +173,13 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
   const retenidos = cd.preciosRetenidos
   const pendN = abiertos.length + retenidos.length
 
-  const dif = cd.diferencia
+  const caja = cajaDe(cd.id)
+  const dif = cd.diferencia ?? caja?.diferencia ?? null
   const dec = decimalesDe(cd.moneda)
   const why: string[] = [
     `Etapa: ${cd.etapa}`,
     `Cuadre: ${VEREDICTO[cd.veredicto].toLowerCase()}`,
-    dif !== null ? `Diferencia ${numero(dif, dec, true)} ${etiquetaMoneda(cd.moneda)}` : 'Diferencia sin calcular',
+    dif !== null ? `Diferencia ${numero(dif, dec, true)} ${etiquetaMoneda(cd.moneda)}${caja?.preliminar ? ' (preliminar)' : ''}` : 'Diferencia sin calcular',
     ...(retenidos.length > 0 ? [`${numero(String(retenidos.length))} ${retenidos.length === 1 ? 'precio retenido' : 'precios retenidos'}`] : []),
   ]
 
@@ -207,9 +212,10 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
     return {
       id: i.codigo,
       t: i.titulo,
-      det: `${i.codigo} · ${i.causa}${i.propuesta ? ` · varenne propone, certeza ${i.propuesta.certeza}` : ''}`,
+      det: `${i.codigo} · ${i.causa}${propuestaDe(i) ? ` · varenne propone, certeza ${propuestaDe(i)?.certeza ?? ''}` : ''}`,
       tipo: tipoDe(i),
-      amtF: i.residual ? `${numero(i.residual.monto, decimalesDe(i.residual.moneda), true)} ${etiquetaMoneda(i.residual.moneda)}` : SIN_DATO,
+      amtF: i.residual ? `${numero(i.residual.monto, decimalesDe(i.residual.moneda), true)} ${etiquetaMoneda(i.residual.moneda)}` : importeItem(i),
+      queda: quedaSiSeAprueba(i),
       stL: i.asignadoA ? `${stL} · ${nombrePersona(i.asignadoA)}` : stL,
       sc,
       who: nombrePersona(i.asignadoA),
@@ -241,18 +247,18 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
   const sec = {
     k: 'Caja',
     unit: unidad,
-    infF: SIN_DATO,
-    espF: SIN_DATO,
-    espSrc: 'la fuente guarda solo la diferencia',
+    infF: caja ? numero(caja.saldoCartola, dec) : '—',
+    espF: caja ? numero(caja.saldoLibro, dec) : '—',
+    espSrc: 'libro al corte',
     diffF: conDato(dif, (x) => numero(x, dec, true)),
     js,
     resSt: VEREDICTO[cd.veredicto],
     resSc: (cd.veredicto === 'DESCUADRA' ? 'warn' : cd.veredicto === 'SIN_EVALUAR' ? 'mut' : 'ok') as Tono,
-    appF: SIN_DATO,
+    appF: caja ? `${numero(caja.sinExplicar, dec, true)} ${unidad}` : '—',
     note:
-      dif === null
-        ? 'El cuadre de esta cuenta todavía no se evalúa: falta el archivo o un paso anterior.'
-        : `Tolerancia del contrato de la fuente: ${numero(cd.tolerancia, dec)} ${unidad}. Lo que queda con lo ya aplicado no está calculado al corte.`,
+      cd.veredicto === 'SIN_EVALUAR'
+        ? `El cuadre de esta cuenta todavía no se evalúa: la diferencia es preliminar. Tolerancia del contrato de la fuente: ${numero(cd.tolerancia, dec)} ${unidad}.`
+        : `Tolerancia del contrato de la fuente: ${numero(cd.tolerancia, dec)} ${unidad}. «Queda» es la diferencia menos las justificaciones ya aplicadas.`,
   }
 
   const movs = movimientosDe({ carteraIds: [cd.carteraId], mes: periodo }).filter((m) => m.cuentaId === cd.cuentaId)
@@ -283,7 +289,7 @@ export function modeloCaso(cd: CuentaDia): ModeloCaso {
       ...(primero ? [primero.detalle] : []),
       ...hayControlFalla.map((c) => `${c.qc} · ${c.nombre}: ${c.detalle}`),
     ],
-    hip: primero?.propuesta ? `${primero.propuesta.texto} Certeza ${primero.propuesta.certeza}.` : SIN_DATO,
+    hip: primero ? textoPropuesta(primero) : 'Sin ítems abiertos.',
     ask: primero ? `Decidir cómo se resuelve «${primero.titulo}».` : '',
   }
 

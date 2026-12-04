@@ -4,6 +4,7 @@ import { DATOS, custodio, nombreFamilia, nombreCustodio, itemPara, colaPara } fr
 import { fecha, fechaHora, fechaCorta, mesLargo, millones, monto, plural, etiquetaMoneda } from '@/varenne/formato'
 import { patrimonioFamilia, SIN_DATO, CORTE } from '@/datos/vistas'
 import type { CuentaDia, Entrega, ItemCola, Familia } from '@/varenne/tipos'
+import { diferenciaConEstado, estadoDelDia, feriadoDe } from '@/datos/operacion'
 
 export type EstadoCliente = 'err' | 'resp' | 'wait' | 'stale' | 'proc' | 'pend' | 'ok2' | 'ok'
 
@@ -141,7 +142,7 @@ export interface Leyenda {
 export function leyenda(xs: FilaCliente[]): Leyenda[] {
   const orden: EstadoCliente[] = ['ok', 'ok2', 'stale', 'proc', 'wait', 'resp', 'err', 'pend']
   const l = orden.map((e) => ({ cls: e, label: ETIQUETA_ESTADO[e], n: String(xs.filter((x) => x.estado === e).length) }))
-  return [...l, { cls: 'none', label: 'Sin dato · fin de semana o día sin corte', n: '' }, { cls: 'fut', label: 'Aún no llega', n: '' }]
+  return [...l, { cls: 'none', label: 'Fin de semana o feriado', n: '' }, { cls: 'fut', label: 'Aún no llega', n: '' }]
 }
 
 // ───────────────────────── mes y día ─────────────────────────
@@ -152,13 +153,25 @@ export interface Mes {
   sub: string
   conDato: boolean
 }
+const AL_DIA = new Set<string>(['ok', 'ok2', 'stale'])
+/** Último día hábil del mes con estado registrado (el cierre de ese mes). */
+function ultimoDiaHabil(mes: string): number {
+  const dias = cabeceraMes(mes).map((d) => d.n)
+  const f0 = DATOS.familias[0]?.id ?? ''
+  return [...dias].reverse().find((n) => !['fds', 'feriado', undefined].includes(estadoDelDia(mes, f0, n))) ?? dias.length
+}
 export function meses(xs: FilaCliente[]): Mes[] {
-  return DATOS.firma.cierres.slice(0, 4).map((c) => ({
-    id: c.slice(0, 7),
-    nombre: mesLargo(c).split(' de ')[0]!.replace(/^./, (x) => x.toUpperCase()),
-    sub: c === CORTE ? `${conteos(xs).alDia} de ${xs.length} al día` : 'Sin dato por día',
-    conDato: c === CORTE,
-  }))
+  return DATOS.firma.cierres.slice(0, 4).map((c) => {
+    const mes = c.slice(0, 7)
+    const u = ultimoDiaHabil(mes)
+    const alDia = xs.filter((f) => AL_DIA.has(estadoDelDia(mes, f.familiaId, u) ?? '')).length
+    return {
+      id: mes,
+      nombre: mesLargo(c).split(' de ')[0]!.replace(/^./, (x) => x.toUpperCase()),
+      sub: c === CORTE ? `${conteos(xs).alDia} de ${xs.length} al día` : `${alDia} de ${xs.length} al día al cierre`,
+      conDato: true,
+    }
+  })
 }
 
 export interface CeldaMes {
@@ -180,9 +193,13 @@ export function cabeceraMes(mes: string): DiaCabecera[] {
 export function celdasMes(mes: string, f: FilaCliente): CeldaMes[] {
   return cabeceraMes(mes).map((d) => {
     const esCorte = mes === CORTE.slice(0, 7) && d.n === Number(CORTE.slice(8))
-    return esCorte
-      ? { cls: f.estado, title: `${d.n} · ${f.nombre} · ${ETIQUETA_ESTADO[f.estado].toLowerCase()}` }
-      : { cls: 'none', title: `${d.n} · ${f.nombre} · sin dato al corte` }
+    if (esCorte) return { cls: f.estado, title: `${d.n} · ${f.nombre} · ${ETIQUETA_ESTADO[f.estado].toLowerCase()}` }
+    const e = estadoDelDia(mes, f.familiaId, d.n)
+    const iso = `${mes}-${String(d.n).padStart(2, '0')}`
+    if (e === 'fds') return { cls: 'none', title: `${d.n} · fin de semana` }
+    if (e === 'feriado') return { cls: 'none', title: `${d.n} · feriado · ${feriadoDe(iso) ?? ''}` }
+    if (e && e in ETIQUETA_ESTADO) return { cls: e, title: `${d.n} · ${f.nombre} · ${ETIQUETA_ESTADO[e as EstadoCliente].toLowerCase()}` }
+    return { cls: 'fut', title: `${d.n} · ${f.nombre} · aún no llega` }
   })
 }
 
@@ -302,9 +319,9 @@ export function detalle(familiaId: string): DetalleCliente | null {
       titulo: it.titulo,
       texto: it.detalle,
       cajas: [
-        { k: 'Diferencia', v: it.residual ? `${monto(it.residual.monto, it.residual.moneda)} ${etiquetaMoneda(it.residual.moneda)} · ${fecha(it.residual.fecha)}` : SIN_DATO },
-        { k: 'Tolerancia', v: dia ? `${monto(dia.tolerancia, dia.moneda)} ${etiquetaMoneda(dia.moneda)}` : SIN_DATO },
-        { k: 'Etapa del cierre', v: dia?.etapa ?? SIN_DATO },
+        { k: 'Diferencia', v: it.residual ? `${monto(it.residual.monto, it.residual.moneda)} ${etiquetaMoneda(it.residual.moneda)} · ${fecha(it.residual.fecha)}` : dia ? diferenciaConEstado(dia) : 'No aplica' },
+        { k: 'Tolerancia', v: dia ? `${monto(dia.tolerancia, dia.moneda)} ${etiquetaMoneda(dia.moneda)}` : 'No aplica' },
+        { k: 'Etapa del cierre', v: dia?.etapa ?? 'No aplica' },
       ],
       evidencia: ev,
       preguntaChip: p ? 'Por responder' : it.propuesta ? `Propuesta · certeza ${it.propuesta.certeza}` : 'Sin pregunta',

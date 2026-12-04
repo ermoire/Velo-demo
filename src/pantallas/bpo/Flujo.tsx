@@ -807,7 +807,7 @@ export default function Flujo(props: any) {
                         ))}
                         {vExB ? (
                           <span className="fl-axx">
-                            Hora de llegada y controles del archivo (la fuente no trae duraciones)
+                            Hora de llegada y controles del archivo (duración en el detalle)
                           </span>
                         ) : null}
                       </div>
@@ -909,7 +909,7 @@ export default function Flujo(props: any) {
                         <>
                           <span>
                             <i className="fl-sw sg" />
-                            Controles del archivo (QC), sin duración: Sin dato
+                            Controles del archivo (QC), duración en el detalle
                           </span>
                           <span>
                             <i className="fl-cap ok" style={{ display: 'inline-grid' }}>
@@ -1022,7 +1022,18 @@ export default function Flujo(props: any) {
                         <div className="fl-bt">
                           Ejecución real<small>{d?.evSub}</small>
                         </div>{' '}
-                        <span className="mini">{d?.noEventsMsg}</span>
+                        {d?.hasEvs ? (
+                          <div className="fl-kv">
+                            {(d?.evs ?? []).map((e: any, iev: number) => (
+                              <Fragment key={iev}>
+                                <span>{e?.k}</span>
+                                <b>{e?.v}</b>
+                              </Fragment>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="mini">{d?.noEventsMsg}</span>
+                        )}
                       </section>
                     </div>
                   </>
