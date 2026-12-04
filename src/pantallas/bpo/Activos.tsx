@@ -1477,21 +1477,595 @@ export default function Activos(props: any) {
                 </div>
               </div>{' '}
               <div className="dr-body">
-                {(sel?.secciones ?? []).map((sc: any, i90: number) => (
-                  <div key={i90} style={{ display: 'grid', gap: '10px', alignContent: 'start' }}>
-                    <span className="eyebrow" style={{ fontSize: '12px' }}>
-                      {sc?.titulo}
+                {dt?.isRes ? (
+                  <>
+                    <div className="rd-g" aria-label="Preparación por propósito">
+                      {(cf?.rd ?? []).map((d: any, i18: number) => (
+                        <div key={i18}>
+                          <span>{d?.l}</span>
+                          <span>
+                            <span className={`chip ${d?.c ?? ''}`}>{d?.st}</span>
+                          </span>
+                          <small>{d?.d}</small>
+                        </div>
+                      ))}
+                    </div>{' '}
+                    <div className="ac-fs">
+                      <div>
+                        <span>Tipo · clase de activo</span>
+                        <b>{sel?.tipo}</b>
+                        <span>{sel?.clsCcy}</span>
+                      </div>{' '}
+                      <div>
+                        <span>Fuente de precio · frecuencia</span>
+                        <b>{sel?.src}</b>
+                        <span>
+                          {sel?.freq}
+                          {' · '}
+                          {sel?.pxLine}
+                        </span>
+                      </div>{' '}
+                      <div>
+                        <span>Atributos de reporte</span>
+                        <b>{sel?.pct}</b>
+                        <span>
+                          {sel?.pctSub}
+                          {' · definido por '}
+                          {sel?.by}
+                          {', '}
+                          {sel?.bySub}
+                        </span>
+                      </div>
+                    </div>{' '}
+                    <div style={{ display: 'grid', gap: '8px' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'baseline',
+                          gap: '12px',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>{sel?.accTitle}</b>
+                        <span className="pg-meta">{sel?.posLine}</span>
+                      </div>{' '}
+                      <div
+                        className="ac-acc"
+                        style={{
+                          color: 'var(--fg-muted)',
+                          fontSize: '12px',
+                          borderBottom: '1px solid var(--line-2)',
+                        }}
+                      >
+                        <span>Cartera · cliente</span>
+                        <span className="n" style={{ fontWeight: '400' }}>
+                          Cantidad
+                        </span>
+                        <span className="n" style={{ fontWeight: '400' }}>
+                          Valor, MM
+                        </span>
+                        <span className="n" style={{ fontWeight: '400' }}>
+                          Peso
+                        </span>
+                        <span>Peso en la cartera</span>
+                        <span className="n" style={{ fontWeight: '400' }}>
+                          Contribución
+                        </span>
+                      </div>{' '}
+                      {(sel?.ports ?? []).map((p: any, i19: number) => (
+                        <div key={i19} className="ac-acc">
+                          <span>
+                            {p?.name}
+                            <span className="sub">{p?.acc}</span>
+                          </span>
+                          <span className="n">{p?.qty}</span>
+                          <span className="n">{p?.val}</span>
+                          <span className="n">{p?.w}</span>
+                          <span className="bar">
+                            <i style={{ width: `${p?.bw ?? ''}%` }} />
+                          </span>
+                          <span className="n">{p?.contrib}</span>
+                        </div>
+                      ))}{' '}
+                      <span className="mini">
+                        Peso = valor de la posición sobre el patrimonio de esa cartera al corte.
+                        Contribución: aporte del activo a la rentabilidad de cada cartera en los
+                        últimos 12 meses, en puntos.
+                      </span>
+                    </div>{' '}
+                    <div style={{ display: 'grid', gap: '8px' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'baseline',
+                        }}
+                      >
+                        <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>{sel?.chartTitle}</b>
+                        <span className="pg-meta">{sel?.chartRange}</span>
+                      </div>{' '}
+                      <svg
+                        className="ac-ch"
+                        viewBox="0 0 760 180"
+                        role="img"
+                        aria-label="Precio 12 meses"
+                      >
+                        <line className="grid" x1="30" y1="30" x2="750" y2="30" />
+                        <line className="grid" x1="30" y1="80" x2="750" y2="80" />
+                        <line className="grid" x1="30" y1="130" x2="750" y2="130" />
+                        <path className="area" d={sel?.area} />
+                        <path className="focus" d={sel?.path} />
+                        <text x="34" y="172">
+                          {sel?.chartDesde}
+                        </text>
+                        <text x="700" y="172">
+                          {sel?.chartHasta}
+                        </text>
+                      </svg>{' '}
+                      {sel?.noPx ? (
+                        <span className="mini">Sin serie de precios para este activo.</span>
+                      ) : null}
+                    </div>
+                  </>
+                ) : null}{' '}
+                {cf?.isCond ? (
+                  <>
+                    <div className="cf-top">
+                      <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
+                        <b className="cf-h2">Condiciones del instrumento</b>
+                        <span className="mini">{cf?.condSub}</span>
+                      </div>
+                      <div className="seg" role="group" aria-label="Vista">
+                        {(cf?.vw ?? []).map((o: any, i20: number) => (
+                          <button key={i20} type="button" aria-pressed={o?.on} onClick={o?.pick}>
+                            {o?.l}
+                          </button>
+                        ))}
+                      </div>
+                    </div>{' '}
+                    {cf?.hasHidden ? <div className="ma-note">{cf?.hidden}</div> : null}{' '}
+                    {cf?.chgOpen ? (
+                      <div className="cf-chp" role="group" aria-label="Proponer cambio">
+                        <div className="cf-chh">
+                          <b>
+                            {'Proponer cambio · '}
+                            {cf?.ch?.l}
+                          </b>
+                          <span className="chip c-pend">{cf?.ch?.kind}</span>
+                        </div>{' '}
+                        <div className="ma-g2">
+                          <div className="ma-f">
+                            <span className="ma-l">Valor vigente</span>
+                            <input
+                              className="ma-in"
+                              type="text"
+                              defaultValue={cf?.ch?.ant}
+                              readOnly
+                            />
+                          </div>{' '}
+                          <div className="ma-f">
+                            <label className="ma-l">Valor propuesto *</label>
+                            <input
+                              className="ma-in"
+                              type="text"
+                              value={cf?.ch?.nue}
+                              onChange={cf?.ch?.onNue}
+                              placeholder="Valor y unidad"
+                            />
+                          </div>{' '}
+                          <div className="ma-f">
+                            <label className="ma-l">Vigente desde *</label>
+                            <input
+                              className="ma-in"
+                              type="date"
+                              value={cf?.ch?.vig}
+                              onChange={cf?.ch?.onVig}
+                            />
+                          </div>{' '}
+                          <div className="ma-f">
+                            <label className="ma-l">Evidencia *</label>
+                            <input
+                              className="ma-in"
+                              type="text"
+                              value={cf?.ch?.ev}
+                              onChange={cf?.ch?.onEv}
+                              placeholder="Documento y página"
+                            />
+                          </div>{' '}
+                          <div className="ma-f w">
+                            <label className="ma-l">Motivo</label>
+                            <input
+                              className="ma-in"
+                              type="text"
+                              value={cf?.ch?.mot}
+                              onChange={cf?.ch?.onMot}
+                              placeholder="Por qué cambia"
+                            />
+                          </div>
+                        </div>{' '}
+                        <span className="mini">{cf?.ch?.imp}</span>{' '}
+                        <div className="cf-cha">
+                          <button
+                            className="btn btn-accent tk-sm"
+                            type="button"
+                            disabled={cf?.ch?.off}
+                            onClick={cf?.ch?.send}
+                          >
+                            Proponer para aprobación
+                          </button>
+                          <button
+                            className="btn btn-ghost tk-sm"
+                            type="button"
+                            onClick={cf?.ch?.cancel}
+                          >
+                            Cancelar
+                          </button>
+                          <span className="mini">{cf?.ch?.foot}</span>
+                        </div>
+                      </div>
+                    ) : null}{' '}
+                    {(cf?.groups ?? []).map((g: any, i21: number) => (
+                      <section key={i21} className="cf-g">
+                        <div className="cf-gh">
+                          <b>{g?.t}</b>
+                          <span className="mini">{g?.s}</span>
+                        </div>{' '}
+                        <div className="cf-t" role="table" aria-label={g?.t}>
+                          <div className="cf-r cf-hd" role="row">
+                            <span>Atributo</span>
+                            <span>Valor y unidad</span>
+                            <span>Estado</span>
+                            <span>Vigencia</span>
+                            <span>Fuente y página</span>
+                            <span />
+                          </div>{' '}
+                          {(g?.rows ?? []).map((r: any, i22: number) => (
+                            <div key={i22} className="cf-r" role="row" aria-selected={r?.sel}>
+                              <span>
+                                {r?.l}
+                                <span className="sub mono">{r?.code}</span>
+                              </span>
+                              <span className="v">
+                                {r?.v}
+                                <span className="sub">{r?.u}</span>
+                              </span>
+                              <span>
+                                <span className={`chip ${r?.c ?? ''}`}>{r?.st}</span>
+                              </span>
+                              <span className="sub2">{r?.vig}</span>
+                              <span className="sub2">{r?.src}</span>
+                              <span>
+                                {r?.canChg ? (
+                                  <button className="cf-chg" type="button" onClick={r?.chg}>
+                                    Proponer cambio
+                                  </button>
+                                ) : null}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                  </>
+                ) : null}{' '}
+                {cf?.isCup ? (
+                  <>
+                    <div className="cf-kv">
+                      {(cf?.cup?.kv ?? []).map((k: any, i23: number) => (
+                        <div key={i23}>
+                          <span>{k?.k}</span>
+                          <b>{k?.v}</b>
+                        </div>
+                      ))}
+                    </div>{' '}
+                    <div className="cf-ctl">
+                      <div className="cf-sg">
+                        <span className="mini">Horizonte</span>
+                        <div className="seg" role="group" aria-label="Horizonte">
+                          {(cf?.cup?.hz ?? []).map((o: any, i25: number) => (
+                            <button key={i25} type="button" aria-pressed={o?.on} onClick={o?.pick}>
+                              {o?.l}
+                            </button>
+                          ))}
+                        </div>
+                      </div>{' '}
+                      <div className="cf-sg">
+                        <span className="mini">Tipo</span>
+                        <div className="seg" role="group" aria-label="Tipo de flujo">
+                          {(cf?.cup?.ty ?? []).map((o: any, i26: number) => (
+                            <button key={i26} type="button" aria-pressed={o?.on} onClick={o?.pick}>
+                              {o?.l}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>{' '}
+                    <span className="mini">{cf?.cup?.posNote}</span>{' '}
+                    <div className="cf-tw">
+                      <div className="cf-ct" role="table" aria-label="Cuponera y amortización">
+                        <div className="cf-cr cf-hd" role="row">
+                          <span>Período</span>
+                          <span>Tipo</span>
+                          <span>Devengo</span>
+                          <span>Fecha contractual</span>
+                          <span>Pago ajustado</span>
+                          <span className="n">Principal base</span>
+                          <span className="n">Monto contractual</span>
+                          <span className="n">Moneda de pago</span>
+                          <span>Estado</span>
+                        </div>{' '}
+                        {(cf?.cup?.rows ?? []).map((x: any, i27: number) => (
+                          <div key={i27} className={`cf-cr ${x?.tCls ?? ''}`} role="row">
+                            <span>{x?.per}</span>
+                            <span>
+                              <b>{x?.tipo}</b>
+                            </span>
+                            <span>
+                              {x?.dev}
+                              <span className="sub">{x?.dev2}</span>
+                            </span>
+                            <span>{x?.fc}</span>
+                            <span>
+                              {x?.fp}
+                              <span className="sub">{x?.adj}</span>
+                            </span>
+                            <span className="n">{x?.saldo}</span>
+                            <span className="n">
+                              {x?.monto}
+                              <span className="sub">{x?.form}</span>
+                            </span>
+                            <span className={`n ${x?.mpCls ?? ''}`}>
+                              {x?.mp}
+                              <span className="sub">
+                                {x?.conv} {x?.idx}
+                              </span>
+                            </span>
+                            <span>
+                              <span className={`chip ${x?.estC ?? ''}`}>{x?.est}</span>
+                              <span className="sub">{x?.estS}</span>
+                            </span>
+                          </div>
+                        ))}{' '}
+                        {cf?.cup?.empty ? (
+                          <div className="ac-empty">
+                            Sin flujos en este horizonte. Prueba «Hasta vencimiento» o «Con
+                            historial».
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>{' '}
+                    <div className="cf-tot">
+                      {(cf?.cup?.tot ?? []).map((t: any, i28: number) => (
+                        <div key={i28}>
+                          <span>{t?.l}</span>
+                          <b>{t?.v}</b>
+                          <small>{t?.s}</small>
+                        </div>
+                      ))}
+                    </div>{' '}
+                    <span className="mini">
+                      Proyectado no es caja disponible. Un cupón pasado sin evento de pago
+                      confirmado sigue «Proyectado»; «Cobrado» exige el evento y su vínculo de caja.
+                      Cupón y devolución de capital van separados aunque se paguen el mismo día. Los
+                      montos los entrega el motor; la pantalla no recalcula.
                     </span>
+                  </>
+                ) : null}{' '}
+                {cf?.isVal ? (
+                  <>
+                    <div className="cf-top">
+                      <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
+                        <b className="cf-h2">Valor por componentes</b>
+                        <span className="mini">
+                          {cf?.val?.ctx}
+                          {' · secuencia: '}
+                          {cf?.val?.seq}
+                        </span>
+                      </div>
+                      <a className="btn btn-secondary tk-sm" href="/bpo/precios">
+                        Ver observaciones en Precios
+                      </a>
+                    </div>{' '}
+                    {(cf?.val?.tablas ?? []).map((tb: any, i40: number) => (
+                      <section key={i40} className="cf-g">
+                        <div className="cf-gh">
+                          <b>{tb?.t}</b>
+                        </div>{' '}
+                        <div className="cf-t" role="table" aria-label={tb?.t}>
+                          <div className="cf-r cf-vr cf-hd" role="row">
+                            {(tb?.h ?? []).map((h: any, i41: number) => (
+                              <span key={i41}>{h}</span>
+                            ))}
+                          </div>{' '}
+                          {(tb?.rows ?? []).map((r: any, i29: number) => (
+                            <div key={i29} className={`cf-r cf-vr ${r?.cls ?? ''}`} role="row">
+                              <span>{r?.l}</span>
+                              <span className="v">
+                                {r?.v}
+                                <span className="sub">{r?.note}</span>
+                              </span>
+                              <span>{r?.o}</span>
+                              <span className="sub2">{r?.src}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                  </>
+                ) : null}{' '}
+                {cf?.isComp ? (
+                  <>
+                    {cf?.comp?.has ? (
+                      <>
+                        <div className="cf-kv four">
+                          {(cf?.comp?.kv ?? []).map((k: any, i30: number) => (
+                            <div key={i30}>
+                              <span>{k?.k}</span>
+                              <b>{k?.v}</b>
+                            </div>
+                          ))}
+                        </div>{' '}
+                        <div className="cf-cov">
+                          <div className="t">
+                            <i style={{ width: `${cf?.comp?.cov ?? ''}%` }} />
+                          </div>
+                          <span>{cf?.comp?.covT}</span>
+                        </div>{' '}
+                        <div className="cf-t" role="table" aria-label="Composición">
+                          <div className="cf-r cf-pr cf-hd" role="row">
+                            <span>Subyacente</span>
+                            <span>Tipo</span>
+                            <span className="n">Peso</span>
+                            <span>Moneda</span>
+                            <span>Clase · país</span>
+                            <span>Maestro</span>
+                          </div>{' '}
+                          {(cf?.comp?.rows ?? []).map((x: any, i31: number) => (
+                            <div key={i31} className="cf-r cf-pr" role="row">
+                              <span>
+                                {x?.n}
+                                <span className="sub mono">{x?.id}</span>
+                              </span>
+                              <span>{x?.t}</span>
+                              <span className="n">{x?.w}</span>
+                              <span>{x?.ccy}</span>
+                              <span>
+                                {x?.cls}
+                                <span className="sub">{x?.pais}</span>
+                              </span>
+                              <span>
+                                <span className={`chip ${x?.lkC ?? ''}`}>{x?.lk}</span>
+                              </span>
+                            </div>
+                          ))}
+                        </div>{' '}
+                        <span className="mini">{cf?.comp?.note}</span>
+                      </>
+                    ) : null}{' '}
+                    {cf?.comp?.none ? <div className="ac-empty">{cf?.comp?.noneTxt}</div> : null}
+                  </>
+                ) : null}{' '}
+                {cf?.isCap ? (
+                  <>
+                    <div className="cf-top">
+                      <div style={{ display: 'grid', gap: '4px', minWidth: '0' }}>
+                        <b className="cf-h2">Capital y NAV</b>
+                        <span className="mini">{cf?.cap?.ctx}</span>
+                      </div>
+                    </div>{' '}
+                    <div className="cf-t" role="table" aria-label="Capital y NAV">
+                      <div className="cf-r cf-vr cf-hd" role="row">
+                        <span>Concepto</span>
+                        <span>Monto</span>
+                        <span>Origen</span>
+                        <span>Detalle</span>
+                      </div>{' '}
+                      {(cf?.cap?.rows ?? []).map((r: any, i32: number) => (
+                        <div key={i32} className="cf-r cf-vr" role="row">
+                          <span>
+                            {r?.l}
+                            <span className="sub">
+                              <span className={`chip ${r?.c ?? ''}`}>{r?.st}</span>
+                            </span>
+                          </span>
+                          <span className="v">{r?.v}</span>
+                          <span>{r?.o}</span>
+                          <span className="sub2">{r?.src}</span>
+                        </div>
+                      ))}
+                    </div>{' '}
+                    <span className="mini">
+                      Aviso, obligación, pago y saldo por pagar son hechos distintos: un aviso no
+                      mueve caja. El NAV reportado conserva su fecha y la de recepción; no se
+                      reemplaza por una estimación.
+                    </span>
+                  </>
+                ) : null}{' '}
+                {dt?.isAt ? (
+                  <>
                     <div className="ac-kv" style={{ maxWidth: '520px' }}>
-                      {(sc?.filas ?? []).map((f: any, i91: number) => (
-                        <Fragment key={i91}>
-                          <span>{f?.k}</span>
-                          <span className="v">{f?.v}</span>
+                      {(sel?.attrs ?? []).map((a: any, i33: number) => (
+                        <Fragment key={i33}>
+                          <span>{a?.k}</span>
+                          <span className="v">
+                            <span className={`ac-at ${a?.cls ?? ''}`} style={{ cursor: 'default' }}>
+                              {a?.v}
+                            </span>
+                          </span>
                         </Fragment>
                       ))}
+                    </div>{' '}
+                    <span className="mini">{sel?.attrNote}</span>{' '}
+                    <button
+                      className="btn btn-secondary"
+                      type="button"
+                      onClick={editSel}
+                      style={{ justifySelf: 'start' }}
+                    >
+                      Editar atributos
+                    </button>
+                  </>
+                ) : null}{' '}
+                {dt?.isDoc ? (
+                  <>
+                    <div style={{ display: 'grid', gap: '8px', maxWidth: '640px' }}>
+                      {(sel?.docs ?? []).map((d: any, i42: number) => (
+                        <div key={i42} className="doc-row">
+                          <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                            <rect x="4" y="3" width="12" height="14" rx="2" />
+                            <path d="M7 8h6M7 11h6" />
+                          </svg>
+                          {d?.n}
+                          <span className="sub" style={{ whiteSpace: 'nowrap' }}>
+                            {d?.f}
+                          </span>
+                          <span className="tag tag-code">{d?.h}</span>
+                          <button className="btn btn-ghost tk-sm" type="button" onClick={d?.bajar}>
+                            Descargar
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        className="btn btn-secondary"
+                        type="button"
+                        onClick={sel?.subir}
+                        style={{ justifySelf: 'start' }}
+                      >
+                        Subir documento
+                      </button>
+                    </div>{' '}
+                    <div style={{ display: 'grid', gap: '8px' }}>
+                      <b className="cf-h2">Versiones de términos</b>{' '}
+                      <div className="cf-t" role="table" aria-label="Versiones">
+                        <div className="cf-r cf-hr cf-hd" role="row">
+                          <span>Versión</span>
+                          <span>Estado</span>
+                          <span>Vigencia</span>
+                          <span>Qué cambió</span>
+                          <span>Quién</span>
+                          <span>Evidencia</span>
+                        </div>{' '}
+                        {(cf?.vers ?? []).map((v: any, i34: number) => (
+                          <div key={i34} className="cf-r cf-hr" role="row">
+                            <span className="mono">{v?.v}</span>
+                            <span>
+                              <span className={`chip ${v?.c ?? ''}`}>{v?.st}</span>
+                            </span>
+                            <span className="sub2">{v?.vig}</span>
+                            <span>{v?.d}</span>
+                            <span className="sub2">{v?.who}</span>
+                            <span className="sub2">{v?.ev}</span>
+                          </div>
+                        ))}
+                      </div>{' '}
+                      <span className="mini">
+                        Una corrección crea una versión nueva y conserva la anterior. La aprobación
+                        es un comando auditado: quien propone no aprueba.
+                      </span>
                     </div>
-                  </div>
-                ))}
+                  </>
+                ) : null}
               </div>
             </aside>
           </>

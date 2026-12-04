@@ -3,11 +3,12 @@
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import * as D from './Activos.datos'
+import { armarFicha } from './Activos.ficha'
 
 class Component extends DCLogic {
   constructor(props) {
     super(props)
-    this.state = { tab: 'def', filter: 'todos', type: 'all', pur: null, pills: true, sel: null, full: false }
+    this.state = { tab: 'def', filter: 'todos', type: 'all', pur: null, pills: true, sel: null, full: false, dtab: 'res', cvw: 'int', chz: 'vto', cty: 'all' }
   }
 
   renderVals() {
@@ -31,7 +32,7 @@ class Component extends DCLogic {
       estCls: 'c-ok',
       cls: '',
       openStr: String(s.sel === a.id),
-      open: () => this.setState({ sel: a.id, full: false }),
+      open: () => this.setState({ sel: a.id, full: false, dtab: 'res' }),
     }))
     const pick = (k) => () => this.setState({ filter: s.filter === k ? 'todos' : k })
     const pillList = [
@@ -51,7 +52,7 @@ class Component extends DCLogic {
       on: s.pur === p.k,
       pick: () => this.setState({ pur: s.pur === p.k ? null : p.k }),
     }))
-    const fi = s.sel ? D.ficha(s.sel) : null
+    const fi = s.sel ? armarFicha(s.sel, s, { set: (p) => this.setState(p), aviso }) : null
     const go = (t) => () => this.setState({ tab: t, sel: null })
     const SIN = {
       mkt: 'Sin dato: Quillay no trae datos de mercado opcionales por activo.',
@@ -71,7 +72,9 @@ class Component extends DCLogic {
       togglePills: () => this.setState({ pills: !s.pills }),
       pillList,
       types,
-      cf: { pur, impCls: fi ? fi.impCls : '', imp: fi ? fi.imp : '', consult: fi ? fi.consult : '', tabs: [] },
+      cf: { ...(fi ? fi.cf : { tabs: [] }), pur },
+      dt: fi ? fi.dt : {},
+      editSel: aviso,
       t: { def, mkt: s.tab === 'mkt', attr: s.tab === 'attr' },
       tHist: s.tab === 'hist',
       nAttrs: '',
@@ -89,7 +92,7 @@ class Component extends DCLogic {
       empty: def && rows.length === 0,
       clearFilters: () => this.setState({ filter: 'todos', type: 'all', pur: null }),
       hasSel: !!fi,
-      sel: fi,
+      sel: fi ? fi.sel : null,
       fullCls: s.full ? 'full' : '',
       toggleFull: () => this.setState({ full: !s.full }),
       closeAll: () => this.setState({ sel: null, full: false }),

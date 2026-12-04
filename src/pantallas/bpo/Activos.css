@@ -3792,3 +3792,58 @@ body .as-qt[aria-pressed='true']::after {
   font: 500 14px/1.4 var(--font-sans);
   color: var(--fg);
 }
+
+/* ficha del activo en pantallas angostas: ocupa todo el ancho y las tablas anchas se desplazan dentro de su caja */
+@media (max-width: 767px) {
+  .dr {
+    width: 100%;
+    border-radius: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dr-head,
+  .dr-body {
+    padding: 16px;
+  }
+  .dr-head,
+  .dr-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dr-head .pg-meta {
+    white-space: normal;
+  }
+  .dr .tabs {
+    overflow-x: auto;
+  }
+  .dr .rd-g,
+  .dr .ac-fs,
+  .dr .cf-kv,
+  .dr .cf-tot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dr .ac-acc {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+  .dr .ac-acc > :nth-child(2),
+  .dr .ac-acc > :nth-child(5) {
+    display: none;
+  }
+  .dr .cf-tw,
+  .dr .cf-t {
+    overflow-x: auto;
+  }
+  .dr .doc-row {
+    flex-wrap: wrap;
+  }
+  .dr-body {
+    overflow-x: hidden;
+  }
+  .dr .cf-sg {
+    min-width: 0;
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dr .cf-ctl .seg {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
