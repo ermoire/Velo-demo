@@ -1,8 +1,29 @@
-// QA · datos de la pantalla, leídos de Quillay Patrimonial (src/varenne/lectura). Nada se calcula aquí:
-// se busca, se filtra y se da formato a lo que el generador persistió. Lo que el cierre no trae queda en «Sin dato».
-import { DATOS, cartera, instrumento, nombreCartera, nombreFamilia, nombreCustodio, perfilDe, cuenta, ETIQUETA_CLASE } from '@/varenne/lectura'
-import { etiquetaMoneda, fecha, fechaHora, numero, porcentaje, precio as fPrecio, signo } from '@/varenne/formato'
-import { SIN_DATO } from '@/datos/vistas'
+// QA · datos de la pantalla, leídos de Quillay Patrimonial (src/varenne/lectura) y de los resultados de los controles
+// que requieren una cuenta (src/datos/qa.ts, generado por scripts/generar-qa.mjs). Nada se calcula aquí:
+// se busca, se filtra y se da formato a lo que los generadores persistieron.
+import {
+  DATOS,
+  cartera,
+  instrumento,
+  nombreCartera,
+  nombreFamilia,
+  nombreCustodio,
+  perfilDe,
+  cuenta,
+  ETIQUETA_CLASE,
+} from '@/varenne/lectura'
+import {
+  etiquetaMoneda,
+  fecha,
+  fechaHora,
+  numero,
+  porcentaje,
+  precio as fPrecio,
+  signo,
+} from '@/varenne/formato'
+import { QA } from '@/datos/qa'
+import { nombreReferencia, politicaDe } from '@/datos/referencias'
+import { cajaDe, diferenciaConEstado, saldoCartolaTexto, saldoLibroTexto } from '@/datos/operacion'
 import type { ItemCola } from '@/varenne/tipos'
 
 export type Pestana = 'pre' | 'ren' | 'pos'
@@ -13,9 +34,8 @@ export interface Control {
   name: string
   rule: string
   th: string
-  /** Cuántos elementos revisó el control; null cuando el cierre no trae el dato para ejecutarlo. */
-  ran: number | null
-  motivoSinDato?: string
+  /** Cuántos elementos revisó el control. */
+  ran: number
 }
 
 export interface Excepcion {
@@ -33,11 +53,16 @@ export interface Excepcion {
   carts: [string, string][]
   why: string
   hist: { t: string; at: string }[]
+  /** Rótulos de las columnas 3 a 5 en el detalle, cuando el control compara otra cifra que la del encabezado. */
+  lbl?: [string, string, string]
+  /** Texto bajo el estado, cuando no es el genérico. */
+  stSub?: string
   /** Instrumento y fecha para saltar a Precios, si aplica. */
   precio?: { nemo: string; dia: string; obs: string }
 }
 
-const sinDato = (motivo: string) => motivo
+const um = QA.umbrales
+const pts = (v: string) => numero(v, 1)
 
 export const CONTROLES: Record<Pestana, Control[]> = {
   pre: [
@@ -80,35 +105,31 @@ export const CONTROLES: Record<Pestana, Control[]> = {
   ren: [
     {
       id: 'QA-R01',
-      name: 'Brecha diaria con la referencia',
-      rule: '|TWR del día − referencia| sobre el umbral del perfil',
-      th: 'umbral por perfil',
-      ran: null,
-      motivoSinDato: sinDato('El cierre no trae la serie diaria ni la rentabilidad de la referencia'),
+      name: 'Brecha del mes con la referencia',
+      rule: '|TWR del mes − referencia| sobre el umbral del perfil',
+      th: `conservador ${pts(um.R01['PER-CON']!)} · moderado ${pts(um.R01['PER-MOD']!)} · agresivo ${pts(um.R01['PER-AGR']!)} pts`,
+      ran: QA.rentabilidades.filter((r) => r.brecha !== null).length,
     },
     {
       id: 'QA-R02',
       name: 'Salto de valor sin movimiento',
-      rule: 'el valor cambia más que el mercado y ningún movimiento lo explica',
-      th: 'según la política',
-      ran: null,
-      motivoSinDato: sinDato('El cierre no trae el valor diario de la cartera'),
+      rule: 'el valor cambia más de lo que explican la rentabilidad y los flujos del mes',
+      th: `±${pts(um.R02)} pts`,
+      ran: QA.rentabilidades.filter((r) => r.difImplicita !== null).length,
     },
     {
       id: 'QA-R03',
       name: 'Retorno mensual extremo',
-      rule: 'mes en curso fuera de la historia de la cartera',
-      th: 'según la política',
-      ran: null,
-      motivoSinDato: sinDato('El cierre no trae la dispersión histórica de la cartera'),
+      rule: `mes en curso fuera de ${pts(um.R03)} desviaciones de su historia`,
+      th: `${pts(um.R03)} σ`,
+      ran: QA.rentabilidades.filter((r) => r.z !== null).length,
     },
     {
       id: 'QA-R04',
       name: 'TWR vs. MWR incoherentes',
       rule: 'con flujos pequeños ambas deben ser parecidas',
-      th: 'según la política',
-      ran: null,
-      motivoSinDato: sinDato('El cierre no trae la rentabilidad ponderada por dinero (MWR)'),
+      th: `±${pts(um.R04)} pts`,
+      ran: QA.rentabilidades.filter((r) => r.difMwr !== null).length,
     },
     {
       id: 'QA-R05',
@@ -129,10 +150,9 @@ export const CONTROLES: Record<Pestana, Control[]> = {
     {
       id: 'QA-S02',
       name: 'Rollforward no cuadra',
-      rule: 'inicial + movimientos ≠ final',
+      rule: `inicial al ${fecha(QA.rollforward.anterior)} + movimientos ≠ final`,
       th: '0 unidades',
-      ran: null,
-      motivoSinDato: sinDato('El cierre no trae el saldo inicial por posición'),
+      ran: QA.rollforward.revisados,
     },
     {
       id: 'QA-S03',
@@ -151,10 +171,9 @@ export const CONTROLES: Record<Pestana, Control[]> = {
     {
       id: 'QA-S05',
       name: 'Concentración sobre el límite',
-      rule: 'un emisor sobre el límite de la política del cliente',
-      th: 'según política',
-      ran: null,
-      motivoSinDato: sinDato('El cierre no trae los límites de concentración de cada cliente'),
+      rule: 'un emisor sobre el límite de la política del perfil (sin fondos ni Tesorería)',
+      th: `conservador ${politicaDe('PER-CON')?.limiteEmisor ?? ''} · moderado ${politicaDe('PER-MOD')?.limiteEmisor ?? ''} · agresivo ${politicaDe('PER-AGR')?.limiteEmisor ?? ''} %`,
+      ran: QA.concentracion.revisados,
     },
   ],
 }
@@ -167,15 +186,28 @@ function estadoDeItems(items: readonly ItemCola[]): { base: EstadoExc; by?: stri
 }
 
 function histDe(items: readonly ItemCola[], corrida: string): { t: string; at: string }[] {
-  const h: { t: string; at: string }[] = [{ t: `Corrida ${corrida} ejecutó el control`, at: fechaHora(DATOS.snapshot.generadoEn) }]
-  for (const i of items) for (const a of i.actividad) h.push({ t: `${a.que} · ${a.quien}`, at: fechaHora(a.en) })
+  // Orden cronológico (append-only): la actividad de los ítems puede ser anterior a la corrida.
+  const en = DATOS.snapshot.generadoEn
+  const h: { t: string; en: string }[] = [
+    { t: `Corrida ${corrida} ejecutó el control`, en },
+    { t: 'varenne propuso causa probable', en },
+  ]
+  for (const i of items)
+    for (const a of i.actividad) h.push({ t: `${a.que} · ${a.quien}`, en: a.en })
   return h
+    .map((x, k) => ({ ...x, k, ms: Date.parse(x.en) }))
+    .sort((a, b) => a.ms - b.ms || a.k - b.k)
+    .map((x) => ({ t: x.t, at: fechaHora(x.en) }))
 }
 
 const itemsDe = (f: (i: ItemCola) => boolean): ItemCola[] => DATOS.cola.filter(f)
 
 const carterasConInstrumento = (instrumentoId: string): [string, string][] => {
-  const ids = [...new Set(DATOS.posiciones.filter((p) => p.instrumentoId === instrumentoId).map((p) => p.carteraId))]
+  const ids = [
+    ...new Set(
+      DATOS.posiciones.filter((p) => p.instrumentoId === instrumentoId).map((p) => p.carteraId),
+    ),
+  ]
   return ids.map((id) => [cartera(id)?.codigo ?? id, nombreCartera(id)])
 }
 
@@ -202,7 +234,14 @@ function excepcionesPrecios(): Excepcion[] {
     const items = itemsDe((i) => i.instrumentoId === p.instrumentoId)
     const serie = DATOS.seriesPrecio[p.instrumentoId] ?? []
     const anterior = serie.length >= 2 ? serie[serie.length - 2] : undefined
-    const ctl = p.categoria === 'INCOHERENTE' ? 'QA-P01' : p.categoria === 'SIN_PRECIO' ? 'QA-P04' : p.categoria === 'SIN_TESTIGO' ? 'QA-P03' : 'QA-P02'
+    const ctl =
+      p.categoria === 'INCOHERENTE'
+        ? 'QA-P01'
+        : p.categoria === 'SIN_PRECIO'
+          ? 'QA-P04'
+          : p.categoria === 'SIN_TESTIGO'
+            ? 'QA-P03'
+            : 'QA-P02'
     const e =
       ctl === 'QA-P01'
         ? porcentaje(p.variacionMesPct, 1, true)
@@ -223,13 +262,17 @@ function excepcionesPrecios(): Excepcion[] {
       b: p.fuente,
       bS: `precio del ${fecha(p.fecha)}`,
       c: fPrecio(p.precio, p.moneda),
-      d: anterior ? fPrecio(anterior.valor, p.moneda) : SIN_DATO,
+      d: anterior ? fPrecio(anterior.valor, p.moneda) : '—',
       e,
       base: estadoDeItems(items).base,
       carts: carterasConInstrumento(p.instrumentoId),
       why,
       hist: histDe(items, corrida),
-      precio: { nemo: ins.nemotecnico ?? ins.id, dia: p.fecha, obs: `${p.fuente} · ${fPrecio(p.precio, p.moneda)} · ${e}` },
+      precio: {
+        nemo: ins.nemotecnico ?? ins.id,
+        dia: p.fecha,
+        obs: `${p.fuente} · ${fPrecio(p.precio, p.moneda)} · ${e}`,
+      },
     })
   }
   return out
@@ -237,38 +280,112 @@ function excepcionesPrecios(): Excepcion[] {
 
 function excepcionesRentabilidades(): Excepcion[] {
   const corrida = DATOS.snapshot.runId
-  return DATOS.rentabilidades
-    .filter((r) => r.ventana === DATOS.firma.periodo && r.pct === null)
-    .map((r) => {
-      const c = cartera(r.carteraId)
-      const perfil = c ? perfilDe(c.perfilId) : undefined
-      const items = itemsDe((i) => i.carteraId === r.carteraId)
-      return {
-        id: `r-${r.carteraId}`,
-        ctl: 'QA-R05',
-        a: nombreCartera(r.carteraId),
-        aS: `${c?.codigo ?? ''} · ${c ? nombreFamilia(c.familiaId) : ''}`,
-        b: perfil?.nombre ?? SIN_DATO,
-        bS: perfil ? (DATOS.referencias.find((x) => x.id === perfil.referenciaId)?.nombre ?? SIN_DATO) : SIN_DATO,
-        c: SIN_DATO,
-        d: SIN_DATO,
-        e: r.estado,
-        base: estadoDeItems(items).base,
-        carts: [[c?.codigo ?? r.carteraId, nombreFamilia(c?.familiaId ?? null)]],
-        why: r.motivo ?? SIN_DATO,
-        hist: histDe(items, corrida),
-      } satisfies Excepcion
+  const out: Excepcion[] = []
+  const pct = (v: string | null) => (v === null ? '—' : porcentaje(v, 2, true))
+  for (const q of QA.rentabilidades) {
+    const c = cartera(q.carteraId)
+    if (!c) continue
+    const perfil = perfilDe(c.perfilId)
+    const r = DATOS.rentabilidades.find(
+      (x) => x.carteraId === q.carteraId && x.ventana === DATOS.firma.periodo,
+    )
+    const pendiente = r?.pct === null
+    const items = itemsDe((i) => i.carteraId === q.carteraId)
+    const refNombre = nombreReferencia(`cartera:${c.id}`, q.moneda)
+    const flujo = `${numero(q.flujo, q.moneda === 'CLP' ? 0 : 2, true)} ${etiquetaMoneda(q.moneda)}`
+    const nota =
+      pendiente && r?.motivo ? ` ${r.motivo}; la TWR mostrada se encadenó de sus subperíodos.` : ''
+    const base = {
+      a: c.nombre,
+      aS: `${c.codigo} · ${nombreFamilia(c.familiaId)}`,
+      b: perfil?.nombre ?? '',
+      bS: refNombre,
+      base: estadoDeItems(items).base,
+      carts: [[c.codigo, nombreFamilia(c.familiaId)]] as [string, string][],
+      hist: histDe(items, corrida),
+    }
+    const fila = (
+      ctl: string,
+      d: string,
+      e: string,
+      lbl: [string, string, string],
+      why: string,
+      conNota = true,
+    ): Excepcion => ({
+      ...base,
+      id: `r-${ctl}-${c.id}`,
+      ctl,
+      c: pct(q.twr),
+      d,
+      e,
+      lbl,
+      why: conNota ? why + nota : why,
     })
+    if (q.fuera.includes('QA-R01'))
+      out.push(
+        fila(
+          'QA-R01',
+          pct(q.referencia),
+          `${numero(q.brecha!, 2, true)} pts`,
+          ['TWR del mes', refNombre, 'Brecha'],
+          `La cartera se apartó de su referencia ${numero(q.brecha!, 2, true)} pts en el mes, sobre el umbral de ${numero(QA.umbrales.R01[c.perfilId] ?? '0', 1)} pts del perfil ${(perfil?.nombre ?? '').toLowerCase()}. Revisa la atribución por clase y los precios de las mayores posiciones antes de aceptar.`,
+        ),
+      )
+    if (q.fuera.includes('QA-R02'))
+      out.push(
+        fila(
+          'QA-R02',
+          pct(q.implicita),
+          `${numero(q.difImplicita!, 2, true)} pts`,
+          ['TWR del mes', 'Variación del valor sin flujos', 'Diferencia'],
+          `El valor de la cartera cambió ${pct(q.implicita)} descontando ${flujo} de flujos netos, contra una TWR de ${pct(q.twr)}. Algún flujo del mes pudo entrar como valor y no como flujo.`,
+        ),
+      )
+    if (q.fuera.includes('QA-R03'))
+      out.push(
+        fila(
+          'QA-R03',
+          pct(q.media),
+          `${numero(q.z!, 1, true)} σ`,
+          ['TWR del mes', `Media de ${q.meses} meses`, 'Desviaciones'],
+          `El mes queda a ${numero(q.z!, 1, true)} desviaciones de su historia (media ${pct(q.media)}, desvío ${numero(q.desvio!, 2)} pts en ${q.meses} meses). Si no hay un error de precio, el retorno es real y se acepta con justificación.`,
+        ),
+      )
+    if (q.fuera.includes('QA-R04'))
+      out.push(
+        fila(
+          'QA-R04',
+          pct(q.mwr),
+          `${numero(q.difMwr!, 2, true)} pts`,
+          ['TWR del mes', 'MWR del mes', 'Diferencia'],
+          `La MWR (${pct(q.mwr)}) se aparta de la TWR (${pct(q.twr)}) con ${flujo} de flujos netos en el mes: algún flujo tiene fecha o signo distinto en ambos cálculos.`,
+        ),
+      )
+    if (pendiente)
+      out.push(
+        fila(
+          'QA-R05',
+          pct(q.referencia),
+          r?.estado ?? '',
+          ['TWR encadenada', refNombre, 'Estado del cierre'],
+          `${r?.motivo ?? ''}; la TWR mostrada se encadenó de sus subperíodos. Al confirmarlos, el cierre calcula la rentabilidad del mes y el control se vuelve a ejecutar.`,
+          false,
+        ),
+      )
+  }
+  return out
 }
 
 function excepcionesPosiciones(): Excepcion[] {
   const corrida = DATOS.snapshot.runId
   const out: Excepcion[] = []
   for (const cd of DATOS.cuentasDia) {
-    if (cd.diferencia === null) continue
+    const caja = cajaDe(cd.id)
+    const ajustada = cd.veredicto === 'CUADRA_CON_TOQUE'
+    if (cd.diferencia === null && !caja?.preliminar && !ajustada) continue
     const cta = cuenta(cd.cuentaId)
     const items = DATOS.cola.filter((i) => cd.itemIds.includes(i.codigo))
-    const dif = numero(cd.diferencia, cd.moneda === 'CLP' ? 0 : 2, true)
+    const tol = `${numero(cd.tolerancia, cd.moneda === 'CLP' ? 0 : 2)} ${etiquetaMoneda(cd.moneda)}`
     out.push({
       id: `s-${cd.id}`,
       ctl: 'QA-S01',
@@ -276,29 +393,61 @@ function excepcionesPosiciones(): Excepcion[] {
       aS: `${cartera(cd.carteraId)?.codigo ?? ''} · ${nombreCartera(cd.carteraId)}`,
       b: nombreCustodio(cd.custodioId),
       bS: `cuenta ${cta?.referencia ?? ''} · corte ${fecha(cd.corte)}`,
-      c: SIN_DATO,
-      d: SIN_DATO,
-      e: `${dif} ${etiquetaMoneda(cd.moneda)}`,
-      base: estadoDeItems(items).base,
+      c: saldoLibroTexto(cd),
+      d: saldoCartolaTexto(cd),
+      e: diferenciaConEstado(cd),
+      lbl: [
+        'Saldo en el libro de varenne',
+        'Saldo en la cartola del custodio',
+        'Diferencia (cartola − libro)',
+      ],
+      base: ajustada ? 'ok' : estadoDeItems(items).base,
+      ...(ajustada ? { stSub: 'cuadra con ajuste' } : {}),
       carts: [[cartera(cd.carteraId)?.codigo ?? cd.carteraId, nombreFamilia(cd.familiaId)]],
-      why: items[0]?.detalle ?? `Diferencia entre la cartola del custodio y el libro; tolerancia ${numero(cd.tolerancia, cd.moneda === 'CLP' ? 0 : 2)} ${etiquetaMoneda(cd.moneda)}.`,
+      why: ajustada
+        ? `Cuadra tras un ajuste de ${numero(caja?.ajuste?.monto ?? '0', cd.moneda === 'CLP' ? 0 : 2, true)} ${etiquetaMoneda(cd.moneda)}: ${(caja?.ajuste?.causa ?? '').toLowerCase()}.`
+        : (items[0]?.detalle ??
+          `Diferencia entre la cartola del custodio y el libro; tolerancia ${tol}.`),
       hist: histDe(items, corrida),
+    })
+  }
+  for (const rf of QA.rollforward.excepciones) {
+    const p = DATOS.posiciones.find((x) => x.id === rf.posicionId)
+    if (!p) continue
+    const c = cartera(p.carteraId)
+    out.push({
+      id: `s-rf-${p.id}`,
+      ctl: 'QA-S02',
+      a: instrumento(p.instrumentoId)?.nombre ?? p.instrumentoId,
+      aS: `${c?.codigo ?? ''} · ${nombreCartera(p.carteraId)}`,
+      b: nombreCustodio(p.custodioId),
+      bS: `posiciones ${fecha(DATOS.firma.corte)}`,
+      c: numero(rf.final, 2),
+      d: `${numero(rf.inicial, 2)} ${numero(rf.movimientos, 2, true)}`,
+      e: numero(rf.diferencia, 2, true),
+      lbl: ['Cantidad final', 'Inicial y movimientos', 'Sin origen'],
+      base: 'open',
+      carts: [[c?.codigo ?? p.carteraId, nombreFamilia(c?.familiaId ?? null)]],
+      why: 'La cantidad final no se explica con la inicial y los movimientos del período: falta registrar un movimiento o la posición inicial cambió.',
+      hist: histDe([], corrida),
     })
   }
   for (const ins of DATOS.instrumentos) {
     if (ins.preparacion.identidad === 'Disponible') continue
+    const carts = carterasConInstrumento(ins.id)
     out.push({
       id: `s-${ins.id}`,
       ctl: 'QA-S04',
       a: ins.nombre,
       aS: ETIQUETA_CLASE[ins.clase],
-      b: ins.emisor ?? SIN_DATO,
+      b: ins.emisor ?? 'emisor por asignar',
       bS: 'maestro de activos',
-      c: SIN_DATO,
-      d: SIN_DATO,
+      c: ins.isin ?? '—',
+      d: ins.nemotecnico ?? '—',
       e: ins.preparacion.identidad,
+      lbl: ['ISIN', 'Nemotécnico', 'Identidad'],
       base: 'open',
-      carts: carterasConInstrumento(ins.id),
+      carts,
       why: `La identidad del instrumento está «${ins.preparacion.identidad}» en el maestro.`,
       hist: histDe([], corrida),
     })
@@ -312,13 +461,52 @@ function excepcionesPosiciones(): Excepcion[] {
       aS: `${cartera(p.carteraId)?.codigo ?? ''} · ${nombreCartera(p.carteraId)}`,
       b: nombreCustodio(p.custodioId),
       bS: `corte ${fecha(DATOS.firma.corte)}`,
-      c: p.cantidad,
-      d: SIN_DATO,
+      c: numero(p.cantidad, 2),
+      d: '≥ 0',
       e: 'cantidad negativa',
+      lbl: ['Cantidad', 'Permitido', 'Resultado'],
       base: 'open',
-      carts: [[cartera(p.carteraId)?.codigo ?? p.carteraId, nombreFamilia(cartera(p.carteraId)?.familiaId ?? null)]],
+      carts: [
+        [
+          cartera(p.carteraId)?.codigo ?? p.carteraId,
+          nombreFamilia(cartera(p.carteraId)?.familiaId ?? null),
+        ],
+      ],
       why: 'Posición negativa fuera de caja con sobregiro autorizado.',
       hist: histDe([], corrida),
+    })
+  }
+  for (const x of QA.concentracion.excepciones) {
+    const c = cartera(x.carteraId)
+    if (!c) continue
+    const perfil = perfilDe(c.perfilId)
+    const p0 = DATOS.posiciones.find((p) => p.id === x.posicionIds[0])
+    const items = itemsDe(
+      (i) =>
+        i.carteraId === x.carteraId &&
+        x.posicionIds.some(
+          (id) => DATOS.posiciones.find((p) => p.id === id)?.instrumentoId === i.instrumentoId,
+        ),
+    )
+    out.push({
+      id: `s-em-${x.carteraId}-${x.emisor}`,
+      ctl: 'QA-S05',
+      a: x.emisor,
+      aS: `${c.codigo} · ${c.nombre}`,
+      b: p0 ? nombreCustodio(p0.custodioId) : '',
+      bS: `política ${numero(x.limite)} %`,
+      c: porcentaje(x.peso, 1),
+      d: `${numero(x.limite)} %`,
+      e: `${numero(x.exceso, 1, true)} pts`,
+      lbl: [
+        'Peso del emisor en la cartera',
+        `Límite del perfil ${(perfil?.nombre ?? '').toLowerCase()}`,
+        'Exceso',
+      ],
+      base: estadoDeItems(items).base,
+      carts: [[c.codigo, nombreFamilia(c.familiaId)]],
+      why: `La exposición directa a ${x.emisor} suma ${porcentaje(x.peso, 1)} de la cartera en ${x.posicionIds.length === 1 ? 'una posición' : `${x.posicionIds.length} posiciones`}; la política del perfil ${(perfil?.nombre ?? '').toLowerCase()} permite ${numero(x.limite)} %. Se reduce la posición o se acepta con la autorización escrita del cliente.`,
+      hist: histDe(items, corrida),
     })
   }
   return out
@@ -331,12 +519,43 @@ export const EXCEPCIONES: Record<Pestana, Excepcion[]> = {
 }
 
 export const ENCABEZADOS: Record<Pestana, [string, string][]> = {
-  pre: [['Instrumento', ''], ['Fuente', ''], ['Precio al corte', 'n'], ['Precio anterior', 'n'], ['Variación', 'n'], ['Control', ''], ['Estado', ''], ['Cartolas', 'n']],
-  ren: [['Cartera', ''], ['Perfil y referencia', ''], ['TWR del mes', 'n'], ['Referencia', 'n'], ['Estado', 'n'], ['Control', ''], ['Estado', ''], ['Cartolas', 'n']],
-  pos: [['Activo y cartera', ''], ['Custodio', ''], ['varenne', 'n'], ['Custodio', 'n'], ['Diferencia', 'n'], ['Control', ''], ['Estado', ''], ['Cartolas', 'n']],
+  pre: [
+    ['Instrumento', ''],
+    ['Fuente', ''],
+    ['Precio al corte', 'n'],
+    ['Precio anterior', 'n'],
+    ['Variación', 'n'],
+    ['Control', ''],
+    ['Estado', ''],
+    ['Cartolas', 'n'],
+  ],
+  ren: [
+    ['Cartera', ''],
+    ['Perfil y referencia', ''],
+    ['TWR del mes', 'n'],
+    ['Comparada con', 'n'],
+    ['Brecha', 'n'],
+    ['Control', ''],
+    ['Estado', ''],
+    ['Cartolas', 'n'],
+  ],
+  pos: [
+    ['Activo y cartera', ''],
+    ['Custodio', ''],
+    ['varenne', 'n'],
+    ['Custodio', 'n'],
+    ['Diferencia', 'n'],
+    ['Control', ''],
+    ['Estado', ''],
+    ['Cartolas', 'n'],
+  ],
 }
 
-export const NOMBRE_PESTANA: Record<Pestana, string> = { pre: 'precios', ren: 'rentabilidades', pos: 'posiciones' }
+export const NOMBRE_PESTANA: Record<Pestana, string> = {
+  pre: 'precios',
+  ren: 'rentabilidades',
+  pos: 'posiciones',
+}
 
 export const ENTRADA: Record<Pestana, string> = {
   pre: 'Se ejecutan sobre todos los precios que valorizan posiciones al corte, antes de calcular rentabilidades.',
@@ -345,5 +564,6 @@ export const ENTRADA: Record<Pestana, string> = {
 }
 
 export const CORRIDA = DATOS.snapshot.runId
+export const HORA_CORRIDA = fechaHora(DATOS.snapshot.generadoEn)
 export const META = `Corte ${fecha(DATOS.firma.corte)} · controles de calidad sobre precios, rentabilidades y posiciones antes de liberar`
 export const TOTAL_CARTERAS = DATOS.carteras.length
