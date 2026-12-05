@@ -9,6 +9,7 @@ import hVkOps from '@/estilos/vk-ops.css?inline'
 import hVkBpo from '@/estilos/vk-bpo.css?inline'
 import hVelo from '@/estilos/bpo/velo.css?inline'
 import css from './Login.css?inline'
+import { estadoAcceso } from './Login.datos'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
@@ -28,6 +29,7 @@ export default function Login(props: any) {
     onEmail,
     onPw,
     pw,
+    pwType,
     showLabel,
     showStr,
     sso,
@@ -52,7 +54,7 @@ export default function Login(props: any) {
                 <div className="lg-h">
                   <span className="x-pill env">
                     <i className="x-dot" style={{ background: 'var(--p-ac-menta)' }} />
-                    Acceso restringido
+                    Producción · acceso restringido
                   </span>
                   <h1>Consola del equipo</h1>
                   <p>Solo equipo varenne y BPO autorizado. Cada ingreso queda registrado.</p>
@@ -110,7 +112,7 @@ export default function Login(props: any) {
                     <div className="lg-i">
                       <input
                         id="pw"
-                        type="password"
+                        type={pwType}
                         value={pw}
                         onChange={onPw}
                         placeholder="Tu contraseña"
@@ -223,7 +225,7 @@ export default function Login(props: any) {
                   </h1>
                   <p>Entrando a Mi día. Tu sesión vence en 8 horas o al cerrar el navegador.</p>
                 </div>
-                <a className="btn btn-primary lg-b" href="/bpo/main">
+                <a className="btn btn-primary lg-b" href={import.meta.env.BASE_URL + 'bpo/main'}>
                   Continuar
                 </a>
                 <button className="lg-lnk" type="button" onClick={back}>
@@ -233,21 +235,13 @@ export default function Login(props: any) {
             ) : null}
           </main>
           <footer className="lg-stat">
-            <div>
-              <i className="x-dot" style={{ background: 'var(--p-d-2)' }} />
-              <b>Cierre de hoy</b>
-              <span>en curso · paso 6 de 7</span>
-            </div>
-            <div>
-              <i className="x-dot" style={{ background: 'var(--p-d-2)' }} />
-              <b>Custodios</b>
-              <span>51 de 54 cartolas recibidas</span>
-            </div>
-            <div>
-              <i className="x-dot" style={{ background: 'var(--p-d-2)' }} />
-              <b>Servicios</b>
-              <span>4 de 4 operando</span>
-            </div>
+            {estadoAcceso().map((e) => (
+              <div key={e.t}>
+                <i className="x-dot" style={{ background: 'var(--p-d-2)' }} />
+                <b>{e.t}</b>
+                <span>{e.d}</span>
+              </div>
+            ))}
           </footer>
         </div>
       </div>
