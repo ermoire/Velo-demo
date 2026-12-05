@@ -911,3 +911,25 @@
     min-width: 560px;
   }
 }
+/* cajón de precio: dos columnas de datos; en móvil, una sola y el cajón a todo el ancho */
+.pr-dcols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.dr-body > * {
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .dr {
+    width: 100%;
+  }
+  .dr-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .pr-dcols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
