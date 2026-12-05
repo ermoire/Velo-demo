@@ -24,3 +24,9 @@ export function textoVentana(custodioId: string): string {
   const v = ventanaDe(custodioId)
   return v ? `${v.canal} · ${v.desde} a ${v.hasta} · corte ${v.corte}` : SIN_DATO
 }
+
+/** Ventana del proveedor de precios (opcional): «SFTP · 07:00 a 07:30 · corte 08:30». */
+export function textoVentanaPrecios(): string {
+  const v = VENTANAS.proveedorPrecios
+  return `${v.canal} · ${v.desde} a ${v.hasta} · corte ${v.corte}`
+}
