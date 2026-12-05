@@ -8,6 +8,7 @@ import { SIN_DATO } from '@/datos/vistas'
 import { conteoCuadre, etiquetaCuenta, hora, listaCustodios } from '@/datos/vistas-bpo'
 import { textoVentana } from '@/datos/ventanas'
 import RIESGOS from '@/datos/extra/riesgos.json'
+import TENDENCIAS from '@/datos/extra/riesgos-tendencias.json'
 
 const n = (x: number) => numero(String(x))
 const CORTE = DATOS.firma.corte
@@ -67,10 +68,56 @@ export function recepcion(): FilaRecepcion[] {
 
 // ───────────────────────── indicadores ─────────────────────────
 
+export interface Barra {
+  h: string
+  c: string
+}
 export interface Indicador {
   k: string
   v: string
   s: string
+  /** Diez cierres mensuales: los nueve anteriores (extra/riesgos-tendencias.json) y el corte (Quillay). */
+  sp: Barra[]
+  /** Variación frente al cierre anterior; «neg» cuando empeora. */
+  d: string
+  dCls: string
+  /** Comparación y rótulo accesible de la tendencia. */
+  ds: string
+  lbl: string
+}
+
+const PREVIO = TENDENCIAS.puntos[TENDENCIAS.puntos.length - 1]
+const DESDE = TENDENCIAS.puntos[0]?.corte ?? CORTE
+const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : 0)
+
+/** Barras de la tendencia. Los porcentajes se escalan entre el mínimo y 100 %; los conteos, contra el máximo. */
+function barras(serie: number[], esPct: boolean): Barra[] {
+  const max = esPct ? 100 : Math.max(...serie, 1)
+  const min = esPct ? Math.min(...serie) - 5 : 0
+  return serie.map((x, k) => ({
+    h: `${Math.max(8, Math.round(((x - min) / (max - min || 1)) * 100))}%`,
+    c: k === serie.length - 1 ? 'f' : '',
+  }))
+}
+
+/** Tendencia y variación de un indicador. `subirEsMejor` decide cuándo la variación se marca como negativa. */
+function tendencia(serie: number[], esPct: boolean, subirEsMejor: boolean) {
+  const hoy = serie[serie.length - 1] ?? 0
+  const antes = serie[serie.length - 2] ?? hoy
+  const dif = hoy - antes
+  const r = Math.round(dif * 10) / 10
+  const signo = r > 0 ? '+' : r < 0 ? '−' : ''
+  const d = r === 0 ? 'sin cambio' : `${signo}${numero(String(Math.abs(r)), esPct ? 1 : 0)}${esPct ? ' pp' : ''}`
+  const empeora = subirEsMejor ? r < 0 : r > 0
+  const sube = serie[serie.length - 1] > serie[0]
+  const baja = serie[serie.length - 1] < serie[0]
+  return {
+    sp: barras(serie, esPct),
+    d,
+    dCls: empeora ? 'neg' : '',
+    ds: `frente al cierre de ${mesLargo(PREVIO?.corte ?? CORTE).replace(/ de \d{4}$/, '')}`,
+    lbl: `Tendencia de 10 cierres mensuales, del ${fecha(DESDE)} al ${fecha(CORTE)}${sube ? ', al alza' : baja ? ', a la baja' : ''}`,
+  }
 }
 
 export function indicadores(): Indicador[] {
@@ -83,11 +130,34 @@ export function indicadores(): Indicador[] {
   const esperanFirma = abiertos.filter((i) => i.estado === 'esperando_cliente').length
   const porAprobar = abiertos.filter((i) => i.estado === 'esperando_aprobacion').length
   const k = conteoCuadre()
+  const P = TENDENCIAS.puntos
+  const pctArch = [...P.map((x) => pct(x.archivos.a, x.archivos.total)), pct(aTiempo, ents.length)]
+  const pctCuad = [...P.map((x) => pct(x.cuentas.a, x.cuentas.total)), pct(k.cuadran, k.total)]
   return [
-    { k: 'Archivos a tiempo', v: `${n(aTiempo)} de ${n(ents.length)}`, s: `${n(tarde)} con retraso · ${n(falta)} sin recibir` },
-    { k: 'Cuentas que cuadran', v: `${n(k.cuadran)} de ${n(k.total)}`, s: `${n(k.conAjuste)} con ajuste · ${n(k.porRevisar)} por revisar` },
-    { k: 'Casos abiertos', v: n(abiertos.length), s: `${n(sinDueno)} sin responsable · ${n(porAprobar)} esperan aprobación` },
-    { k: 'Esperan a la firma', v: n(esperanFirma), s: 'preguntas y datos pedidos al cliente' },
+    {
+      k: 'Archivos a tiempo',
+      v: `${n(aTiempo)} de ${n(ents.length)}`,
+      s: `${n(tarde)} con retraso · ${n(falta)} sin recibir`,
+      ...tendencia(pctArch, true, true),
+    },
+    {
+      k: 'Cuentas que cuadran',
+      v: `${n(k.cuadran)} de ${n(k.total)}`,
+      s: `${n(k.conAjuste)} con ajuste · ${n(k.porRevisar)} por revisar`,
+      ...tendencia(pctCuad, true, true),
+    },
+    {
+      k: 'Casos abiertos',
+      v: n(abiertos.length),
+      s: `${n(sinDueno)} sin responsable · ${n(porAprobar)} esperan aprobación`,
+      ...tendencia([...P.map((x) => x.casosAbiertos), abiertos.length], false, false),
+    },
+    {
+      k: 'Esperan a la firma',
+      v: n(esperanFirma),
+      s: 'preguntas y datos pedidos al cliente',
+      ...tendencia([...P.map((x) => x.esperanFirma), esperanFirma], false, false),
+    },
   ]
 }
 
