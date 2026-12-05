@@ -12,7 +12,13 @@ import {
 import { decimalesDe, etiquetaMoneda, fecha, fechaHora, numero } from '@/varenne/formato'
 import { rotuloCorte } from '@/datos/vistas'
 import { ventanaDe } from '@/datos/ventanas'
-import { importeItem, propuestaDe, textoPropuesta, venceRespuesta } from '@/datos/operacion'
+import {
+  importeItem,
+  propuestaDe,
+  textoPropuesta,
+  venceCuentaDia,
+  venceRespuesta,
+} from '@/datos/operacion'
 import { etiquetaCuenta, hora } from '@/datos/vistas-bpo'
 import { modeloCaso } from '@/datos/vistas-cartola-bpo'
 import { CARTOLAS } from './Main.datos'
@@ -64,6 +70,14 @@ export const TOTAL_CARTOLAS = DATOS.cuentasDia.length
 export const TOTAL_FAMILIAS = new Set(DATOS.cuentasDia.map((c) => c.familiaId)).size
 const INCOMPLETAS = DATOS.cuentasDia.filter(incompleta)
 export const COMPLETAS = DATOS.cuentasDia.filter((c) => !incompleta(c)).length
+
+/** Prioridad por hora límite de liberación: 1 vence antes de las 11:00, 2 hasta las 11:30, 3 después o sin plazo. */
+export const prioridadPorHora = (h: string): 1 | 2 | 3 =>
+  !/^\d{2}:\d{2}$/.test(h) ? 3 : h < '11:00' ? 1 : h <= '11:30' ? 2 : 3
+const venceDe = (cuentaDia: string | null): string => {
+  const cd = cuentaDia ? DATOS.cuentasDia.find((c) => c.id === cuentaDia) : undefined
+  return cd ? venceCuentaDia(cd) : '—'
+}
 
 // ───────────────────────── paso 1 · ingesta y completitud ─────────────────────────
 
@@ -383,6 +397,9 @@ export interface Caso {
   abiertoHora: string
   estado: EstadoItem
   cuentaDia: string
+  vence: string
+  pr: 1 | 2 | 3
+  turno: boolean
 }
 
 const CASOS_ITEMS: ItemCola[] = DATOS.cola
@@ -408,6 +425,9 @@ export const CASOS: Caso[] = CASOS_ITEMS.map((i) => {
     abiertoHora: hora(i.abiertoEn),
     estado: i.estado,
     cuentaDia: i.cuentaDia ?? '',
+    vence: venceDe(i.cuentaDia),
+    pr: prioridadPorHora(venceDe(i.cuentaDia)),
+    turno: ES_TURNO_BPO.has(i.estado),
   }
 })
 
@@ -432,6 +452,12 @@ export const TIPOS_DE_CASO: TipoDeCaso[] = CLASES.map((c) => ({
   chip: CASOS.some((x) => x.clase === c.id && x.estado === 'abierto') ? 'chip-err' : 'chip-warn',
   d: c.s,
 }))
+
+/** Causas posibles de una clase de caso (las que trae la cola para esa clase, más «Otro»). */
+export const causasDeClase = (clase: string): string[] =>
+  Array.from(new Set(DATOS.cola.filter((i) => i.clase === clase).map((i) => i.causa))).concat(
+    'Otro',
+  )
 
 /** Casos de una misma cuenta-día (incluye los resueltos). */
 export const hermanosDe = (cuentaDia: string): ItemCola[] => {
@@ -492,6 +518,11 @@ export function detalleCaso(codigo: string): DetalleCaso | undefined {
       ? `La cuenta ${cartLbl} sigue con ${plural(otros.length, 'caso abierto', 'casos abiertos')}: ${otros.map((x) => x.titulo.replace(/\.$/, '')).join(' · ')}.`
       : `La cuenta ${cartLbl} queda sin casos abiertos${cd && cd.preciosRetenidos.length > 0 ? `, con ${plural(cd.preciosRetenidos.length, 'precio retenido', 'precios retenidos')}` : ''}.`,
   ]
+  const vence = venceDe(i.cuentaDia)
+  if (vence !== '—')
+    impl.push(
+      `Vence a las ${vence} · prioridad ${prioridadPorHora(vence)} (plazo de liberación de la cartola).`,
+    )
   if (mapeo)
     impl.push(
       `La regla queda en Equivalencias y se reutiliza en las próximas cargas de ${cus ? nombreCustodio(cus) : 'el custodio'}.`,
@@ -532,7 +563,7 @@ export function detalleCaso(codigo: string): DetalleCaso | undefined {
       : { dst: 'sup', txt: 'Requiere una decisión interna del Head del BPO.' },
     impl,
     mapeo,
-    causas: [i.causa, 'Otro'],
+    causas: [i.causa, ...causasDeClase(i.clase).filter((c) => c !== i.causa)],
     taskTxt: `Revisar «${i.titulo}» (${i.codigo}).`,
     cuentaDia: i.cuentaDia ?? '',
     asignado: quien(i.asignadoA),
@@ -542,7 +573,13 @@ export function detalleCaso(codigo: string): DetalleCaso | undefined {
 // ───────────────────────── por cartola ─────────────────────────
 
 export type { FilaCartola }
-export const FILAS_CARTOLA: FilaCartola[] = CARTOLAS.map((r) => ({ ...r, vCls: '' }))
+export const FILAS_CARTOLA: (FilaCartola & { pr: 1 | 2 | 3 })[] = CARTOLAS.map((r) => {
+  const pr = r.tab === 'lib' ? 3 : prioridadPorHora(r.v)
+  return { ...r, pr, vCls: pr === 1 && r.tab !== 'lib' ? 'neg' : '' }
+}).sort(
+  (a, b) =>
+    Number(a.tab === 'lib') - Number(b.tab === 'lib') || a.pr - b.pr || (a.v < b.v ? -1 : a.v > b.v ? 1 : 0),
+)
 export const CUSTODIOS_FILTRO: string[] = Array.from(new Set(FILAS_CARTOLA.map((r) => r.cust)))
 export const CARTOLAS_CON_CASOS = FILAS_CARTOLA.filter((r) => r.tab !== 'lib').length
 export const MIS_CASOS_PERSONA = persona(SESION)?.nombre ?? '—'
