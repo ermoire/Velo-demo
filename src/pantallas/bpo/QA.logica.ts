@@ -1,11 +1,21 @@
 // @ts-nocheck
 // QA · lógica de la vista. Los datos salen de ./QA.datos (Quillay Patrimonial); aquí solo hay estado de la interfaz
-// (pestaña, filtros, panel) y presentación. Las acciones (corregir, justificar, escalar, reabrir) no simulan éxito:
-// responden con el aviso «Prototipo: esta acción no hace nada».
+// (pestaña, filtros, panel) y presentación. Las acciones (corregir, justificar, escalar, reabrir) cambiarían datos
+// reales: no simulan éxito y responden con avisarAccion().
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { numero } from '@/varenne/formato'
-import { CONTROLES, EXCEPCIONES, ENCABEZADOS, NOMBRE_PESTANA, ENTRADA, CORRIDA, META, TOTAL_CARTERAS } from './QA.datos'
+import {
+  CONTROLES,
+  EXCEPCIONES,
+  ENCABEZADOS,
+  NOMBRE_PESTANA,
+  ENTRADA,
+  CORRIDA,
+  HORA_CORRIDA,
+  META,
+  TOTAL_CARTERAS,
+} from './QA.datos'
 
 const SS = {
   open: ['Abierta', 'c-err', 'retiene la cartola'],
@@ -15,10 +25,23 @@ const SS = {
 }
 const ABIERTAS = ['open', 'esc']
 const GRUPOS = { open: ABIERTAS, jus: ['jus'], done: ['ok'], all: null }
+const ORDEN = { open: 0, esc: 1, jus: 2, ok: 3 }
 
 class Component extends DCLogic {
   renderVals() {
-    const st = Object.assign({ tab: 'pre', sf: 'open', ctl: null, open: false, sel: null, full: false, jus: false, mot: '' }, this.state || {})
+    const st = Object.assign(
+      {
+        tab: 'pre',
+        sf: 'open',
+        ctl: null,
+        open: false,
+        sel: null,
+        full: false,
+        jus: false,
+        mot: '',
+      },
+      this.state || {},
+    )
     const set = (o) => this.setState(o)
     const val = (e) => (e && e.target ? e.target.value : e)
     const C = CONTROLES
@@ -37,14 +60,16 @@ class Component extends DCLogic {
     const inCtl = all.filter((x) => !st.ctl || x.ctl === st.ctl)
     const rows = inCtl
       .filter((x) => !GRUPOS[st.sf] || GRUPOS[st.sf].indexOf(stOf(x)) >= 0)
-      .map((x) => {
+      .map((x, i) => ({ x, i }))
+      .sort((p, q) => ORDEN[stOf(p.x)] - ORDEN[stOf(q.x)] || p.i - q.i)
+      .map(({ x }) => {
         const s = stOf(x)
         const S = SS[s]
         return Object.assign({}, x, {
           ctlN: cmap[x.ctl].name,
           stLbl: S[0],
           stCls: S[1],
-          stSub: s === 'jus' ? 'por ' + (x.by || '') : S[2],
+          stSub: x.stSub || (s === 'jus' ? 'por ' + (x.by || '') : S[2]),
           imp: String(x.carts.length),
           eCls: s === 'ok' ? '' : 'neg',
           selCls: st.open && st.sel === x.id ? 'sel' : '',
@@ -52,20 +77,14 @@ class Component extends DCLogic {
         })
       })
     const ctls = C[tab].map((c) => {
-      if (c.ran === null)
-        return Object.assign({}, c, {
-          n: 'Sin dato · ' + c.motivoSinDato,
-          stLbl: 'Sin dato',
-          stCls: 'c-pend',
-          on: 'false',
-          pick: () => {},
-        })
       const op = all.filter((x) => x.ctl === c.id && ABIERTAS.indexOf(stOf(x)) >= 0).length
       return Object.assign({}, c, {
         n:
           numero(String(c.ran)) +
           ' revisados · ' +
-          (op ? op + (op === 1 ? ' excepción abierta' : ' excepciones abiertas') : 'sin excepciones abiertas'),
+          (op
+            ? op + (op === 1 ? ' excepción abierta' : ' excepciones abiertas')
+            : 'sin excepciones abiertas'),
         stLbl: op ? 'Con excepciones' : 'OK',
         stCls: op ? 'c-err' : 'c-ok',
         on: String(st.ctl === c.id),
@@ -83,13 +102,12 @@ class Component extends DCLogic {
     const nRet = Object.keys(retained).length
     const nOpen = openN(tab)
     const nJus = all.filter((x) => stOf(x) === 'jus').length
-    const conDato = C[tab].filter((c) => c.ran !== null)
-    const ran = conDato.reduce((a, c) => a + c.ran, 0)
+    const ran = C[tab].reduce((a, c) => a + c.ran, 0)
     const tiles = [
       {
-        k: 'Revisiones ejecutadas',
+        k: 'Controles ejecutados',
         v: numero(String(ran)),
-        s: conDato.length + ' de ' + C[tab].length + ' controles con dato · corrida ' + CORRIDA,
+        s: C[tab].length + ' controles · corrida ' + CORRIDA,
         sq: 'none',
       },
       {
@@ -104,7 +122,12 @@ class Component extends DCLogic {
         s: 'quedan en la cartola y se auditan',
         sq: nJus ? 'wait' : 'none',
       },
-      { k: 'Cartolas retenidas', v: String(nRet), s: 'de ' + TOTAL_CARTERAS + ' carteras del corte', sq: nRet ? 'err' : 'ok' },
+      {
+        k: 'Cartolas retenidas',
+        v: String(nRet),
+        s: 'de ' + TOTAL_CARTERAS + ' carteras del corte',
+        sq: nRet ? 'err' : 'ok',
+      },
     ]
     const totOpen = openN('pre') + openN('ren') + openN('pos')
     const tabs = [
@@ -139,8 +162,13 @@ class Component extends DCLogic {
       const H0 = H[tab]
       const acts = []
       if (s === 'open' || s === 'esc') {
-        acts.push({ lbl: 'Corregir y recalcular', cls: 'btn-primary', off: false, go: avisarAccion })
-        acts.push({ lbl: 'Aceptar con justificación', cls: 'btn-secondary', off: false, go: () => set({ jus: true }) })
+        acts.push({ lbl: 'Corregir y recalcular', cls: 'btn-accent', off: false, go: avisarAccion })
+        acts.push({
+          lbl: 'Aceptar con justificación',
+          cls: 'btn-secondary',
+          off: false,
+          go: () => set({ jus: true }),
+        })
         if (tab === 'pre' && x.precio)
           acts.push({
             lbl: 'Ajustar precio en Precios',
@@ -166,7 +194,8 @@ class Component extends DCLogic {
               window.location.href = import.meta.env.BASE_URL + 'bpo/precios'
             },
           })
-        if (s !== 'esc') acts.push({ lbl: 'Escalar', cls: 'btn-ghost', off: false, go: avisarAccion })
+        if (s !== 'esc')
+          acts.push({ lbl: 'Escalar', cls: 'btn-ghost', off: false, go: avisarAccion })
       } else {
         acts.push({ lbl: 'Reabrir', cls: 'btn-secondary', off: false, go: avisarAccion })
         acts.push({ lbl: 'Cerrar', cls: 'btn-ghost', off: false, go: () => set({ open: false }) })
@@ -176,14 +205,24 @@ class Component extends DCLogic {
         stLbl: S[0],
         stCls: S[1],
         ctl: c.id + ' · ' + c.name,
-        title: x.a + ': ' + c.name.toLowerCase() + ' (' + x.e + ').',
+        title:
+          (tab === 'pre'
+            ? x.a
+            : tab === 'ren'
+              ? x.a + ' (' + x.aS.split(' · ')[0] + ')'
+              : x.a + ' en ' + x.aS.split(' · ')[0]) +
+          ': ' +
+          c.name.toLowerCase() +
+          ' (' +
+          x.e +
+          ').',
         meta: x.aS + ' · ' + x.b + ' · ' + x.bS + ' · corrida ' + CORRIDA,
         kv: [
           [H0[0][0], x.a],
           [H0[1][0], x.b + ' · ' + x.bS],
-          [H0[2][0], x.c],
-          [H0[3][0], x.d],
-          [H0[4][0], x.e],
+          [x.lbl ? x.lbl[0] : H0[2][0], x.c],
+          [x.lbl ? x.lbl[1] : H0[3][0], x.d],
+          [x.lbl ? x.lbl[2] : H0[4][0], x.e],
         ].map((k) => ({ k: k[0], v: k[1] })),
         rule: c.rule,
         th: c.th,
@@ -192,14 +231,20 @@ class Component extends DCLogic {
         carts: x.carts.map((k) => ({ k: k[0], v: k[1] })),
         hist: x.hist,
         acts,
-        foot: s === 'open' ? 'Mientras siga abierta, la cartola no se libera.' : 'La decisión queda registrada con quién, cuándo y por qué.',
+        foot:
+          s === 'open'
+            ? 'Mientras siga abierta, la cartola no se libera.'
+            : 'La decisión queda registrada con quién, cuándo y por qué.',
       }
     }
     return {
       meta: META,
-      corrida: 'Corrida ' + CORRIDA,
+      corrida: 'Corrida ' + CORRIDA + ' · ' + HORA_CORRIDA,
       sum: totOpen
-        ? totOpen + (totOpen === 1 ? ' excepción de QA retiene cartolas del corte.' : ' excepciones de QA retienen cartolas del corte.')
+        ? totOpen +
+          (totOpen === 1
+            ? ' excepción de QA retiene cartolas del corte.'
+            : ' excepciones de QA retienen cartolas del corte.')
         : 'Ninguna excepción de QA retiene cartolas del corte.',
       sumSub:
         'Precios ' +
@@ -214,7 +259,9 @@ class Component extends DCLogic {
       tabName: NOMBRE_PESTANA[tab],
       ctlLead: ENTRADA[tab] + ' Clic en un control filtra las excepciones.',
       ctls,
-      exLead: st.ctl ? 'Solo ' + st.ctl + ' · ' + cmap[st.ctl].name.toLowerCase() : 'Ordenadas por estado; clic en una fila abre el detalle.',
+      exLead: st.ctl
+        ? 'Solo ' + st.ctl + ' · ' + cmap[st.ctl].name.toLowerCase()
+        : 'Ordenadas por estado; clic en una fila abre el detalle.',
       sts,
       hasCtl: !!st.ctl,
       clearCtl: () => set({ ctl: null }),
