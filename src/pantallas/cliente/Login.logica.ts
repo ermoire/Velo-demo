@@ -28,6 +28,7 @@ class Component extends DCLogic {
       maskEmail: masked,
       showLabel: s.show ? 'Ocultar contraseña' : 'Mostrar contraseña',
       showStr: String(s.show),
+      pwType: s.show ? 'text' : 'password',
       onEmail: function (e) {
         self.setState({ email: e.target.value, err: '' })
       },
@@ -38,17 +39,14 @@ class Component extends DCLogic {
         self.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6), err: '' })
       },
       toggleShow: function () {
+        // El tipo del campo sale del estado (pwType), así no se pierde al escribir.
         self.setState({ show: !s.show })
-        setTimeout(function () {
-          const i = document.getElementById('pw')
-          if (i) i.type = self.state.show ? 'text' : 'password'
-        }, 0)
       },
       submit: function (e) {
         if (e && e.preventDefault) e.preventDefault()
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email))
           return self.setState({
-            err: 'Escribe un correo válido, por ejemplo nombre@' + 'familia.cl' + '.',
+            err: 'Escribe un correo válido, como nombre@familia.cl.',
           })
         if (s.pw.length < 8)
           return self.setState({
@@ -62,7 +60,7 @@ class Component extends DCLogic {
       verify: function () {
         if (s.code.length !== 6)
           return self.setState({ err: 'El código tiene 6 dígitos. Revisa el que te llegó.' })
-        // Instancia de demo: no hay sesión real; el último paso solo entra al portal de ejemplo.
+        // Sin sesión real: al verificar se entra directo a Insights (decisión: el login lleva a Insights).
         window.location.assign(import.meta.env.BASE_URL + 'cliente/insights')
       },
       back: function () {
