@@ -3405,3 +3405,10 @@ body .as-qt[aria-pressed='true']::after {
   max-height: calc(100vh - 60px);
   overflow-y: auto;
 }
+/* La regla de columnas de .tk-props de arriba pisaba la de 1180px: en tablet y móvil las cinco
+   propiedades de la solicitud se montaban unas sobre otras. */
+@media (max-width: 1180px) {
+  .tk-props {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
