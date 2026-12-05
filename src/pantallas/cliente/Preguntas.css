@@ -619,12 +619,64 @@ a:hover {
   .ms {
     grid-template-columns: 1fr;
   }
+  /* sin columna lateral: canales y pestañas arriba, en una franja que se desliza */
+  .ms {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
   .ms-l {
+    grid-template-rows: auto auto auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-1);
+  }
+  .ms-l .hd2 {
+    padding: 10px 16px 4px;
+  }
+  .ms-list {
+    display: flex;
+    overflow-x: auto;
+    padding: 0 12px 10px;
+    gap: 4px;
+  }
+  .ms-g {
+    display: none;
+  }
+  .ch-i {
+    flex: none;
+    grid-template-columns: 30px auto auto;
+    padding: 6px 10px;
+  }
+  .ch-i small {
     display: none;
   }
   .au-grid {
     grid-template-columns: 1fr;
   }
+  .ms-h {
+    flex-wrap: wrap;
+    padding: 10px 16px;
+  }
+  .ms-feed {
+    padding: 12px 16px;
+  }
+  .ms-in {
+    padding: 8px 16px 12px;
+  }
+  .au {
+    padding: 16px;
+  }
+}
+/* el feed nunca se sale de su columna */
+.ms-r,
+.m > div {
+  min-width: 0;
+}
+.m .tx,
+.m .card b,
+.m .card small {
+  overflow-wrap: anywhere;
+}
+.m .att {
+  max-width: 100%;
 }
 .msg {
   display: grid;
@@ -2414,4 +2466,10 @@ body .as-qt[aria-pressed='true']::after {
 .vk {
   max-height: calc(100vh - 60px);
   overflow-y: auto;
+}
+.au-c > div {
+  min-width: 0;
+}
+.m .card .acts {
+  flex-wrap: wrap;
 }
