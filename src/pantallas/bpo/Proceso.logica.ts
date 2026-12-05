@@ -1,6 +1,6 @@
 // @ts-nocheck
-// Proceso del día · estado de la interfaz. Las cifras salen de ./Proceso.datos (Quillay Patrimonial); lo que el
-// ejemplo no trae queda en «Sin dato». Las acciones no simulan éxito: responden con «Prototipo: esta acción no hace nada».
+// Proceso del día · estado de la interfaz. Las cifras salen de ./Proceso.datos (Quillay Patrimonial). Las acciones que
+// cambiarían datos no simulan éxito: responden con avisarAccion().
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import * as D from './Proceso.datos'
@@ -39,8 +39,9 @@ class Component extends DCLogic {
     ]
     const todas = D.FILAS_CARTOLA
     const enTab = todas.filter((r) => r.tab === st.tab)
+    const turnoDe = (cuentaDia) => D.CASOS.filter((c) => c.cuentaDia === cuentaDia && c.turno)
     const rows = enTab
-      .filter((r) => st.pf === 'all' || r.cust === st.pf)
+      .filter((r) => st.pf === 'all' || r.pr === st.pf)
       .map((r, idx) => {
         const pipeLbl = r.pipe
           .map(
@@ -57,11 +58,19 @@ class Component extends DCLogic {
           )
           .join(', ')
         return Object.assign({}, r, {
-          p: idx + 1,
-          pCls: '',
+          p: r.tab === 'lib' ? '—' : idx + 1,
+          pCls: r.pr === 1 && r.tab !== 'lib' ? 'p1' : '',
           selCls: st.open && st.sel === r.id ? 'sel' : '',
           pipeLbl,
-          pick: () => set({ open: true, sel: r.id }),
+          pick: () => {
+            // Por resolver con casos del equipo: abre el primero en el panel del caso; si no, la cartola.
+            const cs = r.tab === 'res' ? turnoDe(r.id) : []
+            if (cs.length) {
+              this.setState({ open: true, kind: 'case', sel: cs[0].id, dtab: 'jus', full: false, jd: null })
+              return
+            }
+            set({ open: true, sel: r.id })
+          },
         })
       })
     const k = rows.findIndex((r) => r.id === st.sel)
@@ -74,11 +83,14 @@ class Component extends DCLogic {
         pick: () => set({ tab: t[0] }),
       })),
       cpRows: rows,
-      cpPf: [['all', 'Todas las cartolas']]
-        .concat(D.CUSTODIOS_FILTRO.map((c) => [c, c]))
-        .map((x) => ({
+      cpPf: [
+        [1, 'Prioridad 1'],
+        [2, 'Prioridad 2'],
+        [3, 'Prioridad 3'],
+        ['all', 'Todas las cartolas'],
+      ].map((x) => ({
           lbl: x[1],
-          n: x[0] === 'all' ? enTab.length : enTab.filter((r) => r.cust === x[0]).length,
+          n: x[0] === 'all' ? enTab.length : enTab.filter((r) => r.pr === x[0]).length,
           on: String(st.pf === x[0]),
           pick: () => set({ pf: x[0] }),
         })),
@@ -87,8 +99,8 @@ class Component extends DCLogic {
         rows.length +
         (st.pf === 'all' ? '' : ' de ' + enTab.length) +
         ' cartolas' +
-        (st.pf === 'all' ? '' : ' · ' + st.pf) +
-        ' · clic para ver cómo se explica cada diferencia',
+        (st.pf === 'all' ? '' : ' · prioridad ' + st.pf) +
+        ' · ordenadas por prioridad · clic para ver cómo se explica cada diferencia',
       cpFlow: st.flow,
       cpFlowOpen: String(st.flow),
       cpToggleFlow: () => set({ flow: !st.flow }),
@@ -100,7 +112,7 @@ class Component extends DCLogic {
       cpClose: () => set({ open: false, full: false }),
       cpNext: nx ? () => set({ sel: nx.id, open: true }) : null,
       cpNextLbl: nx ? 'Siguiente cartola · ' + nx.acc + ' · quedan ' + (rows.length - k - 1) : '',
-      cpNextTip: nx ? nx.cli + ' · ' + nx.port : '',
+      cpNextTip: nx ? nx.cli + ' · vence ' + nx.v : '',
     }
   }
   renderVals() {
@@ -234,7 +246,7 @@ class Component extends DCLogic {
     }))
 
     /* paso 3 · casos */
-    const ctypes = [{ id: 'all', t: 'Todas', s: 'ordenadas por estado', c: String(D.CASOS.length) }]
+    const ctypes = [{ id: 'all', t: 'Todas', s: 'ordenadas por prioridad', c: String(D.CASOS.length) }]
       .concat(D.CLASES.map((c) => ({ id: c.id, t: c.t, s: c.s, c: String(c.n) })))
       .map((t) => ({
         ...t,
@@ -242,23 +254,32 @@ class Component extends DCLogic {
         pick: () => this.setState({ ct: t.id }),
       }))
     const ctT = st.ct === 'all' ? 'Todas las casuísticas' : st.ct
-    const cases = D.CASOS.filter((c) => st.ct === 'all' || c.clase === st.ct).map((c, i) => ({
+    const ordenados = D.CASOS.slice().sort(
+      (a, b) =>
+        Number(!a.turno) - Number(!b.turno) ||
+        a.pr - b.pr ||
+        (a.vence < b.vence ? -1 : a.vence > b.vence ? 1 : 0),
+    )
+    const cases = ordenados.filter((c) => st.ct === 'all' || c.clase === st.ct).map((c) => ({
       ...c,
-      pr: String(i + 1),
-      pCls: '',
-      v: c.abierto,
-      vSub: c.abiertoHora,
-      vCls: '',
+      pr: String(c.pr),
+      pCls: c.pr === 1 && c.turno ? 'p1' : '',
+      v: c.vence,
+      vSub: 'prioridad ' + c.pr,
+      vCls: c.pr === 1 && c.turno ? 'neg' : '',
       certL: c.cert,
       stL: c.st,
       selCls: st.open && st.kind === 'case' && st.sel === c.id ? 'sel' : '',
       open: open(c.id),
     }))
-    const first =
-      D.CASOS.find((c) => c.estado === 'abierto' || c.estado === 'investigando') || D.CASOS[0]
+    const first = ordenados.find((c) => c.turno) || ordenados[0]
     const nxK = first
     const nx = nxK
-      ? { title: nxK.title, why: nxK.cli + ', ' + nxK.clase.toLowerCase(), open: open(nxK.id) }
+      ? {
+          title: nxK.title,
+          why: nxK.cli + ', ' + nxK.clase.toLowerCase() + ' · vence ' + nxK.vence,
+          open: open(nxK.id),
+        }
       : { title: '', why: '', open: () => {} }
 
     /* paso 4 */
@@ -284,8 +305,10 @@ class Component extends DCLogic {
     const k0 = D.detalleCaso(st.sel) || D.detalleCaso((D.CASOS[0] || {}).id)
     const o = st.opt[k0?.id] || 'corr'
     const eDst = st.edst[k0?.id] || (k0 ? k0.esc.dst : 'sup')
+    const clsTy = (k0 && (st.jcls || {})[k0.id]) || (k0 ? k0.ty : '')
+    const causas = k0 ? (clsTy === k0.ty ? k0.causas : D.causasDeClase(clsTy)) : []
     const jdft = k0
-      ? { t: k0.causas[0], d: '', e: k0.ev + ' · ' + k0.evm }
+      ? { t: causas[0], d: '', e: k0.ev + ' · ' + k0.evm }
       : { t: '', d: '', e: '' }
     const jd =
       st.jd && k0 && st.jd.id === k0.id ? st.jd : Object.assign({ id: k0 ? k0.id : '' }, jdft)
@@ -333,13 +356,33 @@ class Component extends DCLogic {
           goDet: () => this.setState({ dtab: 'det' }),
           concept: k0.amtConcept,
           amt: k0.amt,
-          types: k0.causas.map((t) => ({
+          types: causas.map((t) => ({
             l: t,
-            on: String((k0.causas.indexOf(jd.t) >= 0 ? jd.t : k0.causas[0]) === t),
+            on: String((causas.indexOf(jd.t) >= 0 ? jd.t : causas[0]) === t),
             pick: () => setJd({ t }),
           })),
-          cls: k0.ty,
-          clsSub: 'clasificado por varenne al detectar el caso',
+          cls: clsTy,
+          clsSub:
+            clsTy === k0.ty
+              ? 'clasificado por varenne al detectar el caso'
+              : 'reclasificado por ti (varenne lo había clasificado como ' +
+                k0.ty.toLowerCase() +
+                ')',
+          clsOpen: !!st.jclsOpen,
+          clsBtn: st.jclsOpen ? 'Listo' : 'Cambiar clasificación',
+          togCls: () => this.setState({ jclsOpen: !st.jclsOpen }),
+          clsOpts: D.CLASES.map((c) => ({
+            l: c.t,
+            on: String(clsTy === c.id),
+            pick: () =>
+              this.setState({
+                jcls: Object.assign({}, st.jcls || {}, { [k0.id]: c.id }),
+                jclsOpen: false,
+                jd: Object.assign({}, jd, {
+                  t: (c.id === k0.ty ? k0.causas : D.causasDeClase(c.id))[0],
+                }),
+              }),
+          })),
           showNew: o === 'corr' && k0.mapeo,
           nw: Object.assign({}, NUEVA_EQUIV, {
             go: () => {
@@ -545,7 +588,7 @@ class Component extends DCLogic {
       nCarts: String(D.CARTOLAS_CON_CASOS),
       vHint:
         st.view === 'case'
-          ? 'Cada caso se abre aquí; las acciones no están disponibles.'
+          ? 'Resuelves cada caso aquí, con su evidencia, su propuesta y su trazabilidad.'
           : 'Cada cartola con su flujo y su estado, incluidas las que esperan archivos o a otras personas.',
       rotulo: D.ROTULO,
       full: st.full,
