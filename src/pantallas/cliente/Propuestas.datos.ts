@@ -3,7 +3,6 @@
 import datos from '@/datos/extra/propuestas.json'
 import { ETIQUETA_CLASE, nombrePersona, perfilDe } from '@/varenne/lectura'
 import { anchoBarra, fechaCorta, fecha, millones, porcentaje } from '@/varenne/formato'
-import { SIN_DATO } from '@/datos/vistas'
 import type { ClaseRaiz } from '@/varenne/tipos'
 
 export const ROTULO = datos.rotulo
@@ -29,7 +28,7 @@ export const propuestas = (): FilaPropuesta[] =>
     id: p.id,
     nombre: p.nombre,
     nota: p.nota,
-    perfil: perfilDe(p.perfilId)?.nombre ?? SIN_DATO,
+    perfil: perfilDe(p.perfilId)?.nombre ?? '',
     monto: montoMM(p.monto),
     estado: p.estado,
     tono: p.tono,
@@ -55,7 +54,7 @@ export const clasesDetalle = (): FilaClase[] => {
       clase: ETIQUETA_CLASE[c.clase as ClaseRaiz],
       hoy: porcentaje(c.hoy, 0),
       hoyAncho: anchoBarra(c.hoy),
-      propuesta: p === null ? SIN_DATO : porcentaje(p, 0),
+      propuesta: porcentaje(p ?? '0', 0),
       propuestaAncho: p === null ? '0' : anchoBarra(p),
       monto: montoMM(c.monto),
     }
