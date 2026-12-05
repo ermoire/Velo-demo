@@ -4,8 +4,17 @@
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { numero, porcentaje, fecha } from '@/varenne/formato'
-import { SIN_DATO } from '@/datos/vistas'
-import { CUBO, PERIODOS, periodo, cuboDe, resumenCorte, posicionCubo, UNIDAD } from './Cubo.datos'
+const RAYA = '—'
+import {
+  CUBO,
+  PERIODOS,
+  periodo,
+  cuboDe,
+  resumenCorte,
+  posicionCubo,
+  UNIDAD,
+  duracionesCubo,
+} from './Cubo.datos'
 
 const DIMS = [
   ['clase', 'Clase de activo', 'r'],
@@ -204,7 +213,7 @@ class Component extends DCLogic {
     const corrida = E === CUBO.corte ? ' · corrida ' + CUBO.runId : ''
     const res = resumenCorte(cur, E)
     const when = P.cuando
-    const varTxt = (x) => (x === null ? SIN_DATO : porcentaje(x, 1, true))
+    const varTxt = (x) => (x === null ? RAYA : porcentaje(x, 1, true))
     const negCls = (x) => (x !== null && numero(x, 1).charAt(0) === '−' ? 'neg' : '')
     const fv = (m, x) => {
       if (mode === 'val') return numero(m.v, dec)
@@ -213,6 +222,8 @@ class Component extends DCLogic {
     }
     const fn = (x) => (mode === 'var' ? negCls(x) : '')
     const nC = cubo.cols.length
+    const DUR = duracionesCubo(cur, s.rd, s.cd, E)
+    const maxP = Math.max(0, ...T.filas.map((x) => Number(x.p ?? 0)))
     const rows = cubo.filas.map(function (f, ri) {
       const sel = f.k === s.sr
       const cells = cubo.cols.map(function (c, ci) {
@@ -238,7 +249,7 @@ class Component extends DCLogic {
         cls: sel && s.sc === 'total' ? 'cell-sel' : '',
         title: f.corto + ' · Total',
         hasBar: mode !== 'var',
-        bw: tf.p ?? '0',
+        bw: maxP > 0 ? String(Math.round((Number(tf.p ?? 0) / maxP) * 100)) : '0',
         pick: function () {
           self.setState({ sr: f.k, sc: 'total' })
         },
@@ -248,7 +259,8 @@ class Component extends DCLogic {
         { txt: varTxt(xf), neg: negCls(xf) },
       ]
       if (ex.indexOf('pos') >= 0) rest.push({ txt: numero(String(tf.n)), neg: '' })
-      if (ex.indexOf('dur') >= 0) rest.push({ txt: SIN_DATO, neg: '' })
+      if (ex.indexOf('dur') >= 0)
+        rest.push({ txt: DUR.filas[ri] === null ? RAYA : numero(DUR.filas[ri], 1), neg: '' })
       return {
         l: f.l,
         cls: sel ? 'olap-sel' : '',
@@ -279,8 +291,13 @@ class Component extends DCLogic {
         { txt: '100 %', neg: '' },
         { txt: varTxt(V.gran), neg: negCls(V.gran) },
       ])
-    if (ex.indexOf('pos') >= 0) foot.push({ txt: SIN_DATO, neg: '' })
-    if (ex.indexOf('dur') >= 0) foot.push({ txt: SIN_DATO, neg: '' })
+    if (ex.indexOf('pos') >= 0)
+      foot.push({
+        txt: numero(String(T.filas.reduce((a, x) => a + (x.n || 0), 0))),
+        neg: '',
+      })
+    if (ex.indexOf('dur') >= 0)
+      foot.push({ txt: DUR.total === null ? RAYA : numero(DUR.total, 1), neg: '' })
     // celda seleccionada
     let ri = cubo.filas.findIndex(function (f) {
       return f.k === s.sr
@@ -314,7 +331,7 @@ class Component extends DCLogic {
       name: row.corto + ' · ' + colLbl,
       val: numero(celda.v, dec),
       valCap: unit + ' · ' + diaAnio(E) + corrida,
-      pct: det ? porcentaje(det.pRow, 1) : SIN_DATO,
+      pct: porcentaje(det ? det.pRow : '0', 1),
       pctCap: 'de ' + row.corto,
       var: varTxt(xSel),
       varNeg: negCls(xSel),
@@ -376,7 +393,7 @@ class Component extends DCLogic {
         pick: function () {
           if (d[2] === 'r') self.setRd(d[0])
           else if (d[2] === 'c') self.setCd(d[0])
-          else self.setState({ dtOpen: true })
+          else self.setState({ dtOpen: !s.dtOpen, mn: false })
         },
       }
     })
