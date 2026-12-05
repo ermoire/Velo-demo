@@ -4,8 +4,8 @@
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { numero, porcentaje, fecha } from '@/varenne/formato'
-import { SIN_DATO } from '@/datos/vistas'
-import { CUBO, PERIODOS, periodo, cuboDe, resumenCorte, posicionCubo, UNIDAD } from './Cubo.datos'
+const RAYA = '—'
+import { CUBO, PERIODOS, periodo, cuboDe, resumenCorte, posicionCubo, UNIDAD, metricasCubo } from './Cubo.datos'
 
 const DIMS = [
   ['clase', 'Clase de activo', 'r'],
@@ -188,11 +188,12 @@ class Component extends DCLogic {
     const cubo = cuboDe(cur, s.rd, s.cd),
       T = cubo.porCorte[E],
       V = cubo.vars[P.id],
-      ex = s.extra
+      ex = s.extra,
+      MT = metricasCubo(cur, E)
     const corrida = E === CUBO.corte ? ' · corrida ' + CUBO.runId : ''
     const res = resumenCorte(cur, E)
     const when = P.cuando
-    const varTxt = (x) => (x === null ? SIN_DATO : porcentaje(x, 1, true))
+    const varTxt = (x) => (x === null ? RAYA : porcentaje(x, 1, true))
     const negCls = (x) => (x !== null && numero(x, 1).charAt(0) === '−' ? 'neg' : '')
     const fv = (m, x) => {
       if (mode === 'val') return numero(m.v, dec)
@@ -236,7 +237,7 @@ class Component extends DCLogic {
         { txt: varTxt(xf), neg: negCls(xf) },
       ]
       if (ex.indexOf('pos') >= 0) rest.push({ txt: numero(String(tf.n)), neg: '' })
-      if (ex.indexOf('dur') >= 0) rest.push({ txt: SIN_DATO, neg: '' })
+      if (ex.indexOf('dur') >= 0) rest.push({ txt: MT.filas[s.rd][ri] === null ? RAYA : numero(MT.filas[s.rd][ri], 1), neg: '' })
       return {
         l: f.l,
         cls: sel ? 'olap-sel' : '',
@@ -267,8 +268,8 @@ class Component extends DCLogic {
         { txt: '100 %', neg: '' },
         { txt: varTxt(V.gran), neg: negCls(V.gran) },
       ])
-    if (ex.indexOf('pos') >= 0) foot.push({ txt: SIN_DATO, neg: '' })
-    if (ex.indexOf('dur') >= 0) foot.push({ txt: SIN_DATO, neg: '' })
+    if (ex.indexOf('pos') >= 0) foot.push({ txt: numero(String(MT.n)), neg: '' })
+    if (ex.indexOf('dur') >= 0) foot.push({ txt: MT.dur === null ? RAYA : numero(MT.dur, 1), neg: '' })
     // celda seleccionada
     let ri = cubo.filas.findIndex(function (f) {
       return f.k === s.sr
@@ -302,7 +303,7 @@ class Component extends DCLogic {
       name: row.corto + ' · ' + colLbl,
       val: numero(celda.v, dec),
       valCap: unit + ' · ' + diaAnio(E) + corrida,
-      pct: det ? porcentaje(det.pRow, 1) : SIN_DATO,
+      pct: det ? porcentaje(det.pRow, 1) : RAYA,
       pctCap: 'de ' + row.corto,
       var: varTxt(xSel),
       varNeg: negCls(xSel),
@@ -350,19 +351,19 @@ class Component extends DCLogic {
       return {
         l: d[1],
         on: String(on),
-        hasSuf: on,
-        suf: suf,
+        hasSuf: on || d[2] === 't',
+        suf: d[2] === 't' ? P.nombre : suf,
         isTime: d[2] === 't',
         title:
           d[2] === 'r'
             ? 'Poner ' + d[1] + ' en filas'
             : d[2] === 'c'
               ? 'Poner ' + d[1] + ' en columnas'
-              : 'Elegir el período arriba a la derecha',
+              : 'Elegir el período del cubo',
         pick: function () {
           if (d[2] === 'r') self.setRd(d[0])
           else if (d[2] === 'c') self.setCd(d[0])
-          else self.setState({ dtOpen: true })
+          else self.setState({ dtOpen: !s.dtOpen, mn: false })
         },
       }
     })
@@ -419,7 +420,7 @@ class Component extends DCLogic {
         setVar: function () {
           self.setState({ mode: 'var' })
         },
-        // Guardar y convertir en reporte no hacen nada en el prototipo: solo avisan.
+        // Guardar y convertir en reporte cambiarían datos reales: solo avisan.
         savedStr: 'false',
         saveLbl: 'Guardar cubo',
         repStr: 'false',
@@ -452,7 +453,7 @@ class Component extends DCLogic {
         mnOpen: s.mn && addOpts.length > 0,
         mnStr: String(s.mn),
         toggleMn: function () {
-          self.setState({ mn: !s.mn })
+          self.setState({ mn: !s.mn, dtOpen: false })
         },
         addOpts: addOpts.map(function (k) {
           return {
