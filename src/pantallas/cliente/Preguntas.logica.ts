@@ -1,10 +1,10 @@
 // @ts-nocheck
 // Lógica de Mensajes. Los datos salen de ./Preguntas.datos.ts (JSON propio, coherente con Quillay).
 // Navegar entre canales y pestañas funciona; enviar, confirmar y activar automatizaciones muestran el
-// aviso «Prototipo: esta acción no hace nada» y nunca simulan éxito.
+// aviso de acción no disponible y nunca simulan éxito.
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
-import { CANALES, AUTOMATIZACIONES, COLOR_TINTE, ICONOS, nombreCanal } from './Preguntas.datos'
+import { CANALES, AUTOMATIZACIONES, COLOR_TINTE, ICONOS, USUARIO_INICIALES, PERIODO_ENVIOS, nombreCanal } from './Preguntas.datos'
 
 class Component extends DCLogic {
   constructor(props) {
@@ -38,6 +38,14 @@ class Component extends DCLogic {
       }
     })
     const c0 = col(ch.tinte)
+    // Participantes: tú, el resto del equipo de la firma que escribió en el canal, la familia y varenne.
+    const equipo = [
+      ...new Set(
+        ch.mensajes
+          .filter((m) => !m.dia && m.tinte === 'acento' && m.iniciales !== USUARIO_INICIALES)
+          .map((m) => m.iniciales),
+      ),
+    ]
     return {
       tCanales: String(s.tab === 'canales'),
       tAuto: String(s.tab === 'auto'),
@@ -59,7 +67,8 @@ class Component extends DCLogic {
           pick: () => self.setState({ ch: c.id, tab: 'canales' }),
         }
       }),
-      ch: { name: nombreCanal(ch), ini: ch.iniciales, tint: c0.fondo, ink: c0.tinta, meta: ch.meta, msgs: feed },
+      ch: { name: nombreCanal(ch), ini: ch.iniciales, tint: c0.fondo, ink: c0.tinta, meta: ch.meta, msgs: feed, equipo },
+      periodo: PERIODO_ENVIOS,
       draft: s.draft,
       onDraft: (e) => self.setState({ draft: e.target.value }),
       send: (e) => {
