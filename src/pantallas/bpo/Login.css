@@ -493,3 +493,8 @@ svg text {
     padding: 24px 20px;
   }
 }
+
+/* los iconos de los botones no se encogen en pantallas angostas */
+.lg-b svg {
+  flex: none;
+}
