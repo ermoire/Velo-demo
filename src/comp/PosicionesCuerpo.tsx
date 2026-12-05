@@ -1,6 +1,6 @@
-// Cuerpo de Posiciones, el mismo en /cliente/posiciones y /bpo/posiciones: filtros (alcance, moneda, clase, custodio),
-// migas por alcance, cifras de cabecera, vistas Al corte y Por mes, agrupación, juegos de columnas, buscador y filas que se
-// abren por cartera y cuenta. Las cifras salen de src/datos/vistas-posiciones.ts; cada pantalla pone su propio «chrome» y
+// Cuerpo de Posiciones, el mismo en /cliente/posiciones y /bpo/posiciones: filtros (alcance, período, moneda, clase,
+// custodio), migas por alcance, cifras de cabecera, vistas Al corte y Por mes, agrupación, juegos de columnas, buscador y
+// filas (instrumento en un custodio) que se abren por familia, cartera o lote de compra según el alcance. Las cifras salen de src/datos/vistas-posiciones.ts; cada pantalla pone su propio «chrome» y
 // monta ./PosicionesCuerpo.css después de sus hojas.
 import { Fragment } from 'react'
 import { DCLogic, useDC } from '@/comp/dc'
@@ -26,6 +26,7 @@ class Logica extends DCLogic {
 export default function PosicionesCuerpo({ lado }: { lado: Lado }) {
   const ir = RUTAS[lado]
   const {
+    corte,
     exportXls,
     fb,
     fbClose,
@@ -212,7 +213,9 @@ export default function PosicionesCuerpo({ lado }: { lado: Lado }) {
             </span>
           </span>
         </div>{' '}
-        <div className="vk-w" data-vk-w="ux-posiciones-1">
+        {/* gn.js fija el encabezado y quita el desplazamiento si la tabla cabe; al cambiar el número de columnas el
+            bloque se monta de nuevo para que lo vuelva a evaluar (si no, las columnas que no caben quedan cortadas). */}
+        <div className="vk-w" data-vk-w="ux-posiciones-1" key={gc}>
           <div className="vk-tt" data-vk-for="ux-posiciones-1" />
           <div className="vx-ox">
             <div
@@ -287,10 +290,10 @@ export default function PosicionesCuerpo({ lado }: { lado: Lado }) {
                             >
                               <span>{r?.detFirst}</span>
                               <span className="n">Valor</span>
-                              <span className="n">Peso en la cartera</span>
+                              <span className="n">Parte de la posición</span>
                               <span className="n">Costo</span>
                               <span className="n">No realizado</span>
-                              <span className="n">Variación de precio</span>
+                              <span className="n">{r?.detR}</span>
                             </div>{' '}
                             {(r?.det ?? []).map((d, i159) => (
                               <div
@@ -348,11 +351,10 @@ export default function PosicionesCuerpo({ lado }: { lado: Lado }) {
         </div>
       </section>{' '}
       <p className="vx-note">
-        Valor de mercado al corte, en la moneda base de cada cartera: el peso chileno y el dólar no se
-        suman. Costo: costo de adquisición. No realizado: valor menos costo. Los subtotales y el
-        total son los del cierre; si el cierre no trae uno para la combinación de filtros, la celda
-        muestra «—». Realizado: utilidad o pérdida de las ventas desde enero. Rentabilidad: TWR
-        neta de gastos, junto a la referencia del perfil.
+        Valor de mercado al cierre del {corte}, en la moneda base elegida; el peso chileno y el dólar no se suman. Costo:
+        precio medio ponderado de compra. No realizado: valor menos costo. Realizado: resultado de las ventas del período.
+        Resultado total: variación de precio más dividendos e intereses del período. Rentabilidad: TWR de la posición en el
+        período; la contribución es su aporte en puntos a la rentabilidad del alcance.
       </p>
     </>
   )

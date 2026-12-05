@@ -1,27 +1,37 @@
-// Posiciones (cliente y BPO, src/comp/PosicionesCuerpo.tsx): todo sale de Quillay (src/varenne/lectura). La pantalla no suma:
-// los subtotales y totales son los que el cierre ya trae (asignación por clase, moneda y custodio, patrimonio, costo).
-// Si un total no existe para la combinación de filtros elegida, la celda muestra «—».
-import { DATOS, ETIQUETA_CLASE, alcancePorClave, ancestros, cartera, custodio, instrumento, nombreCartera, nombreCustodio, nombreInstrumento, perfilDe, posicionesDe, precioDe, rentabilidad } from '@/varenne/lectura'
-import { cantidad, etiquetaMoneda, fecha, fechaHora, mesCorto, monto, numero, plural, porcentaje, precio, signo } from '@/varenne/formato'
-import type { Alcance, ClaseRaiz, LineaAsignacion, Posicion, ResumenMoneda } from '@/varenne/tipos'
-import { SIN_DATO, conDato, rotuloCorte } from '@/datos/vistas'
+// Posiciones (cliente y BPO, src/comp/PosicionesCuerpo.tsx), fiel a cliente/Posiciones.dc.html.
+// Cada fila es un instrumento en un custodio dentro del alcance y la moneda elegidos (las posiciones de las carteras del
+// alcance en esa moneda base se suman con Decimal; CLP y USD nunca se mezclan). Valor, costo, cantidades, precios y la
+// serie mensual salen de Quillay (src/varenne/lectura); resultado, ingresos, realizado y rentabilidad por ventana, lotes
+// de compra y TIR salen de src/datos/extra/posiciones.json (scripts/generar-posiciones.mjs); duración de
+// extra/activos-mercado.json y vencimiento de la ficha del maestro (precios-extra).
+import EXTRA from '@/datos/extra/posiciones.json'
+import MERCADO from '@/datos/extra/activos-mercado.json'
+import { DATOS, ETIQUETA_CLASE, alcancePorClave, ancestros, cartera, custodio, familia, instrumento, nombreCustodio, nombreInstrumento, perfilDe, posicionesDe, precioDe } from '@/varenne/lectura'
+import { cantidad, etiquetaMoneda, fecha, fechaCorta, mesCorto, millones, monto, numero, plural, precio } from '@/varenne/formato'
+import { Decimal, type DecimalValue } from '@/varenne/decimal'
+import type { Alcance, ClaseRaiz, Posicion, ResumenMoneda } from '@/varenne/tipos'
+import { rotuloCorte } from '@/datos/vistas'
 import { cifra, partirMM } from '@/datos/vistas-cartola-cliente'
-import { refAlcance, referenciaAlcance, twrAlcance } from '@/datos/referencias'
+import { twrAlcance } from '@/datos/referencias'
+import { extraDe } from '@/datos/precios-extra'
+
+export type Cols = 'val' | 'res' | 'ren' | 'rf' | 'cal' | 'all'
+export type Metrica = 'v' | 'qty' | 'un' | 'rm'
 
 export interface EstadoPosiciones {
-  fb: { scope: string; cur: string; cls: string; cust: string }
+  fb: { scope: string; per: string; cur: string; cls: string; cust: string }
   fbOpen: string | null
   fbQ: string
   view: 'corte' | 'mes'
   grp: 'clase' | 'moneda' | 'custodio' | 'none'
-  cols: 'val' | 'res' | 'ren' | 'cal' | 'all'
-  metric: 'v' | 'qty' | 'var'
+  cols: Cols
+  metric: Metrica
   q: string
   open: string | null
 }
 
 export const ESTADO_INICIAL: EstadoPosiciones = {
-  fb: { scope: 'familia:F01', cur: 'CLP', cls: 'all', cust: 'all' },
+  fb: { scope: 'familia:F01', per: 'ytd', cur: 'CLP', cls: 'all', cust: 'all' },
   fbOpen: null,
   fbQ: '',
   view: 'corte',
@@ -31,6 +41,27 @@ export const ESTADO_INICIAL: EstadoPosiciones = {
   q: '',
   open: null,
 }
+
+// ───────────── datos propios por posición ─────────────
+interface VentanaPos {
+  res: string
+  ing: string
+  rz: string
+  twr: string | null
+  loc: string | null
+  fx: string | null
+}
+interface ExtraPos {
+  meses: readonly { mes: string; res: string; ing: string; twr: string | null }[]
+  ventanas: Readonly<Record<string, VentanaPos>>
+  lotes: readonly { fecha: string; cantidad: string; costo: string }[]
+}
+const POS = (EXTRA as unknown as { posiciones: Record<string, ExtraPos> }).posiciones
+const TIR = (EXTRA as unknown as { instrumentos: Record<string, { tir: string; uf: boolean }> }).instrumentos
+const DUR = (MERCADO as unknown as { instrumentos: Record<string, { duracion?: string | null }> }).instrumentos
+
+/** Ventanas del filtro Período: el mes del corte, el año y los últimos 12 meses (las que la serie de porMes cubre). */
+export const VENTANAS_POSICIONES = (EXTRA as unknown as { ventanas: string[] }).ventanas
 
 type Parche = Partial<EstadoPosiciones>
 interface Celda {
@@ -46,14 +77,260 @@ interface Opcion {
   lvl?: string
 }
 
-const celda = (v: string, cls = ''): Celda => ({ v, cls })
+const D = (x: string | number): DecimalValue => new Decimal(x)
+const CERO = D(0)
+/** Un cero redondeado no lleva signo ni va en rojo. */
+const sinMenosCero = (v: string): string => (/^−[0,.]+( %)?$/.test(v) ? v.slice(1) : v)
+const celda = (v: string, cls = ''): Celda => {
+  const t = sinMenosCero(v)
+  return { v: t, cls: cls === 'vx-neg' && !t.startsWith('−') ? '' : cls }
+}
 const NEG = 'vx-neg'
-const claseSigno = (x: string | null): string => (x !== null && signo(x) < 0 ? NEG : '')
-const firmado = (x: string, f: (v: string) => string): string => (signo(x) > 0 ? `+${f(x)}` : f(x))
-const metaAlcance = (a: Alcance): string => a.monedas.map((m) => cifra(m.patrimonio, m.moneda)).join(' · ')
+const negT = (t: string): string => (t.startsWith('−') ? NEG : '')
+const neg = (x: DecimalValue | null): string => (x !== null && x.lt('-0.000001') ? NEG : '')
+const dp = (mon: string) => (mon === 'CLP' ? 0 : 2)
+const txt = (x: DecimalValue, mon: string) => x.toDecimalPlaces(dp(mon), Decimal.ROUND_HALF_UP).toFixed(dp(mon))
+/** Celda de importe: CLP en millones con un decimal (como el HTML), USD completo con dos. */
+const tabla = (x: DecimalValue, mon: string, conSigno = false): string => {
+  const t = mon === 'CLP' ? millones(txt(x, mon), mon).replace(/ MM .*$/, '') : monto(txt(x, mon), mon)
+  return conSigno && x.gt(0) && !/^[0,.]+$/.test(t) ? `+${t}` : sinMenosCero(t)
+}
+const unidadTabla = (mon: string) => (mon === 'CLP' ? 'MM CLP' : etiquetaMoneda(mon))
+const pctTxt = (x: DecimalValue, d = 2, conSigno = true) => sinMenosCero(`${numero(x.toDecimalPlaces(d, Decimal.ROUND_HALF_UP).toFixed(d), d, conSigno)} %`)
+const ptsTxt = (x: DecimalValue) => numero(x.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2), 2, true)
+const firmado = (x: string, f: (v: string) => string): string => (D(x).gt(0) ? `+${f(x)}` : f(x))
 
+// ───────────── filas: instrumento × custodio ─────────────
+interface Fila {
+  key: string
+  insId: string
+  custodioId: string
+  clase: ClaseRaiz
+  monIns: string
+  ps: Posicion[]
+  v: DecimalValue
+  cost: DecimalValue
+  qty: DecimalValue
+  un: DecimalValue
+  peso: DecimalValue
+  rz: DecimalValue
+  inc: DecimalValue
+  tot: DecimalValue
+  /** Rentabilidad, local y efecto de moneda ponderados por valor (null si ninguna posición la tiene). */
+  r: DecimalValue | null
+  loc: DecimalValue | null
+  fx: DecimalValue | null
+  ctr: DecimalValue
+}
+
+function ponderado(ps: Posicion[], get: (p: Posicion) => string | null): DecimalValue | null {
+  let num = CERO
+  let den = CERO
+  for (const p of ps) {
+    const x = get(p)
+    if (x === null) continue
+    num = num.plus(D(x).times(p.valor))
+    den = den.plus(p.valor)
+  }
+  return den.isZero() ? null : num.div(den)
+}
+
+function armarFilas(r: ResumenMoneda, ventana: string): Fila[] {
+  const porClave = new Map<string, Posicion[]>()
+  for (const p of posicionesDe(r)) {
+    const k = `${p.instrumentoId}|${p.custodioId}`
+    const l = porClave.get(k)
+    if (l) l.push(p)
+    else porClave.set(k, [p])
+  }
+  const sum = (ps: Posicion[], f: (p: Posicion) => string) => ps.reduce((a, p) => a.plus(f(p)), CERO)
+  const vent = (p: Posicion): VentanaPos | undefined => POS[p.id]?.ventanas[ventana]
+  return [...porClave.entries()]
+    .map(([key, ps]) => {
+      const p0 = ps[0]!
+      const rz = sum(ps, (p) => vent(p)?.rz ?? '0')
+      const inc = sum(ps, (p) => vent(p)?.ing ?? '0')
+      const res = sum(ps, (p) => vent(p)?.res ?? '0')
+      return {
+        key,
+        insId: p0.instrumentoId,
+        custodioId: p0.custodioId,
+        clase: p0.clase,
+        monIns: p0.monedaInstrumento,
+        ps,
+        v: sum(ps, (p) => p.valor),
+        cost: sum(ps, (p) => p.costo),
+        qty: sum(ps, (p) => p.cantidad),
+        un: sum(ps, (p) => p.noRealizado),
+        peso: sum(ps, (p) => r.pesoPosicion[p.id] ?? '0'),
+        rz,
+        inc,
+        tot: res.plus(inc),
+        r: ponderado(ps, (p) => vent(p)?.twr ?? null),
+        loc: ponderado(ps, (p) => vent(p)?.loc ?? null),
+        fx: ponderado(ps, (p) => vent(p)?.fx ?? null),
+        ctr: ps.reduce((a, p) => {
+          const t = vent(p)?.twr
+          return t == null ? a : a.plus(D(r.pesoPosicion[p.id] ?? '0').times(t).div(100))
+        }, CERO),
+      }
+    })
+    .sort((a, b) => b.v.comparedTo(a.v))
+}
+
+// ───────────── columnas ─────────────
+interface Columna {
+  l: string
+  s: string
+  fila: (f: Fila) => Celda
+  sub: ((l: Fila[]) => Celda) | null
+}
+const sumF = (l: Fila[], k: 'v' | 'cost' | 'un' | 'peso' | 'rz' | 'inc' | 'tot' | 'ctr') => l.reduce((a, f) => a.plus(f[k]), CERO)
+const pondF = (l: Fila[], k: 'r' | 'loc' | 'fx'): DecimalValue | null => {
+  let num = CERO
+  let den = CERO
+  for (const f of l) {
+    const x = f[k]
+    if (x === null) continue
+    num = num.plus(x.times(f.v))
+    den = den.plus(f.v)
+  }
+  return den.isZero() ? null : num.div(den)
+}
+const ETIQUETA_CAT: Record<string, string> = { SIN_PRECIO: 'sin precio', INCOHERENTE: 'incoherente', DESFASADO: 'desfasado', ARRASTRADO: 'arrastrado', SIN_TESTIGO: 'sin testigo' }
+const esCaja = (f: Fila) => f.clase === 'caja'
+const duracionDe = (insId: string): string | null => DUR[insId]?.duracion ?? null
+const vencimientoDe = (insId: string): string | null => extraDe(insId)?.activo.terminos?.vencimiento ?? null
+const tirDe = (insId: string): string | null => {
+  const t = TIR[insId]
+  return t ? (t.uf ? `UF + ${numero(t.tir, 2)} %` : `${numero(t.tir, 2)} %`) : null
+}
+
+function columnas(mon: string): Record<string, Columna> {
+  const u = unidadTabla(mon)
+  return {
+    qty: { l: 'Cantidad', s: 'nominales o cuotas', fila: (f) => celda(esCaja(f) ? '—' : cantidad(f.qty.toFixed(), instrumento(f.insId)?.decimalesCantidad ?? 0)), sub: null },
+    px: { l: 'Precio', s: 'por unidad', fila: (f) => celda(esCaja(f) ? '—' : precio(f.ps[0]!.precio, f.monIns)), sub: null },
+    pxd: {
+      l: 'Fecha del precio',
+      s: 'ámbar si no es del día',
+      fila: (f) => {
+        const p = f.ps[0]!
+        const ok = p.categoriaPrecio === 'OK'
+        return celda(ok ? fechaCorta(p.fechaPrecio) : `${fechaCorta(p.fechaPrecio)} · ${ETIQUETA_CAT[p.categoriaPrecio] ?? p.categoriaPrecio}`, ok ? '' : 'vx-warn')
+      },
+      sub: null,
+    },
+    v: { l: 'Valor de mercado', s: u, fila: (f) => celda(tabla(f.v, mon)), sub: (l) => celda(tabla(sumF(l, 'v'), mon)) },
+    w: { l: 'Peso', s: '% del alcance', fila: (f) => celda(pctTxt(f.peso, 1, false)), sub: (l) => celda(pctTxt(sumF(l, 'peso'), 1, false)) },
+    cost: { l: 'Costo', s: u, fila: (f) => celda(tabla(f.cost, mon)), sub: (l) => celda(tabla(sumF(l, 'cost'), mon)) },
+    cpx: {
+      l: 'Costo medio',
+      s: 'por unidad',
+      fila: (f) => {
+        if (esCaja(f) || f.qty.isZero()) return celda('—')
+        const cm = f.ps.reduce((a, p) => a.plus(D(p.costoMedio).times(p.cantidad)), CERO).div(f.qty)
+        return celda(numero(cm.toDecimalPlaces(f.monIns === 'CLF' ? 4 : 2).toFixed(f.monIns === 'CLF' ? 4 : 2), f.monIns === 'CLF' ? 4 : 2))
+      },
+      sub: null,
+    },
+    un: { l: 'No realizado', s: u, fila: (f) => celda(tabla(f.un, mon, true), neg(f.un)), sub: (l) => celda(tabla(sumF(l, 'un'), mon, true), neg(sumF(l, 'un'))) },
+    unp: {
+      l: 'No realizado',
+      s: '% sobre el costo',
+      fila: (f) => (f.cost.isZero() ? celda('—') : celda(pctTxt(f.un.div(f.cost).times(100)), neg(f.un))),
+      sub: (l) => {
+        const c = sumF(l, 'cost')
+        return c.isZero() ? celda('—') : celda(pctTxt(sumF(l, 'un').div(c).times(100)), neg(sumF(l, 'un')))
+      },
+    },
+    rz: { l: 'Realizado', s: 'en el período', fila: (f) => celda(tabla(f.rz, mon, true), neg(f.rz)), sub: (l) => celda(tabla(sumF(l, 'rz'), mon, true), neg(sumF(l, 'rz'))) },
+    inc: { l: 'Dividendos e intereses', s: 'en el período', fila: (f) => celda(tabla(f.inc, mon, true)), sub: (l) => celda(tabla(sumF(l, 'inc'), mon, true)) },
+    tot: { l: 'Resultado total', s: 'en el período', fila: (f) => celda(tabla(f.tot, mon, true), neg(f.tot)), sub: (l) => celda(tabla(sumF(l, 'tot'), mon, true), neg(sumF(l, 'tot'))) },
+    r: {
+      l: 'Rentabilidad',
+      s: 'TWR del período',
+      fila: (f) => celda(f.r === null ? '—' : pctTxt(f.r), neg(f.r)),
+      sub: (l) => {
+        const x = pondF(l, 'r')
+        return celda(x === null ? '—' : pctTxt(x), neg(x))
+      },
+    },
+    loc: {
+      l: 'Rentabilidad local',
+      s: 'sin efecto de moneda',
+      fila: (f) => celda(f.loc === null ? '—' : pctTxt(f.loc), neg(f.loc)),
+      sub: (l) => {
+        const x = pondF(l, 'loc')
+        return celda(x === null ? '—' : pctTxt(x), neg(x))
+      },
+    },
+    fx: { l: 'Efecto de la moneda', s: 'dentro de la rentabilidad', fila: (f) => celda(f.fx === null ? '—' : pctTxt(f.fx), neg(f.fx)), sub: null },
+    ctr: { l: 'Contribución', s: 'puntos', fila: (f) => celda(ptsTxt(f.ctr), neg(f.ctr)), sub: (l) => celda(ptsTxt(sumF(l, 'ctr')), neg(sumF(l, 'ctr'))) },
+    tir: { l: 'TIR de mercado', s: '', fila: (f) => celda(tirDe(f.insId) ?? '—'), sub: null },
+    dur: {
+      l: 'Duración',
+      s: 'años',
+      fila: (f) => celda(duracionDe(f.insId) ? numero(duracionDe(f.insId)!, 1) : '—'),
+      sub: (l) => {
+        const con = l.filter((f) => duracionDe(f.insId))
+        const v = sumF(con, 'v')
+        if (v.isZero()) return celda('')
+        return celda(numero(con.reduce((a, f) => a.plus(D(duracionDe(f.insId)!).times(f.v)), CERO).div(v).toDecimalPlaces(1).toFixed(1), 1))
+      },
+    },
+    vto: { l: 'Vencimiento', s: '', fila: (f) => celda(vencimientoDe(f.insId) ? mesCorto(vencimientoDe(f.insId)!) : '—'), sub: null },
+    fte: { l: 'Fuente del precio', s: '', fila: (f) => celda(precioDe(f.insId)?.fuente ?? '—'), sub: null },
+    edad: { l: 'Antigüedad', s: 'días hábiles', fila: (f) => celda(String(precioDe(f.insId)?.edad ?? '—')), sub: null },
+    fxid: { l: 'Tipo de cambio', s: 'identificador', fila: (f) => celda(f.ps[0]!.fxRateId ?? '—'), sub: null },
+  }
+}
+
+const CONJUNTOS: Record<Cols, string[]> = {
+  val: ['qty', 'px', 'pxd', 'v', 'w'],
+  res: ['v', 'cost', 'cpx', 'un', 'unp', 'rz', 'inc', 'tot'],
+  ren: ['v', 'w', 'r', 'loc', 'fx', 'ctr'],
+  rf: ['v', 'tir', 'dur', 'vto', 'inc'],
+  cal: ['fte', 'pxd', 'edad', 'fxid', 'v'],
+  all: ['qty', 'px', 'pxd', 'v', 'w', 'cost', 'cpx', 'un', 'unp', 'rz', 'inc', 'tot', 'r', 'fx', 'ctr', 'tir', 'dur', 'vto'],
+}
+
+// ───────────── vista por mes ─────────────
+interface PuntoMes {
+  v: DecimalValue
+  qty: DecimalValue
+  un: DecimalValue
+  rm: DecimalValue | null
+  chg: boolean
+}
+function serieFila(f: Fila): Map<string, PuntoMes> {
+  const out = new Map<string, PuntoMes>()
+  const fechas = f.ps[0]!.porMes.map((m) => m.fecha)
+  fechas.forEach((fe, k) => {
+    let v = CERO
+    let qty = CERO
+    let un = CERO
+    let chg = false
+    for (const p of f.ps) {
+      const m = p.porMes[k]
+      if (!m) continue
+      v = v.plus(m.valor)
+      qty = qty.plus(m.cantidad)
+      // Costo del mes: el costo de la posición en proporción a la cantidad que había ese mes.
+      const c = D(p.cantidad).isZero() ? CERO : D(p.costo).times(m.cantidad).div(p.cantidad)
+      un = un.plus(D(m.valor).minus(c))
+      if (k > 0 && p.porMes[k - 1]!.cantidad !== m.cantidad) chg = true
+    }
+    const rm = ponderado(f.ps, (p) => POS[p.id]?.meses[k]?.twr ?? null)
+    out.set(fe, { v, qty, un, rm, chg })
+  })
+  return out
+}
+
+// ───────────── filtros ─────────────
 function opcionesAlcance(): Opcion[][] {
   const org = alcancePorClave('organizacion')
+  const metaAlcance = (a: Alcance): string => a.monedas.map((m) => cifra(m.patrimonio, m.moneda)).join(' · ')
   const mk = (a: Alcance, lvl: string): Opcion => {
     const c = a.tipo === 'cartera' && a.id !== null ? cartera(a.id) : undefined
     return { id: a.clave, name: c ? `${c.codigo} · ${c.nombre}` : a.nombre, short: c ? c.codigo : a.nombre, sub: '', meta: metaAlcance(a), lvl }
@@ -71,200 +348,189 @@ function opcionesAlcance(): Opcion[][] {
   return [org ? [mk(org, '')] : [], fams]
 }
 
+/** Rótulos de cada ventana: nombre largo, corto (para «en …») y el tramo de fechas. */
+function periodo(v: string): { name: string; short: string; sub: string; ventana: string } {
+  const corte = DATOS.firma.corte
+  const anio = corte.slice(0, 4)
+  const dia = `${Number(corte.slice(8, 10))} ${mesCorto(corte).split(' ')[0]}`
+  if (v === 'ytd') return { name: `${anio} al ${dia}`, short: anio, sub: `1 ene al ${dia} ${anio}`, ventana: v }
+  if (v === '12m') return { name: 'Últimos 12 meses', short: '12 meses', sub: `1 dic ${Number(anio) - 1} al ${dia} ${anio}`, ventana: v }
+  const r = DATOS.ventanas.find((x) => x.id === v)?.rotulo ?? v
+  return { name: r, short: mesCorto(`${v}-01`), sub: `1 al ${dia} ${anio}`, ventana: v }
+}
+
 /** Resumen de la moneda elegida; si el alcance no la tiene, la primera que tenga. */
 function resumenDe(a: Alcance, cur: string): ResumenMoneda {
   return a.monedas.find((m) => m.moneda === cur) ?? a.monedas[0]!
-}
-
-interface CtxFila {
-  p: Posicion
-  pesos: Readonly<Record<string, string>>
-}
-
-interface Columna {
-  l: string
-  s: string
-  fila: (c: CtxFila) => Celda
-}
-
-const decPrecio = (mon: string) => (mon === 'CLF' ? 4 : 2)
-
-const COLUMNAS: Record<string, Columna> = {
-  qty: { l: 'Cantidad', s: 'nominales o cuotas', fila: ({ p }) => celda(cantidad(p.cantidad, instrumento(p.instrumentoId)?.decimalesCantidad ?? 0)) },
-  px: { l: 'Precio', s: 'moneda del instrumento', fila: ({ p }) => celda(precio(p.precio, p.monedaInstrumento)) },
-  pxd: {
-    l: 'Fecha del precio',
-    s: 'y su estado',
-    fila: ({ p }) => celda(`${fecha(p.fechaPrecio)} · ${p.categoriaPrecio === 'OK' ? 'al día' : (ETIQUETA_CAT[p.categoriaPrecio] ?? p.categoriaPrecio)}`, p.categoriaPrecio === 'OK' ? '' : 'vx-warn'),
-  },
-  v: { l: 'Valor de mercado', s: 'moneda base', fila: ({ p }) => celda(monto(p.valor, p.monedaBase)) },
-  w: { l: 'Peso', s: '% del alcance', fila: ({ p, pesos }) => celda(conDato(pesos[p.id], (x) => porcentaje(x, 1))) },
-  cost: { l: 'Costo', s: 'moneda base', fila: ({ p }) => celda(monto(p.costo, p.monedaBase)) },
-  cpx: { l: 'Costo medio', s: 'moneda del instrumento', fila: ({ p }) => celda(numero(p.costoMedio, decPrecio(p.monedaInstrumento))) },
-  un: { l: 'No realizado', s: 'moneda base', fila: ({ p }) => celda(firmado(p.noRealizado, (x) => monto(x, p.monedaBase)), claseSigno(p.noRealizado)) },
-  unp: { l: 'No realizado', s: '% sobre el costo', fila: ({ p }) => celda(p.noRealizadoPct === null ? '—' : porcentaje(p.noRealizadoPct, 2, true), claseSigno(p.noRealizadoPct)) },
-  inc: { l: 'Dividendos e intereses', s: 'del período', fila: ({ p }) => celda(monto(p.dividendosPeriodo, p.monedaBase)) },
-  vp: { l: 'Variación de precio', s: 'del mes', fila: ({ p }) => celda(p.variacionPrecioPct === null ? '—' : porcentaje(p.variacionPrecioPct, 2, true), claseSigno(p.variacionPrecioPct)) },
-  fte: { l: 'Fuente del precio', s: '', fila: ({ p }) => celda(precioDe(p.instrumentoId)?.fuente ?? SIN_DATO) },
-  edad: { l: 'Antigüedad', s: 'días hábiles', fila: ({ p }) => celda(conDato(precioDe(p.instrumentoId)?.edad, (x) => String(x))) },
-  fx: { l: 'Tipo de cambio', s: 'identificador', fila: ({ p }) => celda(p.fxRateId ?? '—') },
-  cus: { l: 'Custodio', s: '', fila: ({ p }) => celda(nombreCustodio(p.custodioId)) },
-}
-
-const ETIQUETA_CAT: Record<string, string> = {
-  SIN_PRECIO: 'sin precio',
-  INCOHERENTE: 'incoherente',
-  DESFASADO: 'desfasado',
-  ARRASTRADO: 'arrastrado',
-  SIN_TESTIGO: 'sin testigo',
-}
-
-const CONJUNTOS: Record<EstadoPosiciones['cols'], string[]> = {
-  val: ['qty', 'px', 'pxd', 'v', 'w'],
-  res: ['v', 'cost', 'cpx', 'un', 'unp', 'inc'],
-  ren: ['v', 'w', 'vp', 'unp'],
-  cal: ['fte', 'pxd', 'edad', 'fx', 'cus'],
-  all: ['qty', 'px', 'pxd', 'v', 'w', 'cost', 'cpx', 'un', 'unp', 'inc', 'vp', 'fte', 'edad', 'fx'],
-}
-
-interface Linea {
-  valor: string
-  peso: string
-}
-
-/** Subtotal persistido por clave de columna; lo que el cierre no totaliza queda en «—». */
-function celdasSubtotal(claves: string[], linea: Linea | null, completo: ResumenMoneda | null, mon: string, esTotal: boolean): Celda[] {
-  return claves.map((k) => {
-    if (k === 'v') return celda(linea ? monto(linea.valor, mon) : '—', linea ? '' : 'vx-warn')
-    if (k === 'w') return celda(linea ? porcentaje(linea.peso, 1) : '—')
-    if (completo && k === 'cost') return celda(monto(completo.costo, completo.moneda))
-    if (completo && k === 'un') return celda(firmado(completo.noRealizado, (x) => monto(x, completo.moneda)), claseSigno(completo.noRealizado))
-    if (completo && k === 'inc') return celda(monto(completo.dividendosPeriodo, completo.moneda))
-    if (esTotal && ['cost', 'un', 'inc', 'unp'].includes(k)) return celda('—')
-    return celda('')
-  })
 }
 
 export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => void) {
   const alc = alcancePorClave(s.fb.scope) ?? alcancePorClave(ESTADO_INICIAL.fb.scope)!
   const r = resumenDe(alc, s.fb.cur)
   const mon = r.moneda
+  const per = periodo(VENTANAS_POSICIONES.includes(s.fb.per) ? s.fb.per : 'ytd')
   const car = alc.tipo === 'cartera' && alc.id !== null ? cartera(alc.id) : undefined
   const q = s.q.trim().toLowerCase()
-  const todas = posicionesDe(r)
-  const lista = todas.filter((p) => {
-    const ins = instrumento(p.instrumentoId)
+  const todas = armarFilas(r, per.ventana)
+  const lista = todas.filter((f) => {
+    const ins = instrumento(f.insId)
     const texto = `${ins?.nombre ?? ''} ${ins?.isin ?? ''} ${ins?.nemotecnico ?? ''}`.toLowerCase()
-    return (s.fb.cls === 'all' || p.clase === s.fb.cls) && (s.fb.cust === 'all' || p.custodioId === s.fb.cust) && (!q || texto.includes(q))
+    return (s.fb.cls === 'all' || f.clase === s.fb.cls) && (s.fb.cust === 'all' || f.custodioId === s.fb.cust) && (!q || texto.includes(q))
   })
   const sinFiltros = !q && s.fb.cls === 'all' && s.fb.cust === 'all'
-  const lineaClase = (k: string): Linea | null => r.asignacion.clase.find((l) => l.clave === k) ?? null
-  const lineaCust = (k: string): Linea | null => r.asignacion.custodio.find((l) => l.clave === k) ?? null
-  const lineaMon = (k: string): Linea | null => r.asignacion.moneda.find((l) => l.clave === k) ?? null
+  const corto = (a: Alcance) => (a.tipo === 'organizacion' ? DATOS.firma.nombre : a.nombre)
+  const here = car ? car.codigo : corto(alc)
+  const C = columnas(mon)
 
-  // Total de la selección: el patrimonio o la línea de asignación que ya trae el cierre.
-  let lineaTotal: Linea | null = null
-  if (sinFiltros) lineaTotal = { valor: r.patrimonio, peso: r.coherencia.pesosSuman }
-  else if (!q && s.fb.cust === 'all') lineaTotal = lineaClase(s.fb.cls)
-  else if (!q && s.fb.cls === 'all') lineaTotal = lineaCust(s.fb.cust)
-
-  const here = alc.tipo === 'cartera' && car ? car.codigo : alc.nombre
-  const ancestrosSinPropio = ancestros(alc).slice(0, -1)
-  const rotulo = rotuloCorte()
-  const nombreMon = etiquetaMoneda(mon)
-
-  // Columnas del cuerpo.
+  // Columnas.
   const esMes = s.view === 'mes'
   const claves = esMes ? [] : CONJUNTOS[s.cols]
-  const meses = todas[0]?.porMes.map((m) => m.fecha) ?? []
+  const fechasMes = (todas[0]?.ps[0]?.porMes.map((m) => m.fecha) ?? []).filter((fe) => (per.ventana === 'ytd' ? fe.startsWith(DATOS.firma.corte.slice(0, 4)) : per.ventana === '12m' ? true : fe.startsWith(per.ventana)))
   const head = esMes
-    ? meses.map((f) => ({ l: mesCorto(f), s: 'cierre de mes' }))
-    : claves.map((k) => ({ l: COLUMNAS[k]!.l, s: k === 'v' || k === 'cost' || k === 'un' ? nombreMon : COLUMNAS[k]!.s }))
-
-  const celdasFila = (p: Posicion): Celda[] => {
-    if (!esMes) return claves.map((k) => COLUMNAS[k]!.fila({ p, pesos: r.pesoPosicion }))
-    return meses.map((f) => {
-      const m = p.porMes.find((x) => x.fecha === f)
-      if (!m) return celda(SIN_DATO)
-      if (s.metric === 'qty') return celda(cantidad(m.cantidad, instrumento(p.instrumentoId)?.decimalesCantidad ?? 0))
-      if (s.metric === 'var') return celda(conDato(m.variacionPrecioPct, (x) => porcentaje(x, 2, true)), claseSigno(m.variacionPrecioPct))
-      return celda(monto(m.valor, p.monedaBase))
+    ? fechasMes.map((fe, i) => ({ l: mesCorto(fe), s: i === fechasMes.length - 1 ? 'al corte' : 'cierre de mes' }))
+    : claves.map((k) => ({ l: C[k]!.l, s: C[k]!.s }))
+  const series = new Map<string, Map<string, PuntoMes>>()
+  const serie = (f: Fila) => {
+    let x = series.get(f.key)
+    if (!x) {
+      x = serieFila(f)
+      series.set(f.key, x)
+    }
+    return x
+  }
+  const celdasFila = (f: Fila): Celda[] => {
+    if (!esMes) return claves.map((k) => C[k]!.fila(f))
+    const se = serie(f)
+    return fechasMes.map((fe) => {
+      const p = se.get(fe)
+      if (!p) return celda('—')
+      if (s.metric === 'qty') return celda(esCaja(f) ? '—' : cantidad(p.qty.toFixed(), instrumento(f.insId)?.decimalesCantidad ?? 0), p.chg ? 'ps-chg' : '')
+      if (s.metric === 'un') return celda(tabla(p.un, mon, true), neg(p.un))
+      if (s.metric === 'rm') return celda(p.rm === null ? '—' : pctTxt(p.rm), neg(p.rm))
+      return celda(tabla(p.v, mon))
     })
   }
-  const celdasSub = (linea: Linea | null, completo: ResumenMoneda | null): Celda[] => {
-    if (!esMes) return celdasSubtotal(claves, linea, completo, mon, false)
-    return meses.map(() => celda(s.metric === 'v' ? '—' : ''))
+  const celdasSub = (l: Fila[]): Celda[] => {
+    if (!esMes) return claves.map((k) => (C[k]!.sub ? C[k]!.sub!(l) : celda('')))
+    return fechasMes.map((fe) => {
+      if (s.metric === 'qty') return celda('')
+      const pts = l.map((f) => serie(f).get(fe)).filter((x): x is PuntoMes => !!x)
+      if (s.metric === 'rm') {
+        let num = CERO
+        let den = CERO
+        for (const p of pts) {
+          if (p.rm === null) continue
+          num = num.plus(p.rm.times(p.v))
+          den = den.plus(p.v)
+        }
+        const x = den.isZero() ? null : num.div(den)
+        return celda(x === null ? '—' : pctTxt(x), neg(x))
+      }
+      const t = pts.reduce((a, p) => a.plus(s.metric === 'un' ? p.un : p.v), CERO)
+      return s.metric === 'un' ? celda(tabla(t, mon, true), neg(t)) : celda(tabla(t, mon))
+    })
   }
-  const celdasTotal = (): Celda[] => {
-    if (!esMes) return celdasSubtotal(claves, lineaTotal, sinFiltros ? r : null, mon, true)
-    // Por mes, el total del alcance es la serie de patrimonio del cierre (solo sin filtros).
-    return meses.map((f) => {
-      if (s.metric !== 'v') return celda('')
-      const pt = r.serie.find((x) => x.fecha === f)
-      return sinFiltros && pt ? celda(monto(pt.valor, mon)) : celda('—')
+
+  // Detalle de una fila: por hijo del alcance (familia o cartera) o, en una cartera, por lote de compra.
+  const kidWord = alc.tipo === 'cartera' ? 'lote de compra' : alc.tipo === 'familia' ? 'cartera' : 'familia'
+  const detalle = (f: Fila) => {
+    if (alc.tipo === 'cartera') {
+      return f.ps.flatMap((p) => {
+        const lotes = POS[p.id]?.lotes ?? []
+        return lotes.map((l) => {
+          const v = D(p.cantidad).isZero() ? CERO : D(p.valor).times(l.cantidad).div(p.cantidad)
+          const un = v.minus(l.costo)
+          const rr = D(l.costo).isZero() ? null : un.div(l.costo).times(100)
+          return {
+            name: `Compra del ${fecha(l.fecha)}`,
+            sub: `${cantidad(l.cantidad, instrumento(p.instrumentoId)?.decimalesCantidad ?? 0)} ${esCaja(f) ? 'de saldo' : 'nominales o cuotas'} · ${nombreCustodio(p.custodioId)}`,
+            v: tabla(v, mon),
+            p: f.v.isZero() ? '—' : pctTxt(v.div(f.v).times(100), 1, false),
+            cost: tabla(D(l.costo), mon),
+            un: tabla(un, mon, true),
+            uCls: negT(tabla(un, mon, true)),
+            r: rr === null ? '—' : pctTxt(rr),
+            rCls: rr === null ? '' : negT(pctTxt(rr)),
+            raw: v,
+          }
+        })
+      })
+    }
+    // Familia: por cartera. Firma: por familia (sumando sus carteras).
+    const grupos = new Map<string, Posicion[]>()
+    for (const p of f.ps) {
+      const k = alc.tipo === 'familia' ? p.carteraId : (cartera(p.carteraId)?.familiaId ?? p.carteraId)
+      const l = grupos.get(k)
+      if (l) l.push(p)
+      else grupos.set(k, [p])
+    }
+    return [...grupos.entries()].map(([k, ps]) => {
+      const v = ps.reduce((a, p) => a.plus(p.valor), CERO)
+      const cost = ps.reduce((a, p) => a.plus(p.costo), CERO)
+      const un = ps.reduce((a, p) => a.plus(p.noRealizado), CERO)
+      const rr = ponderado(ps, (p) => POS[p.id]?.ventanas[per.ventana]?.twr ?? null)
+      const c = cartera(k)
+      const fam = familia(k)
+      return {
+        name: alc.tipo === 'familia' ? `${c?.codigo ?? k} · ${c?.nombre ?? ''}` : (fam?.nombre ?? k),
+        sub: alc.tipo === 'familia' ? `${ps.map((p) => p.cuentaId).join(', ')} · ${perfilDe(c?.perfilId ?? '')?.nombre.toLowerCase() ?? ''}` : plural(ps.length, 'cartera', 'carteras'),
+        v: tabla(v, mon),
+        p: f.v.isZero() ? '—' : pctTxt(v.div(f.v).times(100), 1, false),
+        cost: tabla(cost, mon),
+        un: tabla(un, mon, true),
+        uCls: negT(tabla(un, mon, true)),
+        r: rr === null ? '—' : pctTxt(rr),
+        rCls: rr === null ? '' : negT(pctTxt(rr)),
+        raw: v,
+      }
     })
   }
 
   // Grupos.
-  const claveGrupo = (p: Posicion): string => (s.grp === 'clase' ? p.clase : s.grp === 'moneda' ? p.monedaInstrumento : s.grp === 'custodio' ? p.custodioId : 'todas')
-  const nombreGrupo = (k: string): string => (s.grp === 'clase' ? ETIQUETA_CLASE[k as ClaseRaiz] : s.grp === 'moneda' ? (lineaMonEtiqueta(r.asignacion.moneda, k) ?? etiquetaMoneda(k)) : s.grp === 'custodio' ? nombreCustodio(k) : 'Todas')
-  const lineaGrupo = (k: string): Linea | null => {
-    if (s.grp === 'clase') return !q && s.fb.cust === 'all' ? lineaClase(k) : null
-    if (s.grp === 'moneda') return !q && s.fb.cls === 'all' && s.fb.cust === 'all' ? lineaMon(k) : null
-    if (s.grp === 'custodio') return !q && s.fb.cls === 'all' ? lineaCust(k) : null
-    return null
-  }
+  const claveGrupo = (f: Fila): string => (s.grp === 'clase' ? f.clase : s.grp === 'moneda' ? f.monIns : s.grp === 'custodio' ? f.custodioId : 'todas')
+  const nombreGrupo = (k: string): string => (s.grp === 'clase' ? ETIQUETA_CLASE[k as ClaseRaiz] : s.grp === 'moneda' ? (k === 'CLF' ? 'UF' : k === 'CLP' ? 'Pesos (CLP)' : k === 'USD' ? 'Dólares (USD)' : k) : s.grp === 'custodio' ? nombreCustodio(k) : 'Todas')
   const orden: string[] = []
-  const porGrupo = new Map<string, Posicion[]>()
-  for (const p of lista) {
-    const k = claveGrupo(p)
+  const porGrupo = new Map<string, Fila[]>()
+  for (const f of lista) {
+    const k = claveGrupo(f)
     if (!porGrupo.has(k)) {
       porGrupo.set(k, [])
       orden.push(k)
     }
-    porGrupo.get(k)!.push(p)
+    porGrupo.get(k)!.push(f)
   }
-
-  const detalle = (p: Posicion) => {
-    const c = cartera(p.carteraId)
-    const ins = instrumento(p.instrumentoId)
-    return [
-      {
-        name: `${c?.nombre ?? nombreCartera(p.carteraId)}`,
-        sub: `${p.cuentaId} · ${nombreCustodio(p.custodioId)}`,
-        v: monto(p.valor, p.monedaBase),
-        p: porcentaje(p.peso, 1),
-        cost: monto(p.costo, p.monedaBase),
-        un: firmado(p.noRealizado, (x) => monto(x, p.monedaBase)),
-        uCls: claseSigno(p.noRealizado),
-        r: conDato(p.variacionPrecioPct, (x) => porcentaje(x, 2, true)),
-        rCls: claseSigno(p.variacionPrecioPct),
-        ins: ins?.nombre ?? '',
-      },
-    ]
+  // Clase en el orden de la asignación (renta fija, renta variable, …); el resto, por valor.
+  if (s.grp === 'clase') {
+    const ordenClase = Object.keys(ETIQUETA_CLASE)
+    orden.sort((a, b) => ordenClase.indexOf(a) - ordenClase.indexOf(b))
   }
-
   const grupos = orden.map((k) => {
     const l = porGrupo.get(k)!
     return {
       name: nombreGrupo(k),
       sub: plural(l.length, 'posición', 'posiciones'),
       show: s.grp !== 'none',
-      c: celdasSub(lineaGrupo(k), null),
-      rows: l.map((p) => {
-        const abierta = s.open === p.id
-        const ins = instrumento(p.instrumentoId)
-        const cus = custodio(p.custodioId)
+      c: celdasSub(l),
+      rows: l.map((f) => {
+        const abierta = s.open === f.key
+        const ins = instrumento(f.insId)
+        const det = abierta
+          ? detalle(f)
+              .sort((a, b) => b.raw.comparedTo(a.raw))
+              .slice(0, 9)
+          : []
         return {
-          name: ins?.nombre ?? nombreInstrumento(p.instrumentoId),
-          sub: `${ins?.nemotecnico ?? ins?.isin ?? p.instrumentoId} · ${etiquetaMoneda(p.monedaInstrumento)} · ${cus?.nombre ?? p.custodioId}${alc.tipo === 'cartera' ? '' : ` · ${cartera(p.carteraId)?.codigo ?? ''}`}`,
+          name: ins?.nombre ?? nombreInstrumento(f.insId),
+          sub: `${ins?.nemotecnico ?? ins?.isin ?? f.insId} · ${etiquetaMoneda(f.monIns)} · ${custodio(f.custodioId)?.nombre ?? f.custodioId}`,
           cls: abierta ? 'on' : '',
           open: abierta,
-          c: celdasFila(p),
-          toggle: () => poner({ open: abierta ? null : p.id }),
-          det: abierta ? detalle(p) : [],
-          detLbl: `${ins?.nombre ?? ''}, en su cartera y cuenta`,
-          detFirst: 'Cartera y cuenta',
+          c: celdasFila(f),
+          toggle: () => poner({ open: abierta ? null : f.key }),
+          det,
+          detLbl: `${ins?.nombre ?? ''}, abierta por ${kidWord}`,
+          detFirst: alc.tipo === 'cartera' ? 'Lote' : 'Dónde está',
+          detR: alc.tipo === 'cartera' ? 'Rentabilidad desde la compra' : 'Rentabilidad',
+          insId: f.insId,
         }
       }),
     }
@@ -272,18 +538,14 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
 
   // Barra de filtros.
   const [gOrg, gFam] = opcionesAlcance()
-  const monedasAlcance = alc.monedas.map((m) => m.moneda)
   const defs: { id: keyof EstadoPosiciones['fb']; label: string; search?: boolean; reset?: Parche; groups: { label: string; items: Opcion[] }[] }[] = [
     { id: 'scope', label: 'Alcance', search: true, reset: { open: null }, groups: [{ label: '', items: gOrg ?? [] }, { label: 'Familias y sus carteras', items: gFam ?? [] }] },
-    { id: 'cur', label: 'Moneda', groups: [{ label: '', items: monedasAlcance.map((m) => ({ id: m, name: etiquetaMoneda(m) })) }] },
-    {
-      id: 'cls',
-      label: 'Clase',
-      groups: [{ label: '', items: [{ id: 'all', name: 'Todas' }, ...(Object.keys(ETIQUETA_CLASE) as ClaseRaiz[]).map((c) => ({ id: c, name: ETIQUETA_CLASE[c] }))] }],
-    },
+    { id: 'per', label: 'Período', groups: [{ label: '', items: VENTANAS_POSICIONES.map((v) => ({ id: v, ...periodo(v) })) }] },
+    { id: 'cur', label: 'Moneda', groups: [{ label: '', items: alc.monedas.map((m) => ({ id: m.moneda, name: etiquetaMoneda(m.moneda) })) }] },
+    { id: 'cls', label: 'Clase', groups: [{ label: '', items: [{ id: 'all', name: 'Todas' }, ...(Object.keys(ETIQUETA_CLASE) as ClaseRaiz[]).map((c) => ({ id: c, name: ETIQUETA_CLASE[c] }))] }] },
     { id: 'cust', label: 'Custodio', groups: [{ label: '', items: [{ id: 'all', name: 'Todos' }, ...DATOS.custodios.map((c) => ({ id: c.id, name: c.nombre }))] }] },
   ]
-  const actual: Record<string, string> = { ...s.fb, cur: mon }
+  const actual: Record<string, string> = { ...s.fb, cur: mon, per: per.ventana }
   const fb = defs.map((d) => {
     const abierto = s.fbOpen === d.id
     const filtro = abierto && d.search ? s.fbQ.toLowerCase() : ''
@@ -293,7 +555,7 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
         label: g.label,
         items: g.items
           .filter((o) => {
-            if (o.id === actual[d.id]) valor = o.short ?? o.name
+            if (o.id === actual[d.id]) valor = d.id === 'per' ? o.name : (o.short ?? o.name)
             return !filtro || `${o.name} ${o.sub ?? ''}`.toLowerCase().includes(filtro)
           })
           .map((o) => ({
@@ -309,41 +571,39 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
     return { label: d.label, value: valor, open: abierto, search: !!d.search, empty: groups.length === 0, groups, toggle: () => poner({ fbOpen: abierto ? null : d.id, fbQ: '' }) }
   })
 
-  // Cifras de cabecera (las del cierre, sin recalcular).
-  const rent = car ? rentabilidad(car.id, 'ytd') : undefined
-  const twrAnio = rent?.pct ?? twrAlcance(alc.clave, mon, 'ytd')
-  const refAnio = referenciaAlcance(alc.clave, mon, 'ytd')
-  const extra = refAlcance(alc.clave, mon)
-  const perfil = car ? perfilDe(car.perfilId) : undefined
-  const noOk = lista.filter((p) => p.categoriaPrecio !== 'OK').length
-  const kpiMM = (l: string, valor: string | null, sub: string, conSigno = false, cls = ''): { l: string; v: string; u: string; s: string; cls: string } => {
-    if (valor === null) return { l, v: '—', u: '', s: sub, cls: '' }
-    const t = conSigno ? firmado(valor, (x) => cifra(x, mon)) : cifra(valor, mon)
+  // Cifras de cabecera: las de la selección.
+  const V = sumF(lista, 'v')
+  const Co = sumF(lista, 'cost')
+  const Un = sumF(lista, 'un')
+  const Rz = sumF(lista, 'rz')
+  const In = sumF(lista, 'inc')
+  const peso = sumF(lista, 'peso')
+  const twrSel = sinFiltros ? twrAlcance(alc.clave, mon, per.ventana) : null
+  const rr = twrSel !== null ? D(twrSel) : pondF(lista, 'r')
+  const noOk = lista.filter((f) => f.ps[0]!.categoriaPrecio !== 'OK').length
+  const kpi = (l: string, x: DecimalValue, sub: string, conSigno = false, cls = '') => {
+    const t = conSigno ? firmado(txt(x, mon), (y) => cifra(y, mon)) : cifra(txt(x, mon), mon)
     return { l, ...partirMM(t), s: sub, cls }
   }
   const kpis = [
-    kpiMM('Valor de mercado', lineaTotal?.valor ?? null, lineaTotal ? `${porcentaje(lineaTotal.peso, 1)} del alcance` : 'sin total persistido para esta combinación de filtros'),
-    kpiMM('Costo', sinFiltros ? r.costo : null, sinFiltros ? 'costo de adquisición' : 'sin total persistido con filtros'),
-    kpiMM('No realizado', sinFiltros ? r.noRealizado : null, 'valor menos costo', true, claseSigno(r.noRealizado)),
-    kpiMM('Realizado, en el año', extra?.realizado ?? null, extra ? `${plural(Number(extra.ventasAnio), 'venta', 'ventas')} desde enero` : 'sin ventas en el año', true, extra ? claseSigno(extra.realizado) : ''),
-    kpiMM('Dividendos e intereses', sinFiltros ? r.dividendosPeriodo : null, 'del período'),
-    twrAnio != null
-      ? { l: 'Rentabilidad, en el año', ...partirPct(porcentaje(twrAnio, 2, true)), s: refAnio ? `${refAnio.nombre}: ${porcentaje(refAnio.pct, 2, true)}` : noOk ? `${plural(noOk, 'precio no es del día', 'precios no son del día')}` : 'todos los precios son del día', cls: claseSigno(twrAnio) }
-      : { l: 'Rentabilidad, en el año', v: '—', u: '', s: 'este alcance no tiene cierres en el año', cls: '' },
+    kpi('Valor de mercado', V, `${pctTxt(peso, 1, false)} del alcance`),
+    kpi('Costo', Co, 'precio medio ponderado'),
+    kpi('No realizado', Un, Co.isZero() ? 'valor menos costo' : `${pctTxt(Un.div(Co).times(100))} sobre el costo`, true, neg(Un)),
+    kpi(`Realizado, ${per.short}`, Rz, 'ventas y vencimientos', true, neg(Rz)),
+    kpi('Dividendos e intereses', In, per.sub, true),
+    rr === null
+      ? { l: `Rentabilidad, ${per.short}`, v: '—', u: '', s: 'la selección no tiene rentabilidad en el período', cls: '' }
+      : { l: `Rentabilidad, ${per.short}`, v: pctTxt(rr).replace(/ %$/, ''), u: '%', s: noOk ? plural(noOk, 'precio no es del día', 'precios no son del día') : 'todos los precios son del día', cls: neg(rr) },
   ]
 
-  const headline = sinFiltros
-    ? `${here} tiene ${plural(todas.length, 'posición', 'posiciones')} por ${cifra(r.patrimonio, mon)}: ${firmado(r.noRealizado, (x) => cifra(x, mon))} sin realizar.`
-    : `${here}: ${plural(lista.length, 'posición', 'posiciones')} en la selección, de ${todas.length}.`
+  const headline = `${here} tiene ${plural(lista.length, 'posición', 'posiciones')} por ${cifra(txt(V, mon), mon)}: ${firmado(txt(Un, mon), (x) => tabla(D(x), mon))} sin realizar y ${firmado(txt(Rz, mon), (x) => tabla(D(x), mon))} realizado en ${per.short}.`
+  const subAlcance = car ? [car.codigo, perfilDe(car.perfilId)?.nombre.toLowerCase() ?? ''].filter(Boolean).join(' · ') : plural(r.carteras, 'cartera', 'carteras')
 
-  const nCols = esMes ? meses.length : claves.length
-  const titulos: Record<EstadoPosiciones['cols'], string> = { val: 'su valorización', res: 'su resultado', ren: 'su variación de precio', cal: 'la calidad del dato', all: 'todas las columnas' }
-  const metricas: Record<EstadoPosiciones['metric'], string> = { v: 'Valor de mercado', qty: 'Cantidad', var: 'Variación de precio' }
+  const nCols = esMes ? fechasMes.length : claves.length
+  const titulos: Record<Cols, string> = { val: 'su valorización', res: 'su resultado', ren: 'su rentabilidad', rf: 'sus datos de renta fija', cal: 'la calidad del dato', all: 'todas las columnas' }
+  const metricas: Record<Metrica, string> = { v: 'Valor de mercado', qty: 'Cantidad', un: 'No realizado', rm: 'Rentabilidad del mes' }
   const pestañas = <K extends keyof EstadoPosiciones>(clave: K, ops: [EstadoPosiciones[K], string][]) =>
     ops.map(([id, name]) => ({ name, on: s[clave] === id, pick: () => poner({ [clave]: id } as Parche) }))
-
-  const total = celdasTotal()
-  void perfil
 
   return {
     fb,
@@ -351,38 +611,50 @@ export function construirPosiciones(s: EstadoPosiciones, poner: (p: Parche) => v
     fbOnQ: (e: { target: { value: string } }) => poner({ fbQ: e.target.value }),
     fbClose: () => poner({ fbOpen: null, fbQ: '' }),
     here,
-    kidWord: 'cartera y cuenta',
-    path: ancestrosSinPropio.map((a) => ({ name: a.nombre, go: () => poner({ fb: { ...s.fb, scope: a.clave }, open: null }) })),
+    kidWord,
+    path: ancestros(alc)
+      .slice(0, -1)
+      .map((a) => ({ name: corto(a), go: () => poner({ fb: { ...s.fb, scope: a.clave }, open: null }) })),
     headline,
-    meta: [alc.nombre, car ? car.codigo : plural(r.carteras, 'cartera', 'carteras'), nombreMon, `corrida ${DATOS.snapshot.runId}`, rotulo].join(' · '),
+    meta: [alc.nombre, subAlcance, per.sub, etiquetaMoneda(mon), `corrida ${DATOS.snapshot.runId}`, rotuloCorte()].join(' · '),
     kpis,
     tblTitle: esMes ? `${metricas[s.metric]} de cada posición, mes a mes.` : `Posiciones al ${fecha(DATOS.firma.corte)}, con ${titulos[s.cols]}.`,
-    tblSub: esMes ? 'Últimos cierres mensuales · el valor de cada mes es el persistido en el cierre' : 'Subtotales por grupo cuando el cierre los trae · los precios que no son del día van en ámbar',
+    tblSub: esMes ? 'Los meses siguen al filtro de período · el punto marca el mes en que cambió la cantidad' : 'Subtotales por grupo · los precios que no son del día van en ámbar',
     q: s.q,
     onQ: (e: { target: { value: string } }) => poner({ q: e.target.value }),
-    viewTabs: pestañas('view', [['corte', 'Al corte'], ['mes', 'Por mes']]),
-    grpTabs: pestañas('grp', [['clase', 'Clase'], ['moneda', 'Moneda'], ['custodio', 'Custodio'], ['none', 'Sin agrupar']]),
+    viewTabs: pestañas('view', [
+      ['corte', 'Al corte'],
+      ['mes', 'Por mes'],
+    ]),
+    grpTabs: pestañas('grp', [
+      ['clase', 'Clase'],
+      ['moneda', 'Moneda'],
+      ['custodio', 'Custodio'],
+      ['none', 'Sin agrupar'],
+    ]),
     setLbl: esMes ? 'Métrica' : 'Columnas',
     setTabs: esMes
-      ? pestañas('metric', [['v', 'Valor'], ['qty', 'Cantidad'], ['var', 'Variación de precio']])
-      : pestañas('cols', [['val', 'Valorización'], ['res', 'Resultado'], ['ren', 'Variación'], ['cal', 'Calidad del dato'], ['all', 'Todas']]),
+      ? pestañas('metric', [
+          ['v', 'Valor'],
+          ['qty', 'Cantidad'],
+          ['un', 'No realizado'],
+          ['rm', 'Rentabilidad'],
+        ])
+      : pestañas('cols', [
+          ['val', 'Valorización'],
+          ['res', 'Resultado'],
+          ['ren', 'Rentabilidad'],
+          ['rf', 'Renta fija'],
+          ['cal', 'Calidad del dato'],
+          ['all', 'Todas'],
+        ]),
     gc: `minmax(250px,2.4fr) repeat(${nCols},minmax(104px,1fr))`,
     minW: `${270 + nCols * 118}px`,
     head,
     groups: grupos,
     none: lista.length === 0,
-    tot: total,
+    tot: celdasSub(lista),
     totSub: `${numero(String(lista.length))} de ${plural(todas.length, 'posición', 'posiciones')}`,
-    corteTexto: fecha(DATOS.firma.corte),
-    runTexto: fechaHora(DATOS.snapshot.generadoEn),
+    corte: fecha(DATOS.firma.corte),
   }
-}
-
-function lineaMonEtiqueta(lineas: readonly LineaAsignacion[], clave: string): string | undefined {
-  return lineas.find((l) => l.clave === clave)?.etiqueta
-}
-
-function partirPct(t: string): { v: string; u: string } {
-  const i = t.lastIndexOf(' ')
-  return { v: t.slice(0, i), u: t.slice(i + 1) }
 }
