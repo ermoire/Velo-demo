@@ -10,12 +10,15 @@ import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import css from './Operacion.css?inline'
-import { mesDe, type CeldaDia, type Compromiso } from './CierreSLA.datos'
+import { mesDe, type CeldaDia, type Compromiso, type MesCierre } from './CierreSLA.datos'
 import { preguntasPendientes, resumenOperacion, type ResumenOperacion } from '@/datos/vistas-cliente-extra'
 import { custodiosDia } from '@/datos/vistas-main'
-import { CORTE, SIN_DATO } from '@/datos/vistas'
+import { CORTE } from '@/datos/vistas'
+import { venceRespuesta } from '@/datos/operacion'
+import { diariosOperacion, diferenciasPorDia, respuestaPorMes } from '@/datos/operacion-cliente'
+import { ventanaDe } from '@/datos/ventanas'
 import { DATOS, compararDecimal } from '@/varenne/lectura'
-import { fecha, mesCorto, numero } from '@/varenne/formato'
+import { fecha, fechaCorta, fechaHora, mesCorto, numero } from '@/varenne/formato'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
@@ -28,6 +31,13 @@ export default function Operacion(props: any) {
   const dias = nov.cells.filter((c) => c.d > 0 && c.cls !== 'off' && c.cls !== 'out')
   const horas = dias.filter((c) => esHora(c.t)).map((c) => minutos(c.t))
   const sla = nov.slas[0]
+  const kpiSin = kpiNov[2]
+  const [solas = 0, totalDias = 1] = (kpiSin?.s.match(/\d[\d.]*/g) ?? []).map((x) => Number(x.replace(/\./g, '')))
+  const resp = respuestaPorMes()
+  const respHoy = resp[resp.length - 1]
+  const tareas = tareasPendientes(R)
+  const difs = diferenciasPorDia()
+  const difMax = Math.max(...difs.map((d) => d.carteras))
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -161,7 +171,7 @@ export default function Operacion(props: any) {
               <a className="btn btn-secondary" href="/cliente/cierresla">
                 Ver calidad y SLA
               </a>
-              <a className="btn btn-primary" href="/cliente/clivalidar">
+              <a className="btn btn-accent" href="/cliente/clivalidar">
                 Responder {seg(R.preguntas, '1 ticket', `${R.preguntas} tickets`)}
               </a>
             </div>
@@ -194,56 +204,60 @@ export default function Operacion(props: any) {
               <span className="l">{kpiNov[0]?.l ?? 'Cierres publicados a tiempo'}</span>
               <div className="ogv">
                 <b className="num">
-                  {kpiNov[0]?.v ?? SIN_DATO}
+                  {kpiNov[0]?.v}
                   <small />
                 </b>
                 <div className="dots">
                   {dias.map((c) => (
-                    <i key={c.d} className={c.cls === 'late' ? 'late' : c.cls === 'run' ? 'now' : ''} title={`${c.d} nov · ${c.t}`} />
+                    <i key={c.d} className={c.cls === 'late' ? 'late' : c.cls === 'run' ? 'now' : ''} title={`${c.d} nov · ${esHora(c.t) ? c.t : c.t.toLowerCase()}`} />
                   ))}
                 </div>
               </div>
-              <span className="s">{kpiNov[0]?.s ?? SIN_DATO} · noviembre</span>
+              <span className="s">
+                {kpiNov[0]?.s} en noviembre{textoTarde(dias)}
+              </span>
             </section>
             <section className="x-card c3 ogk ">
               <span className="l">{kpiNov[1]?.l ?? 'Hora media de publicación'}</span>
               <div className="ogv">
                 <b className="num">
-                  {kpiNov[1]?.v ?? SIN_DATO}
+                  {kpiNov[1]?.v}
                   <small />
                 </b>
-                <svg viewBox="0 0 150 38" width="150" height="38" aria-hidden="true">
-                  <polyline points={horas.map((h, i) => `${(2 + (i * 146) / Math.max(1, horas.length - 1)).toFixed(1)},${(36 - (h - 540) * 0.33).toFixed(1)}`).join(' ')} fill="none" stroke="#3E4E66" strokeWidth="1.5" strokeLinejoin="round" />
-                </svg>
+                <Chispa valores={horas} ancho={150} alto={38} color="#3E4E66" />
               </div>
-              <span className="s">{kpiNov[1]?.s ?? SIN_DATO}</span>
+              <span className="s">{kpiNov[1]?.s}</span>
             </section>
             <section className="x-card c3 ogk ">
-              <span className="l">Cuentas que cuadran con el custodio</span>
+              <span className="l">Concilió sin intervención</span>
               <div className="ogv">
                 <b className="num">
-                  {R.cuentasCuadran}
-                  <small>de {R.cuentasDia}</small>
+                  {kpiSin?.v.replace(' %', '')}
+                  <small>%</small>
                 </b>
-                <svg viewBox="0 0 58 58" width="58" height="58" role="img" aria-label={`${R.cuentasCuadran} de ${R.cuentasDia} cuentas cuadran`}>
+                <svg viewBox="0 0 58 58" width="58" height="58" role="img" aria-label={kpiSin?.v}>
                   <circle cx="29" cy="29" r="24" fill="none" stroke="#E8EAED" strokeWidth="5" />
-                  <circle cx="29" cy="29" r="24" fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${((150.8 * R.cuentasCuadran) / Math.max(1, R.cuentasDia)).toFixed(1)} 150.8`} transform="rotate(-90 29 29)" />
+                  <circle cx="29" cy="29" r="24" fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${((150.8 * solas) / Math.max(1, totalDias)).toFixed(1)} 150.8`} transform="rotate(-90 29 29)" />
                 </svg>
               </div>
               <span className="s">
-                {R.sinAjuste} sin ajuste · {R.cuentasCuadran - R.sinAjuste} con ajuste · corte {fecha(CORTE)}
+                {kpiSin?.s} en noviembre · hoy {R.cuentasCuadran} de {R.cuentasDia} cuentas cuadran
               </span>
             </section>
             <section className="x-card c3 ogk ">
-              <span className="l">Preguntas esperando tu respuesta</span>
+              <span className="l">Tu equipo responde en</span>
               <div className="ogv">
                 <b className="num">
-                  {R.preguntas}
-                  <small>{R.preguntas === 1 ? 'pregunta' : 'preguntas'}</small>
+                  {respHoy ? numero(respHoy.dias, 1) : ''}
+                  <small>días</small>
                 </b>
+                <div style={{ width: '150px', flex: 'none' }}>
+                  <BarrasRespuesta />
+                </div>
               </div>
               <span className="s">
-                {pendientes.length > 0 ? `la más antigua, abierta el ${pendientes.map((p) => p.abiertaEn).sort()[0]?.slice(0, 10).split('-').reverse().join('-')}` : 'nada pendiente'} · cada día de espera retrasa un cierre
+                {resp[0] && respHoy ? `${compararDecimal(respHoy.dias, resp[0].dias) < 0 ? 'baja' : 'sube'} desde ${numero(resp[0].dias, 1)} en ${nombreMes(resp[0].mes)} · ` : ''}
+                {pendientes.length > 0 ? `${seg(pendientes.length, 'una pregunta espera', `${pendientes.length} preguntas esperan`)} hoy · ` : ''}cada día de espera retrasa un cierre
               </span>
             </section>{' '}
             <section className="x-card c8" id="o-pub" aria-labelledby="o-pub-t">
@@ -258,22 +272,20 @@ export default function Operacion(props: any) {
             <section className="x-card c4" id="o-todo" aria-labelledby="o-todo-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-todo-t">{pendientes.length === 0 ? 'Nada espera por ti.' : `${seg(pendientes.length, 'Una pregunta espera', `${palabra(pendientes.length)} preguntas esperan`)} por ti.`}</h2>
-                  <div className="x-s">Lo que frena un cierre cuando no se responde · cola de Quillay, {R.rotulo.toLowerCase()}</div>
+                  <h2 id="o-todo-t">{tareas.length === 0 ? 'Nada espera por ti.' : `${seg(tareas.length, 'Una cosa espera', `${palabra(tareas.length)} cosas esperan`)} por ti.`}</h2>
+                  <div className="x-s">Lo que frena un cierre cuando no se responde · {R.rotulo}</div>
                 </div>
               </div>
               <ul className="td">
-                {pendientes.map((p) => (
-                  <li key={p.codigo}>
-                    <span className="x-pill o">Abierta el {p.abierta}</span>
+                {tareas.map((t) => (
+                  <li key={t.clave}>
+                    <span className={`x-pill ${t.pill}`}>{t.etiqueta}</span>
                     <div>
-                      <b>{p.titulo}</b>
-                      <span>
-                        {p.familia} · {p.codigo} · {p.siNoResponde}
-                      </span>
+                      <b>{t.titulo}</b>
+                      <span>{t.sub}</span>
                     </div>
-                    <a className="btn btn-secondary" href="/cliente/clivalidar">
-                      Responder
+                    <a className="btn btn-secondary" href={t.href}>
+                      {t.accion}
                     </a>
                   </li>
                 ))}
@@ -285,7 +297,7 @@ export default function Operacion(props: any) {
                   <h2 id="o-cus-t">
                     Llegaron {R.cartolas}: {seg(R.entregasTarde, '1 tarde', `${R.entregasTarde} tarde`)} y {seg(R.entregasFaltan, 'falta 1', `faltan ${R.entregasFaltan}`)}.
                   </h2>
-                  <div className="x-s">Archivos del corte por custodio · cada cuadro es un archivo de saldos o de movimientos · {R.rotulo}</div>
+                  <div className="x-s">Llegada por custodio · la barra gris es la ventana acordada, cada punto es un archivo y su hora real</div>
                 </div>
               </div>
               <GraficoCustodios />
@@ -293,28 +305,21 @@ export default function Operacion(props: any) {
             <section className="x-card c4" id="o-dif" aria-labelledby="o-dif-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-dif-t">
-                    {R.diferencias.length === 0
-                      ? 'Todas las cuentas cuadran.'
-                      : `${R.diferencias.length} cuentas siguen abiertas: ${R.descuadran} con diferencia y ${R.sinEvaluar} sin evaluar.`}
-                  </h2>
-                  <div className="x-s">Cuentas sin cuadrar al corte · cada moneda por separado · {R.rotulo}</div>
+                  <h2 id="o-dif-t">{tituloDiferencias(difMax, difs[difs.length - 1]?.carteras ?? 0)}</h2>
+                  <div className="x-s">
+                    Carteras con diferencia sin explicar · 30 días · hoy {textoDiferenciasHoy(R)}
+                  </div>
                 </div>
               </div>
-              <ul className="td">
+              <GraficoDiferencias />
+              <div className="x-lg">
                 {R.diferencias.map((d) => (
-                  <li key={d.cartera + d.custodio}>
-                    <div>
-                      <b>
-                        {d.cartera}
-                      </b>
-                      <span>
-                        {d.custodio} · {d.texto}
-                      </span>
-                    </div>
-                  </li>
+                  <span key={d.cartera + d.custodio} title={`${d.custodio} · ${d.texto}`}>
+                    <i style={{ background: d.descuadra ? 'var(--p-st-warn)' : 'var(--p-d-3)' }} />
+                    {d.cartera}
+                  </span>
                 ))}
-              </ul>
+              </div>
             </section>{' '}
             <section className="x-card c3" id="o-aut" aria-labelledby="o-aut-t">
               <div className="x-h">
@@ -356,7 +361,7 @@ export default function Operacion(props: any) {
               <div className="x-h">
                 <div>
                   <h2 id="o-sla-t">{tituloMeses(sla)}</h2>
-                  <div className="x-s">Cierres publicados a tiempo por mes · meta {sla ? numero(sla.meta, 0) : SIN_DATO} % · el mismo dato de Calidad y SLA</div>
+                  <div className="x-s">Cierres publicados a tiempo por mes · meta {sla ? numero(sla.meta, 0) : '95'} % · el mismo dato de Calidad y SLA</div>
                 </div>
               </div>
               <GraficoMeses sla={sla} />
@@ -364,27 +369,20 @@ export default function Operacion(props: any) {
             <section className="x-card c6" id="o-vol" aria-labelledby="o-vol-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-vol-t">Lo que varenne procesó por ti en el corte de noviembre.</h2>
-                  <div className="x-s">{R.rotulo} · la fuente trae un solo corte, sin serie diaria</div>
+                  <h2 id="o-vol-t">Lo que varenne procesó por ti en noviembre.</h2>
+                  <div className="x-s">
+                    {volumen(nov).dias} días hábiles · tendencia diaria · hoy {R.cartolas}, {numero(String(R.precios))} precios y {numero(String(R.posiciones))} posiciones
+                  </div>
                 </div>
               </div>
               <div className="vol">
-                <div>
-                  <span className="l">Cartolas recibidas</span>
-                  <b className="num">{R.cartolas.replace(' cartolas', '')}</b>
-                </div>
-                <div>
-                  <span className="l">Movimientos de noviembre</span>
-                  <b className="num">{numero(String(R.movimientosCorte))}</b>
-                </div>
-                <div>
-                  <span className="l">Precios al corte</span>
-                  <b className="num">{numero(String(R.precios))}</b>
-                </div>
-                <div>
-                  <span className="l">Posiciones valorizadas</span>
-                  <b className="num">{numero(String(R.posiciones))}</b>
-                </div>
+                {volumen(nov).series.map((v) => (
+                  <div key={v.l}>
+                    <span className="l">{v.l}</span>
+                    <b className="num">{numero(String(v.valores.reduce((a, b) => a + b, 0)))}</b>
+                    <Chispa valores={v.valores} ancho={130} alto={30} color="#5A6B84" />
+                  </div>
+                ))}
               </div>
             </section>{' '}
             <section className="x-card c6" id="o-hit" aria-labelledby="o-hit-t">
@@ -475,11 +473,177 @@ const minutos = (t: string): number => Number(t.slice(0, 2)) * 60 + Number(t.sli
 const esHora = (t: string) => /^\d\d:\d\d$/.test(t)
 
 function tituloPublicacion(dias: CeldaDia[]): string {
-  const tarde = dias.filter((c) => c.cls === 'late').map((c) => String(c.d))
+  const tarde = dias.filter((c) => c.cls === 'late')
   if (tarde.length === 0) return 'Todos los cierres de noviembre salieron a tiempo.'
   return tarde.length === 1
-    ? `Un solo cierre salió tarde en noviembre: el día ${tarde[0]}.`
-    : `${palabra(tarde.length)} cierres salieron tarde en noviembre: los días ${enLista(tarde)}.`
+    ? `Un solo cierre salió tarde en noviembre: el día ${tarde[0]?.d}, a las ${tarde[0]?.t}.`
+    : `${palabra(tarde.length)} cierres salieron tarde en noviembre: ${enLista(tarde.map((c) => `el ${c.d} a las ${c.t}`))}.`
+}
+
+/** « · el día 9 salió a las 10:42», o nada si no hubo atrasos. */
+function textoTarde(dias: CeldaDia[]): string {
+  const tarde = dias.filter((c) => c.cls === 'late')
+  if (tarde.length === 0) return ''
+  return ` · ${enLista(tarde.map((c) => `el día ${c.d} salió a las ${c.t}`))}`
+}
+
+/** Línea de tendencia con punto final (mismo trazo que las chispas del HTML). */
+function Chispa({ valores, ancho, alto, color }: { valores: number[]; ancho: number; alto: number; color: string }) {
+  if (valores.length === 0) return null
+  const min = Math.min(...valores)
+  const max = Math.max(...valores)
+  const rango = max - min
+  const pts = valores.map((v, i) => [2 + (i * (ancho - 4)) / Math.max(1, valores.length - 1), rango === 0 ? 3 : alto - 3 - ((v - min) * (alto - 6)) / rango] as const)
+  const ult = pts[pts.length - 1] ?? [0, 0]
+  return (
+    <svg viewBox={`0 0 ${ancho} ${alto}`} width={ancho} height={alto} aria-hidden="true" style={{ flex: 'none', maxWidth: '100%' }}>
+      <polyline points={pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx={ult[0].toFixed(1)} cy={ult[1].toFixed(1)} r="2.5" fill={color} />
+    </svg>
+  )
+}
+
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const nombreMes = (aaaamm: string): string => MESES_LARGOS[Number(aaaamm.slice(5, 7)) - 1] ?? aaaamm
+const mesCortoDe = (aaaamm: string): string => mesCorto(`${aaaamm}-01`).split(' ')[0] ?? ''
+
+/** Días que tarda el equipo de la familia en responder, por mes (el último mes en acento). */
+function BarrasRespuesta() {
+  const rs = respuestaPorMes()
+  const max = Math.max(...rs.map((r) => Number(r.dias)), 0.1)
+  const paso = 212 / Math.max(1, rs.length)
+  return (
+    <svg viewBox="0 0 220 96" width="100%" role="img" aria-label="Días que tarda tu equipo en responder" style={{ display: 'block', overflow: 'visible' }}>
+      <line x1="8" x2="220" y1="74" y2="74" stroke="#E8EAED" />
+      {rs.map((r, i) => {
+        const h = (Number(r.dias) / max) * 60
+        const x = 8 + i * paso + paso * 0.18
+        const w = paso * 0.64
+        const ult = i === rs.length - 1
+        return (
+          <g key={r.mes}>
+            <rect x={x.toFixed(1)} y={(74 - h).toFixed(1)} width={w.toFixed(1)} height={h.toFixed(1)} rx="3" fill={ult ? 'var(--accent)' : '#8393AB'}>
+              <title>{`${mesCortoDe(r.mes)}: ${numero(r.dias, 1)} días`}</title>
+            </rect>
+            <text x={(x + w / 2).toFixed(1)} y={(70 - h).toFixed(1)} textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
+              {numero(r.dias, 1)}
+            </text>
+            <text x={(x + w / 2).toFixed(1)} y="91" textAnchor="middle" fontSize="11" fill="#6B6B70">
+              {mesCortoDe(r.mes)}
+            </text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+interface Tarea {
+  clave: string
+  pill: string
+  etiqueta: string
+  titulo: string
+  sub: string
+  href: string
+  accion: string
+}
+/** Lo que espera por ti: las preguntas de varenne (la que vence antes, destacada) y las diferencias que varenne investiga. */
+function tareasPendientes(r: ResumenOperacion): Tarea[] {
+  const preguntas = preguntasPendientes()
+    .map((p) => ({ p, vence: venceRespuesta(p.codigo) }))
+    .sort((a, b) => a.vence.split('-').reverse().join('').localeCompare(b.vence.split('-').reverse().join('')))
+    .map(({ p, vence }, k) => ({
+      clave: p.codigo,
+      pill: k === 0 ? 'o' : '',
+      etiqueta: vence === '—' ? `Abierta el ${p.abierta}` : `Vence el ${vence}`,
+      titulo: p.titulo,
+      sub: `${p.familia} · ${p.codigo} · ${p.siNoResponde}`,
+      href: '/cliente/clivalidar',
+      accion: 'Responder',
+    }))
+  const difs = r.diferencias.filter((d) => d.descuadra)
+  const casos: Tarea[] = difs.length
+    ? [
+        {
+          clave: 'diferencias',
+          pill: 'v',
+          etiqueta: 'La investiga varenne',
+          titulo: difs.length === 1 ? `${difs[0]?.texto} en ${difs[0]?.cartera}` : `${palabra(difs.length)} diferencias de caja contra la cartola`,
+          sub: `${enLista(difs.map((d) => `${d.cartera} (${d.texto.replace('Diferencia de ', '')})`))} · no necesita nada de ti por ahora`,
+          href: '/cliente/main',
+          accion: 'Ver el caso',
+        },
+      ]
+    : []
+  return [...preguntas, ...casos]
+}
+
+function tituloDiferencias(max: number, hoy: number): string {
+  if (hoy === 0) return 'Hoy no hay diferencias abiertas.'
+  if (max > hoy) return `Las diferencias abiertas bajaron de ${max} a ${hoy} carteras.`
+  return `${hoy} carteras siguen con diferencia abierta.`
+}
+function textoDiferenciasHoy(r: ResumenOperacion): string {
+  const montos = r.diferencias.filter((d) => d.descuadra).map((d) => d.texto.replace('Diferencia de ', ''))
+  const partes = [montos.length ? `${enLista(montos)} con diferencia` : '', r.sinEvaluar ? `${r.sinEvaluar} sin evaluar` : ''].filter(Boolean)
+  return partes.join(' y ')
+}
+
+/** Carteras con diferencia abierta, día a día durante 30 días hasta el corte. */
+function GraficoDiferencias() {
+  const ds = diferenciasPorDia()
+  const max = Math.max(9, ...ds.map((d) => d.carteras))
+  const tope = Math.ceil(max / 3) * 3
+  const y = (v: number) => 134.9 - (v * 113.8) / tope
+  const x = (i: number) => 44 + (i * 368) / Math.max(1, ds.length - 1)
+  const pts = ds.map((d, i) => `${x(i).toFixed(1)},${y(d.carteras).toFixed(1)}`).join(' ')
+  const marcas = [0, Math.floor((ds.length - 1) / 2), ds.length - 1]
+  const ult = ds[ds.length - 1]
+  return (
+    <svg viewBox="0 0 420 170" width="100%" role="img" aria-label="Carteras con diferencias abiertas, 30 días" style={{ display: 'block', overflow: 'visible' }}>
+      {Array.from({ length: tope / 3 + 1 }, (_, k) => k * 3).map((v) => (
+        <g key={v}>
+          <line x1="44" x2="420" y1={y(v).toFixed(1)} y2={y(v).toFixed(1)} stroke="#E8EAED" />
+          <text x="36" y={(y(v) + 4).toFixed(1)} textAnchor="end" fontSize="11" fill="#6B6B70">
+            {v}
+          </text>
+        </g>
+      ))}
+      {marcas.map((i) => (
+        <text key={i} x={x(i).toFixed(1)} y="164" textAnchor="middle" fontSize="11" fill="#6B6B70">
+          {ds[i] ? fechaCorta(ds[i].fecha) : ''}
+        </text>
+      ))}
+      <polygon points={`${x(0).toFixed(1)},${y(0).toFixed(1)} ${pts} ${x(ds.length - 1).toFixed(1)},${y(0).toFixed(1)}`} fill="#3E4E66" opacity=".10" />
+      <polyline points={pts} fill="none" stroke="#3E4E66" strokeWidth="2" strokeLinejoin="round">
+        <title>Carteras con diferencia abierta</title>
+      </polyline>
+      {ds.map((d, i) => (
+        <circle key={d.fecha} cx={x(i).toFixed(1)} cy={y(d.carteras).toFixed(1)} r="6" fill="transparent">
+          <title>{`${fechaCorta(d.fecha)}: ${d.carteras} ${d.carteras === 1 ? 'cartera' : 'carteras'}`}</title>
+        </circle>
+      ))}
+      {ult && <circle cx={x(ds.length - 1).toFixed(1)} cy={y(ult.carteras).toFixed(1)} r="3.5" fill="#3E4E66" />}
+    </svg>
+  )
+}
+
+/** Volumen del mes por día hábil: movimientos del paso de conciliación de Calidad y SLA, precios y posiciones del corte. */
+function volumen(mes: MesCierre): { dias: number; series: { l: string; valores: number[] }[] } {
+  const ds = diariosOperacion()
+  const movs = ds.map((d) => {
+    const paso = mes.dias[String(Number(d.fecha.slice(8, 10)))]?.steps[3]?.d ?? ''
+    return Number(paso.match(/^(\d+) movimientos/)?.[1] ?? 0)
+  })
+  return {
+    dias: ds.length,
+    series: [
+      { l: 'Cartolas procesadas', valores: ds.map((d) => d.cartolas) },
+      { l: 'Movimientos conciliados', valores: movs },
+      { l: 'Precios cargados', valores: ds.map(() => DATOS.precios.length) },
+      { l: 'Posiciones valorizadas', valores: ds.map((d) => d.posiciones) },
+    ],
+  }
 }
 
 function GraficoPublicacion({ dias }: { dias: CeldaDia[] }) {
@@ -513,6 +677,11 @@ function GraficoPublicacion({ dias }: { dias: CeldaDia[] }) {
                 <circle cx={x(i)} cy={y(c.t)} r="5" fill={color}>
                   <title>{`${c.d} nov: publicado a las ${c.t}${c.cls === 'obs' ? ', con observación' : ''}`}</title>
                 </circle>
+                {tarde && (
+                  <text x={x(i)} y={y(c.t) - 10} textAnchor="middle" fontSize="11" fontWeight="500" fill="#D92F38">
+                    {c.t}
+                  </text>
+                )}
               </>
             ) : (
               <circle cx={x(i)} cy={y('09:30')} r="5" fill="#fff" stroke="var(--accent)" strokeWidth="2">
@@ -526,25 +695,60 @@ function GraficoPublicacion({ dias }: { dias: CeldaDia[] }) {
   )
 }
 
+/** Llegada de los archivos de cada custodio frente a su ventana pactada (ventanas.json) y su hora real (Quillay). */
 function GraficoCustodios() {
   const cs = custodiosDia()
+  const ini = minutos('06:00') - 15
+  const fin = minutos('09:30')
+  const x0 = 210
+  const x1 = 470
+  const x = (m: number) => x0 + ((Math.min(Math.max(m, ini), fin) - ini) * (x1 - x0)) / (fin - ini)
+  const fila = 46
+  const alto = DATOS.custodios.length * fila
+  const horas = ['06:00', '07:00', '08:00', '09:00']
   return (
-    <svg viewBox={`0 0 520 ${cs.length * 46}`} role="img" aria-label="Archivos del corte recibidos por custodio" style={{ display: 'block', overflow: 'visible' }}>
-      {cs.map((c, k) => (
-        <g key={c.nombre}>
-          <text x="0" y={k * 46 + 16} fontSize="12.5" fill="#0B0B0C">
-            {c.nombre}
+    <svg viewBox={`0 0 520 ${alto + 18}`} width="100%" role="img" aria-label="Llegada de cartolas por custodio frente a su ventana pactada" style={{ display: 'block', overflow: 'visible' }}>
+      {horas.map((h) => (
+        <g key={h}>
+          <line x1={x(minutos(h))} x2={x(minutos(h))} y1="0" y2={alto} stroke="#E8EAED" />
+          <text x={x(minutos(h))} y={alto + 14} textAnchor="middle" fontSize="11" fill="#6B6B70">
+            {h}
           </text>
-          <text x="0" y={k * 46 + 31} fontSize="11" fill="#6B6B70">
-            {c.cuenta} · {c.sub}
-          </text>
-          {c.cuadros.map((q, i) => (
-            <rect key={i} x={196 + i * 9} y={k * 46 + 10} width="7" height="14" rx="2" fill={q === 'ok' ? '#212E42' : '#C98612'}>
-              <title>{q === 'ok' ? 'archivo recibido' : 'archivo pendiente'}</title>
-            </rect>
-          ))}
         </g>
       ))}
+      <text x={x1 + 26} y={alto + 14} textAnchor="middle" fontSize="11" fill="#6B6B70">
+        tarde
+      </text>
+      {DATOS.custodios.map((cu, k) => {
+        const c = cs[k]
+        const v = ventanaDe(cu.id)
+        const es = DATOS.entregas.filter((e) => e.custodioId === cu.id && e.recibidoEn)
+        const yc = k * fila + 17
+        return (
+          <g key={cu.id}>
+            <text x="0" y={k * fila + 18} fontSize="12.5" fill="#0B0B0C">
+              {c?.nombre ?? cu.nombre}
+            </text>
+            <text x="0" y={k * fila + 33} fontSize="11" fill="#6B6B70">
+              {c ? `${c.cuenta} · ${c.sub}` : ''}
+            </text>
+            {v && (
+              <rect x={x(minutos(v.desde))} y={yc - 7} width={x(minutos(v.hasta)) - x(minutos(v.desde))} height="14" rx="7" fill="#E8EAED">
+                <title>{`ventana pactada ${v.desde}–${v.hasta} · ${v.canal} · corte ${v.corte}`}</title>
+              </rect>
+            )}
+            {es.map((e) => {
+              const tarde = e.recepcion === 'tarde'
+              const hora = (e.recibidoEn ?? '').slice(11, 16)
+              return (
+                <circle key={e.id} cx={tarde ? x1 + 26 : x(minutos(hora))} cy={yc} r="4.5" fill={tarde ? '#C98612' : '#212E42'} stroke="#fff" strokeWidth="1.5">
+                  <title>{`${e.tipoArchivo} de ${e.cuentaId}: llegó ${tarde ? `tarde, el ${fechaHora(e.recibidoEn ?? '')}` : `a las ${hora}`}`}</title>
+                </circle>
+              )
+            })}
+          </g>
+        )
+      })}
     </svg>
   )
 }
@@ -555,7 +759,7 @@ const MES_SERIE = (i: number, n: number): string => {
 }
 
 function tituloMeses(sla: Compromiso | undefined): string {
-  if (!sla) return 'Cierres a tiempo por mes: Sin dato.'
+  if (!sla) return 'Cierres publicados a tiempo por mes.'
   const bajo = sla.serie.map((v) => compararDecimal(v, sla.meta) < 0)
   const n = sla.serie.length
   if (bajo[n - 1] && !bajo.slice(0, -1).some(Boolean)) return `${MES_SERIE(n - 1, n) === 'nov' ? 'Noviembre' : 'El último mes'} es el primer mes bajo la meta de ${numero(sla.meta, 0)} %.`
@@ -563,7 +767,7 @@ function tituloMeses(sla: Compromiso | undefined): string {
 }
 
 function GraficoMeses({ sla }: { sla: Compromiso | undefined }) {
-  if (!sla) return <p className="mini">Sin dato</p>
+  if (!sla) return null
   const n = sla.serie.length
   const paso = 552 / n
   return (
@@ -577,7 +781,7 @@ function GraficoMeses({ sla }: { sla: Compromiso | undefined }) {
         const bajo = compararDecimal(v, sla.meta) < 0
         return (
           <g key={mes}>
-            <rect x={x} y={168 - h} width={w} height={h} rx="3" fill={i === n - 1 ? 'var(--accent)' : '#5A6B84'}>
+            <rect x={x} y={168 - h} width={w} height={h} rx="3" fill="#5A6B84">
               <title>{`${mes}: ${numero(v, 1)} %${bajo ? ', bajo la meta' : ''}`}</title>
             </rect>
             <text x={x + w / 2} y={164 - h} textAnchor="middle" fontSize="10.5" fill="#0B0B0C">
@@ -596,5 +800,6 @@ function GraficoMeses({ sla }: { sla: Compromiso | undefined }) {
 const HITOS: { dia: string; mes: string; titulo: string; texto: string }[] = [
   { dia: '7', mes: 'dic', titulo: 'Cartola mensual de noviembre', texto: 'Compromiso: quinto día hábil. Sale cuando apruebes el cierre de noviembre.' },
   { dia: '8', mes: 'dic', titulo: 'Feriado en Chile', texto: 'No hay precios locales de ese día: la renta fija local repite el precio del 7.' },
+  { dia: '10', mes: 'dic', titulo: 'Informe mensual de servicio', texto: 'SLA, incidencias y mejoras de noviembre.' },
   { dia: '31', mes: 'dic', titulo: 'Cierre mensual de diciembre', texto: `Último día del mes. varenne certifica el mes de las ${DATOS.familias.length} familias.` },
 ]
