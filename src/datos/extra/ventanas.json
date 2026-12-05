@@ -7,5 +7,6 @@
     { "custodioId": "CUS-AND", "canal": "SFTP", "desde": "06:00", "hasta": "09:00", "corte": "10:00", "requerido": true },
     { "custodioId": "CUS-PUE", "canal": "correo", "desde": "06:00", "hasta": "09:00", "corte": "10:00", "requerido": true },
     { "custodioId": "CUS-ATL", "canal": "SFTP", "desde": "06:00", "hasta": "09:00", "corte": "10:00", "requerido": true }
-  ]
+  ],
+  "proveedorPrecios": { "canal": "SFTP", "desde": "07:00", "hasta": "07:30", "corte": "08:30", "requerido": false }
 }
