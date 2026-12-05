@@ -6,7 +6,7 @@ import { modeloCartola360, opcionesAlcance, opcionesVentana, resumenDe } from '@
 import type { Kpi } from '@/datos/vistas-cartola360'
 import { DATOS } from '@/datos/vistas'
 import { etiquetaMoneda, numero, porcentaje } from '@/varenne/formato'
-import { Apilada, BarrasH, BarrasMeses, COLORES_APILADA, LineaSerie, SinDatoBloque } from './Cartola360.graficos'
+import { Apilada, BarrasH, BarrasMeses, CascadaPuente, COLORES_APILADA, LineaSerie, SinDatoBloque } from './Cartola360.graficos'
 import { BarrasContribucion, BarrasLiquidez, CurvaCaida, FlujosEsperados, RentaFijaBloque } from '@/comp/GraficosRendimiento'
 import { fecha } from '@/varenne/formato'
 
@@ -23,6 +23,19 @@ const SECCIONES: [string, string][] = [
   ['Señales y calidad', 's-sig'],
 ]
 
+// Rótulo corto de cada línea del puente bajo su barra (como la cascada de referencia).
+const CORTA: Record<string, string> = {
+  'Patrimonio inicial': 'Valor inicial',
+  'Dividendos e intereses': 'Rentas',
+  'Gastos y comisiones': 'Gastos',
+  Valorización: 'Mercado',
+  'Efecto cambiario': 'Moneda',
+  'Pendiente de confirmar': 'Por confirmar',
+  'Patrimonio final': 'Valor final',
+}
+
+const ESTADO_RANGO = { dentro: 'en rango', sobre: 'sobre el máximo', bajo: 'bajo el mínimo' } as const
+
 const irA = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 const Cifra = ({ k }: { k: Kpi }) => (
@@ -37,9 +50,25 @@ const Cifra = ({ k }: { k: Kpi }) => (
 )
 
 function Tabla({ cols, nombre, children }: { cols: string; nombre: string; children: React.ReactNode }) {
+  // Enganchada al kit de tablas solo para que «Exportar › Excel» la incluya (sin ordenar ni filtrar: el DOM es de React).
+  const id = `c360-${nombre
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[^a-z0-9]+/g, '-')}`
   return (
-    <div className="vk-w">
-      <div className="x-t" style={{ '--cols': cols } as React.CSSProperties} role="table" aria-label={nombre}>
+    <div className="vk-w" data-vk-w={id}>
+      <div
+        className="x-t"
+        style={{ '--cols': cols } as React.CSSProperties}
+        role="table"
+        aria-label={nombre}
+        data-vk={id}
+        data-vk-name={nombre}
+        data-vk-h=".x-th"
+        data-vk-r=".x-tr"
+        data-vk-off="sort,filter,full"
+        data-vk-inline="1"
+      >
         {children}
       </div>
     </div>
@@ -60,7 +89,7 @@ export default function Cartola360Cuerpo() {
     <div className="pg ct2">
       <div className="page-head">
         <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-          <h1>{m.titulo}</h1>
+          <h1>{m.tituloRef}</h1>
           <div className="pg-meta">{m.meta}</div>
         </div>
         <div className="ph-acts">
@@ -163,21 +192,29 @@ export default function Cartola360Cuerpo() {
               <div className="x-s">{m.puente.sub}</div>
             </div>
           </div>
-          <Tabla cols="minmax(0,1.5fr) minmax(0,1fr)" nombre="Puente del patrimonio">
-            <div className="x-th" role="row">
-              <span>Concepto</span>
-              <span className="r">Monto, {etiquetaMoneda(m.moneda)}</span>
-            </div>
-            {m.puente.lineas.map((l) => (
-              <div className={`x-tr${l.total ? ' tot' : ''}`} role="row" key={l.etiqueta}>
-                <span>
-                  {l.etiqueta}
-                  {l.monto === null && l.motivo ? <small>{l.motivo}</small> : null}
-                </span>
-                <span className="r">{l.monto === null ? SIN_DATO : numero(l.monto, m.moneda === 'CLP' ? 0 : 2, !l.total)}</span>
+          <CascadaPuente lineas={m.puente.lineas.map((l) => ({ ...l, corta: CORTA[l.etiqueta] }))} moneda={m.moneda} />
+          <p className="mini">
+            Mercado es el cambio de precio en moneda local; moneda es el efecto del tipo de cambio; rentas son dividendos, cupones e
+            intereses cobrados. Cifras en millones de {etiquetaMoneda(m.moneda)}.
+          </p>
+          <details className="mt">
+            <summary>Ver el puente al peso</summary>
+            <Tabla cols="minmax(0,1.5fr) minmax(0,1fr)" nombre="Puente del patrimonio">
+              <div className="x-th" role="row">
+                <span>Concepto</span>
+                <span className="r">Monto, {etiquetaMoneda(m.moneda)}</span>
               </div>
-            ))}
-          </Tabla>
+              {m.puente.lineas.map((l) => (
+                <div className={`x-tr${l.total ? ' tot' : ''}`} role="row" key={l.etiqueta}>
+                  <span>
+                    {l.etiqueta}
+                    {l.monto === null && l.motivo ? <small>{l.motivo}</small> : null}
+                  </span>
+                  <span className="r">{l.monto === null ? '—' : numero(l.monto, m.moneda === 'CLP' ? 0 : 2, !l.total)}</span>
+                </div>
+              ))}
+            </Tabla>
+          </details>
         </section>
 
         <section className="x-card c7" id="s-ren" aria-labelledby="s-ren-t">
@@ -216,8 +253,8 @@ export default function Cartola360Cuerpo() {
               <span className="r">Referencia</span>
               <span className="r">Exceso, pts</span>
             </div>
-            {m.periodos.filas.map((f) => (
-              <div className="x-tr" role="row" key={f.etiqueta}>
+            {m.periodos.filas.map((f, i) => (
+              <div className="x-tr" role="row" key={`${f.etiqueta}-${i}`}>
                 <span>{f.etiqueta}</span>
                 <span className="r">{f.cartera}</span>
                 <span className="r">{f.referencia}</span>
@@ -258,7 +295,7 @@ export default function Cartola360Cuerpo() {
                             }
                       }
                     >
-                      {c.texto}
+                      {c.tipo === 'e' ? '·' : c.texto}
                     </span>
                   ))}
                   <span className="hc num t">{a.total}</span>
@@ -284,17 +321,36 @@ export default function Cartola360Cuerpo() {
                   <i className="x-dot" style={{ background: `var(--p-d-${Math.min(i + 1, 6)})` }} />
                   {f.etiqueta}
                 </span>
-                <div className="tr">
+                <div className="tr" title={f.objetivo !== null ? `objetivo ${numero(f.objetivo, 0)} %` : undefined}>
+                  {f.min !== null && f.max !== null ? (
+                    <i className="rg" style={{ left: `${f.posMin}%`, width: `${Math.max(f.posMax - f.posMin, 0.5)}%` }} />
+                  ) : null}
                   {f.objetivo !== null ? <i className="tg" style={{ left: `${f.posObjetivo}%` }} /> : null}
-                  {f.peso !== null ? <i className="ac" style={{ left: `${f.posPeso}%` }} /> : null}
+                  {f.peso !== null ? (
+                    <i className={`ac${f.estado === 'sobre' || f.estado === 'bajo' ? ' out' : ''}`} style={{ left: `${f.posPeso}%` }} />
+                  ) : null}
                 </div>
                 <b className="num">{porcentaje(f.peso, 1)}</b>
-                <span className="mini num">{f.objetivo === null ? f.rango : `objetivo ${numero(f.objetivo, 0)} %`}</span>
-                <span className="mini">{f.objetivo === null ? 'objetivo de cada cartera' : f.rango}</span>
+                <span className="mini num">
+                  {f.min !== null && f.max !== null ? `${numero(f.min, 0)}–${numero(f.max, 0)} %` : f.rango}
+                </span>
+                {f.estado === null ? (
+                  <span className="mini">objetivo de cada cartera</span>
+                ) : f.estado === 'dentro' ? (
+                  <span className="mini">{ESTADO_RANGO.dentro}</span>
+                ) : (
+                  <span>
+                    <span className="x-pill o">{ESTADO_RANGO[f.estado]}</span>
+                  </span>
+                )}
               </div>
             ))}
           </div>
           <div className="x-lg">
+            <span>
+              <i style={{ background: 'var(--p-n-200)', width: '18px', borderRadius: '7px' }} />
+              rango de la política
+            </span>
             <span>
               <i style={{ background: 'var(--p-n-900)', width: '2px' }} />
               objetivo del perfil
@@ -502,7 +558,11 @@ export default function Cartola360Cuerpo() {
         <section className="x-card c12" id="s-pos" aria-labelledby="s-pos-t">
           <div className="x-h">
             <div>
-              <h2 id="s-pos-t">Las diez posiciones de mayor valor.</h2>
+              <h2 id="s-pos-t">
+                {m.posiciones.pesoDiez !== null && m.posiciones.total > 10
+                  ? `Diez posiciones concentran el ${porcentaje(m.posiciones.pesoDiez, 1)} del patrimonio.`
+                  : 'Las posiciones de mayor valor.'}
+              </h2>
               <div className="x-s">
                 {numero(String(m.posiciones.filas.length))} de {numero(String(m.posiciones.total))} posiciones · valor en {etiquetaMoneda(m.moneda)} · corte{' '}
                 {DATOS.firma.corte.split('-').reverse().join('-')}
@@ -539,6 +599,17 @@ export default function Cartola360Cuerpo() {
                 </span>
               </div>
             ))}
+            <div className="x-tr tot" role="row">
+              <span>
+                {numero(String(m.posiciones.filas.length))} de {numero(String(m.posiciones.total))} posiciones
+              </span>
+              <span />
+              <span />
+              <span className="r">{m.posiciones.pesoDiez === null ? '—' : porcentaje(m.posiciones.pesoDiez, 1)}</span>
+              <span />
+              <span />
+              <span />
+            </div>
           </Tabla>
         </section>
 
@@ -593,8 +664,11 @@ export default function Cartola360Cuerpo() {
           <details className="mt">
             <summary>Cómo se calcula cada cifra</summary>
             <p>
-              <b>Método</b>: {m.metodo}. <b>Referencia</b>: {m.referencia} <b>TWR</b> encadena los meses y neutraliza aportes y retiros; es
-              preliminar. Las cifras en «MM» son millones. Rentabilidad pasada no asegura rentabilidad futura.
+              <b>Método</b>: {m.metodo}. <b>TWR</b> encadena la rentabilidad de cada mes y neutraliza aportes y retiros: mide la gestión; es
+              preliminar hasta el cierre. <b>TIR</b> pondera por las fechas y montos reales de los flujos: mide el resultado del dinero.{' '}
+              <b>Referencia</b>: {m.referencia} <b>Volatilidad</b>: desviación estándar de los retornos mensuales de doce meses, anualizada.{' '}
+              <b>Máxima caída</b>: mayor baja desde un máximo previo. <b>Liquidez</b>: plazo declarado para convertir cada posición en caja.
+              Las cifras en «MM» son millones. Rentabilidad pasada no asegura rentabilidad futura.
             </p>
           </details>
         </section>
