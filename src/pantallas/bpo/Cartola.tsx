@@ -2,7 +2,9 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Cartola.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
-import Component from './Cartola.logica'
+import Component, { siguienteCaso } from './Cartola.logica'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { avisarAccion } from '@/comp/Aviso'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -13,7 +15,51 @@ import css from './Cartola.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
+// Ruta suelta /bpo/cartola: sin la bandeja que abre la slide, la propia ruta da el caso (?cid=), el siguiente caso,
+// cerrar (vuelve a la bandeja) y el cambio entre panel y pantalla completa. Embebida (Main, Proceso, Gerencial) usa
+// los props de quien la abre.
 export default function Cartola(props: any) {
+  const navegar = useNavigate()
+  const [qs, setQs] = useSearchParams()
+  const [full, setFull] = useState(true)
+  const suelta = !(props.onClose || props.onNext || props.cid)
+  useEffect(() => {
+    if (!suelta) return
+    const alTeclear = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (e.key === 'Escape' && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))
+        navegar('/bpo/main')
+    }
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [suelta, navegar])
+  if (!suelta) return <CartolaSlide {...props} />
+  const cid = qs.get('cid') ?? undefined
+  const nx = siguienteCaso(cid)
+  const rol = qs.get('rol') === 'head' ? 'head' : 'analista'
+  return (
+    <div
+      style={
+        full
+          ? undefined
+          : { maxWidth: '1080px', margin: '0 auto', borderInline: '1px solid var(--line, #e5e5e5)' }
+      }
+    >
+      <CartolaSlide
+        cid={cid}
+        role={rol}
+        full={full}
+        onToggleFull={() => setFull((f) => !f)}
+        onClose={() => navegar('/bpo/main')}
+        onNext={nx ? () => setQs((q) => (q.set('cid', nx.id), q)) : undefined}
+        nextLbl={nx?.lbl}
+        nextTip={nx?.tip}
+      />
+    </div>
+  )
+}
+
+function CartolaSlide(props: any) {
   const dc_ = useDC(Component, props)
   const {
     addJ,
@@ -42,6 +88,10 @@ export default function Cartola(props: any) {
     primaryOff,
     primaryTip,
     prios,
+    relAt,
+    released,
+    unrelease,
+    valsEmpty,
     rv,
     secs,
     secs0,
@@ -165,8 +215,7 @@ export default function Cartola(props: any) {
               </button>
             </div>
           </div>{' '}
-          <h2>{title}</h2>{' '}
-          <span className="pg-meta">{c?.meta}</span>{' '}
+          <h2>{title}</h2> <span className="pg-meta">{c?.meta}</span>{' '}
           <div className="vwhy" aria-label="Por qué tiene esta prioridad">
             {(c?.why ?? []).map((w: any, i105: number) => (
               <span key={i105}>{w}</span>
@@ -260,6 +309,20 @@ export default function Cartola(props: any) {
                   ))}
                 </div>
               </section>{' '}
+              {released ? (
+                <div className="vnote ok">
+                  <span>
+                    <b>
+                      {'Cartola liberada a las '}
+                      {relAt}.
+                    </b>
+                    {' Alimenta caja, posiciones y valorización del D+0.'}
+                  </span>
+                  <button className="btn btn-secondary tk-sm" type="button" onClick={unrelease}>
+                    Deshacer
+                  </button>
+                </div>
+              ) : null}{' '}
               {showLib ? (
                 <div className="vnote ok">
                   <span>
@@ -522,7 +585,14 @@ export default function Cartola(props: any) {
                           ) : null}
                         </span>
                       </div>
-                    ))}
+                    ))}{' '}
+                    {valsEmpty ? (
+                      <div className="eqr" role="row">
+                        <span className="muted" style={{ gridColumn: '1 / -1' }}>
+                          Ningún precio retenido: la cartola se valoriza con los precios del día.
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </section>
@@ -856,13 +926,12 @@ export default function Cartola(props: any) {
                     ))}{' '}
                     {rv?.noLines ? (
                       <div className="eqr" role="row">
-                        <span className="muted">
+                        <span
+                          className="muted"
+                          style={{ gridColumn: '1 / -1', whiteSpace: 'normal' }}
+                        >
                           Sin línea en el archivo: la evidencia es la referencia indicada arriba.
                         </span>
-                        <span />
-                        <span />
-                        <span />
-                        <span />
                       </div>
                     ) : null}
                   </div>
