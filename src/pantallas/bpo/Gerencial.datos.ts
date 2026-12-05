@@ -329,6 +329,7 @@ export interface Escalado {
   evm: string
   primary: string
   cartera: string | null
+  cuenta: string | null
 }
 
 /** Lo que espera tu aprobación, del más antiguo al más nuevo: el primero es la tarjeta principal. */
@@ -361,6 +362,7 @@ export function escalados(): Escalado[] {
         evm: ent?.recibidoEn ? `recibido ${fechaHora(ent.recibidoEn)}` : 'el caso se abrió por su ausencia',
         primary: 'Aprobar propuesta',
         cartera: i.carteraId,
+        cuenta: i.cuentaId,
       }
     })
 }
@@ -390,6 +392,7 @@ export function siguientes(principal: string | undefined = porAprobarOrdenados()
 export interface FilaCuenta {
   id: string
   cid: string
+  cuentaId: string
   p: number | string
   acc: string
   cust: string
@@ -417,6 +420,7 @@ export function filasCuenta(): FilaCuenta[] {
     return {
       id: c.id,
       cid: c.carteraId,
+      cuentaId: c.cuentaId,
       p: cuadra(c.veredicto) && c.veredicto === 'CUADRA_SIN_TOQUE' ? '—' : k + 1,
       acc: referenciaCuenta(c.cuentaId),
       cust: nombreCustodio(c.custodioId),
@@ -679,6 +683,7 @@ export interface ControlCon {
   lbl: string
   goLbl: string
   cartera: string
+  cuenta: string
 }
 export function controlesConciliacion(): ControlCon[] {
   return cuentasPorPrioridad()
@@ -691,6 +696,7 @@ export function controlesConciliacion(): ControlCon[] {
       lbl: c.veredicto === 'DESCUADRA' ? 'No cuadra' : 'Sin evaluar',
       goLbl: 'Abrir la cartola',
       cartera: c.carteraId,
+      cuenta: c.cuentaId,
     }))
 }
 

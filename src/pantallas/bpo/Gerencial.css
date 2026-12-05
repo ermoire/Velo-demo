@@ -10,3 +10,10 @@ a {
 a:hover {
   color: var(--accent-ink);
 }
+/* Panel del archivo: la nota de cada hora se ajusta al ancho y no aplasta la etiqueta. */
+.dr .fl-hit {
+  grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr);
+}
+.dr .fl-hit em {
+  white-space: normal;
+}
