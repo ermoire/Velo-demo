@@ -1,5 +1,234 @@
 {
   "rotulo": "Referencia interna de la pantalla",
   "usaCubo": "cubo.json",
-  "fuente": "El cubo de operación explora el mismo cubo de renta fija de Quillay Patrimonial que el de gerencia (cubo.json); solo cambia el menú y el destino de «Abrir en Carteras»."
+  "fuente": "El cubo de operación explora el mismo cubo de renta fija de Quillay Patrimonial que el de gerencia (cubo.json); solo cambia el menú y el destino de «Abrir en Carteras».",
+  "metricas": {
+    "nota": "Generado por scripts/generar-cuboops.mjs: duración ponderada por valor (linaje.json × cubo.json) y total de posiciones, por moneda, dimensión de filas y corte.",
+    "CLP": {
+      "clase": {
+        "2026-11-30": {
+          "dur": {
+            "bono": "3.9",
+            "fondo_mutuo": "1.6",
+            "deposito": "0.2",
+            "etf": "6.3"
+          },
+          "durTotal": "3.1",
+          "nTotal": 52
+        },
+        "2026-10-31": {
+          "dur": {
+            "bono": "3.9",
+            "fondo_mutuo": "1.6",
+            "deposito": "0.2",
+            "etf": "6.3"
+          },
+          "durTotal": "3.1",
+          "nTotal": 52
+        }
+      },
+      "cliente": {
+        "2026-11-30": {
+          "dur": {
+            "F11": "3.6",
+            "F01": "3.3",
+            "F03": "3.5",
+            "F04": "2.9",
+            "F06": "2.3",
+            "F08": "4.5",
+            "F05": "2.7",
+            "F09": "1.7",
+            "F07": "1.4",
+            "F12": "2.3",
+            "F02": "1.7",
+            "F10": "2.6"
+          },
+          "durTotal": "3.1",
+          "nTotal": 52
+        },
+        "2026-10-31": {
+          "dur": {
+            "F11": "3.7",
+            "F01": "3.3",
+            "F03": "3.5",
+            "F04": "2.9",
+            "F06": "2.3",
+            "F08": "4.5",
+            "F05": "2.7",
+            "F09": "1.7",
+            "F07": "1.4",
+            "F12": "2.3",
+            "F02": "1.7",
+            "F10": "2.6"
+          },
+          "durTotal": "3.1",
+          "nTotal": 52
+        }
+      },
+      "cuenta": {
+        "2026-11-30": {
+          "dur": {
+            "CTA-039": "3.3",
+            "CTA-009": "3.8",
+            "CTA-001": "2.5",
+            "CTA-038": "4.2",
+            "CTA-015": "1.3",
+            "CTA-021": "1.6",
+            "CTA-003": "5.1",
+            "CTA-010": "3.2",
+            "otros": "3.1"
+          },
+          "durTotal": "3.1",
+          "nTotal": 52
+        },
+        "2026-10-31": {
+          "dur": {
+            "CTA-039": "3.3",
+            "CTA-009": "3.8",
+            "CTA-001": "2.5",
+            "CTA-038": "4.2",
+            "CTA-015": "1.3",
+            "CTA-021": "1.6",
+            "CTA-003": "5.1",
+            "CTA-010": "3.2",
+            "otros": "3.1"
+          },
+          "durTotal": "3.1",
+          "nTotal": 52
+        }
+      },
+      "instrumento": {
+        "2026-11-30": {
+          "dur": {
+            "INS-007": "1.9",
+            "INS-001": "3.1",
+            "INS-003": "4.6",
+            "INS-005": "0.2",
+            "INS-002": "7.9",
+            "INS-004": "1.5",
+            "INS-009": "6.3",
+            "otros": "1.8"
+          },
+          "durTotal": "3.1",
+          "nTotal": 52
+        },
+        "2026-10-31": {
+          "dur": {
+            "INS-007": "1.9",
+            "INS-001": "3.1",
+            "INS-003": "4.6",
+            "INS-005": "0.2",
+            "INS-002": "7.9",
+            "INS-004": "1.5",
+            "INS-009": "6.3",
+            "otros": "1.8"
+          },
+          "durTotal": "3.1",
+          "nTotal": 52
+        }
+      }
+    },
+    "USD": {
+      "clase": {
+        "2026-11-30": {
+          "dur": {
+            "fondo_mutuo": "2.4",
+            "bono": "3.9",
+            "etf": "6.3"
+          },
+          "durTotal": "3.8",
+          "nTotal": 20
+        },
+        "2026-10-31": {
+          "dur": {
+            "fondo_mutuo": "2.4",
+            "bono": "3.9",
+            "etf": "6.3"
+          },
+          "durTotal": "3.8",
+          "nTotal": 20
+        }
+      },
+      "cliente": {
+        "2026-11-30": {
+          "dur": {
+            "F07": "3.1",
+            "F10": "4.2",
+            "F08": "4.3",
+            "F02": "4.2",
+            "F01": "4.2",
+            "F12": "3.1",
+            "F09": "4.2",
+            "F03": "4.3"
+          },
+          "durTotal": "3.8",
+          "nTotal": 20
+        },
+        "2026-10-31": {
+          "dur": {
+            "F07": "3.1",
+            "F10": "4.2",
+            "F08": "4.3",
+            "F02": "4.2",
+            "F01": "4.2",
+            "F12": "3.1",
+            "F09": "4.2",
+            "F03": "4.3"
+          },
+          "durTotal": "3.8",
+          "nTotal": 20
+        }
+      },
+      "cuenta": {
+        "2026-11-30": {
+          "dur": {
+            "CTA-025": "3.1",
+            "CTA-035": "4.2",
+            "CTA-029": "4.3",
+            "CTA-008": "4.2",
+            "CTA-004": "4.2",
+            "CTA-042": "3.1",
+            "CTA-032": "4.2",
+            "CTA-012": "4.3"
+          },
+          "durTotal": "3.8",
+          "nTotal": 20
+        },
+        "2026-10-31": {
+          "dur": {
+            "CTA-025": "3.1",
+            "CTA-035": "4.2",
+            "CTA-029": "4.3",
+            "CTA-008": "4.2",
+            "CTA-004": "4.2",
+            "CTA-042": "3.1",
+            "CTA-032": "4.2",
+            "CTA-012": "4.3"
+          },
+          "durTotal": "3.8",
+          "nTotal": 20
+        }
+      },
+      "instrumento": {
+        "2026-11-30": {
+          "dur": {
+            "INS-008": "2.4",
+            "INS-006": "3.9",
+            "INS-009": "6.3"
+          },
+          "durTotal": "3.8",
+          "nTotal": 20
+        },
+        "2026-10-31": {
+          "dur": {
+            "INS-008": "2.4",
+            "INS-006": "3.9",
+            "INS-009": "6.3"
+          },
+          "durTotal": "3.8",
+          "nTotal": 20
+        }
+      }
+    }
+  }
 }
