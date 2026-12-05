@@ -219,7 +219,7 @@ export default function CliEstado(props: any) {
                   <div className="vk-tt" data-vk-for="ux-cliestado-1" />
                   <div
                     className="eqt"
-                    style={{ '--cols': '150px minmax(0,1.5fr) 210px', '--w': '640px' }}
+                    style={{ '--cols': '150px minmax(0,1.5fr) 250px', '--w': '640px' }}
                     role="table"
                     aria-label="Pendientes tuyos"
                     data-vk="ux-cliestado-1"
