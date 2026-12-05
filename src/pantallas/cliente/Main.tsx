@@ -446,8 +446,8 @@ export default function Main(props: any) {
                     <span className="n">
                       {(r?.montos ?? []).length === 0
                         ? '—'
-                        : (r?.montos ?? []).map((m: string) => (
-                            <span key={m} style={{ display: 'block' }}>
+                        : (r?.montos ?? []).map((m: string, k: number) => (
+                            <span key={m} className={r?.montosCls?.[k] ?? ''} style={{ display: 'block' }}>
                               {m}
                             </span>
                           ))}
