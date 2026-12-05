@@ -1,5 +1,6 @@
 // Origen: Cubo.dc.html (G3 · Grow · Cubo explorador)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Cubo.logica.ts
+import { useState } from 'react'
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
@@ -13,6 +14,8 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Cubo(props: any) {
   const dc_ = useDC(Component, props)
+  // el período se abre hacia donde haya espacio (a la izquierda del chip si cabe)
+  const [perIzq, setPerIzq] = useState(true)
   const {
     addOpts,
     canAdd,
@@ -28,6 +31,11 @@ export default function Cubo(props: any) {
     doRep,
     doSave,
     dr,
+    dtNote,
+    dtOpen,
+    dtPresets,
+    dtTitle,
+    dtToggle,
     extraTags,
     foot,
     footL,
@@ -245,9 +253,7 @@ export default function Cubo(props: any) {
                   <span className="gp-h">
                     <b>Carla Ibáñez · Gerencia</b>
                   </span>
-                  <span className="gp-d">
-                    Ves la firma completa y tus clientes.
-                  </span>
+                  <span className="gp-d">Ves la firma completa y tus clientes.</span>
                 </div>
                 <div className="gp-list">
                   <a className="gp-s" role="menuitem" href="/cliente/ajustes">
@@ -335,25 +341,60 @@ export default function Cubo(props: any) {
           >
             <div className="cb-dims" aria-label="Dimensiones">
               <span className="cb-zone">Dimensiones</span>{' '}
-              {(dims ?? []).map((d: any, i100: number) => (
-                <button
-                  key={i100}
-                  className="cb-dim"
-                  type="button"
-                  aria-pressed={d?.on}
-                  title={d?.title}
-                  onClick={d?.pick}
-                >
-                  {d?.l}
-                  {d?.hasSuf ? <small>{d?.suf}</small> : null}
-                  {d?.isTime ? (
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
-                      <path d="M3.5 8.5h13M7 3v3M13 3v3" />
-                    </svg>
-                  ) : null}
-                </button>
-              ))}{' '}
+              {(dims ?? []).map((d: any, i100: number) => {
+                const chip = (
+                  <button
+                    key={i100}
+                    className="cb-dim"
+                    type="button"
+                    aria-pressed={d?.on}
+                    title={d?.title}
+                    onClick={(e) => {
+                      if (d?.isTime) setPerIzq(e.currentTarget.getBoundingClientRect().right >= 296)
+                      d?.pick()
+                    }}
+                    {...(d?.isTime
+                      ? { 'aria-haspopup': 'dialog' as const, 'aria-expanded': !!dtOpen }
+                      : {})}
+                  >
+                    {d?.l}
+                    {d?.hasSuf ? <small>{d?.suf}</small> : null}
+                    {d?.isTime ? (
+                      <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                        <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
+                        <path d="M3.5 8.5h13M7 3v3M13 3v3" />
+                      </svg>
+                    ) : null}
+                  </button>
+                )
+                if (!d?.isTime) return chip
+                return (
+                  <span key={i100} className="cb-mw">
+                    {chip}
+                    {dtOpen ? (
+                      <div
+                        className={`cb-menu cb-per${perIzq ? '' : ' cb-per-d'}`}
+                        role="dialog"
+                        aria-label={dtTitle}
+                      >
+                        <span className="cb-per-h">{dtTitle}</span>
+                        {(dtPresets ?? []).map((p: any, i110: number) => (
+                          <button
+                            key={i110}
+                            type="button"
+                            aria-pressed={p?.onStr}
+                            onClick={p?.pick}
+                          >
+                            <span>{p?.name}</span>
+                            <small>{p?.range}</small>
+                          </button>
+                        ))}
+                        <span className="cb-per-n">{dtNote}</span>
+                      </div>
+                    ) : null}
+                  </span>
+                )
+              })}{' '}
               <span
                 style={{
                   marginLeft: 'auto',
@@ -561,6 +602,7 @@ export default function Cubo(props: any) {
           </div>
         </div>{' '}
         {mnOpen ? <div className="cb-veil" onClick={toggleMn} /> : null}{' '}
+        {dtOpen ? <div className="cb-veil" onClick={dtToggle} /> : null}{' '}
         {dr ? (
           <>
             <div className="dv" onClick={closeRecs} />{' '}
@@ -671,8 +713,8 @@ export default function Cubo(props: any) {
                   </div>
                 </div>{' '}
                 <span className="pg-meta">
-                  Registros ordenados de mayor a menor. La suma de las líneas es el
-                  valor de la celda.
+                  Registros ordenados de mayor a menor. La suma de las líneas es el valor de la
+                  celda.
                 </span>
               </div>
             </aside>

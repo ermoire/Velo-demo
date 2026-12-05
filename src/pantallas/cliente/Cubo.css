@@ -2715,3 +2715,57 @@ body .as-qt[aria-pressed='true']::after {
   max-height: calc(100vh - 60px);
   overflow-y: auto;
 }
+
+/* período del cubo: se abre desde la dimensión Tiempo */
+.cb-per {
+  width: min(280px, calc(100vw - 32px));
+  left: auto;
+  right: 0;
+}
+.cb-per-h {
+  padding: 6px 10px 4px;
+  font: 500 12px/1.33 var(--font-sans);
+  color: var(--fg-muted);
+}
+.cb-menu.cb-per button {
+  justify-content: space-between;
+  gap: 12px;
+  height: 44px;
+}
+.cb-menu.cb-per button small {
+  font: 400 12px/1 var(--font-sans);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.cb-menu.cb-per button[aria-pressed='true'] {
+  background: var(--accent-weak);
+}
+.cb-per-n {
+  padding: 6px 10px 4px;
+  font: 400 12px/1.4 var(--font-sans);
+  color: var(--fg-muted);
+}
+
+/* en pantallas angostas la grilla no se aplasta: conserva un ancho mínimo y se desplaza dentro de su caja */
+.og-3-0 {
+  min-width: 746px;
+}
+.og-3-1 {
+  min-width: 826px;
+}
+.og-3-2 {
+  min-width: 906px;
+}
+.og-4-0 {
+  min-width: 826px;
+}
+.og-4-1 {
+  min-width: 906px;
+}
+.og-4-2 {
+  min-width: 986px;
+}
+.cb-menu.cb-per-d {
+  left: 0;
+  right: auto;
+}
