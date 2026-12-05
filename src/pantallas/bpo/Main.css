@@ -1205,3 +1205,10 @@ a:hover {
     grid-column: span 12 !important;
   }
 }
+
+/* fichas de avance: en pantallas angostas, una por fila (el estilo en línea fija tres columnas) */
+@media (max-width: 640px) {
+  .ed-tiles {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

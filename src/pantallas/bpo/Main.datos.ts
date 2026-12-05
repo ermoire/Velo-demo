@@ -246,3 +246,17 @@ export const POR_CONCILIAR = conteoCuadre().porRevisar
 export const CONCILIADAS = conteoCuadre().cuadran
 export const MIS_CARTOLAS = CARTOLAS.filter((c) => c.mine).length
 export const MIS_FAMILIAS = new Set(CARTOLAS.filter((c) => c.mine).map((c) => c.cli)).size
+/** Familias con casos asignados a la persona de la sesión (las del filtro «Cliente»). */
+export const MIS_FAMILIAS_N: string[] = Array.from(new Set(CARTOLAS.filter((c) => c.mine).map((c) => c.cli)))
+
+/** Fecha del corte para el calendario y el reloj (mes 0-11, como Date). */
+export const ANIO_CORTE = Number(CORTE.slice(0, 4))
+export const MES_CORTE = Number(CORTE.slice(5, 7)) - 1
+export const DIA_CORTE = Number(CORTE.slice(8, 10))
+const fl = new Date(ANIO_CORTE, MES_CORTE, DIA_CORTE).toLocaleDateString('es-CL', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+export const FECHA_LARGA = fl.charAt(0).toUpperCase() + fl.slice(1).replace(/,/g, '')

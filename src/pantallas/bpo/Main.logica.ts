@@ -1,8 +1,8 @@
 // @ts-nocheck
 // Mi día · estado de la interfaz. Las cifras salen de ./Main.datos (Quillay Patrimonial y la operación del cierre:
-// meta y serie horaria de liberación, agenda, hitos e indicadores de mercado). Las acciones no simulan éxito: responden con el aviso «Prototipo: esta acción no hace nada».
+// meta y serie horaria de liberación, agenda, hitos e indicadores de mercado). Lo personal (eventos propios de la
+// agenda, pendientes propios y marcas de hecho) se guarda en el navegador, como en el original; no toca la operación.
 import { DCLogic } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
 import * as D from './Main.datos'
 
 class Component extends DCLogic {
@@ -51,7 +51,7 @@ class Component extends DCLogic {
       this.setState({ wtk: Date.now() })
     }
     const st = Object.assign(
-      { wcfg: false, wm: 10, wday: 30, evT: '', evN: '', tdN: '' },
+      { wcfg: false, wm: D.MES_CORTE, wday: D.DIA_CORTE, evT: '', evN: '', tdN: '', cli: 'all' },
       this.state || {},
     )
     const p2 = (x) => String(x).padStart(2, '0')
@@ -193,6 +193,15 @@ class Component extends DCLogic {
         [11, 25, 'Christmas'],
       ],
     }
+    /* día hábil del corte dentro de su mes (lunes a viernes, sin feriados de Chile) */
+    const habiles = []
+    for (let d = 1; d <= new Date(D.ANIO_CORTE, D.MES_CORTE + 1, 0).getDate(); d++) {
+      const dw = new Date(D.ANIO_CORTE, D.MES_CORTE, d).getDay()
+      if (dw !== 0 && dw !== 6 && !HD.cl.some((h) => h[0] === D.MES_CORTE && h[1] === d)) habiles.push(d)
+    }
+    const diaHabil = habiles.includes(D.DIA_CORTE)
+      ? 'día hábil ' + (habiles.indexOf(D.DIA_CORTE) + 1) + ' de ' + habiles.length
+      : 'día no hábil'
     const hcSel = L.hc && L.hc.length ? L.hc : ['cl']
     const HOL = {}
     HC.forEach((c) => {
@@ -217,9 +226,17 @@ class Component extends DCLogic {
         save({ hc: HC.map((x) => x[0]).filter((x) => a.indexOf(x) >= 0) })
       },
     }))
-    const MKS = { '2026-10-30': ['Corte · ' + D.ROTULO_CORTE] }
+    /* marcas del calendario: hoy (eventos clave de la agenda) e hitos del cierre */
+    const MKS = {}
+    const mk_ = (iso, t) => {
+      const k = Number(iso.slice(0, 4)) + '-' + (Number(iso.slice(5, 7)) - 1) + '-' + Number(iso.slice(8, 10))
+      ;(MKS[k] = MKS[k] || []).push(t)
+    }
+    mk_(D.CORTE, 'Hoy · ' + D.ROTULO_CORTE)
+    D.AGENDA_DIA.filter((e) => e.clave).forEach((e) => mk_(D.CORTE, e.titulo + ' ' + e.hora))
+    D.HITOS_CIERRE.forEach((h) => mk_(h.iso, h.t))
     const m = st.wm,
-      y = 2026,
+      y = D.ANIO_CORTE,
       first = new Date(y, m, 1),
       off = (first.getDay() + 6) % 7,
       nd = new Date(y, m + 1, 0).getDate()
@@ -238,7 +255,7 @@ class Component extends DCLogic {
         has: !!mk,
         tip: [(hol || []).join(' · '), (mk || []).join(' · ')].filter(Boolean).join(' · '),
         cls: [
-          m === 10 && d === 30 ? 'today' : '',
+          m === D.MES_CORTE && d === D.DIA_CORTE ? 'today' : '',
           hol ? 'hol' : dw === 0 || dw === 6 ? 'we' : '',
           st.wday === d ? 'pick' : '',
         ].join(' '),
@@ -251,7 +268,9 @@ class Component extends DCLogic {
       dl = new Date(y, m, st.wday)
     const dayEv = (HOL[dk] || []).map((h) => 'Feriado · ' + h).concat(MKS[dk] || [])
     /* pendientes */
-    const T0 = D.ACCIONES.slice(0, 5).map((a, k) => ['v' + (k + 1), a.t, a.cli + ' · ' + a.d, a.destino.tg, a.destino.href])
+    const T0 = D.ACCIONES.slice(0, 5)
+      .map((a, k) => ['v' + (k + 1), a.t, a.cli + ' · ' + a.d, a.destino.tg, a.destino.href, a.cli])
+      .filter((t) => st.cli === 'all' || t[5] === st.cli)
     const done = L.done || {}
     const tasks = T0.map((t) => ({
       id: t[0],
@@ -277,8 +296,12 @@ class Component extends DCLogic {
         ...t,
         done: !!done[t.id],
         cls: done[t.id] ? 'done' : '',
-        // Prototipo: marcar como resuelto no hace nada (no se simula el cierre).
-        tog: () => avisarAccion(),
+        // marca personal de hecho (localStorage, como en el original): no resuelve el caso en la operación
+        tog: () => {
+          const d2 = Object.assign({}, L.done)
+          d2[t.id] = !d2[t.id]
+          save({ done: d2 })
+        },
         rm: (e) => {
           if (e && e.preventDefault) e.preventDefault()
           save({ own: (L.own || []).filter((x) => x.id !== t.id) })
@@ -289,15 +312,17 @@ class Component extends DCLogic {
     const addTd = () => {
       const n = String(st.tdN || '').trim()
       if (!n) return
-      avisarAccion()
+      save({ own: (L.own || []).concat([{ id: 'o' + Date.now(), t: n }]) })
+      this.setState({ tdN: '' })
     }
     const addEv = () => {
       const n = String(st.evN || '').trim()
       if (!n) return
-      avisarAccion()
+      save({ ev: (L.ev || []).concat([{ t: st.evT || p2(hh) + ':' + p2(mm), n: n }]) })
+      this.setState({ evN: '', evT: '' })
     }
-    /* clientes */
-    const CL = D.AVANCE.map((x) => [x.n, x.liberadas, x.enProceso, x.total])
+    /* clientes: tus familias asignadas (o la elegida en el filtro de cliente) */
+    const CL = D.AVANCE.filter((x) => (st.cli === 'all' ? D.MIS_FAMILIAS_N.includes(x.n) : x.n === st.cli)).map((x) => [x.n, x.liberadas, x.enProceso, x.total])
     const cli = CL.map((c) => ({
       n: c[0],
       v: c[1] + ' de ' + c[3] + ' liberadas',
@@ -455,7 +480,7 @@ class Component extends DCLogic {
       }),
       clock: p2(hh) + ':' + p2(mm),
       sec: ':' + p2(ss),
-      date: 'Lunes 30 de noviembre de 2026 · ' + D.ROTULO_CORTE,
+      date: D.FECHA_LARGA + ' · ' + diaHabil,
       libN,
       /* barra de avance: cuentas liberadas sobre el total (conteo, no importes) */
       libPct: D.TOTAL_CUENTAS ? ((100 * libN) / D.TOTAL_CUENTAS).toFixed(1) : '0',
