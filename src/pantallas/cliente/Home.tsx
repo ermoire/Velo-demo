@@ -1,8 +1,8 @@
 // Origen: Home.dc.html (G0 · Grow · Inicio y Ask varenne)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Home.logica.ts
-import type { FormEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import { useDC } from '@/comp/dc'
-import { abrirAsistente } from '@/comp/Asistente'
+import AsistenteGraficos from '@/comp/AsistenteGraficos'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import Component from './Home.logica'
@@ -26,12 +26,11 @@ export default function Home(props: any) {
     msgs,
     onDraft,
     rootCls,
-    sideAlt,
-    sideCartola,
-    sideCierres,
-    sideLlamados,
+    limpiar,
+    send,
     sideNone,
-    sidePrecios,
+    sideView,
+    sugeridas,
     sndCls,
     startMic,
     stopMic,
@@ -41,12 +40,16 @@ export default function Home(props: any) {
     trShow,
     waves,
   } = dc_
-  // La barra «Pregunta a varenne» abre Ask varenne (src/comp/Asistente.tsx) con la pregunta escrita.
-  const preguntar = (e: FormEvent) => {
-    e.preventDefault()
-    abrirAsistente(draft ?? '')
-    onDraft({ target: { value: '' } })
-  }
+  // La conversación vive en la pantalla (como el HTML); las respuestas las arma src/datos/asistente.ts.
+  const lista = useRef<HTMLDivElement>(null)
+  const n = `${msgs?.length ?? 0}-${thinking ? 1 : 0}`
+  useEffect(() => {
+    const el = lista.current
+    // La última intervención queda a la vista desde su inicio (las respuestas largas se leen de arriba hacia abajo).
+    const ultimo = el?.querySelector<HTMLElement>('.ch-m:last-child')
+    if (el && ultimo) el.scrollTop = Math.max(0, ultimo.offsetTop - 72)
+  }, [n])
+  useEffect(() => () => limpiar(), [])
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -275,7 +278,7 @@ export default function Home(props: any) {
               <h1 className="hello">Hola, Carla.</h1>{' '}
               {idle ? (
                 <div style={{ display: 'grid', gap: '18px', justifyItems: 'center' }}>
-                  <form className="cmp" onSubmit={preguntar}>
+                  <form className="cmp" onSubmit={send}>
                     <label className="sr-only" htmlFor="ask">
                       Pregunta a varenne
                     </label>{' '}
@@ -386,7 +389,7 @@ export default function Home(props: any) {
           {chatting ? (
             <>
               <div className="ch-col">
-                <div className="ch-msgs">
+                <div className="ch-msgs" ref={lista}>
                   <div className="ch-in">
                     {(msgs ?? []).map((m: any, i121: number) => (
                       <div key={i121} className={`ch-m ${m?.cls ?? ''}`}>
@@ -395,6 +398,16 @@ export default function Home(props: any) {
                           {m?.who}
                         </span>
                         <div className="b">{m?.text}</div>{' '}
+                        {m?.corte ? <span className="ch-corte">{m.corte}</span> : null}
+                        {m?.sugerir ? (
+                          <div className="acts ch-sug">
+                            {(sugeridas ?? []).map((p: any) => (
+                              <button key={p.texto} className="gbtn" type="button" onClick={p.preguntar}>
+                                {p.texto}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
                         {m?.hasAct ? (
                           <div className="acts">
                             {m?.hasView ? (
@@ -416,7 +429,7 @@ export default function Home(props: any) {
                           <i className="orb" style={{ width: '16px', height: '16px' }} />
                           varenne
                         </span>
-                        <div className="b" style={{ color: 'rgba(255,255,255,.62)' }}>
+                        <div className="b" style={{ color: 'var(--p-n-600)' }}>
                           Armando la vista…
                         </div>
                       </div>
@@ -425,7 +438,7 @@ export default function Home(props: any) {
                 </div>{' '}
                 <div className="ch-foot">
                   {idle ? (
-                    <form className="cmp" onSubmit={preguntar}>
+                    <form className="cmp" onSubmit={send}>
                       <label className="sr-only" htmlFor="ask2">
                         Escribe
                       </label>{' '}
@@ -543,149 +556,25 @@ export default function Home(props: any) {
                     </svg>
                   </button>
                 </div>{' '}
-                {sideCartola ? (
+                {sideView ? (
                   <>
                     <div style={{ display: 'grid', gap: '4px' }}>
-                      <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        La familia Beltrán ganó 8,1 % en 2026 y supera a su referencia por 1,3
-                        puntos.
-                      </b>
+                      <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>{sideView.lineas[0]}</b>
                       <span
                         style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
                       >
-                        1 ene al 21 sep 2026 · CLP · corrida 2026-09-21-B
+                        {sideView.corte}
                       </span>
                     </div>
-                    <div className="ch-mini">
-                      <span>Valor inicial</span>
-                      <span className="v">8.812,0</span>
-                      <span>Aportes</span>
-                      <span className="v">+320,0</span>
-                      <span>Retiros</span>
-                      <span className="v">−85,0</span>
-                      <span>Gastos y comisiones</span>
-                      <span className="v">−27,4</span>
-                      <span>Dividendos e intereses</span>
-                      <span className="v">+141,6</span>
-                      <span>Utilidad</span>
-                      <span className="v">+560,7</span>
-                      <span className="tot">Valor final, MM CLP</span>
-                      <span className="v tot">9.732,9</span>
-                      <span>TWR 2026</span>
-                      <span className="v">+8,12 %</span>
-                      <span>Referencia</span>
-                      <span className="v">+6,80 %</span>
-                      <span>Brecha</span>
-                      <span className="v">+1,32 pts</span>
+                    <div className="ch-vista">
+                      <AsistenteGraficos bloques={sideView.bloques ?? []} />
                     </div>
-                    <a className="btn btn-secondary" href="/cliente/cartola">
-                      Abrir la cartola 360
-                    </a>
-                  </>
-                ) : null}{' '}
-                {sideCierres ? (
-                  <>
-                    <div style={{ display: 'grid', gap: '4px' }}>
-                      <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        Dos cierres de septiembre tienen diferencias sin explicar.
-                      </b>
-                      <span
-                        style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
-                      >
-                        corte 30 nov 2026 · corrida 2026-09-21-B
-                      </span>
-                    </div>
-                    <div className="ch-mini">
-                      <span>Familia Altamira · CTA-001</span>
-                      <span className="v">−4,4 MM</span>
-                      <span>Familia Donoso · CTA-013</span>
-                      <span className="v">+0,7 MM</span>
-                      <span className="tot">Esperan respuesta</span>
-                      <span className="v tot">1</span>
-                      <span>Familia Cifuentes · CTA-009</span>
-                      <span className="v">−1,2 MM</span>
-                    </div>
-                    <a className="btn btn-secondary" href="/cliente/main">
-                      Abrir Hoy
-                    </a>
-                  </>
-                ) : null}{' '}
-                {sidePrecios ? (
-                  <>
-                    <div style={{ display: 'grid', gap: '4px' }}>
-                      <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        Tres instrumentos se valorizan con un precio que no es del día.
-                      </b>
-                      <span
-                        style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
-                      >
-                        21 sep 2026 · regla de precios de la firma
-                      </span>
-                    </div>
-                    <div className="ch-mini">
-                      <span>Fondo Inmobiliario Rentas IV</span>
-                      <span className="v">3 días</span>
-                      <span>Fondo privado infraestructura</span>
-                      <span className="v">3 días</span>
-                      <span>Bono BCU-0300-01-28</span>
-                      <span className="v">1 día</span>
-                    </div>
-                    <a className="btn btn-secondary" href="/cliente/precios">
-                      Abrir precios
-                    </a>
-                  </>
-                ) : null}{' '}
-                {sideAlt ? (
-                  <>
-                    <div style={{ display: 'grid', gap: '4px' }}>
-                      <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        Solo la familia Beltrán supera su política de alternativos: 16 % frente a un
-                        máximo de 15 %.
-                      </b>
-                      <span
-                        style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
-                      >
-                        21 sep 2026 · corrida 2026-09-21-B
-                      </span>
-                    </div>
-                    <div className="ch-mini">
-                      <span>Familia Beltrán · Alternativos</span>
-                      <span className="v">16 % · política 5–15 %</span>
-                      <span>Familia Altamira</span>
-                      <span className="v">dentro de la banda</span>
-                      <span>Familia Cifuentes</span>
-                      <span className="v">dentro de la banda</span>
-                      <span>Familia Garcés</span>
-                      <span className="v">dentro de la banda</span>
-                    </div>
-                    <a className="btn btn-secondary" href="/cliente/carteras">
-                      Abrir la cartera Beltrán
-                    </a>
-                  </>
-                ) : null}{' '}
-                {sideLlamados ? (
-                  <>
-                    <div style={{ display: 'grid', gap: '4px' }}>
-                      <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                        En octubre hay un llamado de capital por 140,0 MM CLP, con fecha 7 oct.
-                      </b>
-                      <span
-                        style={{ font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' }}
-                      >
-                        aviso del administrador · 18 sep 2026
-                      </span>
-                    </div>
-                    <div className="ch-mini">
-                      <span>Fondo privado infraestructura · Beltrán y Cifuentes</span>
-                      <span className="v">−140,0 MM</span>
-                      <span>Caja disponible CTA-005-02</span>
-                      <span className="v">212,4 MM</span>
-                      <span className="tot">Cubierto con caja</span>
-                      <span className="v tot">sí</span>
-                    </div>
-                    <a className="btn btn-secondary" href="/cliente/preguntas">
-                      Abrir el canal de la familia
-                    </a>
+                    {sideView.enlace ? (
+                      <a className="btn btn-secondary" href={sideView.enlace.ruta}>
+                        {'Abrir en '}
+                        {sideView.enlace.etiqueta.replace(/\s*\(.*\)\s*$/, '')}
+                      </a>
+                    ) : null}
                   </>
                 ) : null}{' '}
                 {sideNone ? (
