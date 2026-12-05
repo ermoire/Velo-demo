@@ -1613,7 +1613,6 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                 value={tkBody}
                 onChange={onTkBody}
                 placeholder="Por ejemplo: quiero que todos los bonos chilenos con tasa fija tengan tipo de tasa «Fija» y base de días «ACT/365»."
-                defaultValue={tkBody}
               />
             </div>{' '}
             <div className="ac-fld">

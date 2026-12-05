@@ -3,7 +3,9 @@
 // src/datos/extra/activos-ficha.json (atributos y versiones, la misma fuente que la ficha) y
 // src/datos/extra/activos-mercado.json (cifras calculadas por scripts/generar-activos-mercado.mjs).
 // Solo busca, filtra, ordena, cuenta y da formato.
+import Decimal from 'decimal.js'
 import FICHA from '@/datos/extra/activos-ficha.json'
+import SOLICITUDES from '@/datos/extra/clisolic.json'
 import MERCADO from '@/datos/extra/activos-mercado.json'
 import { DATOS, precioDe } from '@/varenne/lectura'
 import { fecha, millones, numero, porcentaje } from '@/varenne/formato'
@@ -112,7 +114,8 @@ export function filaMercado(id: string) {
 /** Tarjeta «Rating · riesgo» de la ficha: los mismos datos de mercado de la pestaña Mercado, en una línea. */
 export function fichaMercado(id: string) {
   const f = filaMercado(id)
-  const vol = f.vol === 'No aplica' ? 'volatilidad de 3 años: no aplica' : `volatilidad de 3 años ${f.vol}`
+  const vol =
+    f.vol === 'No aplica' ? 'volatilidad de 3 años: no aplica' : `volatilidad de 3 años ${f.vol}`
   return { rating: f.rating, sub: `${f.agency} · riesgo ${f.risk} · ${vol}` }
 }
 
@@ -503,5 +506,157 @@ export function vistaHistorico(
       onSize: (e: Ev) => set({ size: Number(e.target.value), page: 1 }),
       exp: aviso,
     },
+  }
+}
+
+// ───────────────────────── Mercado: indicadores (concentración, rating, precio) ─────────────────────────
+
+/** Emisores cuyo peso sumado en la firma supera el 10 %, de mayor a menor. La caja (sin emisor) no cuenta. */
+export function emisoresConcentrados(): { emisor: string; peso: string }[] {
+  const por = new Map<string, Decimal>()
+  for (const i of DATOS.instrumentos) {
+    const m = M[i.id]
+    if (!i.emisor || !m) continue
+    por.set(i.emisor, (por.get(i.emisor) ?? new Decimal(0)).plus(m.pesoFirma))
+  }
+  return [...por]
+    .filter(([, p]) => p.gt(10))
+    .sort((a, b) => b[1].cmp(a[1]))
+    .map(([emisor, p]) => ({ emisor, peso: p.toFixed(2) }))
+}
+
+/** Activos sin rating de agencia (la columna Rating dice «No aplica»). */
+export const sinRating = (id: string): boolean => M[id]?.rating === 'No aplica'
+
+/** ¿El activo es de un emisor que concentra más del 10 % de la firma? */
+export function deEmisorConcentrado(id: string): boolean {
+  const e = DATOS.instrumentos.find((i) => i.id === id)?.emisor
+  return !!e && emisoresConcentrados().some((x) => x.emisor === e)
+}
+
+export function pastillasMercado(filas: FilaActivo[]) {
+  const conc = emisoresConcentrados()
+  const sr = filas.filter((f) => sinRating(f.id))
+  const tiposSr = [...new Set(sr.map((f) => (f.tipo === 'ETF' ? f.tipo : f.tipo.toLowerCase())))]
+  const clases = new Set(DATOS.instrumentos.map((i) => i.clase)).size
+  return {
+    todos: {
+      t: `${filas.length} activos · ${clases} clases`,
+      s: `valor y peso al corte ${fecha(CORTE)}`,
+    },
+    conc: {
+      t: `${conc.length} ${conc.length === 1 ? 'emisor' : 'emisores'} sobre el 10 %`,
+      s: conc.length
+        ? `${conc.map((c) => `${c.emisor} ${porcentaje(c.peso, 1)}`).join(', ')} de la firma`
+        : 'ningún emisor supera el 10 % de la firma',
+    },
+    norating: {
+      t: `${sr.length} sin rating de agencia`,
+      s: sr.length
+        ? `${tiposSr.join(', ')}: el riesgo usa una escala interna`
+        : 'todos tienen rating de agencia',
+    },
+  }
+}
+
+// ───────────────────────── Pedir ticket a varenne ─────────────────────────
+
+export type AlcanceTicket = 'bonos' | 'fm' | 'sel' | 'otro'
+export interface EstadoTicket {
+  open: boolean
+  title: string
+  body: string
+  scope: AlcanceTicket
+  prio: 'Normal' | 'Urgente'
+  err: boolean
+}
+export const ESTADO_INICIAL_TICKET: EstadoTicket = {
+  open: false,
+  title: '',
+  body: '',
+  scope: 'bonos',
+  prio: 'Normal',
+  err: false,
+}
+
+/** Siguiente folio de ticket: el mayor SUP-#### de las solicitudes registradas, más uno. */
+export function siguienteTicket(): string {
+  const ns = [...JSON.stringify(SOLICITUDES).matchAll(/SUP-(\d+)/g)].map((m) => Number(m[1]))
+  const n = (ns.length ? Math.max(...ns) : 0) + 1
+  return `SUP-${String(n).padStart(4, '0')}`
+}
+
+const codigo = (id: string) => {
+  const i = DATOS.instrumentos.find((x) => x.id === id)
+  return i?.nemotecnico ?? i?.isin ?? id
+}
+
+export function vistaTicket(
+  s: EstadoTicket,
+  chk: Record<string, boolean>,
+  set: (p: Partial<EstadoTicket>) => void,
+  aviso: () => void,
+) {
+  const ids = (p: (i: (typeof DATOS.instrumentos)[number]) => boolean) =>
+    DATOS.instrumentos.filter(p).map((i) => i.id)
+  const bonos = ids((i) => i.tipo === 'bono' && i.mercado === 'Mercado M1')
+  const fms = ids((i) => i.tipo === 'fondo_mutuo')
+  const sel = ids((i) => !!chk[i.id])
+  const lista = (xs: string[]) =>
+    `${xs.length} ${xs.length === 1 ? 'activo' : 'activos'}: ${xs.map(codigo).join(', ')}`
+  const SC: { id: AlcanceTicket; label: string; count: string; set: string[] }[] = [
+    { id: 'bonos', label: 'Todos los bonos chilenos', count: lista(bonos), set: bonos },
+    { id: 'fm', label: 'Todos los fondos mutuos', count: lista(fms), set: fms },
+    {
+      id: 'sel',
+      label: 'La lista de activos seleccionados',
+      count: sel.length
+        ? `${sel.length} ${sel.length === 1 ? 'activo elegido' : 'activos elegidos'} en Atributos`
+        : 'ninguno todavía: elígelos con las casillas en Atributos',
+      set: sel,
+    },
+    {
+      id: 'otro',
+      label: 'Otro alcance',
+      count: 'lo describes abajo; varenne lo cuenta y te confirma',
+      set: [],
+    },
+  ]
+  const actual = SC.find((o) => o.id === s.scope) ?? SC[0]!
+  const n = actual.set.length
+  return {
+    tk: s.open,
+    tkId: siguienteTicket(),
+    tkTitle: s.title,
+    tkBody: s.body,
+    onTkTitle: (e: Ev) => set({ title: e.target.value, err: false }),
+    onTkBody: (e: Ev) => set({ body: e.target.value, err: false }),
+    tkScopes: SC.map((o) => ({
+      label: o.label,
+      count: o.count,
+      onStr: String(s.scope === o.id),
+      pick: () => set({ scope: o.id, err: false }),
+    })),
+    tkN: s.scope === 'otro' ? 'los' : String(n),
+    tkNoun: s.scope === 'otro' ? 'activos que describas' : n === 1 ? 'activo' : 'activos',
+    tkChips: [
+      ...actual.set.slice(0, 6).map((id) => ({ n: codigo(id) })),
+      ...(n > 6 ? [{ n: `y ${n - 6} más` }] : []),
+    ],
+    tkP: { n: String(s.prio === 'Normal'), u: String(s.prio === 'Urgente') },
+    tkPn: () => set({ prio: 'Normal' }),
+    tkPu: () => set({ prio: 'Urgente' }),
+    tkErr: s.err,
+    // Crear el ticket cambiaría datos reales: se valida, se avisa y no se finge que quedó enviado.
+    tkSend: () => (s.body.trim() ? aviso() : set({ err: true })),
+    openTk: () =>
+      set({
+        open: true,
+        title: '',
+        body: '',
+        scope: sel.length ? 'sel' : 'bonos',
+        prio: 'Normal',
+        err: false,
+      }),
   }
 }
