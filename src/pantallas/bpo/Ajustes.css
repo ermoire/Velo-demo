@@ -1200,3 +1200,9 @@ a:hover {
     grid-column: span 12 !important;
   }
 }
+
+/* En móvil, una opción larga no debe empujar el ancho de la página. */
+.aj-c select {
+  max-width: 100%;
+  min-width: 0;
+}
