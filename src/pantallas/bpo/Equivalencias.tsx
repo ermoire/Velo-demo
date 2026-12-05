@@ -1374,6 +1374,62 @@ export default function Equivalencias(props: any) {
                       </div>
                     </section>
                   ) : null}{' '}
+                  {d?.hasHechos ? (
+                    <section className="fl-bk full" id="eq-hechos" data-vk-fr="1">
+                      <div className="fl-bt">
+                        Hechos que resolvió<small>{d?.hechosSub}</small>
+                      </div>
+                      {d?.hechosNone ? (
+                        <p className="eq-lead" style={{ margin: 0 }}>
+                          Ningún movimiento del corte se resolvió con esta regla. Una corrida pasada se
+                          explica siempre con la regla vigente ese día.
+                        </p>
+                      ) : (
+                        <div className="vk-w" data-vk-w="eq-hechos">
+                          <div className="vk-tt" data-vk-for="eq-hechos" />
+                          <div
+                            className="eqt dense"
+                            style={{
+                              '--cols': '110px 110px minmax(0,1fr) 150px minmax(0,1.4fr) 120px',
+                              '--w': '800px',
+                            }}
+                            role="table"
+                            aria-label="Hechos que resolvió"
+                            data-vk="eq-hechos"
+                            data-vk-name={`Hechos resueltos con ${d?.key ?? ''}`}
+                            data-vk-h=".eqh"
+                            data-vk-r=".eqr"
+                            data-vk-inline="1"
+                          >
+                            <div className="eqh" role="row">
+                              <span role="columnheader">Fecha</span>
+                              <span role="columnheader">Cartola</span>
+                              <span role="columnheader">Cliente</span>
+                              <span role="columnheader" className="n">
+                                Importe
+                              </span>
+                              <span role="columnheader">Movimiento</span>
+                              <span role="columnheader">Estado</span>
+                            </div>
+                            {(d?.hechos ?? []).map((x: any, i: number) => (
+                              <div className="eqr" role="row" key={i}>
+                                <span className="n">{x?.f}</span>
+                                <span className="mono">{x?.acc}</span>
+                                <span>{x?.cli}</span>
+                                <span className="n">{x?.amt}</span>
+                                <span className="muted">{x?.src}</span>
+                                <span>
+                                  <span className={`chip ${x?.st === 'Confirmado' ? 'c-ok' : 'c-wait'}`}>
+                                    {x?.st}
+                                  </span>
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </section>
+                  ) : null}{' '}
                   {d?.isQueue ? (
                     <>
                       <section className="fl-bk full" data-vk-fr="1">
