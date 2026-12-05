@@ -113,3 +113,13 @@ a:hover {
   padding-top: 6px;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
+/* Panel lateral: la columna no puede crecer más que el panel (en móvil cortaba el contenido a la derecha). */
+aside.dr {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 720px) {
+  aside.dr {
+    width: 100%;
+    border-radius: 0;
+  }
+}
