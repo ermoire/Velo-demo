@@ -3412,3 +3412,10 @@ a.eqr {
   max-height: calc(100vh - 60px);
   overflow-y: auto;
 }
+
+/* Indicadores: dos columnas en pantallas angostas para que no se corten los rótulos. */
+@media (max-width: 760px) {
+  .eq-sum {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
