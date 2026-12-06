@@ -33,7 +33,7 @@ function Cuerpo() {
     <PosicionesCuerpo
       lado="bpo"
       titulo={otra ? { h1: `Posiciones de ${nombre(elegida)} por estructura`, meta: `${nombre(elegida)} · corte ${corteTxt(elegida)}` } : undefined}
-      estructura={<EstructuraPosiciones lado="bpo" firmas={FIRMAS_EST} elegida={elegida} personaId={HEAD_ID} selector={<SelectorClienteBpo className="ep-sel-cli" />} onElegirFirma={elegir} />}
+      estructura={<EstructuraPosiciones lado="bpo" firmas={FIRMAS_EST} elegida={elegida} personaId={HEAD_ID} selector={<SelectorClienteBpo variante="apilado" />} onElegirFirma={elegir} />}
       instrumentos={
         otra ? (
           <div className="ep-otra">

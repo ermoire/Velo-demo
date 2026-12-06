@@ -205,7 +205,7 @@ function Detalle({ firmaId }: { firmaId: string }) {
         </div>
       ) : null}
       <div className="ct-f">
-        <SelectorClienteBpo />
+        <SelectorClienteBpo variante="caja" />
         <label>
           Alcance
           <select aria-label="Alcance" value={clave} onChange={(e) => setClave(e.target.value)}>

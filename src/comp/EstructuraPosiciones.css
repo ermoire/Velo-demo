@@ -80,8 +80,7 @@
 .ep-campo input,
 .ep-campo textarea,
 .ep-tit-f select,
-.ep-pct input,
-.sel-cliente-bpo select {
+.ep-pct input {
   width: 100%;
   min-width: 0;
   height: 38px;
@@ -110,15 +109,7 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-.sel-cliente-bpo {
-  display: inline-grid;
-  gap: 5px;
-  min-width: 200px;
-}
-.sel-cliente-bpo-r {
-  font: 500 12px/1.3 var(--font-sans);
-  color: var(--fg-muted);
-}
+
 .ep-pct {
   position: relative;
   display: block;
@@ -854,8 +845,7 @@ button.ep-pr:hover {
   }
   .ep-campo,
   .ep-campo-l,
-  .ep-campo-s,
-  .sel-cliente-bpo {
+  .ep-campo-s {
     flex: 1 1 100%;
     max-width: none;
   }

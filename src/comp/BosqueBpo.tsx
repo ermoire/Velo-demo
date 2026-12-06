@@ -38,9 +38,6 @@ const CSS = `
 .bq-h h1{margin:4px 0 0;font-size:30px;font-weight:400;line-height:1.2;letter-spacing:-.4px;max-width:900px;text-wrap:balance}
 .bq-ey{font-size:13px;color:var(--fg-muted)}
 .bq-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.sel-cliente-bpo{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg);font-size:14px}
-.sel-cliente-bpo-r{color:var(--fg-muted)}
-html body .bq .sel-cliente-bpo select{border:0!important;box-shadow:none!important;background-color:transparent!important;font:inherit;color:var(--fg);height:36px;padding:0 28px 0 6px!important;max-width:220px;cursor:pointer}
 .bq-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .bq-k>div{padding:16px 18px;display:grid;gap:4px;border-right:1px solid var(--line);min-width:0}
 .bq-k>div:last-child{border-right:0}
@@ -148,7 +145,7 @@ export default function BosqueBpo({ modo, pantalla, onFirma, onFamilia, onCaso, 
           <h1>{titulo}</h1>
         </div>
         <div className="bq-acts">
-          <SelectorClienteBpo />
+          <SelectorClienteBpo variante="caja" />
           <button className="btn btn-secondary" type="button" onClick={exportar}>
             Exportar a Excel
           </button>

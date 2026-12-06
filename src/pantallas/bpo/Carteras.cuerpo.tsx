@@ -177,7 +177,7 @@ function Detalle({ firmaId, firma }: { firmaId: string; firma: string }) {
   const top = (
     <div className="ca-top">
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <SelectorClienteBpo className="ca-cli" />
+        <SelectorClienteBpo variante="caja" />
         {pill}
         <select aria-label="Período" style={sel} value={ventana} onChange={(e) => setVentana(e.target.value)}>
           {opcionesVentana().map((v) => (
