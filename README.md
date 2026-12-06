@@ -2,7 +2,7 @@
 
 Prototipo de maquetación de **varenne** con las 40 pantallas de la dirección visual Velo (22 del cliente y 18 del equipo BPO).
 Es un sitio estático: datos de ejemplo de la firma ficticia «Quillay Patrimonial», sin base de datos, sin login real y sin backend.
-Toda acción (aprobar, enviar, exportar, Ask varenne) responde «Prototipo: esta acción no hace nada»; ninguna simula éxito.
+Las acciones (aprobar, responder, enviar, guardar…) cambian la pantalla dentro de la sesión del navegador y ofrecen «Deshacer»; lo hecho sigue ahí al navegar y lo ven las otras pantallas que leen el mismo dato. «Exportar» descarga un CSV o Excel con lo que se ve. Guía para pantallas: [`docs/ACCIONES.md`](docs/ACCIONES.md).
 
 **Publicado en:** https://ermoire.github.io/Velo-demo/ (GitHub Pages; se actualiza en cada push a `main` con `.github/workflows/pages.yml`).
 Auditoría de diseño, funciones y datos: `docs/AUDITORIA.md`.
@@ -77,7 +77,7 @@ src/estilos/          CSS de Velo copiados tal cual (solo cambió /_blob/… →
 public/gn.js          script compartido de Velo, tal cual; trabaja sobre el DOM con MutationObserver
 public/recursos/      wordmark, grano, grano en tinta, foto del acceso
 src/pantallas/        una por .dc.html: <Nombre>.tsx (plantilla), <Nombre>.logica.ts (lógica), <Nombre>.css (estilos propios)
-src/comp/             piezas comunes: adaptador DCLogic, estilos por pantalla, select nativo, franja y aviso del prototipo
+src/comp/             piezas comunes: adaptador DCLogic, estilos por pantalla, select nativo, franja, avisos y acciones de la sesión (sesion.ts, exportar.ts)
 src/datos/            vistas.ts (selectores compartidos), quillay.json (conjunto de ejemplo), extra/ (datos propios de pantallas sin datos en Quillay)
 src/varenne/          funciones y datos migrados desde ermoire/varenne
 scripts/              conversión .dc.html → TSX (convertir-dc.mjs) y generador de rutas

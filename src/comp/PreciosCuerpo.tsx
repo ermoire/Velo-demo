@@ -1046,8 +1046,8 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                       PEDIDOS_PRECIO.hacer(
                         det.fila.id,
                         { proveedor: det.fila.fuente, personaId: yo, en: Date.now() },
-                        `Precio pedido a ${det.fila.fuente}`,
-                        { detalle: det.fila.nombre },
+                        `Precio pedido al proveedor · ${det.fila.nombre}`,
+                        { detalle: `Fuente: ${det.fila.fuente}` },
                       )
                     }
                   >
@@ -1068,7 +1068,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                 <div className="pr-hechos">
                   {pedido ? (
                     <EstadoAccion
-                      texto={`Precio pedido a ${pedido.proveedor}`}
+                      texto="Precio pedido al proveedor"
                       en={pedido.en}
                       tono="c-wait"
                     />

@@ -299,7 +299,6 @@ export function useSesion<T>(clave: string, inicial: T) {
       escribirSesion(clave, typeof v === 'function' ? (v as (a: T) => T)(base) : v)
     },
     // `inicial` suele ser un literal: no debe recrear el setter en cada render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [clave],
   )
   const historial = useHistorial(clave)
