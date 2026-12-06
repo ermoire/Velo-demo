@@ -25,6 +25,11 @@ export const leerExtra = (nombre, id = FIRMA) => JSON.parse(fs.readFileSync(ruta
 export function escribirExtra(nombre, contenido, id = FIRMA) {
   const ruta = rutaExtra(nombre, id)
   fs.mkdirSync(path.dirname(ruta), { recursive: true })
+  // Los textos de los generadores nombran a Quillay; en otra firma se nombra a esa firma.
+  if (id !== QUILLAY) {
+    const nombre = leerDatos(id).firma.nombre
+    contenido = contenido.replaceAll('Quillay Patrimonial', nombre).replaceAll('Quillay', nombre.split(' ')[0])
+  }
   fs.writeFileSync(ruta, contenido)
   return ruta
 }

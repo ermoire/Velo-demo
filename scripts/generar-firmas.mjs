@@ -1122,7 +1122,7 @@ const resumenCatalogo = (datos, extra) => ({
   monedas: [...new Set(datos.carteras.map((c) => c.monedaBase))],
   archivo: datos.firma.id === Q.firma.id ? 'src/datos/quillay.json' : `${DIR}/${datos.firma.id}.json`,
 })
-const catalogo = [resumenCatalogo(Q, { tipo: 'family_office', descripcion: 'Multi family office: la firma original del piloto' })]
+const catalogo = [resumenCatalogo(Q, { tipo: 'family_office', descripcion: 'Multi family office con familias de larga trayectoria' })]
 for (const F of FIRMAS) {
   const datos = generarFirma(F)
   const json = `${JSON.stringify(datos)}\n`

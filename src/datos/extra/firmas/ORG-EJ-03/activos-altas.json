@@ -1,0 +1,120 @@
+{
+  "rotulo": "Dato propio de la pantalla",
+  "corte": "2026-11-30",
+  "nota": "Altas manuales y cambios de condición propuestos por el equipo y pendientes de aprobación al corte 30-11-2026. Canelo no trae la cola de aprobación del maestro de activos.",
+  "altas": [
+    {
+      "id": "ALTA-27",
+      "maker": "P-01",
+      "at": "27-11-2026 16:40",
+      "f": {
+        "name": "Bono Banco Cordillera UF 2031",
+        "isin": "ZZEJ00000415",
+        "nemo": "BCORD-31",
+        "emisor": "Banco Cordillera",
+        "ccy": "UF",
+        "mercado": "Mercado M1",
+        "cus": "Puerto Valores",
+        "tipo": "Bono",
+        "cls": "Renta fija",
+        "sub": "Local",
+        "cup": "Fijo",
+        "tasa": "3,10",
+        "frec": "6",
+        "dc": "ACT/365",
+        "emi": "2026-11-15",
+        "vto": "2031-11-15",
+        "amort": "Bullet",
+        "qb": "Por 100",
+        "src": "Cartola del custodio",
+        "freq": "Diaria",
+        "ev": "Prospecto de emisión, línea 2026-B",
+        "pag": "p. 12",
+        "vig": "2026-11-30",
+        "mot": "Llega en la cartola de Puerto Valores del 27-11-2026 sin ficha en el maestro."
+      }
+    },
+    {
+      "id": "ALTA-28",
+      "maker": "P-03",
+      "at": "28-11-2026 11:05",
+      "f": {
+        "name": "Cumbre Deuda Privada II serie A",
+        "isin": "ZZEJ00000423",
+        "nemo": "",
+        "emisor": "Cumbre Partners",
+        "ccy": "USD",
+        "mercado": "Mercado M2",
+        "cus": "Atlas Global Custody",
+        "tipo": "Fondo de inversión o alternativo",
+        "cls": "Alternativos",
+        "sub": "Internacional",
+        "serie": "A",
+        "vint": "2026",
+        "call": "Sí",
+        "src": "Valor cuota de la administradora",
+        "freq": "Trimestral",
+        "ev": "Reglamento interno del fondo",
+        "pag": "art. 8",
+        "vig": "2026-11-30",
+        "mot": "Primer llamado de capital informado por Cumbre Partners el 25-11-2026."
+      }
+    },
+    {
+      "id": "ALTA-29",
+      "maker": "P-03",
+      "at": "29-11-2026 09:30",
+      "f": {
+        "name": "Depósito a plazo Banco Cordillera mayo 2027",
+        "isin": "",
+        "nemo": "DPCORD-2705",
+        "emisor": "Banco Cordillera",
+        "ccy": "CLP",
+        "mercado": "Mercado M1",
+        "cus": "Brisa International Custody",
+        "tipo": "Depósito a plazo",
+        "cls": "Renta fija",
+        "sub": "Local",
+        "emi": "2026-11-20",
+        "vto": "2027-05-19",
+        "tasa": "",
+        "tb": "Anual",
+        "dc": "ACT/360",
+        "ev": "Certificado de depósito",
+        "pag": "",
+        "vig": "2026-11-30",
+        "mot": "Toma de depósito informada por Brisa International Custody; el certificado no trae la tasa legible."
+      }
+    }
+  ],
+  "cambios": [
+    {
+      "id": "CAMBIO-14",
+      "instrumentoId": "INS-036",
+      "campo": "subclase",
+      "rotulo": "Subclase",
+      "propuesto": "Internacional",
+      "vig": "2026-11-30",
+      "tipo": "Corrección de clasificación",
+      "impacto": "Cambia la agrupación local o internacional en Composición y Riesgos",
+      "ev": "Hoja de términos de la nota, p. 2",
+      "mot": "El subyacente es una canasta de acciones extranjeras.",
+      "maker": "P-01",
+      "at": "28-11-2026 15:12"
+    },
+    {
+      "id": "CAMBIO-15",
+      "instrumentoId": "INS-004",
+      "campo": "decimalesCantidad",
+      "rotulo": "Decimales de la cantidad",
+      "propuesto": "4",
+      "vig": "2026-11-30",
+      "tipo": "Corrección de término",
+      "impacto": "Evita redondear los nominales que informa el custodio",
+      "ev": "Cartola de Puerto Valores del 27-11-2026",
+      "mot": "La cartola informa nominales con 4 decimales.",
+      "maker": "P-03",
+      "at": "29-11-2026 10:48"
+    }
+  ]
+}
