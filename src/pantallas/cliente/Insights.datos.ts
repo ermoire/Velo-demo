@@ -5,12 +5,12 @@
 // Ninguna cifra de dinero se calcula aquí.
 import propios from '@/datos/extra/insights.json'
 import { DATOS, alcancePorClave, cartera, colaPara, compararDecimal, nombreCartera, nombreFamilia, nombreInstrumento, nombrePersona, perfilDe, ETIQUETA_CLASE } from '@/varenne/lectura'
-import { anchoBarra, fecha, mesCorto, millones, numero, porcentaje, signo } from '@/varenne/formato'
+import { anchoBarra, fecha, fechaCorta, mesCorto, millones, numero, porcentaje, signo } from '@/varenne/formato'
 import { CORTE, SIN_DATO, resumenPorMoneda } from '@/datos/vistas'
 import { conteos, filas, totalCartolas } from '@/datos/vistas-main'
 import { tablaRentabilidad } from '@/datos/vistas-head'
 import { carterasCajaSobreObjetivo } from '@/datos/vistas-cliente-extra'
-import { banqueroRef, mensualAlcance, referenciaAlcance, twrAlcance } from '@/datos/referencias'
+import { banqueroRef, mensualAlcance, rangoPolitica, referenciaAlcance, twrAlcance } from '@/datos/referencias'
 import type { ClaseRaiz, ResumenMoneda } from '@/varenne/tipos'
 
 export const ROTULO = propios.rotulo
@@ -73,6 +73,8 @@ export function kpis(): Kpi[] {
 }
 
 const conSignoPct = (v: string | null, dp = 2): string => porcentaje(v, dp, true)
+/** «Referencia combinada CLP» → «referencia combinada CLP». */
+const minuscula = (t: string): string => t.charAt(0).toLowerCase() + t.slice(1)
 
 function twrFirma(): Kpi {
   const t = twrAlcance('organizacion', MON, 'ytd')
@@ -103,9 +105,9 @@ export interface Hero {
   pesoX: number
   objetivoX: number
   perfil: string
+  /** Banda de la política de inversión para la caja (mín–máx), si el perfil la tiene. */
+  banda: { min: string; max: string; x0: number; x1: number } | null
 }
-/** Posición en pantalla (0–300) de un peso persistido; solo presentación. */
-const posicion = (peso: string): number => Math.max(0, Math.min(300, Number(peso) * 3))
 
 export function hero(): Hero | null {
   const f = carterasCajaSobreObjetivo()[0]
@@ -116,14 +118,19 @@ export function hero(): Hero | null {
   const objetivo = f.objetivo
   if (!c) return null
   const clase = ETIQUETA_CLASE.caja.toLowerCase()
+  const rango = rangoPolitica(c.perfilId, 'caja')
+  // Escala de la pista (0–300 px): llega hasta un 20 % más allá del mayor de peso, objetivo y máximo; solo presentación.
+  const tope = Math.max(Number(peso), Number(objetivo), rango ? Number(rango.max) : 0) * 1.2 || 1
+  const posicion = (v: string): number => Math.max(0, Math.min(300, (Number(v) / tope) * 300))
   return {
     titulo: `${nombreFamilia(c.familiaId)}: ${clase} al ${porcentaje(peso, 1)}, sobre el objetivo de ${porcentaje(objetivo, 0)} de su perfil.`,
-    texto: `La cartera ${c.nombre} (${c.codigo}) tiene perfil ${per?.nombre ?? SIN_DATO}: el objetivo de la clase es ${porcentaje(objetivo, 0)}. El rebalanceo lo decide el banquero.`,
+    texto: `La cartera ${c.nombre} (${c.codigo}) tiene perfil ${per?.nombre ?? SIN_DATO}: el objetivo de la clase es ${porcentaje(objetivo, 0)}${rango ? ` y la política permite entre ${numero(rango.min, 0)} y ${porcentaje(rango.max, 0)}` : ''}. El rebalanceo lo decide el banquero.`,
     peso: porcentaje(peso, 1),
     objetivo: porcentaje(objetivo, 0),
     pesoX: posicion(peso),
     objetivoX: posicion(objetivo),
     perfil: per?.nombre ?? SIN_DATO,
+    banda: rango ? { min: porcentaje(rango.min, 0), max: porcentaje(rango.max, 0), x0: posicion(rango.min), x1: posicion(rango.max) } : null,
   }
 }
 
@@ -151,6 +158,10 @@ export function capturaMensual(): PuntoGrafico[] {
     return { etiqueta: mesCorto(`${m}-01`).split(' ')[0] ?? '', valor: v ?? '0', texto: `${mesCorto(`${m}-01`)}: ${v === null ? SIN_DATO : millones(v, MON)}` }
   })
 }
+/** Mes con la mayor captación neta (aportes menos retiros) de la serie. */
+export function mesMayorCaptacion(cap: PuntoGrafico[]): PuntoGrafico | undefined {
+  return [...cap].sort((a, b) => compararDecimal(b.valor, a.valor))[0]
+}
 export function tituloPatrimonio(): string {
   const s = orgClp()?.serie ?? []
   const a = s[0]
@@ -174,30 +185,39 @@ export const textoIngresos = () => ({
 
 // ───────────────────────── rentabilidad contra referencia ─────────────────────────
 
-export interface BarraRent {
+export interface PuntoRent {
+  etiqueta: string
   cartera: string
-  pct: string
+  referencia: string
   texto: string
 }
 export interface SerieRent {
-  barras: BarraRent[]
-  max: string
-  min: string
+  puntos: PuntoRent[]
   titulo: string
   sub: string
 }
-/** TWR preliminar del mes por cartera en CLP, el mismo de Inicio (tablaRentabilidad). Sin TWR de la firma ni referencia. */
+/**
+ * Rentabilidad acumulada en el año de la firma en CLP contra su referencia combinada, mes a mes (extra/insights.json,
+ * encadenada por scripts/generar-insights.mjs desde los TWR mensuales). El último punto es la cifra del año.
+ */
 export function rentabilidad(): SerieRent {
-  const t = tablaRentabilidad('CLP')
-  const barras = t.filas.filter((f) => f.pctMes !== null).map((f) => ({ cartera: f.cartera, pct: f.pctMes as string, texto: `${f.cartera}: ${f.twrMes}` }))
-  const positivas = barras.filter((b) => signo(b.pct) > 0).length
-  const sinCifra = t.filas.length - barras.length
+  const xs = propios.acumulado.CLP
+  const puntos = xs.map((p) => ({
+    etiqueta: mesCorto(`${p.mes}-01`).split(' ')[0] ?? '',
+    cartera: p.cartera,
+    referencia: p.referencia,
+    texto: `${mesCorto(`${p.mes}-01`)}: firma ${conSignoPct(p.cartera)} · referencia ${conSignoPct(p.referencia)}`,
+  }))
+  const t = twrAlcance('organizacion', MON, 'ytd')
+  const ref = referenciaAlcance('organizacion', MON, 'ytd')
+  const exc = ref ? Number(ref.exceso) : 0
+  const titulo = ref
+    ? `La firma rinde ${numero(ref.exceso.replace('-', ''), 2)} pts ${exc >= 0 ? 'sobre' : 'bajo'} su referencia en lo que va del año.`
+    : 'Rentabilidad de la firma en lo que va del año.'
   return {
-    barras,
-    max: barras[0]?.pct ?? '0',
-    min: barras[barras.length - 1]?.pct ?? '0',
-    titulo: `En noviembre, ${positivas} de ${t.filas.length} carteras en pesos tuvieron TWR positivo.`,
-    sub: `TWR preliminar de noviembre por cartera en CLP, como en Inicio${sinCifra ? ` · ${sinCifra} en cálculo` : ''} · firma ${conSignoPct(twrAlcance('organizacion', MON, CORTE.slice(0, 7)))}, referencia ${conSignoPct(referenciaAlcance('organizacion', MON, CORTE.slice(0, 7))?.pct ?? null)} · ${rotuloCorte()}`,
+    puntos,
+    titulo,
+    sub: `Rentabilidad acumulada, año a la fecha · firma en CLP ${conSignoPct(t)} frente a ${ref ? `la ${minuscula(ref.nombre)}` : 'la referencia'} ${conSignoPct(ref?.pct ?? null)} · ${rotuloCorte()}`,
   }
 }
 
@@ -276,7 +296,12 @@ export function totalFirma() {
 }
 export const tituloBanqueros = (): string => {
   const b = [...propios.banqueros].sort((a, c) => compararDecimal(c.CLP.captacion, a.CLP.captacion))[0]
-  return b ? `${nombrePersona(b.personaId)} trajo la mayor captación en pesos en el año.` : SIN_DATO
+  if (!b) return SIN_DATO
+  const bajo = propios.banqueros
+    .map((x) => ({ id: x.personaId, exceso: banqueroRef(x.personaId, MON)?.exceso }))
+    .filter((x): x is { id: string; exceso: string } => x.exceso !== undefined && signo(x.exceso) < 0)
+    .sort((x, y) => compararDecimal(x.exceso, y.exceso))[0]
+  return `${nombrePersona(b.personaId)} trajo la mayor captación en pesos en el año${bajo ? `; ${nombrePersona(bajo.id)} va bajo la referencia en pesos` : ''}.`
 }
 
 // ───────────────────────── movimientos más grandes ─────────────────────────
@@ -296,11 +321,11 @@ export function movimientosGrandes(): FilaMovimiento[] {
     .sort((a, b) => compararDecimal(absoluto(b.monto), absoluto(a.monto)))
     .slice(0, 7)
     .map((m) => ({
-      fecha: `${m.fecha.slice(8)}-${m.fecha.slice(5, 7)}`,
+      fecha: fechaCorta(m.fecha),
       cliente: nombreFamilia(m.familiaId),
       detalle: `${m.tipo === 'aporte' ? 'Aporte' : 'Retiro'} · ${m.glosaOrigen.toLowerCase()}`,
       banquero: nombrePersona(DATOS.familias.find((f) => f.id === m.familiaId)?.banqueroId ?? null),
-      monto: numero(m.monto, 0, true),
+      monto: `${signo(m.monto) > 0 ? '+' : ''}${millones(m.monto, MON).replace(' MM CLP', '')}`,
       neg: signo(m.monto) < 0,
     }))
 }
@@ -336,15 +361,38 @@ export interface ColumnaFeed {
   rotulo: string
   senales: Senal[]
 }
+/** La familia con la mayor diferencia negativa contra su referencia en el año, en CLP. */
+function familiaBajoReferencia(): Senal[] {
+  const xs = DATOS.familias
+    .map((f) => ({ f, r: referenciaAlcance(`familia:${f.id}`, MON, 'ytd'), t: twrAlcance(`familia:${f.id}`, MON, 'ytd') }))
+    .filter((x) => x.r !== null && x.t !== null && signo(x.r.exceso) < 0)
+    .sort((a, b) => compararDecimal(a.r!.exceso, b.r!.exceso))
+  const x = xs[0]
+  if (!x || !x.r) return []
+  const pts = `${numero(x.r.exceso.replace('-', ''), 2)} pts`
+  return [
+    {
+      cifra: `${numero(x.r.exceso, 2, true)} pts`,
+      pill: 'Bajo referencia',
+      pillTono: 'o',
+      titulo: `${nombreFamilia(x.f.id)} queda ${pts} bajo su referencia en lo que va del año`,
+      texto: `Rinde ${conSignoPct(x.t)} en pesos frente a ${conSignoPct(x.r.pct)} de su ${minuscula(x.r.nombre)}. ${xs.length} de ${DATOS.familias.length} familias van bajo su referencia en el año.`,
+      enlace: 'Ver rentabilidad',
+      href: '/cliente/carteras',
+    },
+  ]
+}
+
 export function feed(): ColumnaFeed[] {
-  const carteras: Senal[] = carterasCajaSobreObjetivo().slice(0, 2).flatMap((f) => {
+  const carteras: Senal[] = familiaBajoReferencia()
+  carteras.push(...carterasCajaSobreObjetivo().slice(0, 1).flatMap((f) => {
     const c = cartera(f.carteraId)
     const peso = f.peso
     const obj = f.objetivo
     return c
       ? [{ cifra: porcentaje(peso, 1), pill: 'Sobre el objetivo', pillTono: 'o', titulo: `${nombreFamilia(c.familiaId)}: caja al ${porcentaje(peso, 1)} en ${c.nombre}`, texto: `El objetivo del perfil ${perfilDe(c.perfilId)?.nombre ?? ''} para la caja es ${obj === null ? SIN_DATO : porcentaje(obj, 0)}.`, enlace: 'Ver exposición', href: '/cliente/carteras' }]
       : []
-  })
+  }))
   const may = orgClp()?.concentracion.mayorInstrumento ?? null
   if (may) carteras.push({ cifra: porcentaje(may.peso, 1), titulo: `${nombreInstrumento(may.id)} es el mayor instrumento de la firma en pesos`, texto: 'Es la posición única más pesada del patrimonio en CLP al corte.', enlace: 'Ver posiciones', href: '/cliente/posiciones' })
   const usdclp = DATOS.tiposDeCambio.filter((t) => t.par === 'USD/CLP' && t.fecha === CORTE)[0]
@@ -357,8 +405,8 @@ export function feed(): ColumnaFeed[] {
   const cnt = conteos(todas)
   const retenidos = new Set(DATOS.cuentasDia.flatMap((d) => d.preciosRetenidos)).size
   const operacion: Senal[] = [
-    { cifra: totalCartolas().replace(' cartolas', ''), pill: DATOS.entregas.some((e) => e.recepcion === 'faltante') ? 'Atrasado' : undefined, pillTono: 'o', titulo: 'Cartolas recibidas del corte', texto: `Faltan ${DATOS.entregas.filter((e) => e.recepcion === 'faltante').length} archivos de custodios.`, enlace: 'Ver el cierre', href: '/cliente/main' },
-    { cifra: `${cnt.alDia} de ${cnt.todos}`, pill: 'En proceso', titulo: `${cnt.alDia} de ${cnt.todos} clientes al día en el cierre de noviembre`, texto: 'Los clientes con precios retenidos cuentan como al día, con su marca de desfasado.', enlace: 'Ver el cierre', href: '/cliente/main' },
+    { cifra: totalCartolas().replace(' cartolas', ''), pill: DATOS.entregas.some((e) => e.recepcion === 'faltante') ? 'Atrasado' : undefined, pillTono: 'o', titulo: 'Cartolas recibidas del corte', texto: `Faltan ${DATOS.entregas.filter((e) => e.recepcion === 'faltante').length} archivos de custodios.`, enlace: 'Ver Operación en vivo', href: '/cliente/operacion' },
+    { cifra: `${cnt.alDia} de ${cnt.todos}`, pill: 'En proceso', titulo: `${cnt.alDia} de ${cnt.todos} clientes al día en el cierre de noviembre`, texto: 'Los clientes con precios retenidos cuentan como al día, con su marca de desfasado.', enlace: 'Ver el cierre', href: '/cliente/operacion' },
     { cifra: String(retenidos), pill: 'Atrasado', pillTono: 'o', titulo: `${retenidos} instrumentos con precio retenido por la política`, texto: 'Las carteras que los tienen se recalculan cuando llegue el precio.', enlace: 'Ver precios', href: '/cliente/precios' },
   ]
   return [

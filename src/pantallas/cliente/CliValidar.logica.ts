@@ -7,8 +7,17 @@ import { RESPUESTAS_PREGUNTAS, haceCuanto } from '@/comp/sesion'
 import { USUARIO_ID } from '@/datos/vistas-barra'
 import { preguntasFirma } from '@/datos/vistas-cliente-extra'
 import { CORTE } from '@/datos/vistas'
-import { venceRespuesta } from '@/datos/operacion'
-import { fecha } from '@/varenne/formato'
+import { itemOperacion } from '@/datos/operacion'
+import { fecha, fechaHora } from '@/varenne/formato'
+
+// «Hoy» es el día del corte (el mismo de la barra); la semana termina el domingo siguiente.
+const HOY = CORTE
+const FIN_SEMANA = (function () {
+  const p = CORTE.split('-').map(Number)
+  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2]))
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7))
+  return d.toISOString().slice(0, 10)
+})()
 
 class Component extends DCLogic {
   constructor(props) {
@@ -19,7 +28,8 @@ class Component extends DCLogic {
       q: '',
       fSt: -1,
       fTyp: 'todos',
-      sort: 'st',
+      today: false,
+      sort: 'lim',
       dir: 'asc',
       dr: false,
       sel: '',
@@ -41,6 +51,7 @@ class Component extends DCLogic {
         impact: p.siNoResponde,
         abierta: p.abierta,
         abiertaEn: p.abiertaEn,
+        vence: itemOperacion(p.codigo)?.vence ?? p.abiertaEn,
         st: p.paso + 1,
         reply: p.respuesta,
         acts: p.actividad.map(function (a) {
@@ -107,6 +118,7 @@ class Component extends DCLogic {
   passOther(v) {
     const s = this.state
     if (s.fTyp !== 'todos' && v.typ !== s.fTyp) return false
+    if (s.today && !(v.si < 2 && v.vence.slice(0, 10) <= FIN_SEMANA)) return false
     const q = this.norm(s.q).trim()
     if (q && this.norm(v.id + ' ' + v.title + ' ' + v.fam).indexOf(q) < 0) return false
     return true
@@ -114,7 +126,11 @@ class Component extends DCLogic {
   limState(v) {
     if (v.si === 2) return { sq: 'none', sub: 'Cerrada' }
     if (v.si === 1) return { sq: 'none', sub: 'Ya respondiste' }
-    return { sq: 'wait', sub: 'Responde antes del ' + venceRespuesta(v.id) }
+    const d = v.vence.slice(0, 10)
+    if (d < HOY) return { sq: 'wait', sub: 'Plazo vencido' }
+    if (d === HOY) return { sq: 'wait', sub: 'Vence hoy' }
+    if (d <= FIN_SEMANA) return { sq: 'wait', sub: 'Vence esta semana' }
+    return { sq: 'ok', sub: 'En plazo' }
   }
   dec(v) {
     const st = this.ST()[v.si],
@@ -128,7 +144,8 @@ class Component extends DCLogic {
       ch: st.ch,
       sq: st.sq,
       stName: st.n,
-      lim: v.abierta,
+      lim: v.vence ? fechaHora(v.vence) : '',
+      abierta: v.abierta,
       limSq: ls.sq,
       limSub: ls.sub,
     }
@@ -167,7 +184,7 @@ class Component extends DCLogic {
         return v.si
       },
       lim: function (v) {
-        return (v.si === 2 ? '9' : '0') + v.abiertaEn
+        return (v.si === 2 ? '9' : '0') + v.vence
       },
       impact: function (v) {
         return v.impact
@@ -201,7 +218,7 @@ class Component extends DCLogic {
       ['title', 'Pregunta', 'asc'],
       ['fam', 'Familia', 'asc'],
       ['st', 'Estado', 'asc'],
-      ['lim', 'Abierta', 'desc'],
+      ['lim', 'Responde antes de', 'asc'],
       ['impact', 'Si no respondes', 'asc'],
     ].map(function (h) {
       const on = s.sort === h[0]
@@ -223,7 +240,7 @@ class Component extends DCLogic {
         return { v: n, l: n, sel: s.fTyp === n }
       }),
     )
-    const hasF = !!s.q || s.fSt >= 0 || s.fTyp !== 'todos'
+    const hasF = !!s.q || s.fSt >= 0 || s.fTyp !== 'todos' || s.today
     const V = s.dr
         ? vs.filter(function (v) {
             return v.id === s.sel
@@ -239,6 +256,7 @@ class Component extends DCLogic {
       impact: '',
       abierta: '',
       abiertaEn: '',
+      vence: '',
       st: 1,
       si: 0,
       reply: null,
@@ -305,9 +323,13 @@ class Component extends DCLogic {
       onTyp: function (e) {
         self.setState({ fTyp: e.target.value })
       },
+      todayStr: String(s.today),
+      toggleToday: function () {
+        self.setState({ today: !s.today })
+      },
       hasF: hasF,
       clearF: function () {
-        self.setState({ q: '', fSt: -1, fTyp: 'todos' })
+        self.setState({ q: '', fSt: -1, fTyp: 'todos', today: false })
       },
       infoTxt:
         'Mostrando ' +

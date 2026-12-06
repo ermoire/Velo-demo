@@ -3494,8 +3494,11 @@ body .as-qt[aria-pressed='true']::after {
 .cn-h,
 .cn-r {
   display: grid;
-  grid-template-columns: 44px 136px 150px 140px 190px 70px 140px 120px minmax(260px, 1fr) 160px 110px;
-  min-width: 1500px;
+  grid-template-columns: 44px 124px 140px 140px 220px 170px 58px 130px 130px 84px 118px 118px 92px 150px 150px 116px minmax(
+      360px,
+      1fr
+    ) 176px 96px;
+  min-width: 2500px;
   align-items: center;
 }
 .cn-h > *,
@@ -3887,4 +3890,29 @@ body .as-qt[aria-pressed='true']::after {
 }
 .cp-sec {
   margin-bottom: 32px;
+}
+/* Panel en pantallas angostas: el rótulo ocupa su línea, custodio y varenne debajo y el delta al final. */
+@media (max-width: 560px) {
+  .cn-ch,
+  .cn-cr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 12px;
+  }
+  .cn-ch > :first-child,
+  .cn-cr > :first-child,
+  .cn-ch > :nth-child(4),
+  .cn-cr > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
+  .cn-ch > :first-child {
+    display: none;
+  }
+  .cn-ch > :nth-child(4)::before,
+  .cn-cr > :nth-child(4)::before {
+    content: 'Delta ';
+    color: var(--fg-muted);
+  }
+  .cn-ch > :nth-child(4) {
+    display: none;
+  }
 }

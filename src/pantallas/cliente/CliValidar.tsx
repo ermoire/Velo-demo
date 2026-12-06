@@ -43,7 +43,9 @@ export default function CliValidar(props: any) {
     sel,
     send,
     tiles,
+    todayStr,
     toggleFull,
+    toggleToday,
     txt,
     txtLabel,
     txtPh,
@@ -216,6 +218,9 @@ export default function CliValidar(props: any) {
                 </option>
               ))}
             </RawSelect>{' '}
+            <button className="tk-tg" type="button" aria-pressed={todayStr} onClick={toggleToday}>
+              Vencen esta semana
+            </button>{' '}
             {hasF ? (
               <button className="btn btn-ghost" type="button" onClick={clearF}>
                 Limpiar filtros
@@ -237,8 +242,8 @@ export default function CliValidar(props: any) {
               <div
                 className="eqt"
                 style={{
-                  '--cols': '150px minmax(0,1.5fr) 150px 206px 140px minmax(0,1.2fr)',
-                  '--w': '1100px',
+                  '--cols': '150px minmax(0,1.5fr) 150px 206px 160px minmax(0,1.2fr)',
+                  '--w': '1120px',
                 }}
                 role="table"
                 aria-label="Preguntas por validar"
@@ -351,7 +356,7 @@ export default function CliValidar(props: any) {
                 <h3>{sel?.title}</h3>{' '}
                 <span className="pg-meta">
                   {sel?.fam}
-                  {' · abierta el '}
+                  {' · responde antes de '}
                   {sel?.lim}
                 </span>
               </div>{' '}
@@ -372,7 +377,7 @@ export default function CliValidar(props: any) {
                     <div className="val">{sel?.fam}</div>
                   </div>{' '}
                   <div className="tk-pl">
-                    <span>Abierta</span>
+                    <span>Responde antes de</span>
                     <div className="val">
                       <i className={`sq ${sel?.limSq ?? ''}`} />
                       {sel?.lim}
@@ -513,7 +518,7 @@ export default function CliValidar(props: any) {
               </div>
             </aside>
           </>
-        ) : null}{' '}
+        ) : null}
       </div>
     </>
   )

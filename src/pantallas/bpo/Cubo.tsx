@@ -29,6 +29,11 @@ export default function Cubo(props: any) {
     doRep,
     doSave,
     dr,
+    dtNote,
+    dtOpen,
+    dtPresets,
+    dtTitle,
+    dtToggle,
     extraTags,
     foot,
     footL,
@@ -643,25 +648,52 @@ export default function Cubo(props: any) {
           >
             <div className="cb-dims" aria-label="Dimensiones">
               <span className="cb-zone">Dimensiones</span>{' '}
-              {(dims ?? []).map((d: any, i144: number) => (
-                <button
-                  key={i144}
-                  className="cb-dim"
-                  type="button"
-                  aria-pressed={d?.on}
-                  title={d?.title}
-                  onClick={d?.pick}
-                >
-                  {d?.l}
-                  {d?.hasSuf ? <small>{d?.suf}</small> : null}
-                  {d?.isTime ? (
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
-                      <path d="M3.5 8.5h13M7 3v3M13 3v3" />
-                    </svg>
-                  ) : null}
-                </button>
-              ))}{' '}
+              {(dims ?? []).map((d: any, i144: number) => {
+                const chip = (
+                  <button
+                    key={i144}
+                    className="cb-dim"
+                    type="button"
+                    aria-pressed={d?.on}
+                    title={d?.title}
+                    onClick={d?.pick}
+                    {...(d?.isTime ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': dtOpen } : {})}
+                  >
+                    {d?.l}
+                    {d?.hasSuf ? <small>{d?.suf}</small> : null}
+                    {d?.isTime ? (
+                      <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                        <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
+                        <path d="M3.5 8.5h13M7 3v3M13 3v3" />
+                      </svg>
+                    ) : null}
+                  </button>
+                )
+                if (!d?.isTime) return chip
+                return (
+                  <span key={i144} className="cb-mw">
+                    {chip}
+                    {dtOpen ? (
+                      <div className="cb-menu cb-per" role="menu" aria-label={dtTitle}>
+                        <span className="cb-per-h">{dtTitle}</span>
+                        {(dtPresets ?? []).map((o: any, i147: number) => (
+                          <button
+                            key={i147}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={o?.onStr}
+                            onClick={o?.pick}
+                          >
+                            <b>{o?.name}</b>
+                            <span>{o?.range}</span>
+                          </button>
+                        ))}
+                        <span className="cb-per-n">{dtNote}</span>
+                      </div>
+                    ) : null}
+                  </span>
+                )
+              })}{' '}
               <span
                 style={{
                   marginLeft: 'auto',
@@ -669,7 +701,7 @@ export default function Cubo(props: any) {
                   color: 'var(--fg-muted)',
                 }}
               >
-                Un clic la pone en filas o columnas · el tiempo se elige arriba a la derecha
+                Un clic la pone en filas o columnas · Tiempo elige el período del cubo
               </span>
             </div>{' '}
             <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -869,6 +901,7 @@ export default function Cubo(props: any) {
           </div>
         </div>{' '}
         {mnOpen ? <div className="cb-veil" onClick={toggleMn} /> : null}{' '}
+        {dtOpen ? <div className="cb-veil" onClick={dtToggle} /> : null}{' '}
         {dr ? (
           <>
             <div className="dv" onClick={closeRecs} />{' '}

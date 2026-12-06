@@ -1483,7 +1483,27 @@ export default function Gerencial(props: any) {
                   <div className={`fl-tr ${r?.trCls ?? ''}`}>
                     {tl?.isRec ? (
                       <>
-                        
+                        {r?.win ? (
+                          <>
+                            <button
+                              className="fl-bd pl"
+                              type="button"
+                              style={{ left: `${r?.pl?.x ?? ''}%`, width: `${r?.pl?.w ?? ''}%`, '--i': r?.i }}
+                              title={r?.pl?.tip}
+                              aria-label={r?.pl?.tip}
+                              onClick={r?.open}
+                            />
+                            <button
+                              className="fl-bd gr"
+                              type="button"
+                              style={{ left: `${r?.gr?.x ?? ''}%`, width: `${r?.gr?.w ?? ''}%`, '--i': r?.i }}
+                              title={r?.gr?.tip}
+                              aria-label={r?.gr?.tip}
+                              onClick={r?.open}
+                            />
+                            <span className="fl-ct" style={{ left: `${r?.cut ?? ''}%` }} />
+                          </>
+                        ) : null}
                         {r?.mk?.show ? (<button
                           className={`fl-mk ${r?.mk?.cls ?? ''}`}
                           type="button"
@@ -1542,7 +1562,18 @@ export default function Gerencial(props: any) {
             <div className="fl-lg" aria-label="Leyenda">
               {tl?.isRec ? (
                 <>
-                  
+                  <span>
+                    <i className="fl-sw pl" />
+                    Ventana de recepción
+                  </span>
+                  <span>
+                    <i className="fl-sw gr" />
+                    Tolerancia hasta el corte
+                  </span>
+                  <span>
+                    <i className="fl-sw ct" />
+                    Hora de corte
+                  </span>
                   <span><i className="fl-mk static ok" />Recibido oportunamente</span>
                   <span>
                     <i className="fl-mk static late" />
@@ -1629,8 +1660,8 @@ export default function Gerencial(props: any) {
               <div
                 className="eqt dense"
                 style={{
-                  '--cols': 'minmax(0,1.4fr) minmax(0,1.2fr) 80px 76px 200px 200px 70px',
-                  '--w': '1000px',
+                  '--cols': 'minmax(0,1.4fr) minmax(0,1fr) 70px 70px 70px 76px 200px 200px 90px',
+                  '--w': '1180px',
                 }}
                 role="table"
                 aria-label="Archivos esperados"
@@ -1642,8 +1673,18 @@ export default function Gerencial(props: any) {
                 <div className="eqh" role="row">
                   <span role="columnheader">Archivo</span>
                   <span role="columnheader">Cliente</span>
-                  <span role="columnheader">Archivos</span>
-                  <span role="columnheader">Última llegada</span>
+                  <span role="columnheader" className="n">
+                    Inicio
+                  </span>
+                  <span role="columnheader" className="n">
+                    Límite
+                  </span>
+                  <span role="columnheader" className="n">
+                    Corte
+                  </span>
+                  <span role="columnheader" className="n">
+                    Llegó
+                  </span>
                   <span role="columnheader">Recepción</span>
                   <span role="columnheader">Procesamiento</span>
                   <span role="columnheader">Versión</span>
@@ -1654,7 +1695,10 @@ export default function Gerencial(props: any) {
                       <span className="cm">{r?.name}</span>
                       <span className="sub">{r?.type}</span>
                     </span>
-                    <span className="muted">{r?.cli}</span> <span className="n">{r?.f?.n}</span>
+                    <span className="muted">{r?.cli}</span>
+                    <span className="n">{r?.ini}</span>
+                    <span className="n">{r?.lim}</span>
+                    <span className="n">{r?.cor}</span>
                     <span className="n">{r?.arrT}</span>{' '}
                     <span>
                       <span className={`chip ${r?.chipCls ?? ''}`}>{r?.chipLbl}</span>
@@ -2098,8 +2142,8 @@ export default function Gerencial(props: any) {
                               <div
                                 className="eqt dense"
                                 style={{
-                                  '--cols': 'minmax(0,1.4fr) 80px 76px 200px 200px 70px',
-                                  '--w': '860px',
+                                  '--cols': 'minmax(0,1.4fr) 70px 70px 70px 76px 200px 200px 70px',
+                                  '--w': '1060px',
                                 }}
                                 role="table"
                                 aria-label="Archivos del flujo"
@@ -2111,8 +2155,18 @@ export default function Gerencial(props: any) {
                               >
                                 <div className="eqh" role="row">
                                   <span role="columnheader">Archivo</span>
-                                  <span role="columnheader">Archivos</span>
-                  <span role="columnheader">Última llegada</span>
+                                  <span role="columnheader" className="n">
+                                    Inicio
+                                  </span>
+                                  <span role="columnheader" className="n">
+                                    Límite
+                                  </span>
+                                  <span role="columnheader" className="n">
+                                    Corte
+                                  </span>
+                                  <span role="columnheader" className="n">
+                                    Llegó
+                                  </span>
                                   <span role="columnheader">Recepción</span>
                                   <span role="columnheader">Procesamiento</span>
                                   <span role="columnheader">Versión</span>
@@ -2129,8 +2183,10 @@ export default function Gerencial(props: any) {
                                       <span className="cm">{r?.name}</span>
                                       <span className="sub">{r?.cli}</span>
                                     </span>
-                                    <span className="n">{r?.f?.n}</span>
-                    <span className="n">{r?.arrT}</span>
+                                    <span className="n">{r?.ini}</span>
+                                    <span className="n">{r?.lim}</span>
+                                    <span className="n">{r?.cor}</span>
+                                    <span className="n">{r?.arrT}</span>
                                     <span>
                                       <span className={`chip ${r?.chipCls ?? ''}`}>
                                         {r?.chipLbl}
@@ -2680,7 +2736,25 @@ export default function Gerencial(props: any) {
                               </div>
                             </div>
                             <div className="fl-tr">
-                              
+                              {fd?.win ? (
+                                <>
+                                  <button
+                                    className="fl-bd pl"
+                                    type="button"
+                                    style={{ left: `${fd?.pl?.x ?? ''}%`, width: `${fd?.pl?.w ?? ''}%` }}
+                                    title={fd?.pl?.tip}
+                                    aria-label={fd?.pl?.tip}
+                                  />
+                                  <button
+                                    className="fl-bd gr"
+                                    type="button"
+                                    style={{ left: `${fd?.gr?.x ?? ''}%`, width: `${fd?.gr?.w ?? ''}%`, '--i': 1 }}
+                                    title={fd?.gr?.tip}
+                                    aria-label={fd?.gr?.tip}
+                                  />
+                                  <span className="fl-ct" style={{ left: `${fd?.cut ?? ''}%` }} />
+                                </>
+                              ) : null}
                               {fd?.mk?.show ? (<button
                                 className={`fl-mk ${fd?.mk?.cls ?? ''}`}
                                 type="button"
@@ -2894,7 +2968,7 @@ export default function Gerencial(props: any) {
                           </div>
                           <div className="fl-kv">
                             <span>Fecha de la información</span>
-                            <b>21/09/2026</b>
+                            <b>{cd?.fInfo}</b>
                             <span>Corrida</span>
                             <b className="mono">{cd?.run}</b>
                             <span>Versión de datos</span>
@@ -2991,6 +3065,13 @@ export default function Gerencial(props: any) {
                                   <span style={{ whiteSpace: 'normal' }}>{x?.src}</span>
                                 </div>
                               ))}
+                              {cd?.noPx ? (
+                                <div className="eqr" role="row">
+                                  <span className="muted" style={{ gridColumn: '1 / -1', whiteSpace: 'normal' }}>
+                                    {cd?.noPxMsg}
+                                  </span>
+                                </div>
+                              ) : null}
                             </div>
                           </div>
                         </section>{' '}

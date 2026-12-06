@@ -22,28 +22,33 @@ import { USUARIO_ID } from '@/datos/vistas-barra'
 import { HEAD_ID } from '@/datos/vistas-bpo'
 import { nombrePersona } from '@/varenne/lectura'
 import {
+  CLASES_HISTORICO,
   COLUMNAS,
-  FILAS as FILAS_TODAS,
   FECHA_MAX,
   FECHA_MIN,
   INSTRUMENTOS_HISTORICO,
   MONEDAS_HISTORICO,
   PARES,
   celdaHistorico,
+  FILAS as FILAS_TODAS,
+  INDICADORES,
   comparar,
   consultarHistorico,
   detalle,
+  diarioDetalle,
   filtrar,
+  filtrarInsights,
   meta,
-  miniatura,
-  miniaturaBaja,
   nota,
   notaInsights,
   pastillas,
+  pastillasInsights,
   tiposClase,
   titular,
+  titularInsights,
   type ClaveHistorico,
   type FiltroEstado,
+  type FiltroInsights,
   type FilaPrecio,
   type FiltrosHistorico,
   type RegistroHistorico,
@@ -57,7 +62,31 @@ const TEXTO_LEYENDA = 'más viejo que la política de su clase'
 const TEXTO_DESFASE =
   'El desfase es la edad del precio en días hábiles del calendario del mercado del instrumento; cada clase de activo tiene su política (máximo y arrastre).'
 const PIE =
-  'Cada instrumento muestra el precio vigente al corte, su fecha de origen y su edad en días hábiles. Todo tiene corte al 30-11-2026. En el detalle de cada instrumento se compara con la cartola del custodio y con una segunda fuente.'
+  'Cada instrumento muestra el precio vigente al corte, su fecha de origen, su edad en días hábiles y el precio que trae la cartola del custodio. Todo tiene corte al 30-11-2026. En el detalle de cada instrumento se compara también con una segunda fuente.'
+const PIE_INSIGHTS =
+  'Los indicadores miran los días hábiles del mes del corte: rezago medio y días con precio fuera de la política de su clase, discrepancia con la cartola del custodio y el mayor salto diario. La volatilidad es anualizada sobre 3 años.'
+
+type Alcance = 'ids' | 'stale' | 'clase' | 'otro'
+interface Ticket {
+  ids: string[]
+  titulo: string
+  cuerpo: string
+  alcance: Alcance
+  urgente: boolean
+  error: boolean
+}
+interface Toast {
+  id: number
+  texto: string
+  deshacer: readonly string[] | null
+}
+
+const casilla = (
+  <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
+    <path d="M2 6.5l2.5 2.5L10 3.5" />
+  </svg>
+)
+const nemo = (f: FilaPrecio) => f.ids.split(' · ').pop() ?? f.id
 
 const FILTROS_INICIALES: FiltrosHistorico = {
   serie: 'precios',
@@ -66,6 +95,7 @@ const FILTROS_INICIALES: FiltrosHistorico = {
   instrumento: 'all',
   moneda: 'all',
   par: 'all',
+  clase: 'all',
   q: '',
   orden: 'fecha',
   dir: 'desc',
@@ -97,6 +127,10 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
   const textoTicket = lado === 'bpo' ? 'Abrir ticket' : 'Pedir ticket a varenne'
   const [vista, setVista] = useState<VistaPrecios>('mine')
   const [filtro, setFiltro] = useState<FiltroEstado>('all')
+  const [filtroIns, setFiltroIns] = useState<FiltroInsights>('all')
+  const [serieCajon, setSerieCajon] = useState<'dia' | 'mes'>('dia')
+  const [ticket, setTicket] = useState<Ticket | null>(null)
+  const [toast, setToast] = useState<Toast | null>(null)
   const [clase, setClase] = useState('all')
   const [verPastillas, setVerPastillas] = useState(true)
   const [marcadas, setMarcadas] = useState<readonly string[]>([])
@@ -136,12 +170,33 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
       })),
       [contexto(alcance)],
     )
-  const abrirTicket = (ids: readonly string[], titulo: string) => {
+  // El formulario de ticket queda en la sesión (clave compartida «tickets»): lo ven Tickets/CliSolic y el panel.
+  const registraTicket = (t: Ticket) => {
     const numero = siguienteTicket()
+    const referencias =
+      t.alcance === 'ids'
+        ? t.ids
+        : t.alcance === 'stale'
+          ? FILAS_TODAS.filter((f) => f.grupo === 'stale').map((f) => f.id)
+          : t.alcance === 'clase'
+            ? FILAS_TODAS.filter(
+                (f) => f.clase === (FILAS_TODAS.find((x) => t.ids.includes(x.id))?.clase ?? 'alternativos'),
+              ).map((f) => f.id)
+            : []
+    const titulo = t.titulo.trim() || 'Pedido sobre precios'
     TICKETS.hacer(
       numero,
-      { numero, titulo, origen: `/${lado}/precios`, referencias: ids, lado, en: Date.now() },
-      lado === 'bpo' ? `Ticket ${numero} abierto` : `Ticket ${numero} pedido a varenne`,
+      {
+        numero,
+        titulo,
+        detalle: t.cuerpo.trim(),
+        urgente: t.urgente,
+        origen: `/${lado}/precios`,
+        referencias,
+        lado,
+        en: Date.now(),
+      },
+      lado === 'bpo' ? `Ticket ${numero} abierto` : `Ticket ${numero} enviado a varenne`,
       { detalle: titulo },
     )
   }
@@ -157,7 +212,13 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
     setComparando(false)
     setAmpliado(false)
     setResaltada(null)
+    setTicket(null)
   }
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast((x) => (x?.id === toast.id ? null : x)), 8000)
+    return () => window.clearTimeout(t)
+  }, [toast])
   useEffect(() => {
     const alTecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape') cierraTodo()
@@ -167,7 +228,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
   }, [])
 
   const esHist = vista === 'hist'
-  const filas = filtrar(filtro, clase)
+  const filas = vista === 'ins' ? filtrarInsights(filtroIns, clase) : filtrar(filtro, clase)
   const nMarcadas = marcadas.length
   const marcadasVisibles = filas.filter((f) => marcadas.includes(f.id)).length
   const todasMarcadas = filas.length > 0 && marcadasVisibles === filas.length
@@ -183,12 +244,41 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
   const cambiaVista = (v: VistaPrecios) => {
     setVista(v)
     setFiltro('all')
+    setFiltroIns('all')
+    cierraTodo()
+  }
+  const quitaSeleccion = () => {
+    setToast({ id: Date.now(), texto: 'Selección quitada', deshacer: marcadas })
+    setMarcadas([])
+  }
+  const abreTicket = (ids: readonly string[]) => {
+    const fs = FILAS_TODAS.filter((f) => ids.includes(f.id))
+    const titulo =
+      fs.length === 1 && fs[0]
+        ? `Revisar el precio de ${nemo(fs[0])}`
+        : fs.length
+          ? `Revisar los precios de ${fs.length} instrumentos`
+          : ''
+    setAbierto(null)
+    setComparando(false)
+    setAmpliado(false)
+    setTicket({ ids: [...ids], titulo, cuerpo: '', alcance: 'ids', urgente: false, error: false })
+  }
+  const enviaTicket = () => {
+    if (!ticket) return
+    if (!ticket.cuerpo.trim()) {
+      setTicket({ ...ticket, error: true })
+      return
+    }
+    registraTicket(ticket)
     cierraTodo()
   }
   const det = abierto ? detalle(abierto) : null
   const pedido = det ? pedidos[det.fila.id] : undefined
-  const ticket = det ? ticketDe(det.fila.id) : undefined
+  const ticketDet = det ? ticketDe(det.fila.id) : undefined
+  const dia = abierto ? diarioDetalle(abierto) : null
   const cmp = comparando ? comparar(marcadas) : null
+  const hayBarra = nMarcadas > 0 && !esHist && !det && !cmp && !ticket
 
   // histórico
   const registros = esHist ? consultarHistorico(hist) : []
@@ -212,6 +302,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
     hist.instrumento !== 'all' ||
     hist.moneda !== 'all' ||
     hist.par !== 'all' ||
+    (hist.clase ?? 'all') !== 'all' ||
     hist.q !== ''
   const limpiaHist = () => {
     setHist((h) => ({ ...FILTROS_INICIALES, serie: h.serie, orden: h.orden, dir: h.dir }))
@@ -237,6 +328,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
         type="button"
         onClick={() => {
           setFiltro('all')
+          setFiltroIns('all')
           setClase('all')
         }}
       >
@@ -263,10 +355,11 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
   )
   return (
     <>
-      <div className={`pg ${nMarcadas > 0 && !esHist ? 'pr-bar-pad' : ''}`}>
+      <div className={`pg ${hayBarra ? 'pr-bar-pad' : ''}`}>
         <div className="page-head" style={{ alignItems: 'center' }}>
           <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-            <h1>{titular(vista)}</h1> <div className="pg-meta">{meta()}</div>
+            <h1>{vista === 'ins' ? titularInsights() : titular(vista)}</h1>{' '}
+            <div className="pg-meta">{meta()}</div>
           </div>{' '}
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
             <div className="seg" role="group" aria-label="Vista">
@@ -301,7 +394,28 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
         </div>{' '}
         <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt dt" />{' '}
         {!esHist ? <div className="pr-note">{nota()}</div> : null}{' '}
-        {!esHist && verPastillas ? (
+        {vista === 'ins' && verPastillas ? (
+          <div className="pr-pills">
+            {pastillasInsights().map((p) => (
+              <button
+                key={p.clave}
+                className="pr-pill"
+                type="button"
+                aria-pressed={filtroIns === p.clave}
+                onClick={() =>
+                  setFiltroIns((f) => (p.clave === 'all' || f === p.clave ? 'all' : p.clave))
+                }
+              >
+                <b>
+                  <i className={`sq ${p.sq}`} />
+                  {p.titulo}
+                </b>
+                <span className="s">{p.detalle}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}{' '}
+        {vista === 'mine' && verPastillas ? (
           <div className="pr-pills">
             {pastillas().map((p) => (
               <button
@@ -383,9 +497,9 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                 <span className="n">Precio</span>
                 <span>Precio al</span>
                 <span className="n">Desfase</span>
-                <span className="n">Máx. / arrastre</span>
-                <span className="n">Tolerancia</span>
-                <span className="n">Var. mes</span>
+                <span className="n">Según cartola</span>
+                <span className="n">Dif.</span>
+                <span className="n">Var. día</span>
                 <span>Estado</span>
                 <span className="n">Carteras</span>
               </div>{' '}
@@ -423,9 +537,9 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                       <span className="sub">{r.nota}</span>
                     </span>
                     <span className={`n ${r.edadClase}`}>{r.edad}</span>
-                    <span className="n">{r.politica}</span>
-                    <span className="n">{r.tolerancia}</span>
-                    <span className={`n ${r.variacionClase}`}>{r.variacion}</span>{' '}
+                    <span className="n">{r.cartola}</span>
+                    <span className="n">{r.cartolaDif}</span>
+                    <span className={`n ${r.variacionDiaClase}`}>{r.variacionDia}</span>{' '}
                     <span>
                       <span className={`chip ${r.chip}`} title={r.estadoTitulo}>
                         {r.estado}
@@ -456,17 +570,18 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                 <div className="pr-h">
                   {cabeceraCasilla}
                   <span>Instrumento</span>
-                  <span>Últimos 12 cierres</span>
+                  <span>Tendencia del mes</span>
                   <span className="n">Var. mes</span>
-                  <span className="n">Desfase</span>
-                  <span className="n">Máx. / arrastre</span>
-                  <span className="n">Tolerancia</span>
-                  <span>Ajuste propuesto</span>
-                  <span className="n">Fuentes</span>
-                  <span>Estado</span>
+                  <span className="n">Vol. 3 años</span>
+                  <span className="n">Rezago medio</span>
+                  <span className="n">Días con desfase</span>
+                  <span>Discrepancia</span>
+                  <span className="n">Mayor salto</span>
+                  <span>Días hábiles del mes</span>
                 </div>{' '}
                 {filas.map((r) => {
                   const marcada = marcadas.includes(r.id)
+                  const x = INDICADORES.get(r.id)
                   return (
                     <div
                       key={r.id}
@@ -481,9 +596,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                         aria-label={`Seleccionar ${r.nombre}`}
                         onClick={() => alternar(r.id)}
                       >
-                        <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
-                          <path d="M2 6.5l2.5 2.5L10 3.5" />
-                        </svg>
+                        {casilla}
                       </button>{' '}
                       <button className="pr-nm" type="button" onClick={() => setAbierto(r.id)}>
                         {r.nombre}
@@ -494,31 +607,45 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                         </span>
                       </button>{' '}
                       <svg
-                        className={`pr-spk ${miniaturaBaja(r.id) ? 'neg' : ''}`}
+                        className={`pr-spk ${x?.sparkBaja ? 'neg' : ''}`}
                         viewBox="0 0 90 24"
                         aria-hidden="true"
                       >
-                        <path d={miniatura(r.id)} />
+                        <path d={x?.spark ?? ''} />
                       </svg>{' '}
                       <span className={`n ${r.variacionClase}`}>{r.variacion}</span>
-                      <span className={`n ${r.edadClase}`}>{r.edad}</span>
-                      <span className="n">{r.politica}</span>
-                      <span className="n">{r.tolerancia}</span>
+                      <span className="n">{x?.vol ?? '—'}</span>
+                      <span className="n">{x?.rezago ?? '—'}</span>
+                      <span className={`n ${x?.diasClase ?? ''}`}>{x?.dias ?? '—'}</span>
                       <span>
-                        {r.ajusteTipo}
-                        <span className="sub">{estadoAjuste(r)}</span>
+                        <i className={`sq ${x?.discSq ?? 'ok'}`} /> {x?.discrepancia ?? '—'}
                       </span>
-                      <span className="n">{r.fuentes}</span>{' '}
-                      <span>
-                        <span className={`chip ${r.chip}`} title={r.estadoTitulo}>
-                          {r.estado}
-                        </span>
+                      <span className={`n ${x?.saltoClase ?? ''}`}>{x?.salto ?? '—'}</span>
+                      <span className="pr-hm" aria-label="Estado de cada día hábil del mes">
+                        {(x?.celdas ?? []).map((w, k) => (
+                          <i key={k} className={w.c} title={w.t} />
+                        ))}
                       </span>
                     </div>
                   )
                 })}{' '}
                 {filas.length === 0 ? mensajeVacio : null}
               </div>
+            </div>{' '}
+            <div className="lg" aria-label="Leyenda del mapa de calor">
+              <span>Cada celda es un día hábil del mes del corte.</span>
+              <span>
+                <i className="sq ok" />
+                al día
+              </span>
+              <span>
+                <i className="sq stale" />
+                precio desfasado
+              </span>
+              <span>
+                <i className="sq pend" />
+                sin precio
+              </span>
             </div>{' '}
             <div className="lg" aria-label="Notas de los insights">
               <span>{notaInsights()}</span>
@@ -626,6 +753,21 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                     </select>
                   </label>
                   <label className="hx-f">
+                    <span>Tipo</span>
+                    <select
+                      className="input"
+                      value={hist.clase ?? 'all'}
+                      onChange={(e) => ajustaHist({ clase: e.target.value })}
+                    >
+                      <option value="all">Todos</option>
+                      {CLASES_HISTORICO.map((c) => (
+                        <option key={c.clave} value={c.clave}>
+                          {c.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="hx-f">
                     <span>Moneda</span>
                     <select
                       className="input"
@@ -727,7 +869,11 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                       {cols.map((c) => {
                         const x = celdaHistorico(r, c.k)
                         return (
-                          <div key={c.k} className={`hx-c ${c.w}${c.num ? ' n' : ''}`} role="cell">
+                          <div
+                            key={c.k}
+                            className={`hx-c ${c.w}${c.num ? ' n' : ''}${x.cls ? ` ${x.cls}` : ''}`}
+                            role="cell"
+                          >
                             <span className="hx-v">{x.t === '' ? '—' : x.t}</span>
                             {x.s ? <span className="hx-sub">{x.s}</span> : null}
                           </div>
@@ -811,11 +957,11 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
         ) : null}{' '}
         {!esHist ? (
           <p className="mini" style={{ margin: '0', maxWidth: '980px' }}>
-            {PIE}
+            {vista === 'ins' ? PIE_INSIGHTS : PIE}
           </p>
         ) : null}
       </div>{' '}
-      {nMarcadas > 0 && !esHist ? (
+      {hayBarra ? (
         <div className="pr-selbar" role="region" aria-label="Acciones sobre la selección">
           <span className="t">
             <b>{nMarcadas}</b>{' '}
@@ -844,19 +990,10 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
           >
             Exportar
           </button>{' '}
-          <button
-            className="btn btn-secondary"
-            type="button"
-            onClick={() =>
-              abrirTicket(
-                marcadas,
-                `Revisar el precio de ${nMarcadas} ${nMarcadas === 1 ? 'instrumento' : 'instrumentos'}`,
-              )
-            }
-          >
+          <button className="btn btn-secondary" type="button" onClick={() => abreTicket(marcadas)}>
             {textoTicket}
           </button>{' '}
-          <button className="btn btn-ghost" type="button" onClick={() => setMarcadas([])}>
+          <button className="btn btn-ghost" type="button" onClick={quitaSeleccion}>
             Quitar selección
           </button>
         </div>
@@ -917,19 +1054,17 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                     Pedir precio al proveedor
                   </button>
                 )}
-                {ticket ? null : (
+                {ticketDet ? null : (
                   <button
                     className="btn btn-ghost"
                     type="button"
-                    onClick={() =>
-                      abrirTicket([det.fila.id], `Revisar el precio de ${det.fila.nombre}`)
-                    }
+                    onClick={() => abreTicket([det.fila.id])}
                   >
                     {textoTicket}
                   </button>
                 )}
               </div>
-              {pedido || ticket ? (
+              {pedido || ticketDet ? (
                 <div className="pr-hechos">
                   {pedido ? (
                     <EstadoAccion
@@ -938,10 +1073,10 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                       tono="c-wait"
                     />
                   ) : null}
-                  {ticket ? (
+                  {ticketDet ? (
                     <EstadoAccion
-                      texto={`Ticket ${ticket.numero} ${lado === 'bpo' ? 'abierto' : 'pedido a varenne'}`}
-                      en={ticket.en}
+                      texto={`Ticket ${ticketDet.numero} ${lado === 'bpo' ? 'abierto' : 'enviado a varenne'}`}
+                      en={ticketDet.en}
                       tono="c-wait"
                     />
                   ) : null}
@@ -960,43 +1095,100 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                   }}
                 >
                   <b style={{ font: '500 16px/1.5 var(--font-sans)' }}>
-                    {det.fila.precio} {det.fila.moneda} al {det.fila.fechaPrecio}
+                    {serieCajon === 'dia' && dia
+                      ? dia.titulo
+                      : `${det.fila.precio} ${det.fila.moneda} al ${det.fila.fechaPrecio}`}
                   </b>
-                  <span className="pg-meta">{det.graficoSub}</span>
+                  <div className="seg" role="group" aria-label="Serie del gráfico">
+                    <button
+                      type="button"
+                      aria-pressed={serieCajon === 'dia'}
+                      onClick={() => setSerieCajon('dia')}
+                    >
+                      Día a día
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={serieCajon === 'mes'}
+                      onClick={() => setSerieCajon('mes')}
+                    >
+                      Cierres mensuales
+                    </button>
+                  </div>
                 </div>{' '}
-                {det.grafico ? (
-                  <svg
-                    className="pr-ch"
-                    viewBox="0 0 760 210"
-                    role="img"
-                    aria-label="Precio al cierre de cada mes"
-                    style={{ width: '100%', height: 'auto' }}
-                  >
-                    {det.grafico.grid.map((g) => (
-                      <Fragment key={g.y}>
-                        <line className="grid" x1="56" y1={g.y} x2="750" y2={g.y} />
-                        <text className="yv" x="50" y={g.ty}>
-                          {g.l}
-                        </text>
-                      </Fragment>
-                    ))}
-                    <path className="area" d={det.grafico.area} />
-                    <path className="focus" d={det.grafico.trazo} />
-                    {det.grafico.puntos.map((d, k) => (
-                      <circle key={k} className="dot" cx={d.x} cy={d.y} r="2.4" />
-                    ))}
-                    <text x="58" y="201">
-                      {det.grafico.x0}
-                    </text>
-                    <text x="750" y="201" textAnchor="end">
-                      {det.grafico.x1}
-                    </text>
-                  </svg>
-                ) : (
-                  <span className="pg-meta">Aún no hay cierres mensuales de este instrumento.</span>
-                )}
+                <span className="pg-meta">
+                  {serieCajon === 'dia' && dia ? dia.sub : det.graficoSub}
+                </span>
+                {(() => {
+                  const g = serieCajon === 'dia' && dia ? dia.grafico : det.grafico
+                  return g ? (
+                    <svg
+                      className="pr-ch"
+                      viewBox="0 0 760 210"
+                      role="img"
+                      aria-label={
+                        serieCajon === 'dia'
+                          ? 'Precio de cada día hábil del mes'
+                          : 'Precio al cierre de cada mes'
+                      }
+                      style={{ width: '100%', height: 'auto' }}
+                    >
+                      {g.grid.map((l) => (
+                        <Fragment key={l.y}>
+                          <line className="grid" x1="56" y1={l.y} x2="750" y2={l.y} />
+                          <text className="yv" x="50" y={l.ty}>
+                            {l.l}
+                          </text>
+                        </Fragment>
+                      ))}
+                      <path className="area" d={g.area} />
+                      <path className="focus" d={g.trazo} />
+                      {g.puntos.map((d, k) => (
+                        <circle key={k} className="dot" cx={d.x} cy={d.y} r="2.4" />
+                      ))}
+                      <text x="58" y="201">
+                        {g.x0}
+                      </text>
+                      <text x="750" y="201" textAnchor="end">
+                        {g.x1}
+                      </text>
+                    </svg>
+                  ) : (
+                    <span className="pg-meta">
+                      Aún no hay serie de precios de este instrumento.
+                    </span>
+                  )
+                })()}
+                {dia ? (
+                  <div style={{ display: 'grid', gap: '6px' }}>
+                    <span
+                      className="pr-hm"
+                      aria-label="Estado de cada día hábil del mes"
+                      style={{ height: '18px' }}
+                    >
+                      {dia.celdas.map((w, k) => (
+                        <i key={k} className={w.c} title={w.t} />
+                      ))}
+                    </span>
+                    <div className="lg">
+                      <span>Cada celda es un día hábil del mes del corte.</span>
+                      <span>
+                        <i className="sq ok" />
+                        al día
+                      </span>
+                      <span>
+                        <i className="sq stale" />
+                        precio desfasado
+                      </span>
+                      <span>
+                        <i className="sq pend" />
+                        sin precio
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
               </div>{' '}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+              <div className="pr-dcols">
                 <div style={{ display: 'grid', gap: '10px', alignContent: 'start' }}>
                   <span className="eyebrow" style={{ fontSize: '12px' }}>
                     Lo que se observó al corte
@@ -1058,6 +1250,21 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                   ) : null}
                 </div>{' '}
                 <div style={{ display: 'grid', gap: '10px', alignContent: 'start' }}>
+                  {dia ? (
+                    <>
+                      <span className="eyebrow" style={{ fontSize: '12px' }}>
+                        Del mes del corte
+                      </span>{' '}
+                      <div className="pr-kv">
+                        {dia.kv.map((h) => (
+                          <Fragment key={h.k}>
+                            <span>{h.k}</span>
+                            <span className="v">{h.v}</span>
+                          </Fragment>
+                        ))}
+                      </div>
+                    </>
+                  ) : null}{' '}
                   <span className="eyebrow" style={{ fontSize: '12px' }}>
                     Últimos cierres mensuales
                   </span>{' '}
@@ -1230,12 +1437,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                 <button
                   className="btn btn-secondary"
                   type="button"
-                  onClick={() =>
-                    abrirTicket(
-                      cmp.lineas.map((l) => l.id),
-                      `Revisar el precio de ${cmp.lineas.length} instrumentos comparados`,
-                    )
-                  }
+                  onClick={() => abreTicket(marcadas)}
                 >
                   {textoTicket}
                 </button>
@@ -1243,6 +1445,216 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
             </div>
           </aside>
         </>
+      ) : null}{' '}
+      {ticket
+        ? (() => {
+            const elegidos = FILAS_TODAS.filter((f) => ticket.ids.includes(f.id))
+            const fueraPolitica = FILAS_TODAS.filter((f) => f.grupo === 'stale')
+            const claseRef = elegidos[0]?.clase ?? 'alternativos'
+            const deClase = FILAS_TODAS.filter((f) => f.clase === claseRef)
+            const rotuloClase = (
+              elegidos[0]?.claseRotulo ??
+              deClase[0]?.claseRotulo ??
+              ''
+            ).toLowerCase()
+            const lista = (fs: readonly FilaPrecio[]) =>
+              fs.slice(0, 4).map(nemo).join(', ') + (fs.length > 4 ? ` y ${fs.length - 4} más` : '')
+            const alcances: {
+              id: Alcance
+              label: string
+              count: string
+              set: readonly FilaPrecio[]
+            }[] = [
+              {
+                id: 'ids',
+                label:
+                  elegidos.length === 1
+                    ? 'El instrumento elegido'
+                    : `Los ${elegidos.length} instrumentos elegidos`,
+                count: lista(elegidos),
+                set: elegidos,
+              },
+              {
+                id: 'stale',
+                label: 'Todos los precios fuera de política al corte',
+                count: `${fueraPolitica.length} ${fueraPolitica.length === 1 ? 'instrumento' : 'instrumentos'}`,
+                set: fueraPolitica,
+              },
+              {
+                id: 'clase',
+                label: `Todos los de ${rotuloClase}`,
+                count: `${deClase.length} ${deClase.length === 1 ? 'instrumento' : 'instrumentos'}`,
+                set: deClase,
+              },
+              {
+                id: 'otro',
+                label: 'Otro alcance',
+                count: 'lo describes abajo; varenne lo cuenta y te confirma',
+                set: [],
+              },
+            ]
+            const actual = alcances.find((a) => a.id === ticket.alcance) ?? alcances[0]
+            const conjunto = actual?.set ?? []
+            return (
+              <>
+                <div className="dv" onClick={cierraTodo} />{' '}
+                <aside className="dr pr-tk" aria-label={textoTicket}>
+                  <div className="dr-head">
+                    <div className="top">
+                      <span className="tag">Nuevo ticket</span>
+                      <button
+                        className="icon-btn"
+                        type="button"
+                        aria-label="Cerrar"
+                        onClick={cierraTodo}
+                      >
+                        <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                          <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
+                        </svg>
+                      </button>
+                    </div>
+                    <h3>{textoTicket}</h3>
+                    <span className="pg-meta">
+                      {lado === 'bpo'
+                        ? 'Queda en la cola de Tickets del equipo, con su estado y su respuesta.'
+                        : 'varenne lo lee, te avisa en Tickets y te responde ahí.'}
+                    </span>
+                  </div>
+                  <div className="dr-body">
+                    <div className="pr-fld">
+                      <label htmlFor="prTkT">Título</label>
+                      <input
+                        id="prTkT"
+                        className="input"
+                        value={ticket.titulo}
+                        placeholder="Qué quieres pedir, en una línea"
+                        onChange={(e) =>
+                          setTicket({ ...ticket, titulo: e.target.value, error: false })
+                        }
+                      />
+                    </div>
+                    <div className="pr-fld">
+                      <label htmlFor="prTkB">Qué necesitas</label>
+                      <textarea
+                        id="prTkB"
+                        className="input pr-ta"
+                        value={ticket.cuerpo}
+                        placeholder="Por ejemplo: el precio llega con 3 días de atraso; pide al proveedor el valor del corte y avísame cuando llegue."
+                        onChange={(e) =>
+                          setTicket({ ...ticket, cuerpo: e.target.value, error: false })
+                        }
+                      />
+                    </div>
+                    <div className="pr-fld">
+                      <span className="lb">Alcance</span>
+                      <div className="pr-rads" role="radiogroup" aria-label="Alcance del pedido">
+                        {alcances.map((o) => (
+                          <button
+                            key={o.id}
+                            className="pr-rad"
+                            type="button"
+                            role="radio"
+                            aria-checked={ticket.alcance === o.id}
+                            onClick={() => setTicket({ ...ticket, alcance: o.id, error: false })}
+                          >
+                            <i />
+                            <span>
+                              <b>{o.label}</b>
+                              <small>{o.count}</small>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div
+                      className="panel-tonal"
+                      style={{ borderRadius: '14px', display: 'grid', gap: '8px' }}
+                    >
+                      <span style={{ font: '400 14px/1.4 var(--font-sans)' }}>
+                        {ticket.alcance === 'otro' ? (
+                          'Afecta a los instrumentos que describas'
+                        ) : (
+                          <>
+                            Afecta a <b style={{ fontWeight: '500' }}>{conjunto.length}</b>{' '}
+                            {conjunto.length === 1 ? 'instrumento' : 'instrumentos'}
+                          </>
+                        )}
+                      </span>
+                      <div className="pr-chips">
+                        {conjunto.slice(0, 6).map((f) => (
+                          <span key={f.id} className="tag">
+                            {nemo(f)}
+                          </span>
+                        ))}
+                        {conjunto.length > 6 ? (
+                          <span className="tag">y {conjunto.length - 6} más</span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="pr-fld">
+                      <span className="lb">Prioridad</span>
+                      <div
+                        className="seg"
+                        role="group"
+                        aria-label="Prioridad"
+                        style={{ justifySelf: 'start' }}
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={!ticket.urgente}
+                          onClick={() => setTicket({ ...ticket, urgente: false })}
+                        >
+                          Normal
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={ticket.urgente}
+                          onClick={() => setTicket({ ...ticket, urgente: true })}
+                        >
+                          Urgente
+                        </button>
+                      </div>
+                    </div>
+                    {ticket.error ? (
+                      <div className="pr-err" role="alert">
+                        Cuenta qué necesitas antes de enviar.
+                      </div>
+                    ) : null}
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button className="btn btn-primary" type="button" onClick={enviaTicket}>
+                        {lado === 'bpo' ? 'Abrir el ticket' : 'Enviar a varenne'}
+                      </button>
+                      <button className="btn btn-ghost" type="button" onClick={cierraTodo}>
+                        Cancelar
+                      </button>
+                    </div>
+                    <span className="mini">
+                      El pedido se sigue en Tickets, con su estado y la respuesta. varenne prepara;
+                      la decisión es tuya.
+                    </span>
+                  </div>
+                </aside>
+              </>
+            )
+          })()
+        : null}{' '}
+      {toast ? (
+        <div className={`toast ${hayBarra ? 'up' : ''}`} role="status">
+          <div className="snackbar">
+            {toast.texto}
+            {toast.deshacer ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMarcadas(toast.deshacer ?? [])
+                  setToast(null)
+                }}
+              >
+                Deshacer
+              </button>
+            ) : null}
+          </div>
+        </div>
       ) : null}
     </>
   )

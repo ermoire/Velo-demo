@@ -1094,6 +1094,13 @@ export default function Proceso(props: any) {
                         <span className="s">{t?.s}</span>
                       </button>
                     ))}
+                    <div className="vnode" style={{ cursor: 'default', opacity: 0.7 }}>
+                      <span className="k" style={{ justifyContent: 'space-between' }}>
+                        Otras casuísticas
+                        <span className="vnum">0</span>
+                      </span>
+                      <span className="s">Duplicados (QC-07) y retroactivos (QC-10)</span>
+                    </div>
                   </div>{' '}
                   <section className="eq-sec" aria-label="Casos">
                     <div className="eq-h">
@@ -1125,7 +1132,7 @@ export default function Proceso(props: any) {
                         <div className="eqh" role="row">
                           <span role="columnheader">#</span>
                           <span role="columnheader">Caso</span>
-                          <span role="columnheader">Abierto</span>
+                          <span role="columnheader">Vence</span>
                           <span role="columnheader">Estado</span>
                           <span role="columnheader" className="n">
                             Certeza
@@ -1212,7 +1219,7 @@ export default function Proceso(props: any) {
                       </button>
                     ))}
                     <span className="mini cp-pf-h">
-                      Vence: plazo de liberación de la cartola; liberada muestra la hora en que se liberó.
+                      Prioridad 1 vence antes de las 11:00 · 2 hasta las 11:30 · 3 después o sin plazo
                     </span>
                   </div>{' '}
                   <div className="vk-w" data-vk-w="cn-cart">
@@ -1738,11 +1745,33 @@ export default function Proceso(props: any) {
                             <div className="jc-f">
                               <div className="jc-lr">
                                 <span className="jc-l">Tipo de justificación</span>
+                                <button className="jc-use" type="button" onClick={jc?.togCls}>
+                                  {jc?.clsBtn}
+                                </button>
                               </div>{' '}
                               <div className="jc-cls">
                                 <span className="chip chip-info">{jc?.cls}</span>
                                 <span className="mini">{jc?.clsSub}</span>
                               </div>{' '}
+                              {jc?.clsOpen ? (
+                                <div
+                                  className="jc-types"
+                                  role="radiogroup"
+                                  aria-label="Cambiar clasificación"
+                                >
+                                  {(jc?.clsOpts ?? []).map((t: any, iCls: number) => (
+                                    <button
+                                      key={iCls}
+                                      type="button"
+                                      role="radio"
+                                      aria-checked={t?.on}
+                                      onClick={t?.pick}
+                                    >
+                                      {t?.l}
+                                    </button>
+                                  ))}
+                                </div>
+                              ) : null}
                             </div>{' '}
                             <div className="jc-f">
                               <span className="jc-l">Causa</span>

@@ -134,11 +134,11 @@ class Component extends DCLogic {
       selCls: st.open && st.kind === 'cart' && st.cart === r.id ? 'sel' : '',
       pick: openCart(r.id),
     }))
-    const cartPorCuenta = (cuentaId) => (CT.find((r) => r.acc === etiquetaCuenta(cuentaId)) || CT[0]).id
+    const cartPorCuenta = (cuentaId) => (CT.find((r) => r.cuentaId === cuentaId) || CT[0]).id
     const cartPorCartera = (carteraId) => (CT.find((r) => r.cid === carteraId) || CT[0]).id
     const itemCuenta = DATOS.cola.find((i) => i.codigo === it.id)
     const itCart = openCart(itemCuenta && itemCuenta.cuentaId ? cartPorCuenta(itemCuenta.cuentaId) : CT[0].id)
-    const esCart = openCart(es && es.cartera ? cartPorCartera(es.cartera) : CT[0].id)
+    const esCart = openCart(es && es.cuenta ? cartPorCuenta(es.cuenta) : es && es.cartera ? cartPorCartera(es.cartera) : CT[0].id)
     const jt = D.justificaciones()
     const hAfter = D.siguientes(es ? es.id : undefined).map((a) => ({
       n: a.n,
@@ -177,6 +177,23 @@ class Component extends DCLogic {
       return +p[0] * 60 + +p[1]
     }
     const xp = (m) => Math.max(0, Math.min(100, ((m - T0) / SPAN) * 100)).toFixed(2)
+    /* ventana pactada (inicio → límite), tolerancia (límite → corte) y hora de corte de cada custodio */
+    const bandas = (f) => {
+      const v = ventanaDe(f.cusId)
+      if (!v) return { win: false, ini: '—', lim: '—', cor: '—', pl: { x: '0', w: '0', tip: '' }, gr: { x: '0', w: '0', tip: '' }, cut: '0' }
+      const a = mm(v.desde),
+        b = mm(v.hasta),
+        c = mm(v.corte)
+      return {
+        win: true,
+        ini: v.desde,
+        lim: v.hasta,
+        cor: v.corte,
+        pl: { x: xp(a), w: (+xp(b) - +xp(a)).toFixed(2), tip: `${f.name} · ventana de recepción ${v.desde} a ${v.hasta} · ${v.canal}` },
+        gr: { x: xp(b), w: (+xp(c) - +xp(b)).toFixed(2), tip: `${f.name} · tolerancia hasta el corte de las ${v.corte}` },
+        cut: xp(c),
+      }
+    }
     const passF = (f) => (fCus === 'all' || f.cus === fCus) && (fCli === 'all' || f.cli.indexOf(fCli) >= 0)
     const openFile = (id) => () => this.setState({ open: true, kind: 'file', file: id, day: dayIso })
     const tlAll = D.archivosDelDia(dayIso).map((f, i) => {
@@ -205,6 +222,7 @@ class Component extends DCLogic {
         prcLbl: prc[0],
         trCls: '',
         mk: { show: !!f.arr, cls: R[1], x: f.arr ? xp(mm(f.arr)) : '0', tip: `${f.name} · ${f.estado} · ${f.detalle}` },
+        ...bandas(f),
         ex: {
           has: f.controles.length > 0,
           none: f.controles.length === 0,
@@ -270,10 +288,14 @@ class Component extends DCLogic {
       lim: fv ? fv.hasta : SIN_DATO,
       cor: fv ? fv.corte : SIN_DATO,
       arrT: fr && fr.f.arr ? fr.f.arr : 'Sin llegada',
-      limNote: fv ? DIA_VENTANA + ' (' + fecha(FECHA_ENTREGA) + ') · ' + ROTULO_VENTANAS : SIN_DATO,
-      corNote: fv ? ROTULO_VENTANAS : SIN_DATO,
+      limNote: fv ? DIA_VENTANA + ' (' + fecha(FECHA_ENTREGA) + ')' : '—',
+      corNote: fv ? 'pactada con ' + fr.f.cus + ' · ' + fv.canal : '—',
       arrNote: fr ? fr.chipSub : SIN_DATO,
       mk: fr ? fr.mk : { show: false, cls: 'pend', x: '0', tip: '' },
+      win: fr ? fr.win : false,
+      pl: fr ? fr.pl : { x: '0', w: '0', tip: '' },
+      gr: fr ? fr.gr : { x: '0', w: '0', tip: '' },
+      cut: fr ? fr.cut : '0',
       art: fr ? fr.id : SIN_DATO,
       ver: fr && fr.f.arr ? 'v1' : '—',
       rowsN: fr ? n(fr.f.n) + ' archivos' : SIN_DATO,
@@ -316,7 +338,7 @@ class Component extends DCLogic {
     const LN = D.lineasConciliacion()
     const ctl = D.controlesConciliacion()
       .filter((c) => fCli === 'all' || c.cli.indexOf(fCli) === 0)
-      .map((c) => ({ ...c, go: openCart(cartPorCartera(c.cartera)) }))
+      .map((c) => ({ ...c, go: openCart(c.cuenta ? cartPorCuenta(c.cuenta) : cartPorCartera(c.cartera)) }))
     const rs = st.rs || 'all',
       sel = st.sel || {}
     const openCon = (id) => () => this.setState({ open: true, kind: 'con', con: id })
@@ -383,6 +405,9 @@ class Component extends DCLogic {
         const p = precioDeInstrumento(id)
         return { k: 'Precio retenido', side: 'varenne', v: p ? numero(p.precio, 4) + ' ' + p.moneda : SIN_DATO, d: p ? fecha(p.fecha) : SIN_DATO, src: p ? p.fuente + ' · ' + p.categoria : SIN_DATO }
       }),
+      noPx: cdDia.preciosRetenidos.length === 0,
+      noPxMsg: 'Sin precios retenidos: la cuenta se concilia por su saldo de caja en ' + cdDia.moneda + '.',
+      fInfo: fecha(cdDia.corte),
       fx: 'No aplica: la cuenta está en ' + cdDia.moneda + '.',
       run: DATOS.snapshot.runId,
       dver: 'Cierre ' + fecha(DATOS.snapshot.corte) + ' · ' + DATOS.snapshot.estado,
@@ -467,7 +492,7 @@ class Component extends DCLogic {
       nbaCart: esCart,
       isCart: st.open && st.kind === 'cart',
       notCart: st.kind !== 'cart',
-      cartId: cartSel.cid,
+      cartId: cartSel.id,
       itCart,
       esCart,
       views,

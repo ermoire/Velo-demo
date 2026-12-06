@@ -5,7 +5,7 @@ import type { Instrumento, Preparacion } from '@/varenne/tipos'
 import { SIN_DATO, rotuloCorte } from '@/datos/vistas'
 
 export type Propósito = 'i' | 't' | 'f' | 'p'
-export type FiltroActivo = 'todos' | 'imp' | 'desf'
+export type FiltroActivo = 'todos' | 'imp' | 'inact' | 'desf' | 'conc' | 'norating'
 
 const ETIQUETA_TIPO: Record<Instrumento['tipo'], string> = {
   accion: 'Acción',
@@ -86,6 +86,8 @@ export interface FilaActivo {
   rdNext: string
   rdNextCls: string
   tipoKey: Instrumento['tipo']
+  /** Carteras con posición al corte; 0 = inactivo (sin posiciones). */
+  enCarteras: number
   impedido: boolean
   desfasado: boolean
 }
@@ -120,6 +122,7 @@ const aFila = (i: Instrumento): FilaActivo => {
         : 'Sin impedimentos',
     rdNextCls: primero ? 'imp' : '',
     tipoKey: i.tipo,
+    enCarteras: n,
     impedido: impedido(i.preparacion),
     desfasado: pr?.categoria === 'DESFASADO' || pr?.categoria === 'ARRASTRADO',
   }
@@ -134,6 +137,7 @@ export const totales = () => {
     imp: a.filter((x) => x.impedido).length,
     listos: a.filter((x) => !x.impedido).length,
     desf: a.filter((x) => x.desfasado).length,
+    inact: a.filter((x) => x.enCarteras === 0).length,
     porPropósito: ORDEN.map((k) => ({
       k,
       l: { i: 'Identidad', t: 'Términos', f: 'Flujos', p: 'Publicar' }[k],
@@ -145,7 +149,11 @@ export const totales = () => {
 export const tiposPresentes = (): { key: Instrumento['tipo']; nombre: string; n: number }[] => {
   const a = activos()
   const claves = [...new Set(a.map((x) => x.tipoKey))]
-  return claves.map((k) => ({ key: k, nombre: ETIQUETA_TIPO[k], n: a.filter((x) => x.tipoKey === k).length }))
+  return claves.map((k) => ({
+    key: k,
+    nombre: ETIQUETA_TIPO[k],
+    n: a.filter((x) => x.tipoKey === k).length,
+  }))
 }
 
 export const titular = (): string => {
@@ -155,6 +163,19 @@ export const titular = (): string => {
 
 export const meta = (): string =>
   `Preparación por propósito: identidad, términos para valorizar, flujos calculables y apto para publicar · ${DATOS.instrumentos.length} activos · ${rotuloCorte()}`
+
+/** Bajada del título según la pestaña (como en el HTML de referencia). */
+export const metaDe = (tab: string): string => {
+  const n = `${DATOS.instrumentos.length} activos · ${rotuloCorte()}`
+  if (tab === 'mkt')
+    return `Datos de mercado · opcional: varenne no depende de esta vista para cuadrar · ${n}`
+  if (tab === 'attr') return `Complétalos aquí o pídele a varenne un cambio en lote · ${n}`
+  if (tab === 'hist')
+    return `Del más nuevo al más antiguo · filtra por fecha, activo, tipo, campo, quién lo hizo o estado · ordena con un clic en cada columna · ${rotuloCorte()}`
+  if (tab === 'apr')
+    return 'Altas manuales y cambios de condiciones · cuatro ojos: quien propone no aprueba · se usan para valorizar solo después de aprobados'
+  return meta()
+}
 
 export const asof = (): string => `al corte ${fecha(DATOS.firma.corte)}`
 
@@ -228,7 +249,14 @@ export const ficha = (id: string): FichaActivo | null => {
     nPort: f.nPort,
     est: 'Activo',
     pchip: e === 'OK' ? 'c-ok' : e === 'DESFASADO' || e === 'ARRASTRADO' ? 'c-stale' : 'c-pend',
-    pstate: e === 'OK' ? 'Precio al día' : e === 'DESFASADO' ? 'Precio desfasado' : e === 'ARRASTRADO' ? 'Precio arrastrado' : 'Precio con reparo',
+    pstate:
+      e === 'OK'
+        ? 'Precio al día'
+        : e === 'DESFASADO'
+          ? 'Precio desfasado'
+          : e === 'ARRASTRADO'
+            ? 'Precio arrastrado'
+            : 'Precio con reparo',
     impCls: f.impedido ? 'imp' : '',
     imp: f.impedido ? f.rdNext : 'Sin impedimentos',
     consult: 'Estado de preparación al corte.',

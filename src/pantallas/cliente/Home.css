@@ -2334,3 +2334,63 @@ body .as-qt[aria-pressed='true']::after {
   max-height: calc(100vh - 60px);
   overflow-y: auto;
 }
+/* Ask varenne en pantalla: la conversación sobre el fondo claro (velo.css aclara .app.dk) */
+.app.dk .ch-m .who {
+  color: var(--p-n-600);
+}
+.app.dk .ch-m .b {
+  color: var(--p-n-900);
+}
+.app.dk .ch-m.me .b {
+  background: var(--p-n-100);
+  border-color: var(--p-n-200);
+}
+.ch-m .ch-corte {
+  font: 400 12px/1.33 var(--font-sans);
+  color: var(--p-n-600);
+}
+.ch-m .acts {
+  flex-wrap: wrap;
+}
+.ch-m .acts .gbtn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.ch-vista {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .ch-msgs {
+    padding: 72px 16px 8px;
+  }
+  .ch-foot {
+    padding: 10px 16px 20px;
+  }
+}
+.ch-m {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* el foco lo muestra el borde de la cápsula (.cmp:focus-within) */
+html body .app .cmp input:focus-visible {
+  outline: none !important;
+}
+.dock {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dock .btn {
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .dock {
+    right: 16px;
+    width: calc(100% - 32px);
+    padding: 16px;
+  }
+}

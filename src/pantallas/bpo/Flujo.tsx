@@ -2,7 +2,6 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Flujo.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
-import { Fragment } from 'react'
 import Component from './Flujo.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -14,7 +13,10 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 export default function Flujo(props: any) {
   const dc_ = useDC(Component, props)
   const {
+    bandasB,
     cliOpts,
+    cliVal,
+    cusVal,
     close,
     cnt,
     cusOpts,
@@ -644,16 +646,16 @@ export default function Flujo(props: any) {
                   {'Al día '}
                   <b>{cnt?.ok}</b>
                 </button>{' '}
-                <select className="mv-sel" aria-label="Cliente" onChange={onCli}>
+                <select className="mv-sel" aria-label="Cliente" value={cliVal} onChange={onCli}>
                   {(cliOpts ?? []).map((o: any, i175: number) => (
-                    <option key={i175} value={o?.v} data-sel={o?.sel || undefined}>
+                    <option key={i175} value={o?.v}>
                       {o?.l}
                     </option>
                   ))}
                 </select>{' '}
-                <select className="mv-sel" aria-label="Custodio o fuente" onChange={onCus}>
+                <select className="mv-sel" aria-label="Custodio o fuente" value={cusVal} onChange={onCus}>
                   {(cusOpts ?? []).map((o: any, i176: number) => (
-                    <option key={i176} value={o?.v} data-sel={o?.sel || undefined}>
+                    <option key={i176} value={o?.v}>
                       {o?.l}
                     </option>
                   ))}
@@ -787,7 +789,7 @@ export default function Flujo(props: any) {
                       aria-label="Qué mostrar en la línea de tiempo"
                     >
                       <button type="button" aria-pressed={vRec} onClick={goRec}>
-                        Recepción
+                        Recepción esperada
                       </button>
                       <button type="button" aria-pressed={vEx} onClick={goEx}>
                         Ejecución real
@@ -807,7 +809,7 @@ export default function Flujo(props: any) {
                         ))}
                         {vExB ? (
                           <span className="fl-axx">
-                            Hora de llegada y controles del archivo (duración en el detalle)
+                            Hora de llegada, recepción y controles, con su duración
                           </span>
                         ) : null}
                       </div>
@@ -823,6 +825,32 @@ export default function Flujo(props: any) {
                           <div className={`fl-tr ${r?.trCls ?? ''}`}>
                             {r?.isRec ? (
                               <>
+                                {r?.bandas ? (
+                                  <>
+                                    <button
+                                      className="fl-bd pl"
+                                      type="button"
+                                      style={{ left: `${r?.pl?.x}%`, width: `${r?.pl?.w}%`, '--i': r?.i } as any}
+                                      title={r?.pl?.tip}
+                                      aria-label={r?.pl?.tip}
+                                      onClick={r?.openW}
+                                    />
+                                    <button
+                                      className="fl-bd gr"
+                                      type="button"
+                                      style={{ left: `${r?.gr?.x}%`, width: `${r?.gr?.w}%`, '--i': r?.i } as any}
+                                      title={r?.gr?.tip}
+                                      aria-label={r?.gr?.tip}
+                                      onClick={r?.openW}
+                                    />
+                                    <span className="fl-ct" style={{ left: `${r?.cut}%` }} />
+                                  </>
+                                ) : null}
+                                {r?.otro ? (
+                                  <span className="fl-otro" style={{ left: `${r?.otro?.x}%` }}>
+                                    {r?.otro?.t}
+                                  </span>
+                                ) : null}
                                 {r?.mk ? (
                                   <button
                                     className={`fl-mk ${r?.mk?.cls ?? ''}`}
@@ -832,7 +860,7 @@ export default function Flujo(props: any) {
                                     aria-label={r?.mk?.tip}
                                     onClick={r?.openA}
                                   />
-                                ) : (
+                                ) : r?.bandas ? null : (
                                   <div className="fl-none">{r?.sinMk}</div>
                                 )}
                               </>
@@ -892,15 +920,35 @@ export default function Flujo(props: any) {
                       ) : null}
                     </div>{' '}
                     <div className="fl-lg" aria-label="Leyenda">
+                      {bandasB ? (
+                        <>
+                          <span>
+                            <i className="fl-sw pl" />
+                            Ventana de recepción
+                          </span>
+                          <span>
+                            <i className="fl-sw gr" />
+                            Tolerancia hasta el corte
+                          </span>
+                          <span>
+                            <i className="fl-sw ct" />
+                            Hora de corte
+                          </span>
+                        </>
+                      ) : null}
                       {vRecB ? (
                         <>
                           <span>
                             <i className="fl-mk static ok" />
-                            A tiempo
+                            Recibido a tiempo
                           </span>
                           <span>
                             <i className="fl-mk static late" />
-                            Tarde
+                            Recibido tarde
+                          </span>
+                          <span>
+                            <i className="fl-mk static miss" />
+                            No llegó
                           </span>
                           <span>{ventanaLeyenda}</span>
                         </>
@@ -909,7 +957,7 @@ export default function Flujo(props: any) {
                         <>
                           <span>
                             <i className="fl-sw sg" />
-                            Controles del archivo (QC), duración en el detalle
+                            Recepción y controles del archivo (QC), con su duración
                           </span>
                           <span>
                             <i className="fl-cap ok" style={{ display: 'inline-grid' }}>
@@ -945,7 +993,7 @@ export default function Flujo(props: any) {
                       {d?.cli}
                     </span>
                     <span className={`chip ${d?.recCls ?? ''}`}>{d?.recLbl}</span>
-                    <span className={`chip ${d?.prcCls ?? ''}`}>{d?.prcLbl}</span>
+                    {d?.showPrc ? <span className={`chip ${d?.prcCls ?? ''}`}>{d?.prcLbl}</span> : null}
                   </div>
                   <button className="icon-btn" type="button" aria-label="Cerrar" onClick={close}>
                     <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
@@ -954,6 +1002,48 @@ export default function Flujo(props: any) {
                   </button>
                 </div>{' '}
                 <h3>{d?.title}</h3> <span className="pg-meta">{d?.meta}</span>{' '}
+                <div className="fl-dd" role="group" aria-label="Cierre del archivo">
+                  <button
+                    className="icon-btn"
+                    type="button"
+                    aria-label="Cierre anterior"
+                    title="Cierre anterior"
+                    disabled={d?.dPrevOff}
+                    onClick={d?.dPrev}
+                  >
+                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M12 5l-5 5 5 5" />
+                    </svg>
+                  </button>
+                  <select className="fl-ddi" aria-label="Ver otro cierre" value={d?.perVal} onChange={d?.dSet}>
+                    {(d?.perOpts ?? []).map((o: any) => (
+                      <option key={o?.v} value={o?.v}>
+                        {o?.l}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="icon-btn"
+                    type="button"
+                    aria-label="Cierre siguiente"
+                    title="Cierre siguiente"
+                    disabled={d?.dNextOff}
+                    onClick={d?.dNext}
+                  >
+                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M8 5l5 5-5 5" />
+                    </svg>
+                  </button>
+                  <span className="fl-ddl">{d?.dLbl}</span>
+                  {d?.isPast ? (
+                    <>
+                      <span className="chip c-pend">Cierre pasado</span>
+                      <button className="btn btn-ghost tk-sm" type="button" onClick={d?.dToday}>
+                        Volver al corte vigente
+                      </button>
+                    </>
+                  ) : null}
+                </div>
               </div>{' '}
               <div className="dr-body">
                 <div className="fl-dtabs" role="tablist" aria-label="Vista del archivo">
@@ -982,18 +1072,53 @@ export default function Flujo(props: any) {
                     <div className="fl-dg">
                       <section className={`fl-bk ${d?.hlW ?? ''}`}>
                         <div className="fl-bt">
-                          Recepción<small>{d?.dayLong}</small>
+                          Recepción esperada<small>{d?.dayLong}</small>
                         </div>{' '}
+                        {d?.hasMt ? (
+                          <div className="fl-mt">
+                            <div className="fl-g fl-ax" style={{ display: 'block' }}>
+                              <div className="fl-axt">
+                                {(hoursAll ?? []).map((h: any, ih: number) => (
+                                  <i key={ih} style={{ left: `${h?.x ?? ''}%` }}>
+                                    {h?.t}
+                                  </i>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="fl-tr">
+                              <span
+                                className="fl-bd pl"
+                                style={{ left: `${d?.pl?.x}%`, width: `${d?.pl?.w}%` }}
+                                title={d?.pl?.tip}
+                              />
+                              <span
+                                className="fl-bd gr"
+                                style={{ left: `${d?.gr?.x}%`, width: `${d?.gr?.w}%`, '--i': 1 } as any}
+                                title={d?.gr?.tip}
+                              />
+                              <span className="fl-ct" style={{ left: `${d?.cut}%` }} />
+                              {d?.mk ? (
+                                <span
+                                  className={`fl-mk ${d?.mk?.cls ?? ''}`}
+                                  style={{ left: `${d?.mk?.x}%` }}
+                                  title={d?.mk?.tip}
+                                  aria-label={d?.mk?.tip}
+                                  role="img"
+                                />
+                              ) : null}
+                            </div>
+                          </div>
+                        ) : null}
                         <div className="fl-hit">
                           <span>Inicio de ventana</span>
                           <b>{d?.ini}</b>
-                          <em>{d?.vNote}</em>
-                          <span>Hora límite de recepción</span>
+                          <em>{d?.iniNote}</em>
+                          <span>Hora límite de recepción oportuna</span>
                           <b>{d?.lim}</b>
-                          <em>{d?.vNote}</em>
-                          <span>Hora de corte</span>
+                          <em>{d?.limNote}</em>
+                          <span>Hora de corte para declarar no recibido</span>
                           <b>{d?.cor}</b>
-                          <em>{d?.vNote}</em>
+                          <em>{d?.corNote}</em>
                           <span>Llegada registrada</span>
                           <b>{d?.arrT}</b>
                           <em>{d?.arrNote}</em>
@@ -1004,36 +1129,95 @@ export default function Flujo(props: any) {
                         <div className="fl-kv">
                           <span>Entrega</span>
                           <b>{d?.art}</b>
+                          {d?.isPast ? null : (
+                            <>
+                              <span>Archivo</span>
+                              <b>{d?.archivoNombre}</b>
+                            </>
+                          )}
                           <span>Cuenta</span>
                           <b>{d?.cuenta}</b>
                           <span>Período</span>
                           <b>{d?.periodo}</b>
-                          <span>Versión</span>
-                          <b>{d?.ver}</b>
-                          <span>Filas</span>
-                          <b>{d?.rows}</b>
-                          <span>Formato</span>
+                          {d?.isPast ? null : (
+                            <>
+                              <span>Versión</span>
+                              <b>{d?.ver}</b>
+                              <span>Filas</span>
+                              <b>{d?.rows}</b>
+                            </>
+                          )}
+                          <span>Formato y canal</span>
                           <b>{d?.fmt}</b>
-                          <span>Huella SHA-256</span>
-                          <b>{d?.sha}</b>
+                          {d?.isPast ? null : (
+                            <>
+                              <span>Huella SHA-256</span>
+                              <b>{d?.sha}</b>
+                              <span>Registrado por</span>
+                              <b>{d?.who}</b>
+                            </>
+                          )}
+                          <span>Calendario</span>
+                          <b>{d?.calendario}</b>
                         </div>
                       </section>{' '}
-                      <section className={`fl-bk full ${d?.hlE ?? ''}`}>
-                        <div className="fl-bt">
-                          Ejecución real<small>{d?.evSub}</small>
-                        </div>{' '}
-                        {d?.hasEvs ? (
-                          <div className="fl-kv">
-                            {(d?.evs ?? []).map((e: any, iev: number) => (
-                              <Fragment key={iev}>
-                                <span>{e?.k}</span>
-                                <b>{e?.v}</b>
-                              </Fragment>
+                      {d?.isDetCur ? (
+                        <section className={`fl-bk full ${d?.hlE ?? ''}`}>
+                          <div className="fl-bt">
+                            Ejecución real<small>{d?.evSub}</small>
+                          </div>{' '}
+                          <div className="fl-ev" role="table" aria-label="Eventos de procesamiento">
+                            <div className="fl-eh" role="row">
+                              <span>Hora</span>
+                              <span>Etapa</span>
+                              <span>Estado</span>
+                              <span>Duración</span>
+                              <span>Detalle</span>
+                              <span>Responsable</span>
+                              <span>Referencia de auditoría</span>
+                            </div>
+                            {(d?.events ?? []).map((e: any, iev: number) => (
+                              <div key={iev} className="fl-er" role="row">
+                                <span className="tm">{e?.t}</span>
+                                <span>{e?.stage}</span>
+                                <span>
+                                  <span className={`chip ${e?.cls ?? ''}`}>{e?.lbl}</span>
+                                </span>
+                                <span className="tm">{e?.dur}</span>
+                                <span>{e?.note}</span>
+                                <span>{e?.who}</span>
+                                <span className="mono">{e?.ref}</span>
+                              </div>
                             ))}
+                            {d?.noEvents ? (
+                              <div className="fl-none2">
+                                <span>{d?.noEventsMsg}</span>
+                              </div>
+                            ) : null}
                           </div>
-                        ) : (
-                          <span className="mini">{d?.noEventsMsg}</span>
-                        )}
+                        </section>
+                      ) : null}{' '}
+                      <section className="fl-bk full">
+                        <div className="fl-bt">
+                          Historial de recepción<small>últimos {d?.histN} cierres y el vigente</small>
+                        </div>
+                        <div className="fl-hist" role="list">
+                          {(d?.hist ?? []).map((x: any, ix: number) => (
+                            <button
+                              key={ix}
+                              type="button"
+                              className={`fl-hd ${x?.cur ?? ''}`}
+                              role="listitem"
+                              title={x?.tip}
+                              aria-label={x?.tip}
+                              onClick={x?.pick}
+                            >
+                              <i className={`fl-mk static ${x?.cls ?? ''}`} />
+                              <span>{x?.d}</span>
+                            </button>
+                          ))}
+                        </div>
+                        <span className="mini">{d?.histNote}</span>
                       </section>
                     </div>
                   </>
@@ -1043,27 +1227,30 @@ export default function Flujo(props: any) {
                     <div className="fl-note">{d?.valLead}</div>{' '}
                     <section className="fl-bk full">
                       <div className="fl-bt">
-                        Controles del archivo<small>{d?.valSub}</small>
+                        Controles de coherencia automática<small>{d?.valSub}</small>
                       </div>{' '}
-                      <div className="fl-vl" role="table" aria-label="Controles del archivo">
+                      <div className="fl-vl" role="table" aria-label="Controles de coherencia">
                         <div className="fl-vh" role="row">
                           <span>Control</span>
-                          <span>Nombre</span>
+                          <span>Qué revisa</span>
                           <span>Resultado</span>
                           <span>Detalle</span>
                           <span>Solución</span>
+                          <span>Referencia de auditoría</span>
                         </div>{' '}
                         {(d?.val ?? []).map((v: any, i188: number) => (
                           <div key={i188} className="fl-vr" role="row">
                             <span className="mono">{v?.id}</span>
                             <span>
                               <b>{v?.n}</b>
+                              <span className="sub">{v?.q}</span>
                             </span>
                             <span>
                               <span className={`chip ${v?.cls ?? ''}`}>{v?.st}</span>
                             </span>
                             <span className="muted">{v?.det}</span>
                             <span className={v?.solCls}>{v?.sol}</span>
+                            <span className="mono fl-vref">{v?.ref}</span>
                           </div>
                         ))}
                         {d?.noVal ? (
@@ -1072,6 +1259,23 @@ export default function Flujo(props: any) {
                           </div>
                         ) : null}
                       </div>
+                    </section>{' '}
+                    <section className="fl-bk full">
+                      <div className="fl-bt">
+                        Resuelto por reglas automáticas<small>no requiere acción · queda en la trazabilidad</small>
+                      </div>
+                      {(d?.rules ?? []).map((r: any, ir: number) => (
+                        <div key={ir} className="fl-rl">
+                          <div>
+                            <b>{r?.t}</b>
+                            <span className="sub">{r?.d}</span>
+                          </div>
+                          <span className="chip chip-info">{r?.k}</span>
+                        </div>
+                      ))}
+                      {d?.noRules ? (
+                        <span className="mini">Ninguna regla automática se aplicó a este archivo.</span>
+                      ) : null}
                     </section>{' '}
                     <section className="fl-bk full">
                       <div className="fl-bt">
@@ -1089,9 +1293,7 @@ export default function Flujo(props: any) {
                     </section>
                   </>
                 ) : null}{' '}
-                <span className="mini">
-                  {d?.pie}
-                </span>
+                <span className="mini">{d?.pie}</span>
               </div>
             </aside>
           </>

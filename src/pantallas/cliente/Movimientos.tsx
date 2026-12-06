@@ -1,14 +1,18 @@
 // Origen: Movimientos.dc.html (D3 · Datos · movimientos). Fase 2: la pantalla lee Quillay Patrimonial por
-// src/datos/vistas-movimientos.ts y no calcula. Clasificar, preguntar y recordar responden con el aviso del prototipo.
+// src/datos/vistas-movimientos.ts y Movimientos.datos.ts (netos por día y flujo en cascada, con Decimal). Registrar,
+// marcar, recordar y avisar aún usan avisarAccion() (migrar a `hacer`, docs/ACCIONES.md). «Exportar» del
+// histórico descarga un CSV con lo filtrado, todas las páginas (src/comp/exportar.ts).
 import { useState } from 'react'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { avisarAccion } from '@/comp/Aviso'
+import { exportarCSV, type Columna } from '@/comp/exportar'
 import { Fragment } from 'react'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import { fecha } from '@/varenne/formato'
 import { CORTE } from '@/datos/vistas'
-import { proximos30, textoUmbrales } from '@/datos/operacion'
+import { hashCorto, proximos30, textoUmbrales } from '@/datos/operacion'
+import { montoAbsoluto, netoDeFilas, resumenTipos, vistaCascada } from './Movimientos.datos'
 import {
   MESES,
   MES_INICIAL,
@@ -21,9 +25,9 @@ import {
   cuentasDe,
   detalleMov,
   filtrarLista,
-  vistaFlujo,
   vistaHistorico,
   vistaLista,
+  type CeldaHist,
   type ClaveEstado,
   type ColumnaHist,
   type ParamsHist,
@@ -36,6 +40,7 @@ import css from './Movimientos.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
 type Vista = 'lista' | 'flujo' | 'hist'
+type FiltroFicha = ClaveEstado | 'all' | 'big'
 const TODOS_LOS_TIPOS: readonly TipoMovimiento[] = TIPOS.map((t) => t.clave)
 
 export default function Movimientos() {
@@ -44,21 +49,41 @@ export default function Movimientos() {
   const [mes, setMes] = useState(MES_INICIAL)
   const [familia, setFamilia] = useState(TODOS)
   const [cuenta, setCuenta] = useState(TODAS)
-  const [estado, setEstado] = useState<ClaveEstado | 'all'>('all')
+  const [estado, setEstado] = useState<FiltroFicha>('all')
   const [tipos, setTipos] = useState<ReadonlySet<TipoMovimiento>>(new Set(TODOS_LOS_TIPOS))
   const [sel, setSel] = useState<string | null>(null)
   const [registrarComo, setRegistrarComo] = useState('')
   const [hist, setHist] = useState<ParamsHist>(PARAMS_HIST)
   const filtro = { mes, familiaId: familia, cuentaId: cuenta }
   const lista = vistaLista(filtro)
-  const filas = filtrarLista(lista.filas, estado, tipos)
+  const porPeriodo = lista.filas
+  const grandes = porPeriodo.filter((r) => r.grande)
+  const sinClasificar = porPeriodo.filter((r) => r.clave === 'uncl')
+  const filas = estado === 'big' ? filtrarLista(grandes, 'all', tipos) : filtrarLista(porPeriodo, estado, tipos)
   const grupos = agruparPorDia(filas)
-  const flujo = vistaFlujo(filtro)
+  const flujo = vistaCascada(filtro)
   const h = vistaHistorico(hist)
-  const det = sel === null ? null : detalleMov(sel)
+  const det = sel === null || vista !== 'lista' ? null : detalleMov(sel)
+  const filaSel = sel === null ? undefined : porPeriodo.find((r) => r.id === sel)
   const esHist = vista === 'hist'
   const f = lista.fichas
   const setH = (p: Partial<ParamsHist>) => setHist((x) => ({ ...x, ...p }))
+  // Exporta el histórico con sus filtros y su orden, todas las páginas, con las celdas tal como se ven.
+  const exportarHistorico = () => {
+    const todo = vistaHistorico({ ...hist, pagina: 1, tamano: Number.MAX_SAFE_INTEGER })
+    const columnas = todo.columnas.map(
+      (c, i): Columna<readonly CeldaHist[]> => ({
+        titulo: c.label,
+        valor: (fila) => {
+          const x = fila[i]
+          if (!x) return ''
+          const t = x.t === '—' ? '' : x.t
+          return x.s ? `${t} · ${x.s}` : t
+        },
+      }),
+    )
+    exportarCSV('Histórico de movimientos', columnas, todo.filas)
+  }
   const todosLosTiposOn = tipos.size === TODOS_LOS_TIPOS.length
   const hayFiltrosLista = estado !== 'all' || !todosLosTiposOn
   const quitarFiltros = () => {
@@ -72,7 +97,18 @@ export default function Movimientos() {
     else sig.add(t)
     setTipos(sig.size === 0 ? new Set(TODOS_LOS_TIPOS) : sig)
   }
-  const elegirFicha = (e: ClaveEstado | 'all') => setEstado(estado === e ? 'all' : e)
+  const elegirFicha = (e: FiltroFicha) => {
+    setEstado(estado === e && vista === 'lista' ? 'all' : e)
+    setVista('lista')
+    setSel(null)
+  }
+  const elegirFila = (id: string) => {
+    const r = porPeriodo.find((x) => x.id === id)
+    // «Registrar como» parte de lo que propone varenne (HTML: cls = m.proposal).
+    const prop = r?.tipoSub.replace('varenne propone: ', '').toLowerCase() ?? ''
+    setRegistrarComo(TIPOS.find((t) => t.clave !== 'sin_clasificar' && prop.startsWith(t.nombre.toLowerCase()))?.nombre ?? '')
+    setSel(sel === id ? null : id)
+  }
   const cambiarFamilia = (v: string) => {
     setFamilia(v)
     if (!cuentasDe(v).some((c) => c.v === cuenta)) setCuenta(TODAS)
@@ -211,7 +247,14 @@ export default function Movimientos() {
                 <button type="button" aria-pressed={vista === 'lista'} onClick={() => setVista('lista')}>
                   Lista
                 </button>
-                <button type="button" aria-pressed={vista === 'flujo'} onClick={() => setVista('flujo')}>
+                <button
+                  type="button"
+                  aria-pressed={vista === 'flujo'}
+                  onClick={() => {
+                    setVista('flujo')
+                    setSel(null)
+                  }}
+                >
                   Flujo de caja
                 </button>
                 <button
@@ -266,19 +309,29 @@ export default function Movimientos() {
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt cli por dt" />{' '}
           {pills && !esHist ? (
             <div className="mv-tiles">
-              <button className="mv-tile" type="button" aria-pressed={estado === 'all'} onClick={() => setEstado('all')}>
+              <button
+                className="mv-tile"
+                type="button"
+                aria-pressed={estado === 'all'}
+                onClick={() => {
+                  setEstado('all')
+                  setVista('lista')
+                  setSel(null)
+                }}
+              >
                 <b>
                   <i className="sq ok" />
                   {f.todos.t}
                 </b>
-                <span className="s">{f.todos.s}</span>
+                <span className="s">{resumenTipos(porPeriodo)}</span>
               </button>{' '}
               <button className="mv-tile" type="button" aria-pressed={estado === 'uncl'} onClick={() => elegirFicha('uncl')}>
                 <b>
                   <i className="sq resp" />
                   {f.sinClasificar.t}
+                  {sinClasificar.length ? ` · ${montoAbsoluto(sinClasificar)}` : ''}
                 </b>
-                <span className="s">{f.sinClasificar.s}</span>
+                <span className="s">Se muestran aparte del flujo y de la rentabilidad del período</span>
               </button>{' '}
               <button className="mv-tile" type="button" aria-pressed={estado === 'q'} onClick={() => elegirFicha('q')}>
                 <b>
@@ -294,12 +347,12 @@ export default function Movimientos() {
                 </b>
                 <span className="s">{f.noCuadra.s}</span>
               </button>{' '}
-              <button className="mv-tile" type="button" aria-pressed={false} disabled>
+              <button className="mv-tile" type="button" aria-pressed={estado === 'big'} onClick={() => elegirFicha('big')}>
                 <b>
                   <i className="sq dif" />
-                  {f.grande.t}
+                  {grandes.length} sobre el umbral de la firma
                 </b>
-                <span className="s">{f.grande.s}</span>
+                <span className="s">Sobre {textoUmbrales()}: firma otra persona. Es informativo.</span>
               </button>
             </div>
           ) : null}{' '}
@@ -316,7 +369,7 @@ export default function Movimientos() {
                       Quitar filtros
                     </button>
                   ) : null}
-                  <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+                  <button className="btn btn-secondary" type="button" disabled={h.vacio} onClick={exportarHistorico}>
                     Exportar
                   </button>
                 </div>
@@ -406,7 +459,7 @@ export default function Movimientos() {
                 <label>
                   Filas
                   <select className="input" aria-label="Filas por página" value={String(hist.tamano)} onChange={(e) => setH({ tamano: Number(e.target.value), pagina: 1 })}>
-                    {[25, 50, 100].map((z) => (
+                    {[25, 50, 100, 250].map((z) => (
                       <option key={z} value={String(z)}>
                         {z} por página
                       </option>
@@ -475,7 +528,7 @@ export default function Movimientos() {
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: sobre el umbral de la firma ({textoUmbrales()}).
+                      <b>Grande</b>: sobre el umbral de la firma ({textoUmbrales()}), firma otra persona. Es solo informativo.
                     </span>
                   </li>
                 </ul>
@@ -509,7 +562,7 @@ export default function Movimientos() {
                 >
                   <div className="mv-h">
                     <span>Fecha</span>
-                    <span>Cartera · cliente</span>
+                    <span>Cuenta · cartera · cliente</span>
                     <span>Tipo</span>
                     <span>Instrumento</span>
                     <span className="n">Cantidad</span>
@@ -523,9 +576,11 @@ export default function Movimientos() {
                         {g.dia}
                         {' · '}
                         {g.n}
+                        {' · '}
+                        {netoDeFilas(g.filas)}
                       </div>{' '}
                       {g.filas.map((r) => (
-                        <button key={r.id} className="mv-r" type="button" aria-selected={sel === r.id} onClick={() => setSel(sel === r.id ? null : r.id)}>
+                        <button key={r.id} className="mv-r" type="button" aria-selected={sel === r.id} onClick={() => elegirFila(r.id)}>
                           <span>
                             {r.fecha}
                             <span className="sub">{r.custodio}</span>
@@ -551,9 +606,9 @@ export default function Movimientos() {
                               {r.rotuloEstado}
                             </span>
                             {r.grande ? (
-                              <span className="mv-big">
+                              <span className="mv-big" data-vk-sub="">
                                 <i className="sq dif" />
-                                Grande
+                                Grande · sobre el umbral
                               </span>
                             ) : null}
                           </span>
@@ -595,8 +650,12 @@ export default function Movimientos() {
                     <i className="sq resp" />
                     Ciruela = por clasificar (aparte)
                   </span>
+                  <span>
+                    <i className="sq mv-sqn" />
+                    Negro = saldo de caja
+                  </span>
                 </div>{' '}
-                {flujo.sinDato ? <span className="mini">{flujo.sinDato}</span> : null}
+                {flujo.vacio ? <span className="mini">{flujo.vacio}</span> : null}
                 {flujo.bloques.map((b) => (
                   <Fragment key={b.moneda}>
                     <span className="pg-meta">{b.titulo}</span>
@@ -640,6 +699,7 @@ export default function Movimientos() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span className="tag">{det.cuenta}</span>
                     <span className={`chip ${det.chip}`}>{det.rotuloEstado}</span>
+                    {filaSel?.grande ? <span className="chip c-dif">Grande</span> : null}
                   </div>
                   <button className="icon-btn" type="button" aria-label="Cerrar" onClick={() => setSel(null)}>
                     <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
@@ -647,10 +707,12 @@ export default function Movimientos() {
                     </svg>
                   </button>
                 </div>{' '}
-                <h3>{det.titulo}</h3>{' '}
+                <h3>
+                  {filaSel ? `${filaSel.tipoRotulo === 'Sin tipo' ? 'Movimiento por clasificar' : filaSel.tipoRotulo} · ${det.monto} ${det.moneda}` : det.titulo}
+                </h3>{' '}
                 <span className="pg-meta">
                   {det.cliente}
-                  {' · '}
+                  {' · operado el '}
                   {det.fechaCompleta}
                 </span>{' '}
                 {det.clave === 'uncl' ? (
@@ -658,16 +720,16 @@ export default function Movimientos() {
                     <button className="btn btn-accent" type="button" onClick={avisarAccion}>
                       Registrar
                     </button>
-                    <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+                    <a className="btn btn-secondary" href="/cliente/preguntas">
                       Preguntar al cliente
-                    </button>
+                    </a>
                   </div>
                 ) : null}{' '}
                 {det.clave === 'open' ? (
                   <div className="dr-acts">
-                    <button className="btn btn-accent" type="button" onClick={avisarAccion}>
+                    <a className="btn btn-accent" href="/cliente/preguntas">
                       Preguntar al custodio
-                    </button>
+                    </a>
                     <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                       Marcar por liquidar
                     </button>
@@ -714,6 +776,12 @@ export default function Movimientos() {
                   </span>
                   <span>Instrumento</span>
                   <span className="v">{det.instrumento}</span>
+                  {det.titulo !== det.instrumento ? (
+                    <>
+                      <span>Glosa de la cartola</span>
+                      <span className="v">{det.titulo}</span>
+                    </>
+                  ) : null}
                   <span>Cantidad × precio</span>
                   <span className="v">
                     {det.cantidad}
@@ -732,9 +800,11 @@ export default function Movimientos() {
                     {' · '}
                     {det.referencia}
                   </span>
-                  <span>Identificador</span>
+                  <span>Identificador · huella</span>
                   <span className="v tag-code" style={{ fontSize: '12px' }}>
                     {det.id}
+                    {' · '}
+                    {hashCorto(det.id)}
                   </span>
                 </div>{' '}
                 {det.clave === 'uncl' ? (
@@ -792,6 +862,14 @@ export default function Movimientos() {
                       Cuadrado
                     </span>
                     <span>{det.porque}</span>
+                  </div>
+                ) : null}{' '}
+                {filaSel?.grande ? (
+                  <div className="mv-note dif">
+                    <span className="chip c-dif" style={{ justifySelf: 'start' }}>
+                      Grande · informativo
+                    </span>
+                    <span>Supera el umbral de la firma ({textoUmbrales()}): la registra una persona y la firma otra. No es un error.</span>
                   </div>
                 ) : null}{' '}
                 <span className="mini">Corte {fecha(CORTE)}. Todo registro queda en la bitácora con autor y fecha.</span>

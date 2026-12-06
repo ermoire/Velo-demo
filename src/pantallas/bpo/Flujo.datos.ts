@@ -1,9 +1,10 @@
 // Flujo de ingesta · entregas del corte leídas de Quillay Patrimonial (una por cuenta, tipo de archivo y período).
 // La ventana de entrega (inicio, hora límite, hora de corte) sale de @/datos/ventanas (única fuente, dato propio).
 // La duración de cada etapa sale de src/datos/operacion.ts. Nada se calcula aquí: solo se busca, se filtra, se ordena y se da formato.
-import { DATOS, cuenta, nombreCustodio, nombreFamilia } from '@/varenne/lectura'
+import { DATOS, cuenta, custodio, nombreCustodio, nombreFamilia } from '@/varenne/lectura'
 import { fecha } from '@/varenne/formato'
-import { DIA_VENTANA, ROTULO_VENTANAS } from '@/datos/ventanas'
+import { DIA_VENTANA, ROTULO_VENTANAS, ventanaDe, ventanaFuente } from '@/datos/ventanas'
+import { ENTREGAS_PRECIO, historialRecepcion, type RecepcionPasada } from '@/datos/ingesta'
 import type { Entrega } from '@/varenne/tipos'
 
 export const CORTE: string = DATOS.firma.corte
@@ -15,6 +16,16 @@ export type ProcesoVista = 'ok' | 'err' | 'none'
 export interface ArchivoEsperado {
   fl: FlujoId
   id: string
+  /** Id de la entrega («ENT-…»), para buscar su historial. */
+  entregaId: string
+  /** Canal de entrega (SFTP, correo, API, descarga). */
+  canal: string
+  /** Calendario de días hábiles de la fuente. */
+  calendario: string
+  /** Hitos de la ventana: inicio, hora límite y hora de corte («HH:MM»), o null si no está declarada. */
+  ventana: { ini: string; lim: string; cor: string } | null
+  /** Recepción en los cierres anteriores, del más reciente al más antiguo. */
+  historial: RecepcionPasada[]
   cli: string
   cus: string
   custodioId: string
@@ -79,13 +90,19 @@ function procesoDe(e: Entrega): ProcesoVista {
   return e.controles.some((c) => c.resultado === 'falla') ? 'err' : 'ok'
 }
 
-export const ARCHIVOS: ArchivoEsperado[] = DATOS.entregas.map((e) => {
+const DE_QUILLAY: ArchivoEsperado[] = DATOS.entregas.map((e) => {
   const cta = cuenta(e.cuentaId)
   const tipo = TIPO[e.tipoArchivo]
   const ref = cta?.referencia ?? e.cuentaId
+  const v = ventanaDe(e.custodioId)
   return {
     fl: tipo.fl,
     id: e.id.replace('ENT-', ''),
+    entregaId: e.id,
+    canal: v?.canal ?? '—',
+    calendario: custodio(e.custodioId)?.calendario ?? '—',
+    ventana: v ? { ini: v.desde, lim: v.hasta, cor: v.corte } : null,
+    historial: historialRecepcion(e.id),
     cli: nombreFamilia(cta?.familiaId ?? null),
     cus: nombreCustodio(e.custodioId),
     custodioId: e.custodioId,
@@ -106,6 +123,40 @@ export const ARCHIVOS: ArchivoEsperado[] = DATOS.entregas.map((e) => {
     itemId: e.itemId,
   }
 })
+
+/** Archivos de precios del corte: Quillay no los trae; salen de @/datos/ingesta (una entrega por fuente de precio). */
+const DE_PRECIOS: ArchivoEsperado[] = ENTREGAS_PRECIO.map((e) => {
+  const v = ventanaFuente(e.fuenteId)
+  return {
+    fl: 'pre',
+    id: e.id.replace('ENT-', ''),
+    entregaId: e.id,
+    canal: v?.canal ?? '—',
+    calendario: 'Días hábiles de Chile, hora de Santiago',
+    ventana: v ? { ini: v.desde, lim: v.hasta, cor: v.corte } : null,
+    historial: historialRecepcion(e.id),
+    cli: 'Fuente común',
+    cus: v?.nombre ?? e.fuenteId,
+    custodioId: e.fuenteId,
+    nombre: e.nombre,
+    fmt: e.archivo ? (e.archivo.nombre.split('.').pop() ?? '').toUpperCase() : '—',
+    archivo: e.archivo?.nombre ?? null,
+    cuentaRef: '—',
+    periodo: e.periodo,
+    dia: e.recibidoEn ? e.recibidoEn.slice(0, 10) : null,
+    hora: e.recibidoEn ? e.recibidoEn.slice(11, 16) : null,
+    min: minutos(e.recibidoEn),
+    rec: REC[e.recepcion],
+    proc: e.archivo === null ? 'none' : e.controles.some((c) => c.resultado === 'falla') ? 'err' : 'ok',
+    version: e.archivo?.version ?? null,
+    filas: e.archivo?.filas ?? null,
+    sha: e.archivo?.sha256 ?? null,
+    controles: e.controles,
+    itemId: e.itemId,
+  }
+})
+
+export const ARCHIVOS: ArchivoEsperado[] = [...DE_QUILLAY, ...DE_PRECIOS]
 
 /** Días en que llegó al menos un archivo, en orden. */
 export const DIAS: string[] = Array.from(new Set(ARCHIVOS.flatMap((a) => (a.dia ? [a.dia] : [])))).sort()

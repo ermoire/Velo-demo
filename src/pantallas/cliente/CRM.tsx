@@ -8,7 +8,18 @@ import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
-import { ROTULO, RESUMEN, embudo, actividades, montoMM, rotuloHoy } from './CRM.datos'
+import {
+  RESUMEN,
+  embudo,
+  actividades,
+  cifraMM,
+  UNIDAD_MM,
+  pesoSobrePatrimonio,
+  tituloEmbudo,
+  tituloActividades,
+  subReuniones,
+  rotuloHoy,
+} from './CRM.datos'
 import css from './CRM.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
@@ -129,7 +140,7 @@ export default function CRM(props: any) {
             <span className="vx-tag a">En construcción</span>
             <span>
               Este módulo está en construcción. Nada de lo que ves aquí se guarda ni se
-              envía. {ROTULO}.
+              envía.
             </span>
             <span className="vx-fsp" />
             <a className="vx-ib" href="/cliente/clisolic">
@@ -144,13 +155,16 @@ export default function CRM(props: any) {
             </div>{' '}
             <div>
               <span className="l">Patrimonio en conversación</span>
-              <span className="v">{montoMM(RESUMEN.patrimonioEnConversacion)}</span>
-              <span className="s">estimado por el CRM · no se compara con el patrimonio administrado</span>
+              <span className="v">
+                {cifraMM(RESUMEN.patrimonioEnConversacion)}
+                <small>{UNIDAD_MM}</small>
+              </span>
+              <span className="s">{pesoSobrePatrimonio()}</span>
             </div>{' '}
             <div>
               <span className="l">Reuniones esta semana</span>
               <span className="v">{RESUMEN.reunionesSemana}</span>
-              <span className="s">{RESUMEN.revisionesTrimestrales} es revisión trimestral</span>
+              <span className="s">{subReuniones()}</span>
             </div>{' '}
             <div>
               <span className="l">Seguimientos vencidos</span>
@@ -161,10 +175,8 @@ export default function CRM(props: any) {
           <section className="vx-s" aria-labelledby="crm-p">
             <div className="vx-sh">
               <div>
-                <h2 id="crm-p">
-                  Siete prospectos, uno en cierre: {RESUMEN.enCierre.nombre} por {montoMM(RESUMEN.enCierre.monto)}.
-                </h2>
-                <p>Embudo de prospectos por etapa · montos estimados</p>
+                <h2 id="crm-p">{tituloEmbudo()}</h2>
+                <p>Embudo de prospectos por etapa · {UNIDAD_MM} estimados</p>
               </div>
             </div>{' '}
             <div className="wip-cols">
@@ -188,9 +200,7 @@ export default function CRM(props: any) {
             <section className="vx-s" aria-labelledby="crm-a">
               <div className="vx-sh">
                 <div>
-                  <h2 id="crm-a">
-                    Dos seguimientos están vencidos y hay dos reuniones esta semana.
-                  </h2>
+                  <h2 id="crm-a">{tituloActividades()}</h2>
                   <p>Próximas actividades con clientes y prospectos</p>
                 </div>
               </div>{' '}
@@ -199,11 +209,11 @@ export default function CRM(props: any) {
                 <div
                   className="vx-g"
                   data-vk="ux-crm-1"
-                  data-vk-name="Dos seguimientos están vencidos y hay dos reuniones esta semana."
+                  data-vk-name={tituloActividades()}
                   data-vk-h=".vx-r.h"
                   data-vk-r=".vx-r:not(.h):not(.t)"
                   role="table"
-                  aria-label="Dos seguimientos están vencidos y hay dos reuniones esta semana."
+                  aria-label={tituloActividades()}
                 >
                   <div
                     className="vx-r h"

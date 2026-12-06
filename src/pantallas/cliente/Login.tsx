@@ -5,12 +5,19 @@ import { avisarAccion } from '@/comp/Aviso'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { useAtributoHtml } from '@/comp/useAtributoHtml'
 import Component from './Login.logica'
+import { estadoCierre } from './Login.datos'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import css from './Login.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
+
+// Los enlaces del pie no tienen página propia: responden con el aviso en vez de saltar a «#».
+function pieAviso(e: React.MouseEvent) {
+  e.preventDefault()
+  avisarAccion()
+}
 
 export default function Login(props: any) {
   const dc_ = useDC(Component, props)
@@ -30,8 +37,10 @@ export default function Login(props: any) {
     onEmail,
     onPw,
     pw,
+    pwType,
     showLabel,
     showStr,
+    sso,
     submit,
     toggleShow,
     verify,
@@ -70,7 +79,7 @@ export default function Login(props: any) {
                   <div className="lg-i">
                     <input
                       id="pw"
-                      type="password"
+                      type={pwType}
                       value={pw}
                       onChange={onPw}
                       placeholder="Tu contraseña"
@@ -122,7 +131,7 @@ export default function Login(props: any) {
                 <div className="lg-or">
                   <span>o</span>
                 </div>
-                <button className="btn btn-secondary lg-b" type="button" onClick={avisarAccion}>
+                <button className="btn btn-secondary lg-b" type="button" onClick={sso}>
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                     <path
                       fill="#4285F4"
@@ -143,7 +152,7 @@ export default function Login(props: any) {
                   </svg>
                   Continuar con Google
                 </button>
-                <button className="btn btn-secondary lg-b" type="button" onClick={avisarAccion}>
+                <button className="btn btn-secondary lg-b" type="button" onClick={sso}>
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                     <path fill="#F25022" d="M2 2h7.500v7.500H2z" />
                     <path fill="#7FBA00" d="M10.500 2H18v7.500h-7.500z" />
@@ -212,7 +221,7 @@ export default function Login(props: any) {
                   </h1>
                   <p>Entrando a tu portal con el último cierre publicado.</p>
                 </div>
-                <a className="btn btn-primary lg-b" href="/cliente/insights">
+                <a className="btn btn-primary lg-b" href={import.meta.env.BASE_URL + 'cliente/insights'}>
                   Continuar
                 </a>
                 <button className="lg-lnk" type="button" onClick={back}>
@@ -222,9 +231,15 @@ export default function Login(props: any) {
             ) : null}
             <footer className="lg-ft">
               <span>© 2026 varenne</span>
-              <a href="#">Privacidad</a>
-              <a href="#">Términos</a>
-              <a href="#">Ayuda</a>
+              <a href="#" onClick={pieAviso}>
+                Privacidad
+              </a>
+              <a href="#" onClick={pieAviso}>
+                Términos
+              </a>
+              <a href="#" onClick={pieAviso}>
+                Ayuda
+              </a>
             </footer>
           </main>
           <aside
@@ -242,7 +257,7 @@ export default function Login(props: any) {
               </p>
               <div className="lg-st">
                 <i className="x-dot" style={{ background: 'var(--p-n-0)' }} />
-                Cierre de agosto publicado el 10 sep · septiembre en curso
+                {estadoCierre()}
               </div>
             </div>
           </aside>

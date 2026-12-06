@@ -8,7 +8,15 @@ import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
-import { ROTULO, RESUMEN, DETALLE, propuestas, clasesDetalle, montoMM, rotuloHoy } from './Propuestas.datos'
+import {
+  ROTULO,
+  RESUMEN,
+  DETALLE,
+  propuestas,
+  clasesDetalle,
+  montoMM,
+  rotuloHoy,
+} from './Propuestas.datos'
 import css from './Propuestas.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
@@ -130,8 +138,8 @@ export default function Propuestas(props: any) {
           <div className="wip-b">
             <span className="vx-tag a">En construcción</span>
             <span>
-              Este módulo está en construcción. Las propuestas de esta pantalla todavía no se envían.
-              {ROTULO}.
+              Este módulo está en construcción. Las propuestas de esta pantalla todavía no se
+              envían. {ROTULO}.
             </span>
             <span className="vx-fsp" />
             <a className="vx-ib" href="/cliente/clisolic">
@@ -160,7 +168,10 @@ export default function Propuestas(props: any) {
                   role="table"
                   aria-label="Propuestas en curso"
                 >
-                  <div className="vx-r h" style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}>
+                  <div
+                    className="vx-r h"
+                    style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}
+                  >
                     <span>Familia o prospecto</span>
                     <span>Perfil</span>
                     <span className="n">Monto</span>
@@ -169,7 +180,11 @@ export default function Propuestas(props: any) {
                     <span>Actualizada</span>
                   </div>
                   {propuestas().map((p) => (
-                    <div key={p.id} className={`vx-r ${p.activa ? 'on' : ''}`} style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}>
+                    <div
+                      key={p.id}
+                      className={`vx-r ${p.activa ? 'on' : ''}`}
+                      style={{ gridTemplateColumns: 'minmax(220px,2.2fr) 1fr 1fr 1.2fr 1.3fr 1fr' }}
+                    >
                       <span>
                         {p.nombre}
                         <small>{p.nota}</small>
@@ -193,40 +208,56 @@ export default function Propuestas(props: any) {
                 <div>
                   <h2 id="pr-c">{DETALLE.titulo}</h2>
                   <p>
-                    {DETALLE.estado} · {montoMM(DETALLE.monto)} · % del patrimonio · hoy en gris claro, propuesta en oscuro
+                    {DETALLE.estado} · {montoMM(DETALLE.monto)} · % del patrimonio · hoy en gris
+                    claro, propuesta en oscuro
                   </p>
                 </div>
               </div>{' '}
               <div className="vk-w" data-vk-w="ux-propuestas-2">
                 <div className="vk-tt" data-vk-for="ux-propuestas-2" />
-                <div
-                  className="vx-g"
-                  data-vk="ux-propuestas-2"
-                  data-vk-name="Propuesta por clase de activo"
-                  data-vk-h=".vx-r.h"
-                  data-vk-r=".vx-r:not(.h):not(.t)"
-                  role="table"
-                  aria-label="Propuesta por clase de activo"
-                >
-                  <div className="vx-r h" style={{ gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px' }}>
-                    <span>Clase de activo</span>
-                    <span />
-                    <span className="n">Hoy</span>
-                    <span className="n">Propuesta</span>
-                    <span className="n">Monto</span>
-                  </div>
-                  {clasesDetalle().map((c) => (
-                    <div key={c.clase} className="vx-r" style={{ gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px' }}>
-                      <span>{c.clase}</span>
-                      <span className="vx-bar">
-                        <i className="q" style={{ width: `${c.hoyAncho}%` }} />
-                        <i style={{ width: `${c.propuestaAncho}%` }} />
-                      </span>
-                      <span className="n">{c.hoy}</span>
-                      <span className="n">{c.propuesta}</span>
-                      <span className="n">{c.monto}</span>
+                <div className="vx-ox">
+                  <div
+                    className="vx-g"
+                    style={{ minWidth: '560px' }}
+                    data-vk="ux-propuestas-2"
+                    data-vk-name="Propuesta por clase de activo"
+                    data-vk-h=".vx-r.h"
+                    data-vk-r=".vx-r:not(.h):not(.t)"
+                    role="table"
+                    aria-label="Propuesta por clase de activo"
+                  >
+                    <div
+                      className="vx-r h"
+                      style={{
+                        gridTemplateColumns: 'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px',
+                      }}
+                    >
+                      <span>Clase de activo</span>
+                      <span />
+                      <span className="n">Hoy</span>
+                      <span className="n">Propuesta</span>
+                      <span className="n">Monto</span>
                     </div>
-                  ))}
+                    {clasesDetalle().map((c) => (
+                      <div
+                        key={c.clase}
+                        className="vx-r"
+                        style={{
+                          gridTemplateColumns:
+                            'minmax(0,1.2fr) minmax(120px,2.4fr) 70px 70px 110px',
+                        }}
+                      >
+                        <span>{c.clase}</span>
+                        <span className="vx-bar">
+                          <i className="q" style={{ width: `${c.hoyAncho}%` }} />
+                          <i style={{ width: `${c.propuestaAncho}%` }} />
+                        </span>
+                        <span className="n">{c.hoy}</span>
+                        <span className="n">{c.propuesta}</span>
+                        <span className="n">{c.monto}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
               <div className="vx-k">

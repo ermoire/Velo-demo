@@ -404,6 +404,9 @@ export const PEDIDOS_PRECIO = definirMapa<PedidoPrecio>('precios.pedidos')
 export interface TicketSesion {
   numero: string
   titulo: string
+  /** Lo que se pide, tal como se escribió en el formulario. */
+  detalle?: string
+  urgente?: boolean
   /** Ruta desde la que se abrió («/bpo/precios»). */
   origen: string
   /** Entidades a las que se refiere (ids de instrumento, códigos de movimiento…). */
