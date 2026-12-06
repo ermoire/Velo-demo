@@ -91,6 +91,10 @@ export interface AprobacionCierre {
   detalle: string
   menuTitulo: string
   menuDetalle: string
+  /** Corrida que se publica (VAL-AAAAMMDD-N), mes («noviembre») y patrimonio por moneda («46.912,0 MM CLP · 20,71 MM USD»). */
+  corrida: string
+  mes: string
+  cifras: string
 }
 
 const CONCILIADAS: readonly Veredicto[] = ['CUADRA_SIN_TOQUE', 'CUADRA_CON_TOQUE', 'CON_RESIDUAL_ACEPTADO']
@@ -115,6 +119,9 @@ export function aprobacionCierre(): AprobacionCierre | null {
       `por confirmar: ${pendientes.length > 0 ? pendientes.join(' y ') : SIN_DATO}`,
     menuTitulo: `Cierre de ${mes} · ${DATOS.firma.nombre}`,
     menuDetalle: `Espera tu firma · lo preparó ${nombrePersona(s.preparadoPor)} el ${fecha(s.generadoEn.slice(0, 10))}`,
+    corrida: s.runId,
+    mes,
+    cifras: cifras.join(' · '),
   }
 }
 

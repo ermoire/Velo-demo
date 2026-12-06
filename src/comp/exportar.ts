@@ -316,6 +316,52 @@ export function exportarXLSX<T>(
   return archivo
 }
 
+/**
+ * Descarga un .xlsx con varias hojas ya armadas (p. ej. la evidencia de una auditoría: posiciones, linaje,
+ * decisiones, contexto). El aviso cuenta las hojas. Devuelve el nombre del archivo.
+ */
+export function exportarLibro(
+  nombre: string,
+  hojas: readonly { nombre: string; tabla: Tabla }[],
+  opciones: OpcionesExportar = {},
+): string {
+  const archivo = `${sinExtension(nombre)}.xlsx`
+  descargarBlob(
+    archivo,
+    new Blob([aXLSX(hojas) as BlobPart], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }),
+  )
+  if (opciones.aviso !== false)
+    accionHecha('Excel descargado', {
+      detalle: `${hojas.length} ${hojas.length === 1 ? 'hoja' : 'hojas'} · ${archivo}`,
+    })
+  return archivo
+}
+
+/**
+ * «Exportar PDF»: abre el diálogo de impresión del navegador con la hoja de impresión de la pantalla (sin barra,
+ * botones ni paneles) y sugiere `varenne-<nombre>` como nombre del archivo. El usuario elige «Guardar como PDF».
+ */
+export function exportarPDF(nombre: string, detalle?: string): void {
+  const antes = document.title
+  document.title = sinExtension(nombre)
+  const volver = () => {
+    document.title = antes
+    window.removeEventListener('afterprint', volver)
+  }
+  window.addEventListener('afterprint', volver)
+  accionHecha('PDF listo para guardar', { detalle: detalle ?? `Elige «Guardar como PDF» · ${document.title}.pdf` })
+  // El aviso se pinta antes de que el diálogo de impresión bloquee la página; la hoja de impresión lo oculta.
+  window.setTimeout(() => {
+    try {
+      window.print()
+    } finally {
+      window.setTimeout(volver, 1000)
+    }
+  }, 60)
+}
+
 /** Hoja «Contexto» estándar: qué pantalla, qué alcance y corte. Pásala en `extra` de exportarXLSX. */
 export function hojaContexto(datos: readonly [string, string][]): { nombre: string; tabla: Tabla } {
   return { nombre: 'Contexto', tabla: { encabezados: ['Dato', 'Valor'], filas: datos } }

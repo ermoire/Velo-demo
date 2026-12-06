@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
-import { avisarAccion } from '@/comp/Aviso'
+import EstadoAccion from '@/comp/EstadoAccion'
+import { CIERRES_PUBLICADOS, haceCuanto, useAhora, useMapa } from '@/comp/sesion'
+import { USUARIO_ID } from '@/datos/vistas-barra'
 import { CORTE } from '@/datos/vistas'
 import {
   MONEDAS,
@@ -49,6 +51,20 @@ export default function Head() {
   const familias = familiasBuscador()
   const tit = titular()
   const aprobacion = aprobacionCierre()
+  // «Aprobar y publicar» queda en la sesión (con Deshacer): el panel pasa a «Publicado» y el contador de la barra baja.
+  const publicaciones = useMapa(CIERRES_PUBLICADOS)
+  const ahora = useAhora()
+  const publicado = aprobacion ? publicaciones[aprobacion.corrida] : undefined
+  const porAprobar = aprobacion && !publicado ? 1 : 0
+  const publicar = () => {
+    if (!aprobacion) return
+    CIERRES_PUBLICADOS.hacer(
+      aprobacion.corrida,
+      { corrida: aprobacion.corrida, mes: aprobacion.mes, personaId: USUARIO_ID, en: Date.now() },
+      `Cierre de ${aprobacion.mes} publicado`,
+      { detalle: `${aprobacion.cifras} · las familias lo ven en su cartola`, textoDeshecho: `Publicación del cierre de ${aprobacion.mes} anulada` },
+    )
+  }
   const grafico = graficoPatrimonio(moneda)
   const rent = tablaRentabilidad(moneda)
   const comp = composicion(moneda)
@@ -169,24 +185,24 @@ export default function Head() {
                     type="button"
                     aria-haspopup="menu"
                     aria-expanded="false"
-                    aria-label={aprobacion ? 'Aprobaciones, 1 por aprobar' : 'Aprobaciones, ninguna por aprobar'}
+                    aria-label={porAprobar ? 'Aprobaciones, 1 por aprobar' : 'Aprobaciones, ninguna por aprobar'}
                   >
                     <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                       <circle cx="10" cy="10" r="6.5" />
                       <path d="M7.2 10l2 2 3.6-4" />
                     </svg>
-                    {aprobacion && <span className="gb">1</span>}
+                    {porAprobar ? <span className="gb">1</span> : null}
                   </button>
                   <div className="gp gp-R gp-w" role="menu">
                     <span className="gp-h">
                       <b>Aprobaciones</b>
-                      <em>{aprobacion ? '1 por aprobar' : 'Ninguna por aprobar'}</em>
+                      <em>{porAprobar ? '1 por aprobar' : 'Ninguna por aprobar'}</em>
                     </span>
                     <div className="gp-list">
                       {aprobacion && (
                         <span className="gp-s">
                           <b>{aprobacion.menuTitulo}</b>
-                          <span>{aprobacion.menuDetalle}</span>
+                          <span>{publicado ? `Publicado por ti ${haceCuanto(publicado.en, ahora)}` : aprobacion.menuDetalle}</span>
                         </span>
                       )}
                     </div>
@@ -288,20 +304,28 @@ export default function Head() {
                   background: 'var(--surface-1)',
                   border: '0',
                 }}
-                aria-label="Esperan tu firma"
+                aria-label={publicado ? 'Cierre publicado' : 'Esperan tu firma'}
               >
-                <span className="chip c-wait">Espera tu firma</span>{' '}
+                {publicado ? <EstadoAccion texto="Publicado" en={publicado.en} tono="c-ok" /> : <span className="chip c-wait">Espera tu firma</span>}{' '}
                 <div style={{ display: 'grid', gap: '2px', minWidth: '0' }}>
-                  <span style={{ font: '500 14px/1.3 var(--font-sans)' }}>{aprobacion.titulo}</span>{' '}
-                  <span style={ROTULO_MUTED}>{aprobacion.detalle}</span>
+                  <span style={{ font: '500 14px/1.3 var(--font-sans)' }}>
+                    {publicado ? `Cierre de ${aprobacion.mes} publicado · ${aprobacion.cifras}` : aprobacion.titulo}
+                  </span>{' '}
+                  <span style={ROTULO_MUTED}>
+                    {publicado
+                      ? `Lo aprobaste y publicaste ${haceCuanto(publicado.en, ahora)} · corrida ${aprobacion.corrida} · las familias lo ven en su cartola`
+                      : aprobacion.detalle}
+                  </span>
                 </div>{' '}
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <a className="btn btn-secondary" href="/cliente/cartola">
                     Ver el cierre
                   </a>
-                  <button className="btn btn-accent" type="button" onClick={avisarAccion}>
-                    Aprobar y publicar
-                  </button>
+                  {publicado ? null : (
+                    <button className="btn btn-accent" type="button" onClick={publicar}>
+                      Aprobar y publicar
+                    </button>
+                  )}
                 </div>
               </section>
             )}{' '}

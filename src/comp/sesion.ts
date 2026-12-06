@@ -424,3 +424,54 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+// ───────────── Cartola, Carteras y Head (cliente) · auditoría de cartera (cliente y BPO) ─────────────
+
+/** Envío de una cartola a la familia desde /cliente/cartola («Enviar al cliente»). */
+export interface EnvioCartola {
+  /** Alcance enviado («cartera:C01», «familia:F01») y su nombre visible. */
+  alcance: string
+  nombre: string
+  /** Familia que la recibe y correo al que se envió (lo escribe la persona en el formulario). */
+  familia: string
+  correo: string
+  /** Período y moneda de la vista enviada (etiquetas visibles). */
+  periodo: string
+  moneda: string
+  mensaje?: string
+  /** Formatos adjuntos: «PDF», «Excel». */
+  formatos: readonly string[]
+  personaId: string
+  en: number
+}
+/** Por alcance («cartera:C01»). Escribe /cliente/cartola; lo pueden leer CRM y Head («cartola enviada»). */
+export const ENVIOS_CARTOLA = definirMapa<EnvioCartola>('cartola.envios')
+
+/** Publicación de un cierre: lo aprueba quien firma en la firma. */
+export interface PublicacionCierre {
+  /** Corrida publicada («VAL-20261130-1») y mes visible («noviembre»). */
+  corrida: string
+  mes: string
+  personaId: string
+  en: number
+}
+/** Por corrida. Escribe /cliente/head («Aprobar y publicar»); lo leen Head y Cartola. */
+export const CIERRES_PUBLICADOS = definirMapa<PublicacionCierre>('cierres.publicados')
+
+/** Clave de las carteras marcadas con estrella (`string[]` de ids de cartera). Escribe /cliente/carteras; lee /cliente/cartola. */
+export const CLAVE_CARTERAS_FAVORITAS = 'carteras.favoritas'
+
+/** Decisión sobre una señal de varenne en la auditoría de una cartera. */
+export interface DecisionSenal {
+  tipo: 'justificada' | 'excepcion'
+  /** Justificación o motivo, tal como se escribió (mínimo 10 caracteres). */
+  texto: string
+  /** Texto de la señal al decidir (para el historial y la evidencia). */
+  senal: string
+  carteraId: string
+  personaId: string
+  lado: 'cliente' | 'bpo'
+  en: number
+}
+/** Por id de posición. Escribe la auditoría (src/comp/AuditoriaCartera.tsx) en /cliente/carteras y /bpo/carteras; la ven las dos. */
+export const DECISIONES_SENAL = definirMapa<DecisionSenal>('auditoria.senales')

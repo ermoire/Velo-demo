@@ -1,7 +1,24 @@
 // Contenido de la Cartola 360: todo sale de src/datos/vistas-cartola-cliente.ts (lecturas del conjunto de Quillay).
 // Ningún bloque calcula: busca, ordena y formatea lo que ya viene armado.
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { avisarAccion } from '@/comp/Aviso'
+import DialogoAccion from '@/comp/DialogoAccion'
+import EstadoAccion from '@/comp/EstadoAccion'
+import { CIERRES_PUBLICADOS, CLAVE_CARTERAS_FAVORITAS, ENVIOS_CARTOLA, useAhora, useMapa, useSesion, haceCuanto } from '@/comp/sesion'
+import { USUARIO_ID } from '@/datos/vistas-barra'
+import { snapshot } from '@/varenne/lectura'
+import {
+  CLAVE_SEL_CARTOLA,
+  VISTAS_CARTOLA,
+  errorEnvio,
+  errorNombreVista,
+  familiaDeAlcance,
+  formatosEnvio,
+  opcionesFavoritas,
+  siguienteVista,
+  vistaActiva,
+  vistasOrdenadas,
+  type FormEnvio,
+} from './Cartola.acciones'
 import {
   SEL_INICIAL,
   SIN_DATO,
@@ -95,9 +112,25 @@ const celdaKpi = (k: Kpi, clase: string, esKp: boolean): ReactNode => (
 
 const COLORES_ESTADO = { ok: 'var(--p-st-ok)', aviso: 'var(--p-st-warn)', neutro: 'var(--p-d-5)' } as const
 
+const SEL_PANTALLA: SelPantalla = { ...SEL_INICIAL, referencia: '', transparencia: false }
+const FORM_ENVIO: FormEnvio = { correo: '', mensaje: '', pdf: true, excel: false }
+
 export default function CartolaContenido() {
-  const [sel, setSel] = useState<SelPantalla>({ ...SEL_INICIAL, referencia: '', transparencia: false })
+  // La selección de filtros persiste en la sesión: al volver a la cartola sigue el mismo alcance.
+  const { valor: sel, set: setSel } = useSesion<SelPantalla>(CLAVE_SEL_CARTOLA, SEL_PANTALLA)
   const s = useMemo<SelPantalla>(() => ({ ...sel, ...normalizar(sel) }), [sel])
+  const vistas = useMapa(VISTAS_CARTOLA)
+  const activa = vistaActiva(vistas, s)
+  const { valor: favIds } = useSesion<string[]>(CLAVE_CARTERAS_FAVORITAS, [])
+  const favoritas = useMemo(() => opcionesFavoritas(favIds), [favIds])
+  const envios = useMapa(ENVIOS_CARTOLA)
+  const envio = envios[s.alcance]
+  const publicado = useMapa(CIERRES_PUBLICADOS)[snapshot.runId]
+  const ahora = useAhora()
+  const [dialogo, setDialogo] = useState<null | 'vista' | 'envio'>(null)
+  const [nombreVista, setNombreVista] = useState('')
+  const [form, setForm] = useState<FormEnvio>(FORM_ENVIO)
+  const destino = familiaDeAlcance(s.alcance)
   const v = useMemo(() => conReferencia(vistaCartola(s), s), [s])
   const r = useMemo(() => resumenDe(s), [s])
   const alcances = useMemo(opcionesAlcance, [])
@@ -123,6 +156,58 @@ export default function CartolaContenido() {
 
   const maxMapa = v.mapa ? mayorAbsoluto(v.mapa.flatMap((f) => f.celdas.map((c) => c.pct ?? '0'))) : '0'
 
+  const etiquetaPeriodo = ventanas.find((o) => o.valor === s.ventana)?.etiqueta ?? s.ventana
+  const nombreAlcance = alcances.find((o) => o.valor === s.alcance)?.etiqueta ?? s.alcance
+  const errVista = errorNombreVista(nombreVista, vistas)
+  const errEnvio = errorEnvio(form)
+
+  const abrirVista = () => {
+    setNombreVista(`${nombreAlcance.split(' · ').slice(0, 2).join(' · ')} · ${etiquetaPeriodo}`)
+    setDialogo('vista')
+  }
+  const guardarVista = () => {
+    const id = siguienteVista(vistas)
+    const nombre = nombreVista.trim()
+    VISTAS_CARTOLA.hacer(id, { nombre, sel: s, en: Date.now() }, `Vista «${nombre}» guardada`, {
+      detalle: 'Aparece en el selector Vista de la cartola.',
+      textoDeshecho: `Vista «${nombre}» quitada`,
+    })
+  }
+  const quitarVista = (id: string) => {
+    const x = vistas[id]
+    if (x) VISTAS_CARTOLA.hacer(id, undefined, `Vista «${x.nombre}» quitada`, { textoDeshecho: `Vista «${x.nombre}» repuesta` })
+  }
+  const elegirVista = (id: string) => {
+    const x = vistas[id]
+    if (x) setSel(x.sel)
+  }
+  const abrirEnvio = () => {
+    setForm(envio ? { correo: envio.correo, mensaje: '', pdf: envio.formatos.includes('PDF'), excel: envio.formatos.includes('Excel') } : FORM_ENVIO)
+    setDialogo('envio')
+  }
+  const enviar = () => {
+    if (!destino) return
+    const formatos = formatosEnvio(form)
+    const mensaje = form.mensaje.trim()
+    ENVIOS_CARTOLA.hacer(
+      s.alcance,
+      {
+        alcance: s.alcance,
+        nombre: nombreAlcance,
+        familia: destino.nombre,
+        correo: form.correo.trim(),
+        periodo: etiquetaPeriodo,
+        moneda: etiquetaMoneda(v.moneda),
+        ...(mensaje ? { mensaje } : {}),
+        formatos,
+        personaId: USUARIO_ID,
+        en: Date.now(),
+      },
+      `Cartola enviada a ${destino.nombre}`,
+      { detalle: `${form.correo.trim()} · ${etiquetaPeriodo} · ${formatos.join(' y ')}`, textoDeshecho: `Envío a ${destino.nombre} anulado` },
+    )
+  }
+
   return (
     <div className="pg ct2">
       <div className="page-head">
@@ -130,29 +215,132 @@ export default function CartolaContenido() {
           <h1>{v.titulo}</h1>{' '}
           <div className="pg-meta">
             {v.meta} · {v.rotulo}
+            {publicado ? ` · cierre de ${publicado.mes} publicado por ti ${haceCuanto(publicado.en, ahora)}` : ''}
           </div>
+          {envio ? (
+            <div className="ct-env" aria-live="polite">
+              <EstadoAccion texto={`Enviada a ${envio.familia}`} en={envio.en} tono="chip-ok" />
+              <span>
+                {envio.periodo} · {envio.formatos.join(' y ')} · {envio.correo}
+              </span>
+            </div>
+          ) : null}
         </div>{' '}
         <div className="ph-acts">
-          <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
-            Guardar vista
+          <button className="btn btn-secondary" type="button" onClick={abrirVista} disabled={activa !== ''} title={activa ? `Esta vista ya está guardada como «${vistas[activa]?.nombre ?? ''}»` : undefined}>
+            {activa ? 'Vista guardada' : 'Guardar vista'}
           </button>
           <button className="btn btn-secondary" type="button" data-vk-pgx="1">
             Exportar
           </button>
-          <button className="btn btn-primary" type="button" onClick={avisarAccion}>
-            Enviar al cliente
-          </button>
+          {destino ? (
+            <button className="btn btn-primary" type="button" onClick={abrirEnvio}>
+              {envio ? 'Reenviar al cliente' : 'Enviar al cliente'}
+            </button>
+          ) : null}
         </div>
       </div>{' '}
+      {dialogo === 'vista' ? (
+        <DialogoAccion
+          titulo="Guardar vista"
+          sub="Guarda el alcance, el período, la moneda, la referencia y la transparencia de fondos. La vista aparece en el selector Vista."
+          textoEnviar="Guardar vista"
+          error={errVista}
+          onEnviar={guardarVista}
+          onCerrar={() => setDialogo(null)}
+        >
+          <label>
+            Nombre de la vista
+            <input type="text" value={nombreVista} maxLength={80} autoFocus aria-invalid={errVista !== null} onChange={(e) => setNombreVista(e.target.value)} />
+          </label>
+          <div className="dla-res">
+            <span>
+              <b>Alcance</b> {nombreAlcance}
+            </span>
+            <span>
+              <b>Período</b> {etiquetaPeriodo} · <b>Moneda</b> {etiquetaMoneda(s.moneda)}
+            </span>
+            <span>
+              <b>Referencia</b> {nombreRefElegida(s.alcance, s.moneda, s.referencia)} · <b>A través de los fondos</b> {s.transparencia ? 'sí' : 'no'}
+            </span>
+          </div>
+        </DialogoAccion>
+      ) : null}
+      {dialogo === 'envio' && destino ? (
+        <DialogoAccion
+          titulo={`Enviar la cartola a ${destino.nombre}`}
+          sub={`${nombreAlcance} · ${etiquetaPeriodo} · ${etiquetaMoneda(v.moneda)}. Se envía la vista que ves, con los filtros aplicados.`}
+          textoEnviar="Enviar"
+          error={errEnvio}
+          onEnviar={enviar}
+          onCerrar={() => setDialogo(null)}
+        >
+          <label>
+            Correo de la familia
+            <input type="email" value={form.correo} autoFocus autoComplete="off" placeholder="nombre@dominio.cl" aria-invalid={errEnvio !== null && !form.correo.includes('@')} onChange={(e) => setForm({ ...form, correo: e.target.value })} />
+          </label>
+          <label>
+            Mensaje (opcional)
+            <textarea value={form.mensaje} maxLength={700} placeholder={`Hola, te envío la cartola de ${etiquetaPeriodo.toLowerCase()}.`} onChange={(e) => setForm({ ...form, mensaje: e.target.value })} />
+            <small>{form.mensaje.length} de 600 caracteres</small>
+          </label>
+          <fieldset className="dla-fl" style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend style={{ padding: 0, marginBottom: '6px' }}>Adjuntos</legend>
+            <div className="dla-row">
+              <label className="dla-ck">
+                <input type="checkbox" checked={form.pdf} onChange={(e) => setForm({ ...form, pdf: e.target.checked })} />
+                PDF de la cartola
+              </label>
+              <label className="dla-ck">
+                <input type="checkbox" checked={form.excel} onChange={(e) => setForm({ ...form, excel: e.target.checked })} />
+                Excel con las tablas
+              </label>
+            </div>
+          </fieldset>
+        </DialogoAccion>
+      ) : null}
       <div className="ct-f">
+        <label>
+          Vista
+          <select aria-label="Vista" value={activa} onChange={(e) => elegirVista(e.target.value)}>
+            <option value="">{Object.keys(vistas).length ? 'Sin guardar' : 'Sin vistas guardadas'}</option>
+            {Object.keys(vistas).length ? (
+              <optgroup label="Tus vistas">
+                {vistasOrdenadas(vistas).map(([id, x]) => (
+                  <option key={id} value={id}>
+                    {x.nombre}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+          </select>
+          {activa ? (
+            <button className="ct-vq" type="button" aria-label={`Quitar la vista «${vistas[activa]?.nombre ?? ''}»`} title="Quitar esta vista" onClick={() => quitarVista(activa)}>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M6 6l8 8M14 6l-8 8" />
+              </svg>
+            </button>
+          ) : null}
+        </label>{' '}
         <label>
           Alcance
           <select aria-label="Alcance" value={s.alcance} onChange={(e) => setSel({ ...s, alcance: e.target.value })}>
-            {alcances.map((o) => (
-              <option key={o.valor} value={o.valor}>
-                {o.etiqueta}
-              </option>
-            ))}
+            {favoritas.length ? (
+              <optgroup label="Tus favoritas">
+                {favoritas.map((o) => (
+                  <option key={`fav-${o.valor}`} value={o.valor}>
+                    {`★ ${o.etiqueta}`}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+            <optgroup label="Familias y carteras">
+              {alcances.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.etiqueta}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>{' '}
         <label>
