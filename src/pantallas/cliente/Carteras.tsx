@@ -2,6 +2,7 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; el contenido vive en ./Carteras.contenido.tsx y lee src/datos/vistas-carteras-cliente.ts
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
+import { DATOS } from '@/varenne/lectura'
 import CarterasContenido from './Carteras.contenido'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -70,26 +71,12 @@ export default function Carteras() {
               <div className="gres" role="listbox" aria-label="Resultados">
                 <PaletaPantallas />
                 <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Altamira</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Cifuentes</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Donoso</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Garcés</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Beltrán</b>
-                  <span>Cartera</span>
-                </a>
+                {DATOS.familias.slice(0, 5).map((f) => (
+                  <a className="gr" href="/cliente/carteras" data-k="clientes" key={f.id}>
+                    <b>{f.nombre}</b>
+                    <span>Cartera</span>
+                  </a>
+                ))}
                 <div className="gh">Cuentas</div>
                 <a className="gr" href="/cliente/main" data-k="cuentas">
                   <b>CTA-013</b>

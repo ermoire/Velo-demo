@@ -3,7 +3,8 @@
 // Por instrumento: precio según la cartola del custodio y su diferencia, segunda fuente (testigo), indicadores diarios
 // de noviembre (estado de cada día hábil, rezago medio, días con desfase, mayor salto), volatilidad de 3 años y la
 // ficha del maestro (rating, riesgo, sector, región, términos, documentos, alta y revisión). Todo viene calculado.
-import EXTRA from '@/datos/extra/precios-extra.json'
+import type PRECIOS_EXTRA from '@/datos/extra/precios-extra.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { nombreCustodio, nombrePersona } from '@/varenne/lectura'
 import { fecha, numero } from '@/varenne/formato'
 import type { PrecioAlCorte } from '@/varenne/tipos'
@@ -79,6 +80,8 @@ export interface EventoBitacora {
   personaId: string
 }
 
+// Extra de la firma activa (docs/DATOS-FIRMAS.md).
+const EXTRA = await extraActiva<typeof PRECIOS_EXTRA>('precios-extra')
 const INSTRUMENTOS = EXTRA.instrumentos as unknown as Record<string, ExtraInstrumento>
 
 /** Días hábiles del mes del corte (AAAA-MM-DD). */

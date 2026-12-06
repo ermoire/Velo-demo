@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import AuditoriaCartera from '@/comp/AuditoriaCartera'
 import { exportarPDF } from '@/comp/exportar'
-import { CLAVE_CARTERAS_FAVORITAS, useSesion } from '@/comp/sesion'
+import { CLAVE_CARTERAS_FAVORITAS, idEnFirma, idsDeFirma, useSesion } from '@/comp/sesion'
+import { firmaActiva } from '@/datos/firma-seleccion'
 import {
   SEL_CARTERAS,
   TONO_TINTA,
@@ -92,7 +93,7 @@ export default function CarterasContenido() {
   const [borrador, setBorrador] = useState<string>(SEL_CARTERAS.scope)
   // favoritas: quedan en la sesión (las lee también el selector de alcance de la Cartola), con aviso y Deshacer
   const favoritas = useSesion<string[]>(CLAVE_CARTERAS_FAVORITAS, [])
-  const fav = useMemo<ReadonlySet<string>>(() => new Set(favoritas.valor), [favoritas.valor])
+  const fav = useMemo<ReadonlySet<string>>(() => new Set(idsDeFirma(favoritas.valor, firmaActiva())), [favoritas.valor])
   // auditoría y panel de detalle
   const [auditada, setAuditada] = useState<string | null>(null)
   const [detalle, setDetalle] = useState<Detalle | null>(null)
@@ -142,7 +143,8 @@ export default function CarterasContenido() {
 
   const marcarFav = (id: string, nombre: string) => {
     const era = fav.has(id)
-    favoritas.hacer((antes) => (era ? antes.filter((x) => x !== id) : [...antes, id]), era ? `${nombre} salió de tus favoritas` : `${nombre} quedó en tus favoritas`, {
+    const g = idEnFirma(firmaActiva(), id)
+    favoritas.hacer((antes) => (era ? antes.filter((x) => x !== g) : [...antes, g]), era ? `${nombre} salió de tus favoritas` : `${nombre} quedó en tus favoritas`, {
       detalle: era ? undefined : 'Aparece arriba al elegir el alcance, aquí y en la Cartola.',
       entidad: id,
     })

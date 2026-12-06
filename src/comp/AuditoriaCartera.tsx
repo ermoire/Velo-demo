@@ -8,7 +8,8 @@ import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } fr
 import EstadoAccion from '@/comp/EstadoAccion'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { exportarLibro, hojaContexto, type Tabla } from '@/comp/exportar'
-import { DECISIONES_SENAL, useAhora, useMapa, type DecisionSenal } from '@/comp/sesion'
+import { DECISIONES_SENAL, deFirma, idEnFirma, useAhora, useMapa, type DecisionSenal } from '@/comp/sesion'
+import { firmaActiva } from '@/datos/firma-seleccion'
 import { USUARIO_ID } from '@/datos/vistas-barra'
 import { HEAD_ID } from '@/datos/vistas-bpo'
 import { compararDecimal, nombrePersona } from '@/varenne/lectura'
@@ -92,17 +93,21 @@ export default function AuditoriaCartera({
   carteraId,
   ventana = 'ytd',
   lado = 'cliente',
+  firma = firmaActiva(),
   onCerrar,
 }: {
   carteraId: string
   ventana?: string
   /** Quién audita: la firma (cliente) o el BPO. Define quién queda como autor de las decisiones («Tú»). */
   lado?: 'cliente' | 'bpo'
+  /** Firma de la cartera (ORG-EJ-0X). Por omisión, la activa. Las decisiones se guardan con el id global «firma/posición». */
+  firma?: string
   onCerrar: () => void
 }) {
   const v = useMemo(() => vistaAuditoria(carteraId, ventana), [carteraId, ventana])
   const yo = lado === 'bpo' ? HEAD_ID : USUARIO_ID
-  const decisiones = useMapa(DECISIONES_SENAL)
+  const todasDecisiones = useMapa(DECISIONES_SENAL)
+  const decisiones = useMemo(() => deFirma(todasDecisiones, firma), [todasDecisiones, firma])
   const ahora = useAhora()
   const [form, setForm] = useState<null | { tipo: DecisionSenal['tipo']; texto: string; intentado: boolean }>(null)
   const [sel, setSel] = useState<string | null>(null)
@@ -206,7 +211,7 @@ export default function AuditoriaCartera({
     if (errForm) return setForm({ ...form, intentado: true })
     const texto = form.texto.trim()
     DECISIONES_SENAL.hacer(
-      filaSel.id,
+      idEnFirma(firma, filaSel.id),
       { tipo: form.tipo, texto, senal: filaSel.celdas.sig.t, carteraId, personaId: yo, lado, en: Date.now() },
       form.tipo === 'justificada' ? `Señal justificada · ${filaSel.nombre}` : `Excepción aceptada · ${filaSel.nombre}`,
       { detalle: 'Queda en el linaje del proceso y en la evidencia exportada.', textoDeshecho: `Señal de ${filaSel.nombre} reabierta` },
@@ -214,7 +219,7 @@ export default function AuditoriaCartera({
     setForm(null)
   }
   const reabrir = () => {
-    if (filaSel) DECISIONES_SENAL.hacer(filaSel.id, undefined, `Señal reabierta · ${filaSel.nombre}`, { textoDeshecho: `Decisión sobre ${filaSel.nombre} repuesta` })
+    if (filaSel) DECISIONES_SENAL.hacer(idEnFirma(firma, filaSel.id), undefined, `Señal reabierta · ${filaSel.nombre}`, { textoDeshecho: `Decisión sobre ${filaSel.nombre} repuesta` })
   }
   const contexto = (): [string, string][] => [
     ['Cartera', v.titulo],

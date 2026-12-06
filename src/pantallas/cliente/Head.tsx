@@ -4,7 +4,8 @@ import { useState } from 'react'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import EstadoAccion from '@/comp/EstadoAccion'
-import { CIERRES_PUBLICADOS, haceCuanto, useAhora, useMapa } from '@/comp/sesion'
+import { CIERRES_PUBLICADOS, haceCuanto, idEnFirma, useAhora, useMapa } from '@/comp/sesion'
+import { firmaActiva } from '@/datos/firma-seleccion'
 import { USUARIO_ID } from '@/datos/vistas-barra'
 import { CORTE } from '@/datos/vistas'
 import {
@@ -54,12 +55,13 @@ export default function Head() {
   // «Aprobar y publicar» queda en la sesión (con Deshacer): el panel pasa a «Publicado» y el contador de la barra baja.
   const publicaciones = useMapa(CIERRES_PUBLICADOS)
   const ahora = useAhora()
-  const publicado = aprobacion ? publicaciones[aprobacion.corrida] : undefined
+  const clavePub = aprobacion ? idEnFirma(firmaActiva(), aprobacion.corrida) : ''
+  const publicado = aprobacion ? publicaciones[clavePub] : undefined
   const porAprobar = aprobacion && !publicado ? 1 : 0
   const publicar = () => {
     if (!aprobacion) return
     CIERRES_PUBLICADOS.hacer(
-      aprobacion.corrida,
+      clavePub,
       { corrida: aprobacion.corrida, mes: aprobacion.mes, personaId: USUARIO_ID, en: Date.now() },
       `Cierre de ${aprobacion.mes} publicado`,
       { detalle: `${aprobacion.cifras} · las familias lo ven en su cartola`, textoDeshecho: `Publicación del cierre de ${aprobacion.mes} anulada` },

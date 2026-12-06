@@ -10,7 +10,7 @@ export interface VistaGuardada {
   sel: SelPantalla
   en: number
 }
-/** Por id («V-1», «V-2»…). Solo la lee la Cartola: vive con prefijo de ruta. */
+/** Por id en la firma («ORG-EJ-01/V-1»; ver `idEnFirma`). Solo la lee la Cartola: vive con prefijo de ruta. */
 export const VISTAS_CARTOLA = definirMapa<VistaGuardada>('cliente.cartola.vistas')
 /** Selección vigente de filtros (persiste al navegar; no es una acción). */
 export const CLAVE_SEL_CARTOLA = 'cliente.cartola.sel'

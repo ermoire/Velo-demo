@@ -3,7 +3,8 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import DialogoAccion from '@/comp/DialogoAccion'
 import EstadoAccion from '@/comp/EstadoAccion'
-import { CIERRES_PUBLICADOS, CLAVE_CARTERAS_FAVORITAS, ENVIOS_CARTOLA, useAhora, useMapa, useSesion, haceCuanto } from '@/comp/sesion'
+import { CIERRES_PUBLICADOS, CLAVE_CARTERAS_FAVORITAS, ENVIOS_CARTOLA, deFirma, haceCuanto, idEnFirma, idsDeFirma, useAhora, useMapa, useSesion } from '@/comp/sesion'
+import { firmaActiva } from '@/datos/firma-seleccion'
 import { USUARIO_ID } from '@/datos/vistas-barra'
 import { snapshot } from '@/varenne/lectura'
 import {
@@ -112,6 +113,7 @@ const celdaKpi = (k: Kpi, clase: string, esKp: boolean): ReactNode => (
 
 const COLORES_ESTADO = { ok: 'var(--p-st-ok)', aviso: 'var(--p-st-warn)', neutro: 'var(--p-d-5)' } as const
 
+const FIRMA = firmaActiva()
 const SEL_PANTALLA: SelPantalla = { ...SEL_INICIAL, referencia: '', transparencia: false }
 const FORM_ENVIO: FormEnvio = { correo: '', mensaje: '', pdf: true, excel: false }
 
@@ -119,13 +121,14 @@ export default function CartolaContenido() {
   // La selección de filtros persiste en la sesión: al volver a la cartola sigue el mismo alcance.
   const { valor: sel, set: setSel } = useSesion<SelPantalla>(CLAVE_SEL_CARTOLA, SEL_PANTALLA)
   const s = useMemo<SelPantalla>(() => ({ ...sel, ...normalizar(sel) }), [sel])
-  const vistas = useMapa(VISTAS_CARTOLA)
+  const todasVistas = useMapa(VISTAS_CARTOLA)
+  const vistas = useMemo(() => deFirma(todasVistas, FIRMA), [todasVistas])
   const activa = vistaActiva(vistas, s)
   const { valor: favIds } = useSesion<string[]>(CLAVE_CARTERAS_FAVORITAS, [])
-  const favoritas = useMemo(() => opcionesFavoritas(favIds), [favIds])
+  const favoritas = useMemo(() => opcionesFavoritas(idsDeFirma(favIds, FIRMA)), [favIds])
   const envios = useMapa(ENVIOS_CARTOLA)
-  const envio = envios[s.alcance]
-  const publicado = useMapa(CIERRES_PUBLICADOS)[snapshot.runId]
+  const envio = envios[idEnFirma(FIRMA, s.alcance)]
+  const publicado = useMapa(CIERRES_PUBLICADOS)[idEnFirma(FIRMA, snapshot.runId)]
   const ahora = useAhora()
   const [dialogo, setDialogo] = useState<null | 'vista' | 'envio'>(null)
   const [nombreVista, setNombreVista] = useState('')
@@ -168,14 +171,14 @@ export default function CartolaContenido() {
   const guardarVista = () => {
     const id = siguienteVista(vistas)
     const nombre = nombreVista.trim()
-    VISTAS_CARTOLA.hacer(id, { nombre, sel: s, en: Date.now() }, `Vista «${nombre}» guardada`, {
+    VISTAS_CARTOLA.hacer(idEnFirma(FIRMA, id), { nombre, sel: s, en: Date.now() }, `Vista «${nombre}» guardada`, {
       detalle: 'Aparece en el selector Vista de la cartola.',
       textoDeshecho: `Vista «${nombre}» quitada`,
     })
   }
   const quitarVista = (id: string) => {
     const x = vistas[id]
-    if (x) VISTAS_CARTOLA.hacer(id, undefined, `Vista «${x.nombre}» quitada`, { textoDeshecho: `Vista «${x.nombre}» repuesta` })
+    if (x) VISTAS_CARTOLA.hacer(idEnFirma(FIRMA, id), undefined, `Vista «${x.nombre}» quitada`, { textoDeshecho: `Vista «${x.nombre}» repuesta` })
   }
   const elegirVista = (id: string) => {
     const x = vistas[id]
@@ -190,7 +193,7 @@ export default function CartolaContenido() {
     const formatos = formatosEnvio(form)
     const mensaje = form.mensaje.trim()
     ENVIOS_CARTOLA.hacer(
-      s.alcance,
+      idEnFirma(FIRMA, s.alcance),
       {
         alcance: s.alcance,
         nombre: nombreAlcance,

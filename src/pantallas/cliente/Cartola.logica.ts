@@ -2,7 +2,8 @@
 // (src/datos/vistas-cartola-cliente.ts) no arma. Todo sale de Quillay, de src/datos/extra/referencias.json y de
 // src/datos/extra/activos-ficha.json (composición de los fondos y contribución por posición). Las sumas y
 // encadenamientos van en Decimal; la pantalla solo los formatea.
-import FICHA from '@/datos/extra/activos-ficha.json'
+import type FICHA_JSON from '@/datos/extra/activos-ficha.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { Decimal, type DecimalValue } from '@/varenne/decimal'
 import { DATOS, alcancePorClave, cartera, compararDecimal, instrumento, perfilDe, posicionesDe } from '@/varenne/lectura'
 import { etiquetaMoneda, mesCorto, millones, monto, numero, plural, porcentaje, signo } from '@/varenne/formato'
@@ -19,7 +20,8 @@ interface Ficha {
   contribucion: Readonly<Record<string, string>>
   composicion: Readonly<Record<string, { fecha: string; divulgado: string; filas: readonly FilaComposicionFondo[] }>>
 }
-const X = FICHA as unknown as Ficha
+// Extra de la firma activa (docs/DATOS-FIRMAS.md).
+const X = (await extraActiva<typeof FICHA_JSON>('activos-ficha')) as unknown as Ficha
 
 const D = (v: string | number): DecimalValue => new Decimal(v)
 const fijo = (v: DecimalValue, dp: number): string => v.toDecimalPlaces(dp, Decimal.ROUND_HALF_UP).toFixed(dp)

@@ -3,7 +3,8 @@
 // la política, TWR de familias y firma, atribución, riesgo, costos, renta fija, flujos esperados, fondos privados).
 // Aquí solo se busca: ninguna función suma, pondera ni convierte importes. Todas las pantallas leen de este módulo,
 // así una misma cifra (p. ej. la referencia de un perfil) es la misma en todas.
-import datos from '@/datos/extra/referencias.json'
+import type REFERENCIAS from '@/datos/extra/referencias.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { DATOS, cartera, perfilDe, rentabilidad } from '@/varenne/lectura'
 import type { ClaseRaiz, PuenteLinea } from '@/varenne/tipos'
 
@@ -80,7 +81,8 @@ interface Datos {
   banqueros: Readonly<Record<string, Readonly<Record<string, { twr: string; referencia: string; exceso: string }>>>>
 }
 
-export const REF = datos as unknown as Datos
+// Extra de la firma activa (docs/DATOS-FIRMAS.md): los ids de cartera y familia son locales a cada firma.
+export const REF = (await extraActiva<typeof REFERENCIAS>('referencias')) as unknown as Datos
 
 /** Datos de rentabilidad de un alcance («organizacion», «familia:F01», «cartera:C01») en una moneda. */
 export function refAlcance(clave: string, moneda: string): AlcanceRef | undefined {
