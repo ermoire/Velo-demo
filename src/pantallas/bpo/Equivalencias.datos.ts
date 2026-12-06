@@ -6,6 +6,7 @@ import { etiquetaMoneda, fecha, fechaHora, monto } from '@/varenne/formato'
 import { SIN_DATO } from '@/datos/vistas'
 import type { ItemCola, Movimiento } from '@/varenne/tipos'
 import { REGLAS_EQUIVALENCIA, importeItem, itemOperacion } from '@/datos/operacion'
+import EQ from '@/datos/extra/equivalencias.json'
 
 export interface Efectos {
   canon: string
@@ -48,6 +49,12 @@ export interface CasoCola {
 const CERTEZA: Record<string, string> = { alta: 'alta', media: 'media', baja: 'baja', 'sin calibrar': 'sin calibrar' }
 
 const nombreDe = (id: string | null): string => (id === null ? '' : (persona(id)?.nombre ?? id))
+const prefijoDe = (clave: string): string => clave.replace(/\s*\*$/, '')
+/** Movimientos del corte que resolvió una regla de tipo de movimiento (glosa que empieza con su llave). */
+const hechosGlosa = (custodioId: string, clave: string): string[] =>
+  DATOS.movimientos
+    .filter((m) => m.custodioId === custodioId && m.estado !== 'sin_clasificar' && m.glosaOrigen.startsWith(prefijoDe(clave)))
+    .map((m) => m.id)
 
 function registrosDe(glosa: string): Movimiento[] {
   return DATOS.movimientos.filter((m) => m.glosaOrigen === glosa && m.estado !== 'confirmado')
@@ -75,6 +82,7 @@ export const REGLAS = REGLAS_EQUIVALENCIA.map((r) => ({
   vig: r.vigenteDesde,
   ver: r.version,
   facts: String(r.hechos),
+  movs: hechosGlosa(r.custodioId, r.clave),
   maker: nombreDe(r.propuso),
   checker: nombreDe(r.aprobo),
   hist: [
@@ -120,7 +128,7 @@ function casoDe(i: ItemCola): CasoCola {
     maker0: nombreDe(i.asignadoA),
     at: fechaHora(i.abiertoEn),
     sug: i.propuesta
-      ? { lbl: canon, band: CERTEZA[i.propuesta.certeza] ?? i.propuesta.certeza, model: 'Propuesta de varenne', expl: i.detalle }
+      ? { lbl: canon, band: CERTEZA[i.propuesta.certeza] ?? i.propuesta.certeza, model: 'clasificador de glosas', expl: i.detalle }
       : undefined,
     matches: ambigua ? candidatas(i) : undefined,
     prop: { canon, dom: 'money', sign: 'preserve', instr: ef?.instrumento ?? false, cash: ef?.caja ?? true, fee: ef?.comision ?? 'No aplica', price: false },
@@ -143,3 +151,100 @@ export const CORTE_ROTULO = fecha(DATOS.firma.corte)
 export const PERSONA_SESION = nombreDe('P-01')
 export const PERSONA_HEAD = nombreDe('P-02')
 export const META = `Corte ${CORTE_ROTULO} · cómo se traduce cada texto de los archivos al maestro y qué falta aprobar`
+
+// ───────── repositorio ampliado (src/datos/extra/equivalencias.json · scripts/generar-equivalencias.mjs) ─────────
+
+/** Reglas vigentes de activo, cuenta y moneda: el texto del custodio y su destino en el maestro de varenne. */
+export const REGLAS_MAESTRO = EQ.reglas.map((r) => ({
+  id: r.id,
+  ty: r.tipo,
+  cus: nombreCustodio(r.custodioId),
+  feedS: r.fuente,
+  key: r.clave,
+  desc: r.descripcion,
+  dst: r.destino,
+  vig: r.vigenteDesde,
+  ver: r.version,
+  facts: String(r.movimientos.length),
+  movs: r.movimientos,
+  maker: nombreDe(r.propuso),
+  checker: nombreDe(r.aprobo),
+  hist: [
+    [`${nombreDe(r.propuso)} propuso la equivalencia`, fecha(r.vigenteDesde)],
+    [`${nombreDe(r.aprobo)} aprobó la equivalencia · cuatro ojos`, fecha(r.vigenteDesde)],
+  ] as [string, string][],
+}))
+
+/** Versiones reemplazadas: se conservan para explicar las corridas anteriores (R11). */
+export const REGLAS_REEMPLAZADAS = EQ.reemplazadas.map((r) => ({
+  id: r.id,
+  ty: 'transaction_type',
+  cus: nombreCustodio(r.custodioId),
+  key: r.clave,
+  desc: r.descripcion,
+  dst: r.canon,
+  sign: r.signo,
+  instr: r.instrumento,
+  cash: r.caja,
+  fee: r.comision,
+  price: r.precio,
+  vig: r.vigenteDesde,
+  hasta: r.vigenteHasta,
+  ver: r.version,
+  por: r.reemplazadaPor,
+  maker: r.propuso === 'Importación' ? 'Importación' : nombreDe(r.propuso),
+  checker: nombreDe(r.aprobo),
+  hist: [
+    ['Importada del sistema anterior como propuesta', fecha(r.vigenteDesde)],
+    [`Aprobada por ${nombreDe(r.aprobo)}`, fecha(r.vigenteDesde)],
+    [`Reemplazada por ${r.reemplazadaPor} desde el día siguiente al ${fecha(r.vigenteHasta)}; las corridas anteriores se siguen explicando con esta versión`, fecha(r.vigenteHasta)],
+  ] as [string, string][],
+}))
+
+/** Reglas propuestas que esperan a otra persona (altas de activos que llegan en un archivo). */
+export const REGLAS_POR_APROBAR = EQ.porAprobar.map((r) => ({
+  id: r.id,
+  ty: r.tipo,
+  cus: nombreCustodio(r.custodioId),
+  feedS: r.fuente,
+  key: r.clave,
+  desc: r.descripcion,
+  dst: r.destino,
+  vig: r.vigenteDesde,
+  ver: r.version,
+  alta: r.altaId,
+  maker: nombreDe(r.propuso),
+  ev: r.evidencia,
+  mot: r.motivo,
+  hist: [
+    [`${nombreDe(r.propuso)} propuso la equivalencia junto con el alta ${r.altaId} · evidencia: ${r.evidencia}`, r.propuestaEn],
+    ['Queda por aprobar por otra persona (cuatro ojos)', r.propuestaEn],
+  ] as [string, string][],
+}))
+
+/** Registros dejados fuera del lote, con su motivo, la regla o parámetro y el lote (R13). */
+export const EXCLUSIONES = EQ.exclusiones.map((x) => ({
+  what: x.que,
+  cus: nombreCustodio(x.custodioId),
+  why: x.motivo,
+  rule: x.regla,
+  lot: x.lote,
+  n: String(x.registros),
+  type: x.tipo,
+}))
+
+/** Hechos del corte que resolvió una regla: fecha, cartera, cliente, importe y estado. */
+export function filasHechos(ids: readonly string[]): { f: string; acc: string; cli: string; amt: string; src: string; st: string }[] {
+  const set = new Set(ids)
+  return DATOS.movimientos
+    .filter((m) => set.has(m.id))
+    .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : a.id < b.id ? 1 : -1))
+    .map((m) => ({
+      f: fecha(m.fecha),
+      acc: cartera(m.carteraId)?.codigo ?? m.carteraId,
+      cli: nombreFamilia(m.familiaId),
+      amt: `${monto(m.monto, m.moneda)} ${etiquetaMoneda(m.moneda)}`,
+      src: `${m.id} · ${m.glosaOrigen}`,
+      st: m.estado === 'confirmado' ? 'Confirmado' : 'Por confirmar',
+    }))
+}

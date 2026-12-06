@@ -3,7 +3,20 @@
 import { DCLogic } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
 import { DATOS, nombreCartera } from '@/varenne/lectura'
-import { COLA_CASOS, REGISTROS_EVALUADOS, CORTE_ROTULO, PERSONA_SESION, PERSONA_HEAD, META, REGLAS } from './Equivalencias.datos'
+import {
+  COLA_CASOS,
+  REGISTROS_EVALUADOS,
+  CORTE_ROTULO,
+  PERSONA_SESION,
+  PERSONA_HEAD,
+  META,
+  REGLAS,
+  REGLAS_MAESTRO,
+  REGLAS_REEMPLAZADAS,
+  REGLAS_POR_APROBAR,
+  EXCLUSIONES,
+  filasHechos,
+} from './Equivalencias.datos'
 import { fecha } from '@/varenne/formato'
 
 class Component extends DCLogic {
@@ -200,7 +213,8 @@ class Component extends DCLogic {
 
     /* repositorio · reglas aprobadas, append-only, con vigencia */
     /* reglas aprobadas del repositorio de la operación (src/datos/operacion) */
-    const R0 = REGLAS.map((m) => ({
+    const efDe = (m) => ({ canon: m.dst, dom: m.price ? 'assets' : 'money', sign: m.sign, instr: m.instr, cash: m.cash, fee: m.fee, price: m.price })
+    const RTX = REGLAS.map((m) => ({
       id: m.id,
       type: m.ty,
       cus: m.cus,
@@ -208,17 +222,86 @@ class Component extends DCLogic {
       key: m.key,
       desc: m.desc,
       dest: null,
-      eff: { canon: m.dst, dom: 'money', sign: m.sign, instr: m.instr, cash: m.cash, fee: m.fee, price: m.price },
+      eff: efDe(m),
       origin: 'Aprobada · ' + m.maker,
       vig: 'desde ' + fecha(m.vig),
       ver: m.ver,
       facts: m.facts,
+      movs: m.movs,
       st: 'v',
       maker: m.maker,
       checker: m.checker,
       hist: m.hist,
       man: false,
     }))
+    /* versiones reemplazadas: van justo después de la regla que las reemplazó */
+    const RREP = REGLAS_REEMPLAZADAS.map((m) => ({
+      id: m.id,
+      type: m.ty,
+      cus: m.cus,
+      feedS: 'movimientos',
+      key: m.key,
+      desc: m.desc,
+      dest: null,
+      eff: efDe(m),
+      origin: 'Importada (sistema anterior)',
+      vig: fecha(m.vig) + ' al ' + fecha(m.hasta),
+      ver: m.ver,
+      facts: '0',
+      movs: [],
+      st: 'r',
+      por: m.por,
+      maker: m.maker,
+      checker: m.checker,
+      hist: m.hist,
+      man: false,
+    }))
+    const RMAE = REGLAS_MAESTRO.map((m) => ({
+      id: m.id,
+      type: m.ty,
+      cus: m.cus,
+      feedS: m.feedS,
+      key: m.key,
+      desc: m.desc,
+      dest: m.dst,
+      eff: null,
+      origin: 'Aprobada · ' + m.maker,
+      vig: 'desde ' + fecha(m.vig),
+      ver: m.ver,
+      facts: m.facts,
+      movs: m.movs,
+      st: 'v',
+      maker: m.maker,
+      checker: m.checker,
+      hist: m.hist,
+      man: false,
+    }))
+    const RPA = REGLAS_POR_APROBAR.map((m) => ({
+      id: m.id,
+      type: m.ty,
+      cus: m.cus,
+      feedS: m.feedS,
+      key: m.key,
+      desc: m.desc,
+      dest: m.dst,
+      eff: null,
+      origin: 'Persona · alta ' + m.alta,
+      vig: 'desde ' + fecha(m.vig) + ' · al aprobar',
+      ver: m.ver,
+      facts: '0',
+      movs: [],
+      st: 'p',
+      maker: m.maker,
+      checker: '—',
+      hist: m.hist,
+      man: false,
+      ev: m.ev,
+      mot: m.mot,
+    }))
+    const R0 = RPA.concat(
+      RTX.flatMap((r) => [r].concat(RREP.filter((x) => x.por === r.id))),
+      RMAE,
+    )
     const R = MAN.map((m) => ({
       id: m.id,
       type: m.ty,
@@ -261,9 +344,9 @@ class Component extends DCLogic {
       p: ['Por aprobar', 'c-wait'],
       x: ['Rechazada', 'c-err'],
     }
-    const openR = (id) => () => this.setState({ open: true, kind: 'r', sel: id, rej: false })
+    const openR = (id) => () => this.setState({ open: true, kind: 'r', sel: id, rej: false, hechos: false })
     const destOf = (r) =>
-      r.dest || (r.eff ? r.eff.canon + ' · signo: ' + SIGN[r.eff.sign].toLowerCase() : 'sin dato')
+      r.dest || (r.eff ? r.eff.canon + ' · signo: ' + SIGN[r.eff.sign].toLowerCase() : '—')
     const repo = R.filter(
       (r) =>
         (st.tab !== 'apr' || r.st === 'p') &&
@@ -277,15 +360,16 @@ class Component extends DCLogic {
       selCls: st.open && st.kind === 'r' && st.sel === r.id ? 'sel' : '',
       open: openR(r.id),
     }))
-    const excl = [
-    ].filter((x) => pass(x, x.what + ' ' + x.why))
+    const excl = EXCLUSIONES.filter((x) => pass(x, x.what + ' ' + x.why + ' ' + x.lot))
 
     /* cifras: se recalculan con lo decidido en esta sesión */
     const affected = unresolved.reduce((a, x) => a + x.regs, 0)
     const evaluated = REGISTROS_EVALUADOS,
       ok = evaluated - affected
     const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-    const waiting = Q.filter((x) => ['prop', 'alta'].indexOf(stOf(x)) >= 0).length
+    const waitingQ = Q.filter((x) => ['prop', 'alta'].indexOf(stOf(x)) >= 0).length
+    const waitingR = R.filter((r) => r.st === 'p').length
+    const waiting = waitingQ + waitingR
     const ab = {
       a: unresolved.filter((x) => x.caso === 'A').reduce((a, x) => a + x.regs, 0),
       b: unresolved.filter((x) => x.caso === 'B').reduce((a, x) => a + x.regs, 0),
@@ -318,13 +402,19 @@ class Component extends DCLogic {
         v: String(waiting),
         s: 'cuatro ojos: quien propone no aprueba',
         sq: waiting ? 'wait' : 'ok',
-        on: false,
-        pick: () => this.setState({ tab: 'cola' }),
+        on: st.tab === 'apr',
+        pick: () => this.setState({ tab: waitingR || !waitingQ ? 'apr' : 'cola' }),
       },
       {
         k: 'Reglas en el repositorio',
-        v: String(R0.length),
-        s: 'vigentes, con su fecha y quién las aprobó',
+        v: String(R.length),
+        s:
+          R.filter((r) => r.st === 'v').length +
+          ' vigentes · ' +
+          R.filter((r) => r.st === 'r').length +
+          ' reemplazadas · ' +
+          R.filter((r) => r.st === 'p').length +
+          ' por aprobar',
         sq: 'ok',
         on: st.tab === 'repo',
         pick: () => this.setState({ tab: 'repo' }),
@@ -355,9 +445,15 @@ class Component extends DCLogic {
         tag: 'Regla ' + r.id + ' · ' + TL[r.type],
         stLbl: RS[r.st][0],
         stCls: RS[r.st][1],
-        auth: r.origin.indexOf('Package') === 0 ? 'DETERMINISTIC_RESOLUTION' : 'APPLIED_APPROVED',
+        auth: r.st === 'p' ? 'PROPOSED' : r.origin.indexOf('Package') === 0 ? 'DETERMINISTIC_RESOLUTION' : 'APPLIED_APPROVED',
         title:
-          '«' + r.key + '» de ' + r.cus + ' se traduce a ' + destOf(r).split(' · signo')[0] + '.',
+          '«' +
+          r.key +
+          '» de ' +
+          r.cus +
+          (r.st === 'p' ? ' se traducirá, al aprobarse, a ' : r.st === 'r' ? ' se traducía a ' : ' se traduce a ') +
+          destOf(r).split(' · signo')[0] +
+          '.',
         meta:
           r.cus +
           ' · ' +
@@ -368,8 +464,7 @@ class Component extends DCLogic {
           r.ver +
           ' · propuso ' +
           r.maker +
-          ' · aprobó ' +
-          r.checker,
+          (r.st === 'p' ? ' · espera a otra persona' : ' · aprobó ' + r.checker),
         key: r.key,
         desc: r.desc,
         feed: r.cus + ' · ' + r.feedS,
@@ -380,7 +475,12 @@ class Component extends DCLogic {
             : 'valor del custodio',
         ccy: 'según la fila',
         type: r.type,
-        matchTxt: '1 · se resuelve con esta regla',
+        matchTxt:
+          r.st === 'p'
+            ? '0 · aún no se aplica: espera aprobación'
+            : r.st === 'r'
+              ? '0 · reemplazada; hoy resuelve ' + r.por
+              : '1 · se resuelve con esta regla',
         mCls: '',
         hasMatches: false,
         matches: [],
@@ -394,10 +494,16 @@ class Component extends DCLogic {
           : 'Un «' + r.key + '» de ' + r.cus + ' se traduce a ' + r.dest + '.',
         eff: r.eff
           ? effList(r.eff)
-          : [
-              { k: 'Destino', v: r.dest },
-              { k: 'Hechos resueltos en 30 días', v: r.facts },
-            ],
+          : r.st === 'p'
+            ? [
+                { k: 'Destino', v: r.dest },
+                { k: 'Evidencia', v: r.ev },
+                { k: 'Motivo', v: r.mot },
+              ]
+            : [
+                { k: 'Destino', v: r.dest },
+                { k: 'Hechos resueltos en el corte', v: r.facts },
+              ],
         hasSug: false,
         sug: {},
         hasCands: false,
@@ -406,6 +512,15 @@ class Component extends DCLogic {
         imp: [],
         impNote: '',
         hist: r.hist.map((h) => ({ t: h[0], at: h[1] })),
+        hasHechos: !!st.hechos && r.st !== 'p',
+        hechos: st.hechos ? filasHechos(r.movs || []) : [],
+        hechosNone: (r.movs || []).length === 0,
+        hechosSub:
+          (r.movs || []).length === 0
+            ? r.st === 'r'
+              ? 'ningún hecho del corte: desde su reemplazo se explican con ' + r.por
+              : 'ningún hecho del corte resuelto con esta regla'
+            : (r.movs || []).length + ((r.movs || []).length === 1 ? ' movimiento del corte' : ' movimientos del corte') + ' resueltos con esta regla',
         acts:
           r.st === 'p'
             ? r.maker === ME
@@ -421,17 +536,8 @@ class Component extends DCLogic {
                     lbl: 'Retirar propuesta',
                     cls: 'btn-ghost',
                     off: false,
-                    tip: '',
-                    go: () => {
-                      saveMan(MAN.filter((m) => m.id !== r.id))
-                      this.setState({
-                        open: false,
-                        note: {
-                          t: r.id + ' retirada.',
-                          d: 'La propuesta manual se eliminó antes de aprobarse.',
-                        },
-                      })
-                    },
+                    tip: 'La propuesta se retira antes de aprobarse',
+                    go: () => avisarAccion(),
                   },
                 ]
               : !canApprove
@@ -443,56 +549,28 @@ class Component extends DCLogic {
                       tip: 'La aprueba el Head del BPO',
                       go: () => {},
                     },
+                    {
+                      lbl: 'Rechazar con motivo',
+                      cls: 'btn-secondary',
+                      off: true,
+                      tip: 'Tu rol no decide equivalencias',
+                      go: () => {},
+                    },
                   ]
                 : [
                     {
                       lbl: 'Aprobar',
                       cls: 'btn-primary',
                       off: false,
-                      tip: '',
-                      go: () => {
-                        saveMan(
-                          MAN.map((m) =>
-                            m.id === r.id
-                              ? Object.assign({}, m, {
-                                  st: 'v',
-                                  checker: ME,
-                                  hist: m.hist.concat([
-                                    [ME + ' aprobó la equivalencia · cuatro ojos', nowT],
-                                  ]),
-                                })
-                              : m,
-                          ),
-                        )
-                        this.setState({
-                          note: {
-                            t: r.id + ' aprobada.',
-                            d:
-                              'Queda vigente y se aplica desde su fecha a los registros pendientes de ' +
-                              r.cus +
-                              '.',
-                          },
-                        })
-                      },
+                      tip: 'Queda vigente desde su fecha; la propuso otra persona (cuatro ojos)',
+                      go: () => avisarAccion(),
                     },
                     {
-                      lbl: 'Rechazar',
+                      lbl: 'Rechazar con motivo',
                       cls: 'btn-secondary',
                       off: false,
-                      tip: '',
-                      go: () => {
-                        saveMan(
-                          MAN.map((m) =>
-                            m.id === r.id
-                              ? Object.assign({}, m, {
-                                  st: 'x',
-                                  checker: ME,
-                                  hist: m.hist.concat([[ME + ' rechazó la propuesta', nowT]]),
-                                })
-                              : m,
-                          ),
-                        )
-                      },
+                      tip: 'El motivo queda en la regla y se audita',
+                      go: () => this.setState({ rej: true, mot: '' }),
                     },
                   ]
             : r.st === 'x'
@@ -512,21 +590,21 @@ class Component extends DCLogic {
                       cls: 'btn-secondary',
                       off: false,
                       tip: 'Crea una versión nueva que reemplaza a esta desde una fecha (R11)',
-                      go: () =>
-                        this.setState({
-                          note: {
-                            t: 'Corrección preparada para ' + r.id + '.',
-                            d: 'Queda como propuesta de una versión nueva; la aprueba otra persona y rige desde la fecha que se elija.',
-                          },
-                          open: false,
-                        }),
+                      go: () => avisarAccion(),
                     },
                     {
-                      lbl: 'Ver hechos que resolvió',
+                      lbl: st.hechos ? 'Ocultar hechos' : 'Ver hechos que resolvió',
                       cls: 'btn-ghost',
                       off: false,
-                      tip: '',
-                      go: () => this.setState({ open: false, tab: 'repo' }),
+                      tip: 'Movimientos del corte resueltos con esta regla',
+                      go: () =>
+                        this.setState({ hechos: !st.hechos }, () => {
+                          if (!st.hechos)
+                            setTimeout(() => {
+                              const el = document.getElementById('eq-hechos')
+                              if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+                            }, 30)
+                        }),
                     },
                   ]
                 : [
@@ -534,8 +612,15 @@ class Component extends DCLogic {
                       lbl: 'Ver la versión que la reemplazó',
                       cls: 'btn-secondary',
                       off: false,
+                      tip: r.por ? 'Abre ' + r.por : '',
+                      go: () => this.setState({ sel: r.por, hechos: false, rej: false }),
+                    },
+                    {
+                      lbl: st.hechos ? 'Ocultar hechos' : 'Ver hechos que resolvió',
+                      cls: 'btn-ghost',
+                      off: false,
                       tip: '',
-                      go: () => this.setState({ sel: 'R-0412' }),
+                      go: () => this.setState({ hechos: !st.hechos }),
                     },
                   ],
         footNote: 'Una corrida pasada se explica siempre con la regla vigente ese día.',
@@ -808,11 +893,11 @@ class Component extends DCLogic {
         'Venta',
       ],
       asset: [
-        ...DATOS.instrumentos.slice(0, 3).map((i) => (i.nemotecnico ?? i.id) + ' · ' + i.nombre),
+        ...DATOS.instrumentos.map((i) => (i.nemotecnico ?? i.id) + ' · ' + i.nombre),
         'Activo nuevo (crear en Activos)',
       ],
       account: [
-        ...DATOS.cuentas.slice(0, 3).map((c) => c.referencia + ' · ' + nombreCartera(c.carteraId)),
+        ...DATOS.carteras.map((c) => c.codigo + ' · ' + nombreCartera(c.id)),
         'Portafolio nuevo (crear en Carteras)',
       ],
     }
@@ -1042,9 +1127,7 @@ class Component extends DCLogic {
       setSign: (e) => setNf({ sign: vv(e) }),
       scopeOpts: [
         'Todos los clientes del custodio',
-        'Solo Altamira',
-        'Solo Cifuentes',
-        'Solo Donoso',
+        ...DATOS.familias.map((f) => 'Solo ' + f.nombre),
       ].map((s) => ({ v: s, sel: nf.scope === s })),
       setScope: (e) => setNf({ scope: vv(e) }),
       sentence: !String(nf.key).trim()

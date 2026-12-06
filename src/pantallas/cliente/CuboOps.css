@@ -2715,3 +2715,76 @@ body .as-qt[aria-pressed='true']::after {
   max-height: calc(100vh - 60px);
   overflow-y: auto;
 }
+
+/* selector de período del cubo (dimensión Tiempo) */
+.cb-per {
+  left: auto;
+  right: 0;
+  width: 280px;
+}
+.cb-per-h {
+  padding: 6px 10px 4px;
+  font: 500 12px/1.33 var(--font-sans);
+  color: var(--fg-muted);
+}
+.cb-per-n {
+  padding: 6px 10px 4px;
+  border-top: 1px solid var(--line-1);
+  font: 400 12px/1.45 var(--font-sans);
+  color: var(--fg-muted);
+}
+.cb-menu.cb-per button {
+  gap: 10px;
+}
+.cb-menu.cb-per button > span {
+  flex: 1;
+}
+.cb-menu.cb-per button small {
+  font: 400 12px/1 var(--font-sans);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.cb-menu.cb-per button::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: -10px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform var(--m-mod) var(--vk-spring), margin var(--m-mod) var(--vk-spring);
+}
+.cb-menu.cb-per button[aria-checked='true'] {
+  font-weight: 500;
+}
+.cb-menu.cb-per button[aria-checked='true']::before {
+  margin-right: 0;
+  transform: scale(1);
+}
+@media (max-width: 767px) {
+  .cb-per {
+    position: fixed;
+    top: auto;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+}
+
+/* en pantallas angostas el cubo se desplaza dentro de su lienzo en vez de encimar columnas */
+.og-3-0 {
+  min-width: 820px;
+}
+.og-3-1,
+.og-4-0 {
+  min-width: 910px;
+}
+.og-3-2,
+.og-4-1 {
+  min-width: 1000px;
+}
+.og-4-2 {
+  min-width: 1090px;
+}

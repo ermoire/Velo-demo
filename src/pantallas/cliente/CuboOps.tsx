@@ -1,5 +1,6 @@
 // Origen: CuboOps.dc.html (O7 · Ops · Cubo explorador)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CuboOps.logica.ts
+import { useEffect } from 'react'
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
@@ -28,6 +29,11 @@ export default function CuboOps(props: any) {
     doRep,
     doSave,
     dr,
+    dtClose,
+    dtNote,
+    dtOpen,
+    dtPresets,
+    dtTitle,
     extraTags,
     foot,
     footL,
@@ -62,6 +68,15 @@ export default function CuboOps(props: any) {
     valTag,
     varBtn,
   } = dc_
+  // Esc cierra el selector de período del cubo.
+  useEffect(() => {
+    if (!dtOpen) return
+    const alTecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dtClose()
+    }
+    document.addEventListener('keydown', alTecla)
+    return () => document.removeEventListener('keydown', alTecla)
+  }, [dtOpen, dtClose])
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -404,25 +419,53 @@ export default function CuboOps(props: any) {
           >
             <div className="cb-dims" aria-label="Dimensiones">
               <span className="cb-zone">Dimensiones</span>{' '}
-              {(dims ?? []).map((d: any, i110: number) => (
-                <button
-                  key={i110}
-                  className="cb-dim"
-                  type="button"
-                  aria-pressed={d?.on}
-                  title={d?.title}
-                  onClick={d?.pick}
-                >
-                  {d?.l}
-                  {d?.hasSuf ? <small>{d?.suf}</small> : null}
-                  {d?.isTime ? (
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
-                      <path d="M3.5 8.5h13M7 3v3M13 3v3" />
-                    </svg>
-                  ) : null}
-                </button>
-              ))}{' '}
+              {(dims ?? []).map((d: any, i110: number) => {
+                const boton = (
+                  <button
+                    key={i110}
+                    className="cb-dim"
+                    type="button"
+                    aria-pressed={d?.on}
+                    aria-haspopup={d?.isTime ? 'menu' : undefined}
+                    aria-expanded={d?.isTime ? !!dtOpen : undefined}
+                    title={d?.title}
+                    onClick={d?.pick}
+                  >
+                    {d?.l}
+                    {d?.hasSuf ? <small>{d?.suf}</small> : null}
+                    {d?.isTime ? (
+                      <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                        <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
+                        <path d="M3.5 8.5h13M7 3v3M13 3v3" />
+                      </svg>
+                    ) : null}
+                  </button>
+                )
+                if (!d?.isTime) return boton
+                return (
+                  <span key={i110} className="cb-mw">
+                    {boton}
+                    {dtOpen ? (
+                      <div className="cb-menu cb-per" role="menu" aria-label={dtTitle}>
+                        <span className="cb-per-h">{dtTitle}</span>
+                        {(dtPresets ?? []).map((o: any, i120: number) => (
+                          <button
+                            key={i120}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={o?.onStr}
+                            onClick={o?.pick}
+                          >
+                            <span>{o?.name}</span>
+                            <small>{o?.range}</small>
+                          </button>
+                        ))}
+                        <span className="cb-per-n">{dtNote}</span>
+                      </div>
+                    ) : null}
+                  </span>
+                )
+              })}{' '}
               <span
                 style={{
                   marginLeft: 'auto',
@@ -430,7 +473,7 @@ export default function CuboOps(props: any) {
                   color: 'var(--fg-muted)',
                 }}
               >
-                Un clic la pone en filas o columnas · el tiempo se elige arriba a la derecha
+                Un clic la pone en filas o columnas · Tiempo elige el período del cubo
               </span>
             </div>{' '}
             <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -630,6 +673,7 @@ export default function CuboOps(props: any) {
           </div>
         </div>{' '}
         {mnOpen ? <div className="cb-veil" onClick={toggleMn} /> : null}{' '}
+        {dtOpen ? <div className="cb-veil" onClick={dtClose} /> : null}{' '}
         {dr ? (
           <>
             <div className="dv" onClick={closeRecs} />{' '}

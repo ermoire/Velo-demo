@@ -4,6 +4,7 @@ import { useDC } from '@/comp/dc'
 import { barraBpo } from '@/datos/vistas-bpo'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { Fragment } from 'react'
+import RawSelect from '@/comp/RawSelect'
 import Component from './Movimientos.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -48,6 +49,9 @@ export default function Movimientos(props: any) {
     notify,
     onAcct,
     onClient,
+    onPer,
+    pers,
+    ask,
     onCls,
     pills,
     pillsLabel,
@@ -590,20 +594,27 @@ export default function Movimientos(props: any) {
               </div>{' '}
               {notHist ? (
                 <>
-                  <select className="mv-sel" aria-label="Cliente" onChange={onClient}>
+                  <RawSelect className="mv-sel" aria-label="Período" onChange={onPer}>
+                    {(pers ?? []).map((c: any, i: number) => (
+                      <option key={i} value={c?.v} data-sel={c?.sel || undefined}>
+                        {c?.name}
+                      </option>
+                    ))}
+                  </RawSelect>
+                  <RawSelect className="mv-sel" aria-label="Cliente" onChange={onClient}>
                     {(clients ?? []).map((c: any, i268: number) => (
                       <option key={i268} value={c?.v} data-sel={c?.sel || undefined}>
                         {c?.name}
                       </option>
                     ))}
-                  </select>
-                  <select className="mv-sel" aria-label="Cuenta" onChange={onAcct}>
+                  </RawSelect>
+                  <RawSelect className="mv-sel" aria-label="Cuenta" onChange={onAcct}>
                     {(accts ?? []).map((c: any, i269: number) => (
                       <option key={i269} value={c?.v} data-sel={c?.sel || undefined}>
                         {c?.name}
                       </option>
                     ))}
-                  </select>
+                  </RawSelect>
                   <button className="btn btn-ghost" type="button" onClick={togglePills}>
                     {pillsLabel}
                   </button>
@@ -699,13 +710,13 @@ export default function Movimientos(props: any) {
                 {(ht?.sels ?? []).map((fl: any, i270: number) => (
                   <label key={i270} className="hx-f">
                     <span>{fl?.label}</span>
-                    <select className="input" onChange={fl?.on}>
+                    <RawSelect className="input" onChange={fl?.on}>
                       {(fl?.opts ?? []).map((o: any, i271: number) => (
                         <option key={i271} value={o?.v} data-sel={o?.sel || undefined}>
                           {o?.n}
                         </option>
                       ))}
-                    </select>
+                    </RawSelect>
                   </label>
                 ))}{' '}
                 {ht?.hasQ ? (
@@ -785,13 +796,13 @@ export default function Movimientos(props: any) {
               <div className="hx-pg">
                 <label>
                   Filas
-                  <select className="input" aria-label="Filas por página" onChange={ht?.onSize}>
+                  <RawSelect className="input" aria-label="Filas por página" onChange={ht?.onSize}>
                     {(ht?.sizes ?? []).map((o: any, i275: number) => (
                       <option key={i275} value={o?.v} data-sel={o?.sel || undefined}>
                         {o?.n}
                       </option>
                     ))}
-                  </select>
+                  </RawSelect>
                 </label>{' '}
                 <span>
                   {ht?.pageTxt}
@@ -846,7 +857,7 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq ok" />
                     <span>
-                      <b>Confirmado</b>: registrado en el libro y confirmado.
+                      <b>Cuadrado</b>: registrado y cuadra con la cartola.
                     </span>
                   </li>
                   <li>
@@ -859,25 +870,26 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq wait" />
                     <span>
-                      <b>Pendiente de confirmar</b>: falta la confirmación del custodio.
+                      <b>En pregunta</b>: varenne preguntó y espera la respuesta.
                     </span>
                   </li>
                   <li>
                     <i className="sq err" />
                     <span>
-                      <b>Con ítem en la cola</b>: tiene un ítem de trabajo asociado.
+                      <b>No cuadra con la cartola</b>: falta el movimiento de caja equivalente.
                     </span>
                   </li>
                   <li>
                     <i className="sq pend" />
                     <span>
-                      <b>Por liquidar</b>: operado; liquida después de la fecha de operación.
+                      <b>Por liquidar</b>: operado; liquida después del corte.
                     </span>
                   </li>
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: sobre el umbral de la firma ({umbralTxt}).
+                      <b>Grande</b>: sobre el umbral de la firma ({umbralTxt}), firma otra persona. Es
+                      solo informativo.
                     </span>
                   </li>
                 </ul>
@@ -931,6 +943,7 @@ export default function Movimientos(props: any) {
                         {g?.day}
                         {' · '}
                         {g?.n}
+                        {g?.net}
                       </div>{' '}
                       {(g?.rows ?? []).map((r: any, i278: number) => (
                         <button
@@ -1086,16 +1099,16 @@ export default function Movimientos(props: any) {
                     <button className="btn btn-accent" type="button" onClick={register}>
                       Registrar
                     </button>
-                    <a className="btn btn-secondary" href="#mensajes">
+                    <button className="btn btn-secondary" type="button" onClick={ask}>
                       Preguntar al cliente
-                    </a>
+                    </button>
                   </div>
                 ) : null}{' '}
                 {sel?.isOpen ? (
                   <div className="dr-acts">
-                    <a className="btn btn-accent" href="#mensajes">
+                    <button className="btn btn-accent" type="button" onClick={ask}>
                       Preguntar al custodio
-                    </a>
+                    </button>
                     <button className="btn btn-secondary" type="button" onClick={markPend}>
                       Marcar por liquidar
                     </button>
@@ -1103,7 +1116,7 @@ export default function Movimientos(props: any) {
                 ) : null}{' '}
                 {sel?.isQ ? (
                   <div className="dr-acts">
-                    <a className="btn btn-accent" href="#mensajes">
+                    <a className="btn btn-accent" href="/bpo/main">
                       Ver la pregunta
                     </a>
                     <button className="btn btn-secondary" type="button" onClick={remind}>
@@ -1142,6 +1155,12 @@ export default function Movimientos(props: any) {
                   </span>
                   <span>Instrumento</span>
                   <span className="v">{sel?.inst}</span>
+                  {sel?.glosa ? (
+                    <>
+                      <span>Glosa de la cartola</span>
+                      <span className="v">{sel?.glosa}</span>
+                    </>
+                  ) : null}
                   <span>Cantidad × precio</span>
                   <span className="v">
                     {sel?.qty}
@@ -1180,13 +1199,13 @@ export default function Movimientos(props: any) {
                     </div>{' '}
                     <div className="mv-fld">
                       <label htmlFor="mvCls">Registrar como</label>
-                      <select id="mvCls" className="mv-sl" onChange={onCls}>
+                      <RawSelect id="mvCls" className="mv-sl" onChange={onCls}>
                         {(clsOpts ?? []).map((o: any, i280: number) => (
                           <option key={i280} value={o?.v} data-sel={o?.sel || undefined}>
                             {o?.n}
                           </option>
                         ))}
-                      </select>
+                      </RawSelect>
                     </div>
                   </>
                 ) : null}{' '}
@@ -1217,7 +1236,7 @@ export default function Movimientos(props: any) {
                 {sel?.isDone ? (
                   <div className="mv-note" style={{ background: 'var(--ok-bg)' }}>
                     <span className="chip c-ok" style={{ justifySelf: 'start' }}>
-                      Confirmado
+                      Cuadrado
                     </span>
                     <span>{sel?.why}</span>
                   </div>

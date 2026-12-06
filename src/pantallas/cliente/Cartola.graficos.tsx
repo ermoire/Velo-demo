@@ -28,9 +28,9 @@ function mayorAbsoluto(vals: readonly string[]): string {
 const mes3 = (iso: string): string => mesCorto(iso).slice(0, 3)
 
 /** Patrimonio a fin de mes: línea y área en la rampa de datos (no en «tu color»). */
-export function LineaPatrimonio({ puntos, moneda }: { puntos: { fecha: string; valor: string }[]; moneda: string }) {
-  if (puntos.length === 0) return <p className="mini">Sin dato</p>
-  const { lo, hi } = extremos(puntos.map((p) => p.valor))
+export function LineaPatrimonio({ puntos, moneda, capital }: { puntos: { fecha: string; valor: string }[]; moneda: string; capital?: { fecha: string; valor: string }[] }) {
+  if (puntos.length === 0) return <p className="mini">Este alcance aún no tiene cierres.</p>
+  const { lo, hi } = extremos([...puntos.map((p) => p.valor), ...(capital ?? []).map((p) => p.valor)])
   const x0 = 44
   const x1 = 812
   const yTop = 28
@@ -55,6 +55,14 @@ export function LineaPatrimonio({ puntos, moneda }: { puntos: { fecha: string; v
         <title>Patrimonio</title>
       </polyline>
       <circle cx={fmt(xs(puntos.length - 1))} cy={fmt(ys(ultimo.valor))} r="3.5" fill="var(--p-d-1)" />
+      {capital && capital.length === puntos.length ? (
+        <>
+          <polyline points={capital.map((p, i) => `${fmt(xs(i))},${fmt(ys(p.valor))}`).join(' ')} fill="none" stroke="#0B0B0C" strokeWidth="1.5" strokeDasharray="4 4" strokeLinejoin="round">
+            <title>Capital aportado</title>
+          </polyline>
+          <circle cx={fmt(xs(capital.length - 1))} cy={fmt(ys(capital[capital.length - 1]!.valor))} r="3" fill="#0B0B0C" />
+        </>
+      ) : null}
       {puntos.map((p, i) => (
         <text key={p.fecha} x={fmt(xs(i))} y="254" textAnchor={i === 0 ? 'start' : i === puntos.length - 1 ? 'end' : 'middle'} fontSize="11" fill="#6B6B70">
           {mes3(p.fecha)}
@@ -105,8 +113,8 @@ export function PuenteBarras({ lineas, moneda }: { lineas: LineaPuente[]; moneda
         if (l.monto === null) {
           cuerpo = (
             <text x={fmt(cx)} y={base - 6} textAnchor="middle" fontSize="11" fill="#6B6B70">
-              Sin dato
-              <title>{l.motivo ?? 'Sin dato'}</title>
+              —
+              <title>{l.motivo ?? 'Sin cifra en el cierre'}</title>
             </text>
           )
         } else if (l.clave === 'inicial' || l.clave === 'final') {
@@ -143,6 +151,54 @@ export function PuenteBarras({ lineas, moneda }: { lineas: LineaPuente[]; moneda
         )
       })}
       <text x="0" y="12" fontSize="11" fill="#6B6B70">{moneda === 'CLP' ? 'cifras en MM CLP' : `cifras en ${moneda}`}</text>
+    </svg>
+  )
+}
+
+/** Rentabilidad acumulada base 100: la cartera en la rampa de datos y su referencia punteada. */
+export function LineaAcumulada({ puntos }: { puntos: { mes: string; cartera: string; ref: string | null }[] }) {
+  if (puntos.length < 2) return <p className="mini">Este alcance aún no tiene cierres mensuales.</p>
+  const vals = puntos.flatMap((p) => (p.ref === null ? [p.cartera] : [p.cartera, p.ref]))
+  const { lo, hi } = extremos(vals)
+  const x0 = 44
+  const x1 = 812
+  const yTop = 16
+  const yBase = 196
+  const min = Math.floor(px(lo))
+  const max = Math.ceil(px(hi))
+  const rango = Math.max(max - min, 1)
+  const paso = rango <= 4 ? 1 : rango <= 10 ? 2 : 5
+  const ticks: number[] = []
+  for (let t = Math.ceil(min / paso) * paso; t <= max; t += paso) ticks.push(t)
+  const xs = (i: number) => x0 + ((x1 - x0) * i) / (puntos.length - 1)
+  const ys = (v: number) => yBase - ((v - min) / rango) * (yBase - yTop)
+  const linea = (k: 'cartera' | 'ref') => puntos.map((p, i) => `${fmt(xs(i))},${fmt(ys(px(p[k] ?? '0')))}`).join(' ')
+  const u = puntos[puntos.length - 1]!
+  return (
+    <svg viewBox="0 0 820 230" width="100%" role="img" aria-label="Rentabilidad acumulada base 100" style={{ display: 'block', overflow: 'visible' }}>
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={x0} x2="820" y1={fmt(ys(t))} y2={fmt(ys(t))} stroke="#E8EAED" />
+          <text x={x0 - 8} y={fmt(ys(t) + 4)} textAnchor="end" fontSize="11" fill="#6B6B70">
+            {t}
+          </text>
+        </g>
+      ))}
+      <polygon points={`${fmt(xs(0))},${yBase} ${linea('cartera')} ${fmt(xs(puntos.length - 1))},${yBase}`} fill="var(--p-d-1)" opacity=".08" />
+      {u.ref !== null ? <polyline points={linea('ref')} fill="none" stroke="#0B0B0C" strokeWidth="1.5" strokeDasharray="4 4" strokeLinejoin="round" /> : null}
+      <polyline points={linea('cartera')} fill="none" stroke="var(--p-d-1)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      {puntos.map((p, i) => (
+        <circle key={p.mes} cx={fmt(xs(i))} cy={fmt(ys(px(p.cartera)))} r="7" fill="transparent">
+          <title>{`${mes3(`${p.mes}-01`)}: cartera ${numero(p.cartera, 2)}${p.ref !== null ? ` · referencia ${numero(p.ref, 2)}` : ''}`}</title>
+        </circle>
+      ))}
+      <circle cx={fmt(xs(puntos.length - 1))} cy={fmt(ys(px(u.cartera)))} r="3.5" fill="var(--p-d-1)" />
+      {u.ref !== null ? <circle cx={fmt(xs(puntos.length - 1))} cy={fmt(ys(px(u.ref)))} r="3" fill="#0B0B0C" /> : null}
+      {puntos.map((p, i) => (
+        <text key={p.mes} x={fmt(xs(i))} y="222" textAnchor={i === 0 ? 'start' : i === puntos.length - 1 ? 'end' : 'middle'} fontSize="11" fill="#6B6B70">
+          {mes3(`${p.mes}-01`)}
+        </text>
+      ))}
     </svg>
   )
 }

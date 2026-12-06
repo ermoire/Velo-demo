@@ -4,10 +4,11 @@
 // (geometría de pantalla). La comparación con la cartola del custodio, el testigo y los indicadores diarios del mes
 // salen de src/datos/precios-extra.ts (dato propio, ya calculado).
 import { DATOS, ETIQUETA_CLASE, compararDecimal, instrumento, nombreCartera, nombrePersona } from '@/varenne/lectura'
-import { etiquetaMoneda, fecha, fechaHora, mesCorto, numero, porcentaje, signo } from '@/varenne/formato'
+import { etiquetaMoneda, fecha, fechaCorta, fechaHora, mesCorto, numero, porcentaje, signo } from '@/varenne/formato'
 import type { CategoriaPrecio, Instrumento, PrecioAlCorte, PuntoSerie } from '@/varenne/tipos'
 import { CORTE, SIN_DATO } from './vistas'
-import { RESUMEN_MES, custodioCartola, difTxt, extraDe, rezagoTxt, variacionMes } from './precios-extra'
+import { DIAS, RESUMEN_MES, custodioCartola, difTxt, difiere, extraDe, rezagoTxt, variacionMes } from './precios-extra'
+import { Decimal } from '@/varenne/decimal'
 
 export type VistaPrecios = 'mine' | 'ins' | 'hist'
 /** Grupo de estado de la pantalla: ok, fuera de política (desfasado/arrastrado), incoherente y sin testigo / sin precio. */
@@ -70,6 +71,12 @@ export interface FilaPrecio {
   carteras: string
   ajusteTipo: string
   ajusteEstado: string
+  /** Precio según la cartola del custodio principal y su diferencia con el de la firma. */
+  cartola: string
+  cartolaDif: string
+  /** Variación del último día hábil del mes (dos últimos precios diarios). */
+  variacionDia: string
+  variacionDiaClase: string
 }
 
 /** Carteras distintas que tienen cada instrumento (cuenta de filas, no suma de importes). */
@@ -122,6 +129,29 @@ function fila(p: PrecioAlCorte): FilaPrecio {
     carteras: numero(String(nCart)),
     ajusteTipo: p.ajuste ? p.ajuste.tipo : 'Sin ajuste',
     ajusteEstado: p.ajuste ? p.ajuste.estado.toLowerCase() : '',
+    ...cartolaYDia(p.instrumentoId),
+  }
+}
+
+/** Variación porcentual entre dos precios (Decimal, 2 decimales, sin redondeo de importes): «0.13». */
+function variacionPct(antes: string, despues: string): string | null {
+  const a = new Decimal(antes)
+  if (a.isZero()) return null
+  return new Decimal(despues).div(a).minus(1).times(100).toFixed(2)
+}
+
+function cartolaYDia(id: string): Pick<FilaPrecio, 'cartola' | 'cartolaDif' | 'variacionDia' | 'variacionDiaClase'> {
+  const x = extraDe(id)
+  if (!x) return { cartola: '—', cartolaDif: '—', variacionDia: '—', variacionDiaClase: '' }
+  const ps = x.precio.diario.precios
+  const a = ps[ps.length - 2]
+  const b = ps[ps.length - 1]
+  const v = a !== undefined && b !== undefined ? variacionPct(a, b) : null
+  return {
+    cartola: fmtPrecio(x.precio.cartola.precio),
+    cartolaDif: difTxt(x.precio.cartola.difPct),
+    variacionDia: v === null ? '—' : difTxt(v),
+    variacionDiaClase: esNegativo(v) ? 'neg' : '',
   }
 }
 
@@ -265,12 +295,18 @@ export interface GraficoSerie {
 /** Escala los puntos de la serie al recuadro del gráfico. Solo posiciones: el valor mostrado es el del JSON. */
 export function graficoSerie(id: string): GraficoSerie | null {
   const s = serieDe(id)
+  return graficoPuntos(s, mesCorto(s[0]?.fecha ?? CORTE), mesCorto(s[s.length - 1]?.fecha ?? CORTE))
+}
+
+/** Igual que graficoSerie, para cualquier lista de puntos {fecha, valor}. */
+export function graficoPuntos(s: readonly { fecha: string; valor: string }[], x0: string, x1: string): GraficoSerie | null {
   if (s.length < 2) return null
   const valores = s.map((p) => p.valor)
   const orden = valores.slice().sort(compararDecimal)
   const min = orden[0] ?? '0'
   const max = orden[orden.length - 1] ?? '0'
   const mn = Number(min)
+  const plano = Number(max) - mn === 0
   const rango = Number(max) - mn || 1
   const X0 = 56
   const X1 = 750
@@ -278,21 +314,23 @@ export function graficoSerie(id: string): GraficoSerie | null {
   const alto = 162
   const pts = s.map((p, k) => ({
     x: X0 + (k * (X1 - X0)) / (s.length - 1),
-    y: Y0 - ((Number(p.valor) - mn) / rango) * alto,
+    y: plano ? Y0 - alto / 2 : Y0 - ((Number(p.valor) - mn) / rango) * alto,
   }))
   const trazo = pts.map((p, k) => `${k === 0 ? 'M' : 'L'}${decimal(p.x)} ${decimal(p.y)}`).join(' ')
   const ultimo = pts[pts.length - 1]
   const primero = pts[0]
   return {
-    grid: [
-      { y: decimal(Y0 - alto), ty: decimal(Y0 - alto + 4), l: fmtPrecio(max) },
-      { y: decimal(Y0), ty: decimal(Y0 + 4), l: fmtPrecio(min) },
-    ],
+    grid: plano
+      ? [{ y: decimal(Y0 - alto / 2), ty: decimal(Y0 - alto / 2 + 4), l: fmtPrecio(max) }]
+      : [
+          { y: decimal(Y0 - alto), ty: decimal(Y0 - alto + 4), l: fmtPrecio(max) },
+          { y: decimal(Y0), ty: decimal(Y0 + 4), l: fmtPrecio(min) },
+        ],
     area: ultimo && primero ? `${trazo} L${decimal(ultimo.x)} ${Y0} L${decimal(primero.x)} ${Y0} Z` : '',
     trazo,
     puntos: pts.map((p) => ({ x: decimal(p.x), y: decimal(p.y) })),
-    x0: mesCorto(s[0]?.fecha ?? CORTE),
-    x1: mesCorto(s[s.length - 1]?.fecha ?? CORTE),
+    x0,
+    x1,
   }
 }
 
@@ -382,13 +420,11 @@ export interface DetallePrecio {
 function comparacion(id: string, moneda: string): { k: string; v: string }[] {
   const x = extraDe(id)
   if (!x) return []
-  const { cartola: c, testigo: t, diario } = x.precio
+  const { cartola: c, testigo: t } = x.precio
   const m = etiquetaMoneda(moneda)
   return [
     { k: 'Según la cartola del custodio', v: `${fmtPrecio(c.precio)} ${m} · ${custodioCartola(c)}, ${fecha(c.fecha)} · dif. ${difTxt(c.difPct)}` },
     { k: 'Testigo', v: t ? `${fmtPrecio(t.precio)} ${m} · ${t.fuente}, ${fecha(t.fecha)} · dif. ${difTxt(t.difPct)}` : 'Ninguno: una sola fuente informa este precio' },
-    { k: `Rezago medio en ${RESUMEN_MES.dias} días hábiles`, v: `${rezagoTxt(diario.rezagoMedio)} · ${numero(String(diario.diasConDesfase))} con desfase` },
-    { k: 'Mayor salto diario del mes', v: `${difTxt(diario.mayorSalto.pct)} el ${fecha(diario.mayorSalto.fecha)}` },
   ]
 }
 
@@ -397,6 +433,177 @@ export function notaInsights(): string {
   const r = RESUMEN_MES
   const ms = r.mayorSalto
   return `Tendencia: cierres mensuales hasta el corte. En los ${numero(String(r.dias))} días hábiles de ${mesCorto(CORTE)}: rezago medio de ${rezagoTxt(r.rezagoMedio)} hábiles, ${numero(String(r.diasConDesfase))} días con precio desfasado en ${ciento(r.instrumentosConDesfase, 'instrumento', 'instrumentos')}, ${ciento(r.difierenDeCartola, 'instrumento difiere', 'instrumentos difieren')} de la cartola del custodio y el mayor salto diario fue ${difTxt(ms.pct)} en ${nombreInstr(instrumento(ms.instrumentoId), ms.instrumentoId)} el ${fecha(ms.fecha)}.`
+}
+
+// ───────────────────────── insights: indicadores diarios del mes del corte ─────────────────────────
+
+/** Umbral de salto diario (en %) y de rezago crónico (fracción de los días hábiles con desfase, mínimo 3 días). */
+const UMBRAL_SALTO = '3'
+const UMBRAL_CRONICO = '0.15'
+
+export type FiltroInsights = 'all' | 'chronic' | 'disc' | 'jump'
+
+export interface CeldaDia {
+  c: 'ok' | 'stale' | 'pend' | 'none'
+  t: string
+}
+
+export interface IndicadoresPrecio {
+  id: string
+  /** Trazo de 90×24 con los precios diarios del mes. */
+  spark: string
+  sparkBaja: boolean
+  vol: string
+  rezago: string
+  dias: string
+  diasClase: string
+  discrepancia: string
+  discSq: 'ok' | 'dif'
+  salto: string
+  saltoClase: string
+  celdas: CeldaDia[]
+  cronico: boolean
+  discrepa: boolean
+  salta: boolean
+}
+
+const MES_CORTE = mesCorto(CORTE)
+
+function celdasDelMes(id: string, estados: string, categoria: CategoriaPrecio): CeldaDia[] {
+  return DIAS.map((d, k) => {
+    if (categoria === 'SIN_PRECIO') return { c: 'pend', t: `${fechaCorta(d)} · sin precio` }
+    return estados[k] === 's' ? { c: 'stale', t: `${fechaCorta(d)} · precio desfasado` } : { c: 'ok', t: `${fechaCorta(d)} · al día` }
+  })
+}
+
+/** Trazo de 90×24 para una lista de precios (geometría de pantalla). */
+function trazoMini(valores: readonly string[]): string {
+  if (valores.length < 2) return 'M0 12 L90 12'
+  const orden = valores.slice().sort(compararDecimal)
+  const mn = Number(orden[0] ?? '0')
+  const rango = Number(orden[orden.length - 1] ?? '0') - mn
+  return valores
+    .map((v, k) => `${k === 0 ? 'M' : 'L'}${decimal((k * 90) / (valores.length - 1))} ${decimal(rango === 0 ? 12 : 22 - ((Number(v) - mn) / rango) * 20)}`)
+    .join(' ')
+}
+
+export function indicadores(id: string): IndicadoresPrecio | null {
+  const x = extraDe(id)
+  const p = DATOS.precios.find((q) => q.instrumentoId === id)
+  if (!x || !p) return null
+  const d = x.precio.diario
+  const ps = d.precios
+  const ini = ps[0] ?? '0'
+  const fin = ps[ps.length - 1] ?? '0'
+  const dif = x.precio.cartola.difPct
+  const salto = d.mayorSalto.pct
+  const salta = new Decimal(salto).abs().gt(UMBRAL_SALTO)
+  const cronico = d.diasConDesfase >= 3 && new Decimal(d.diasConDesfase).div(DIAS.length).gte(UMBRAL_CRONICO)
+  return {
+    id,
+    spark: trazoMini(ps),
+    sparkBaja: compararDecimal(fin, ini) < 0,
+    vol: x.vol3a === null ? '—' : `${numero(x.vol3a, 1)} %`,
+    rezago: rezagoTxt(d.rezagoMedio),
+    dias: `${numero(String(d.diasConDesfase))} de ${numero(String(DIAS.length))}`,
+    diasClase: d.diasConDesfase > 0 ? 'pr-lag' : '',
+    discrepancia: difiere(dif) ? `${difTxt(dif)} · ${custodioCartola(x.precio.cartola)}` : 'ninguna',
+    discSq: difiere(dif) ? 'dif' : 'ok',
+    salto: signo(salto) === 0 ? '—' : `${numero(salto, 1, true)} %`,
+    saltoClase: esNegativo(salto) ? 'neg' : '',
+    celdas: celdasDelMes(id, d.estados, p.categoria),
+    cronico,
+    discrepa: difiere(dif),
+    salta,
+  }
+}
+
+export const INDICADORES: ReadonlyMap<string, IndicadoresPrecio> = new Map(
+  FILAS.map((f) => [f.id, indicadores(f.id)] as const).filter((e): e is readonly [string, IndicadoresPrecio] => e[1] !== null),
+)
+
+export function filtrarInsights(filtro: FiltroInsights, clase: string): FilaPrecio[] {
+  return FILAS.filter((f) => {
+    if (clase !== 'all' && f.clase !== clase) return false
+    const i = INDICADORES.get(f.id)
+    if (filtro === 'chronic') return !!i?.cronico
+    if (filtro === 'disc') return !!i?.discrepa
+    if (filtro === 'jump') return !!i?.salta
+    return true
+  })
+}
+
+export interface PastillaInsights {
+  clave: FiltroInsights
+  sq: string
+  titulo: string
+  detalle: string
+}
+
+export function pastillasInsights(): PastillaInsights[] {
+  const xs = [...INDICADORES.values()]
+  const r = RESUMEN_MES
+  const n = (k: 'cronico' | 'discrepa' | 'salta') => xs.filter((i) => i[k]).length
+  return [
+    {
+      clave: 'all',
+      sq: 'ok',
+      titulo: `Rezago medio ${rezagoTxt(r.rezagoMedio).replace(' d', ' días')}`,
+      detalle: `${numero(String(r.dias))} días hábiles de ${MES_CORTE} · ${numero(String(r.diasConDesfase))} días con desfase en ${ciento(r.instrumentosConDesfase, 'instrumento', 'instrumentos')}`,
+    },
+    { clave: 'chronic', sq: 'stale', titulo: `${n('cronico')} con rezago crónico`, detalle: 'más del 15 % de los días hábiles con precio desfasado' },
+    { clave: 'disc', sq: 'dif', titulo: `${n('discrepa')} con fuentes que discrepan`, detalle: 'la cartola del custodio trae otro precio · manda la regla de la firma' },
+    { clave: 'jump', sq: 'proc', titulo: `${n('salta')} con saltos sobre el 3 %`, detalle: `variación diaria mayor al 3 % dentro de ${MES_CORTE}` },
+  ]
+}
+
+export function titularInsights(): string {
+  const xs = [...INDICADORES.values()]
+  const a = xs.filter((i) => i.cronico).length
+  const b = xs.filter((i) => i.salta).length
+  return `Mirando los ${numero(String(DIAS.length))} días hábiles de ${MES_CORTE}: ${ciento(a, 'instrumento con rezago crónico', 'instrumentos con rezago crónico')} y ${numero(String(b))} ${b === 1 ? 'con un salto' : 'con saltos'} sobre el 3 %.`
+}
+
+// ───────────────────────── cajón: el mes día a día ─────────────────────────
+
+export interface DiarioDetalle {
+  grafico: GraficoSerie | null
+  titulo: string
+  sub: string
+  celdas: CeldaDia[]
+  kv: { k: string; v: string }[]
+}
+
+/** Precios diarios del mes del corte, indicadores del mes y estado de cada día hábil. */
+export function diarioDetalle(id: string): DiarioDetalle | null {
+  const x = extraDe(id)
+  const p = DATOS.precios.find((q) => q.instrumentoId === id)
+  const ind = INDICADORES.get(id)
+  if (!x || !p || !ind) return null
+  const d = x.precio.diario
+  const v = variacionMes(p)
+  const sube = signo(v) >= 0
+  return {
+    grafico: graficoPuntos(
+      DIAS.map((f, k) => ({ fecha: f, valor: d.precios[k] ?? '0' })),
+      fechaCorta(DIAS[0] ?? CORTE),
+      fechaCorta(DIAS[DIAS.length - 1] ?? CORTE),
+    ),
+    titulo:
+      v === null
+        ? `${numero(String(d.diasConDesfase))} días con precio desfasado en ${MES_CORTE}.`
+        : `${signo(v) === 0 ? 'Sin variación' : `${sube ? 'Sube' : 'Baja'} ${numero(v.replace('-', ''), 1)} %`} en ${MES_CORTE}; ${d.diasConDesfase ? `${ciento(d.diasConDesfase, 'día', 'días')} con precio desfasado.` : 'sin días desfasados.'}`,
+    sub: `${numero(String(DIAS.length))} días hábiles de ${MES_CORTE} · precio de la regla de la firma`,
+    celdas: ind.celdas,
+    kv: [
+      { k: 'Variación del mes', v: v === null ? '—' : `${numero(v, 2, true)} %` },
+      { k: 'Volatilidad anualizada (3 años)', v: ind.vol },
+      { k: 'Días con precio desfasado', v: ind.dias },
+      { k: 'Rezago medio', v: ind.rezago },
+      { k: 'Mayor salto diario', v: ind.salto === '—' ? '—' : `${ind.salto} el ${fecha(d.mayorSalto.fecha)}` },
+      { k: 'Discrepancia custodio vs regla', v: ind.discrepancia },
+    ],
+  }
 }
 
 export function detalle(id: string): DetallePrecio | null {
@@ -434,7 +641,7 @@ export function detalle(id: string): DetallePrecio | null {
 
 // ───────────────────────── histórico ─────────────────────────
 
-export type ClaveHistorico = 'fecha' | 'nombre' | 'valor' | 'moneda' | 'par' | 'fuente'
+export type ClaveHistorico = 'fecha' | 'nombre' | 'valor' | 'moneda' | 'par' | 'fuente' | 'clase' | 'var'
 export interface ColumnaHistorico {
   k: ClaveHistorico
   label: string
@@ -452,6 +659,10 @@ export interface RegistroHistorico {
   fuente: string
   refId: string
   buscar: string
+  clase: string
+  claseRotulo: string
+  /** Variación contra el registro anterior de la misma serie, en % con 2 decimales; null en el primero. */
+  variacion: string | null
 }
 
 export type Serie = 'precios' | 'cambio'
@@ -460,20 +671,23 @@ export const COLUMNAS: Record<Serie, ColumnaHistorico[]> = {
   precios: [
     { k: 'fecha', label: 'Fecha', w: 'w2' },
     { k: 'nombre', label: 'Instrumento', w: 'w4' },
+    { k: 'clase', label: 'Tipo', w: 'w2' },
     { k: 'moneda', label: 'Moneda', w: 'w1' },
     { k: 'valor', label: 'Precio', w: 'w2', num: true },
+    { k: 'var', label: 'Var. vs anterior', w: 'w2', num: true },
   ],
   cambio: [
     { k: 'fecha', label: 'Fecha', w: 'w2' },
     { k: 'par', label: 'Par', w: 'w2' },
     { k: 'valor', label: 'Valor', w: 'w2', num: true },
+    { k: 'var', label: 'Var. vs anterior', w: 'w2', num: true },
     { k: 'fuente', label: 'Fuente', w: 'w4' },
   ],
 }
 
 const registrosPrecios = (): RegistroHistorico[] =>
   FILAS.flatMap((f) =>
-    serieDe(f.id).map((p) => ({
+    serieDe(f.id).map((p, k, xs) => ({
       fecha: p.fecha,
       nombre: f.nombre,
       ids: f.ids,
@@ -484,11 +698,23 @@ const registrosPrecios = (): RegistroHistorico[] =>
       fuente: '',
       refId: f.id,
       buscar: `${f.nombre} ${f.ids}`.toLowerCase(),
+      clase: f.clase,
+      claseRotulo: f.claseRotulo,
+      variacion: k > 0 ? variacionPct(xs[k - 1]?.valor ?? p.valor, p.valor) : null,
     })),
   )
 
-const registrosCambio = (): RegistroHistorico[] =>
-  DATOS.tiposDeCambio.map((t) => ({
+const registrosCambio = (): RegistroHistorico[] => {
+  const previo = new Map<string, string>()
+  return DATOS.tiposDeCambio
+    .slice()
+    .sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0))
+    .map((t) => {
+      const antes = previo.get(t.par)
+      previo.set(t.par, t.valor)
+      return { t, variacion: antes === undefined ? null : variacionPct(antes, t.valor) }
+    })
+    .map(({ t, variacion }) => ({
     fecha: t.fecha,
     nombre: '',
     ids: t.id,
@@ -499,7 +725,11 @@ const registrosCambio = (): RegistroHistorico[] =>
     fuente: t.fuente,
     refId: t.id,
     buscar: `${t.par} ${t.fuente} ${t.id}`.toLowerCase(),
+    clase: '',
+    claseRotulo: '',
+    variacion,
   }))
+}
 
 export const REGISTROS: Record<Serie, RegistroHistorico[]> = { precios: registrosPrecios(), cambio: registrosCambio() }
 
@@ -507,6 +737,9 @@ export const FECHA_MIN = REGISTROS.precios.reduce((m, r) => (r.fecha < m ? r.fec
 export const FECHA_MAX = CORTE
 
 export const MONEDAS_HISTORICO: string[] = [...new Set(FILAS.map((f) => f.moneda))]
+export const CLASES_HISTORICO: { clave: string; nombre: string }[] = tiposClase()
+  .filter((t) => t.clave !== 'all')
+  .map((t) => ({ clave: t.clave, nombre: t.nombre }))
 export const PARES: string[] = [...new Set(DATOS.tiposDeCambio.map((t) => t.par))]
 export const INSTRUMENTOS_HISTORICO = FILAS.slice()
   .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
@@ -519,6 +752,8 @@ export interface FiltrosHistorico {
   instrumento: string
   moneda: string
   par: string
+  /** Clase de activo («all» = todas). Opcional para no romper a quien ya arma filtros sin ella. */
+  clase?: string
   q: string
   orden: ClaveHistorico
   dir: 'asc' | 'desc'
@@ -533,6 +768,7 @@ export function consultarHistorico(f: FiltrosHistorico): RegistroHistorico[] {
       (f.instrumento === 'all' || r.refId === f.instrumento) &&
       (f.moneda === 'all' || r.moneda === f.moneda) &&
       (f.par === 'all' || r.par === f.par) &&
+      (f.clase === undefined || f.clase === 'all' || r.clase === f.clase) &&
       (q === '' || r.buscar.includes(q)),
   )
   const sg = f.dir === 'desc' ? -1 : 1
@@ -548,6 +784,11 @@ export function consultarHistorico(f: FiltrosHistorico): RegistroHistorico[] {
         return a.par.localeCompare(b.par, 'es')
       case 'fuente':
         return a.fuente.localeCompare(b.fuente, 'es')
+      case 'clase':
+        return a.claseRotulo.localeCompare(b.claseRotulo, 'es')
+      case 'var':
+        if (a.variacion === null || b.variacion === null) return a.variacion === b.variacion ? 0 : a.variacion === null ? -1 : 1
+        return compararDecimal(a.variacion, b.variacion)
       default:
         return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0
     }
@@ -555,8 +796,12 @@ export function consultarHistorico(f: FiltrosHistorico): RegistroHistorico[] {
   return xs.sort((a, b) => sg * cmp(a, b) || (a.fecha < b.fecha ? 1 : -1))
 }
 
-export const celdaHistorico = (r: RegistroHistorico, k: ClaveHistorico): { t: string; s: string } => {
+export const celdaHistorico = (r: RegistroHistorico, k: ClaveHistorico): { t: string; s: string; cls?: string } => {
   switch (k) {
+    case 'clase':
+      return { t: r.claseRotulo, s: '' }
+    case 'var':
+      return r.variacion === null ? { t: '—', s: '', cls: 'mut' } : { t: difTxt(r.variacion), s: '', cls: esNegativo(r.variacion) ? 'neg' : '' }
     case 'fecha':
       return { t: fecha(r.fecha), s: '' }
     case 'nombre':

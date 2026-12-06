@@ -1818,3 +1818,16 @@ svg text {
   font: 400 13px/1.4 var(--font-sans);
   color: var(--fg-muted);
 }
+
+/* Filtros: en pantallas angostas cada píldora cabe en su línea y el valor largo se recorta, sin montarse con la siguiente. */
+.ct2 .ct-f label {
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+.ct2 .ct-f select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}

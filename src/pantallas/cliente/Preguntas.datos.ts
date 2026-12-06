@@ -51,6 +51,13 @@ export const INTERNOS = datos.internos as { nombre: string; ultimo: string }[]
 export const AUTOMATIZACIONES = datos.automatizaciones as Automatizacion[]
 export const USUARIO_INICIALES = datos.usuario.iniciales
 
+/** Mes de los envíos de las automatizaciones: el del corte de la firma (p. ej. «nov 2026»). */
+export const PERIODO_ENVIOS = (() => {
+  const [a, m] = datos.corte.split('-').map(Number)
+  const mes = new Date(Date.UTC(a, m - 1, 1)).toLocaleDateString('es-CL', { month: 'short', timeZone: 'UTC' })
+  return `${mes.replace('.', '')} ${a}`
+})()
+
 /** El nombre del canal sale de la firma (Quillay); si no existe la familia, se conserva el del ejemplo. */
 export const nombreCanal = (c: Canal): string => {
   const n = nombreFamilia(c.familiaId)

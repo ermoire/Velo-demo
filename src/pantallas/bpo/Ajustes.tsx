@@ -5,6 +5,7 @@ import EstilosPantalla from '@/comp/EstilosPantalla'
 import { avisarAccion } from '@/comp/Aviso'
 import { DIA_VENTANA, ROTULO_VENTANAS, textoVentana } from '@/datos/ventanas'
 import Component from './Ajustes.logica'
+import { DATOS, FIRMA } from '@/datos/vistas'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -13,6 +14,37 @@ import hVelo from '@/estilos/bpo/velo.css?inline'
 import css from './Ajustes.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
+
+// Personas de la organización y la sesión actual, desde la base (no se inventan nombres ni alcances).
+const YO = DATOS.personas.find((p) => p.id === 'P-01') ?? DATOS.personas[0]!
+const correoDe = (nombre: string) =>
+  nombre
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(' ')
+    .join('.') + '@varenne.cl'
+const iniciales = (nombre: string) =>
+  nombre
+    .split(' ')
+    .map((x) => x[0])
+    .join('')
+    .slice(0, 2)
+function alcancePersona(p: (typeof DATOS.personas)[number]): string {
+  if (p.rol === 'org_admin') return 'Administrador · toda la organización'
+  if (p.rol === 'bpo_operator')
+    return p.funcion.includes('checker')
+      ? 'Revisor · aprueba, no opera'
+      : 'Operaciones · toda la organización'
+  const n = DATOS.familias.filter((f) => f.banqueroId === p.id).length
+  return `${p.funcion.split(' ')[0]} · ${n} ${n === 1 ? 'familia' : 'familias'}`
+}
+const PERSONAS = DATOS.personas.map((p) => ({
+  id: p.id,
+  nombre: p.nombre,
+  alcance: alcancePersona(p),
+}))
+const ADMIN = DATOS.personas.find((p) => p.rol === 'org_admin')
 
 export default function Ajustes(props: any) {
   const dc_ = useDC(Component, props)
@@ -721,7 +753,7 @@ export default function Ajustes(props: any) {
                       <span>Con este correo entras. La contraseña no la guarda varenne.</span>
                     </div>
                     <div className="aj-c">
-                      <span className="aj-ro">analista03@varenne.cl</span>
+                      <span className="aj-ro">{correoDe(YO.nombre)}</span>
                     </div>
                   </div>
                   <div className="aj-r">
@@ -733,7 +765,9 @@ export default function Ajustes(props: any) {
                       </span>
                     </div>
                     <div className="aj-c">
-                      <span className="aj-ro">Operador BPO · 4 clientes asignados</span>
+                      <span className="aj-ro">
+                        {`Operador BPO · ${YO.funcion.replace(/ \(.*\)$/, '').toLowerCase()} · ${FIRMA}`}
+                      </span>
                     </div>
                   </div>
                   <div className="aj-r">
@@ -1427,41 +1461,15 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="aj-c">
                       <div className="aj-li">
-                        <div>
-                          <b>Carla Ibáñez</b>
-                          <span>Operaciones · toda la organización</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
-                        <div>
-                          <b>Joaquín Pérez</b>
-                          <span>Administrador · toda la organización</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
-                        <div>
-                          <b>Catalina Errázuriz</b>
-                          <span>Banquera · 14 familias</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
-                        <div>
-                          <b>Rodrigo Silva</b>
-                          <span>Revisor · aprueba, no opera</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
-                        <div>
-                          <b>Tomás Herrera</b>
-                          <span>Familia · solo Familia Hidalgo</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
+                        {PERSONAS.map((p) => (
+                          <div key={p.id}>
+                            <b>{p.nombre}</b>
+                            <span>{p.alcance}</span>
+                            <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
+                              Cambiar
+                            </button>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -1669,7 +1677,7 @@ export default function Ajustes(props: any) {
                         <div>
                           <b>Versión 3</b>
                           <span>
-                            vigente desde 1 sep 2026 · firmó Joaquín Pérez · aprobó varenne
+                            vigente desde 1 sep 2026 · firmó {ADMIN?.nombre} · aprobó varenne
                           </span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Ver PDF
@@ -1714,7 +1722,9 @@ export default function Ajustes(props: any) {
                   <div className="aj-r wide">
                     <div className="aj-l">
                       <b>Entregas por custodio</b>
-                      <span>Canal · ventana esperada ({DIA_VENTANA}) · corte. {ROTULO_VENTANAS}.</span>
+                      <span>
+                        Canal · ventana esperada ({DIA_VENTANA}) · corte. {ROTULO_VENTANAS}.
+                      </span>
                     </div>
                     <div className="aj-c">
                       <div className="aj-li">
@@ -2486,7 +2496,7 @@ export default function Ajustes(props: any) {
                   <div className="aj-r">
                     <div className="aj-l">
                       <b>Envío por evento</b>
-                      <span>Por ejemplo, al cerrar un llamado de capital.</span>
+                      <span>Como al cerrar un llamado de capital.</span>
                     </div>
                     <div className="aj-c">
                       <button
@@ -3218,7 +3228,7 @@ export default function Ajustes(props: any) {
                             textAlign: 'center',
                           }}
                         >
-                          MV
+                          {iniciales(YO.nombre)}
                         </span>
                       </div>{' '}
                       <div style={{ padding: '18px', display: 'grid', gap: '10px' }}>
@@ -3282,9 +3292,7 @@ export default function Ajustes(props: any) {
                         </div>
                       </div>
                     </div>{' '}
-                    <div className="mini">
-                      Así se verá en todas tus pantallas.
-                    </div>
+                    <div className="mini">Así se verá en todas tus pantallas.</div>
                   </section>{' '}
                   <section className="card" aria-labelledby="aj-reglas">
                     <div className="card-t" id="aj-reglas">

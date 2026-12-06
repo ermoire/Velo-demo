@@ -29,7 +29,7 @@ export const propuestas = (): FilaPropuesta[] =>
     id: p.id,
     nombre: p.nombre,
     nota: p.nota,
-    perfil: perfilDe(p.perfilId)?.nombre ?? SIN_DATO,
+    perfil: perfilDe(p.perfilId)?.nombre ?? '',
     monto: montoMM(p.monto),
     estado: p.estado,
     tono: p.tono,
@@ -55,11 +55,12 @@ export const clasesDetalle = (): FilaClase[] => {
       clase: ETIQUETA_CLASE[c.clase as ClaseRaiz],
       hoy: porcentaje(c.hoy, 0),
       hoyAncho: anchoBarra(c.hoy),
-      propuesta: p === null ? SIN_DATO : porcentaje(p, 0),
+      propuesta: porcentaje(p ?? '0', 0),
       propuestaAncho: p === null ? '0' : anchoBarra(p),
       monto: montoMM(c.monto),
     }
   })
 }
 
-export const rotuloHoy = (): string => `Referencia interna · al ${fecha(datos.hoy)}`
+// Mismo corte y formato que el filtro de fecha de la barra («Hoy · 30 nov 2026»).
+export const rotuloHoy = (): string => `Referencia interna · al ${fechaCorta(datos.hoy)} ${datos.hoy.slice(0, 4)}`

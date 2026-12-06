@@ -1,6 +1,7 @@
 // Lecturas tipadas del cubo de renta fija (src/datos/extra/cubo.json). Dato de ejemplo propio de la pantalla,
 // derivado por script de las posiciones de Quillay Patrimonial: la pantalla solo busca, ordena y da formato.
 import datos from '@/datos/extra/cubo.json'
+import metricas from '@/datos/extra/cubo-metricas.json'
 
 export type Moneda = 'CLP' | 'USD'
 export type DimFila = 'clase' | 'cliente' | 'cuenta' | 'instrumento'
@@ -71,3 +72,13 @@ export const cuboDe = (cur: Moneda, rd: DimFila, cd: DimCol): CuboRenta =>
 export const resumenCorte = (cur: Moneda, corte: string) => CUBO.monedas[cur].porCorte[corte]
 export const posicionCubo = (cur: Moneda, id: string) => CUBO.posiciones[cur][id]
 export const UNIDAD = (cur: Moneda): string => CUBO.monedas[cur].unidad
+
+// Métricas agregables («Agregar métrica»): src/datos/extra/cubo-metricas.json (scripts/generar-cubo-metricas.mjs).
+interface MetricasCorte {
+  n: number
+  dur: string | null
+  filas: Record<DimFila, (string | null)[]>
+}
+const METRICAS = metricas as unknown as { monedas: Record<Moneda, Record<string, MetricasCorte>> }
+export const metricasCubo = (cur: Moneda, corte: string): MetricasCorte =>
+  METRICAS.monedas[cur][corte] as MetricasCorte

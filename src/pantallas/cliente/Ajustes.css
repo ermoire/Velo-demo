@@ -3318,3 +3318,15 @@ button.vx-r:hover {
 .vx-bar i {
   background: var(--vx-c1);
 }
+
+/* El botón de pantalla completa de gn.js caía encima del interruptor del velo izquierdo y le robaba el segundo clic.
+   Una tarjeta de ajustes no necesita pantalla completa: mientras el cursor está en ella, el botón no se muestra. */
+html:has(.aj-velo-card:hover) .vk-xb {
+  display: none;
+}
+
+/* Un select con opciones largas («Correr con el dato anterior…») no debe empujar la página a lo ancho en móvil. */
+.aj-c select {
+  max-width: 100%;
+  min-width: 0;
+}

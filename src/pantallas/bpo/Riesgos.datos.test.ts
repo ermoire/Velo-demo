@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DATOS } from '@/varenne/lectura'
 import RIESGOS from '@/datos/extra/riesgos.json'
-import { casosAbiertos, recepcion, titularD0 } from './Riesgos.datos'
+import { casosAbiertos, indicadores, recepcion, titularD0 } from './Riesgos.datos'
 
 const texto = JSON.stringify(RIESGOS.incidencias)
 const persona = (nombre: string) => DATOS.personas.find((p) => p.nombre === nombre)?.id
@@ -36,5 +36,14 @@ describe('Riesgos cuadra con Quillay al corte 30-11-2026', () => {
     for (const g of RIESGOS.grilla) expect(familias.has(g.n), g.n).toBe(true)
     expect(titularD0().t).toBe('Familia Hidalgo no cumplió el D+0 en 4 de los 9 días hábiles cerrados.')
     expect(titularD0().sub).toMatch(/^Del 17 al 30 de noviembre de 2026/)
+  })
+
+  it('cada indicador trae 10 cierres y el último es el corte de Quillay', () => {
+    for (const k of indicadores()) {
+      expect(k.sp.length, k.k).toBe(10)
+      expect(k.sp[9].c).toBe('f')
+      expect(k.ds).toBe('frente al cierre de octubre')
+    }
+    expect(indicadores()[2].v).toBe('14')
   })
 })

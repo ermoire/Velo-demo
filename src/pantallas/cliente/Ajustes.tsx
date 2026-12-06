@@ -2,7 +2,10 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Ajustes.logica.ts
 import { useDC } from '@/comp/dc'
 import { avisarAccion } from '@/comp/Aviso'
-import { DIA_VENTANA, ROTULO_VENTANAS, textoVentana } from '@/datos/ventanas'
+import { DIA_VENTANA, ROTULO_VENTANAS, textoVentana, textoVentanaPrecios } from '@/datos/ventanas'
+import { DATOS, nombrePersona } from '@/varenne/lectura'
+import { millones } from '@/varenne/formato'
+import { resumenPorMoneda } from '@/datos/vistas'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import Component from './Ajustes.logica'
@@ -12,6 +15,26 @@ import hVelo from '@/estilos/cliente/velo.css?inline'
 import css from './Ajustes.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
+
+// Personas de la organización cliente (Quillay): quien administra y cada banquero con sus familias.
+const familiasDe = (id: string): number => DATOS.familias.filter((f) => f.banqueroId === id).length
+const nFam = (id: string): string => {
+  const n = familiasDe(id)
+  return `${n} ${n === 1 ? 'familia' : 'familias'}`
+}
+const PERSONAS_ORG: { id: string; nombre: string; rol: string }[] = [
+  ...DATOS.personas
+    .filter((p) => p.rol === 'org_admin')
+    .map((p) => ({ id: p.id, nombre: p.nombre, rol: `Administradora · toda la organización · banquera de ${nFam(p.id)}` })),
+  ...DATOS.personas
+    .filter((p) => p.rol === 'family_viewer')
+    .map((p) => ({ id: p.id, nombre: p.nombre, rol: `${p.funcion} · ${nFam(p.id)}` })),
+  { id: 'P-02', nombre: nombrePersona('P-02'), rol: 'Revisor · aprueba, no opera' },
+]
+
+// Vista previa: el patrimonio en pesos de toda la firma al corte.
+const resumenCLP = resumenPorMoneda().find((m) => m.moneda === 'CLP')
+const PATRIMONIO_PREVIA = resumenCLP ? millones(resumenCLP.patrimonio, 'CLP') : ''
 
 export default function Ajustes(props: any) {
   const dc_ = useDC(Component, props)
@@ -1118,41 +1141,15 @@ export default function Ajustes(props: any) {
                     </div>
                     <div className="aj-c">
                       <div className="aj-li">
-                        <div>
-                          <b>Carla Ibáñez</b>
-                          <span>Operaciones · toda la organización</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
-                        <div>
-                          <b>Carla Ibáñez</b>
-                          <span>Administradora · toda la organización</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
-                        <div>
-                          <b>Tomás Herrera</b>
-                          <span>Banquero · 4 familias</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
-                        <div>
-                          <b>Martín Rivas</b>
-                          <span>Revisor · aprueba, no opera</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
-                        <div>
-                          <b>Inés Valdivia</b>
-                          <span>Banquera · 4 familias</span>
-                          <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                            Cambiar
-                          </button>
-                        </div>
+                        {PERSONAS_ORG.map((p) => (
+                          <div key={p.id}>
+                            <b>{p.nombre}</b>
+                            <span>{p.rol}</span>
+                            <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
+                              Cambiar
+                            </button>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -1432,7 +1429,7 @@ export default function Ajustes(props: any) {
                         </div>
                         <div>
                           <b>Proveedor de precios</b>
-                          <span>SFTP · ventana y corte: Sin dato · opcional</span>
+                          <span>{textoVentanaPrecios()} · opcional</span>
                           <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
                             Editar
                           </button>
@@ -2184,7 +2181,7 @@ export default function Ajustes(props: any) {
                   <div className="aj-r">
                     <div className="aj-l">
                       <b>Envío por evento</b>
-                      <span>Por ejemplo, al cerrar un llamado de capital.</span>
+                      <span>Como el cierre de un llamado de capital.</span>
                     </div>
                     <div className="aj-c">
                       <button
@@ -2741,7 +2738,7 @@ export default function Ajustes(props: any) {
                       ))}
                     </div>
                   </section>{' '}
-                  <section className="card" aria-labelledby="aj-velo">
+                  <section className="card aj-velo-card" aria-labelledby="aj-velo">
                     <div
                       style={{
                         display: 'flex',
@@ -2916,14 +2913,14 @@ export default function Ajustes(props: any) {
                             textAlign: 'center',
                           }}
                         >
-                          MV
+                          CI
                         </span>
                       </div>{' '}
                       <div style={{ padding: '18px', display: 'grid', gap: '10px' }}>
                         <b
                           style={{ font: '500 22px/1.2 var(--font-sans)', letterSpacing: '-.4px' }}
                         >
-                          El patrimonio creció a 46.912,0 MM CLP.
+                          El patrimonio llegó a {PATRIMONIO_PREVIA}.
                         </b>{' '}
                         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                           <span

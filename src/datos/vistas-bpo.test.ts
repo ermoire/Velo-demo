@@ -25,7 +25,7 @@ describe('conteo de cuentas que cuadran (una sola definición para las pantallas
   })
 
   it('Conciliación, Mi día y el monitor del Head dicen lo mismo', () => {
-    expect(titular().sum).toMatch(/^37 de 42 cuentas cuadran .*\(33 sin ajuste y 4 con ajuste\)\. 5 por revisar: 2 no cuadran y 3 /)
+    expect(titular().sum).toMatch(/^Se conciliaron 37 de 42 cuentas: .* no puede cerrarse: falta un archivo procesado\. 4 cuentas no pueden cerrarse/)
     expect(CONCILIADAS).toBe(k.cuadran)
     expect(POR_CONCILIAR).toBe(k.porRevisar)
     const ind = indicadores()

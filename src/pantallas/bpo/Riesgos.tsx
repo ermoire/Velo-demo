@@ -594,6 +594,14 @@ export default function Riesgos(props: any) {
                 <span className="k">{k?.k}</span>
                 <span className="vrow">
                   <span className="v">{k?.v}</span>
+                  <span className="vspark" role="img" aria-label={k?.lbl}>
+                    {(k?.sp ?? []).map((b: any, i378: number) => (
+                      <i key={i378} className={b?.c} style={{ height: b?.h }} />
+                    ))}
+                  </span>
+                </span>
+                <span className="s">
+                  <span className={k?.dCls}>{k?.d}</span> {k?.ds}
                 </span>
                 <span className="s">{k?.s}</span>
               </div>

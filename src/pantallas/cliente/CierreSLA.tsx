@@ -457,49 +457,52 @@ export default function CierreSLA(props: any) {
               </div>{' '}
               <div className="vk-w" data-vk-w="ux-cierresla-3">
                 <div className="vk-tt" data-vk-for="ux-cierresla-3" />
-                <div
-                  className="vx-g"
-                  data-vk="ux-cierresla-3"
-                  data-vk-name={qTitle}
-                  data-vk-h=".vx-r.h"
-                  data-vk-r=".vx-r:not(.h):not(.t)"
-                  role="table"
-                  aria-label={qTitle}
-                >
+                <div className="vx-ox">
                   <div
-                    className="vx-r h"
-                    style={{
-                      gridTemplateColumns: 'minmax(0,1.5fr) minmax(60px,1fr) 44px 92px 84px',
-                    }}
+                    className="vx-g"
+                    style={{ minWidth: '560px' }}
+                    data-vk="ux-cierresla-3"
+                    data-vk-name={qTitle}
+                    data-vk-h=".vx-r.h"
+                    data-vk-r=".vx-r:not(.h):not(.t)"
+                    role="table"
+                    aria-label={qTitle}
                   >
-                    <span>Causa</span>
-                    <span />
-                    <span className="n">Casos</span>
-                    <span>Origen</span>
-                    <span className="n">Resueltas</span>
-                  </div>{' '}
-                  {(causes ?? []).map((r: any, i81: number) => (
                     <div
-                      key={i81}
-                      className="vx-r"
+                      className="vx-r h"
                       style={{
                         gridTemplateColumns: 'minmax(0,1.5fr) minmax(60px,1fr) 44px 92px 84px',
                       }}
                     >
-                      <span>
-                        {r?.name}
-                        <small>{r?.sub}</small>
-                      </span>
-                      <span className="vx-bar">
-                        <i className={r?.barCls} style={{ width: r?.bar }} />
-                      </span>
-                      <span className="n">{r?.n}</span>
-                      <span>
-                        <span className="vx-tag">{r?.src}</span>
-                      </span>
-                      <span className="n">{r?.done}</span>
-                    </div>
-                  ))}
+                      <span>Causa</span>
+                      <span />
+                      <span className="n">Casos</span>
+                      <span>Origen</span>
+                      <span className="n">Resueltas</span>
+                    </div>{' '}
+                    {(causes ?? []).map((r: any, i81: number) => (
+                      <div
+                        key={i81}
+                        className="vx-r"
+                        style={{
+                          gridTemplateColumns: 'minmax(0,1.5fr) minmax(60px,1fr) 44px 92px 84px',
+                        }}
+                      >
+                        <span>
+                          {r?.name}
+                          <small>{r?.sub}</small>
+                        </span>
+                        <span className="vx-bar">
+                          <i className={r?.barCls} style={{ width: r?.bar }} />
+                        </span>
+                        <span className="n">{r?.n}</span>
+                        <span>
+                          <span className="vx-tag">{r?.src}</span>
+                        </span>
+                        <span className="n">{r?.done}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>{' '}
               <p className="vx-note">{qNote}</p>
@@ -516,41 +519,44 @@ export default function CierreSLA(props: any) {
               </div>{' '}
               <div className="vk-w" data-vk-w="ux-cierresla-4">
                 <div className="vk-tt" data-vk-for="ux-cierresla-4" />
-                <div
-                  className="vx-g"
-                  data-vk="ux-cierresla-4"
-                  data-vk-name={tickets?.titulo}
-                  data-vk-h=".vx-r.h"
-                  data-vk-r=".vx-r:not(.h):not(.t)"
-                  role="table"
-                  aria-label={tickets?.titulo}
-                >
+                <div className="vx-ox">
                   <div
-                    className="vx-r h"
-                    style={{ gridTemplateColumns: '160px minmax(0,1fr) 110px' }}
+                    className="vx-g"
+                    style={{ minWidth: '520px' }}
+                    data-vk="ux-cierresla-4"
+                    data-vk-name={tickets?.titulo}
+                    data-vk-h=".vx-r.h"
+                    data-vk-r=".vx-r:not(.h):not(.t)"
+                    role="table"
+                    aria-label={tickets?.titulo}
                   >
-                    <span>Ticket</span>
-                    <span>Qué necesita varenne</span>
-                    <span>Abierta</span>
-                  </div>{' '}
-                  {(tickets?.filas ?? []).map((t: any, i82: number) => (
-                    <a
-                      key={i82}
-                      className="vx-r"
-                      href={t?.href}
-                      style={{
-                        gridTemplateColumns: '160px minmax(0,1fr) 110px',
-                        textDecoration: 'none',
-                      }}
+                    <div
+                      className="vx-r h"
+                      style={{ gridTemplateColumns: '160px minmax(0,1fr) 110px' }}
                     >
-                      <span>{t?.id}</span>
-                      <span>
-                        {t?.t}
-                        <small>{t?.s}</small>
-                      </span>
-                      <span>{t?.abierta}</span>
-                    </a>
-                  ))}
+                      <span>Ticket</span>
+                      <span>Qué necesita varenne</span>
+                      <span>Abierta</span>
+                    </div>{' '}
+                    {(tickets?.filas ?? []).map((t: any, i82: number) => (
+                      <a
+                        key={i82}
+                        className="vx-r"
+                        href={t?.href}
+                        style={{
+                          gridTemplateColumns: '160px minmax(0,1fr) 110px',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <span>{t?.id}</span>
+                        <span>
+                          {t?.t}
+                          <small>{t?.s}</small>
+                        </span>
+                        <span>{t?.abierta}</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>{' '}
               <p className="vx-note">{tickets?.nota}</p>

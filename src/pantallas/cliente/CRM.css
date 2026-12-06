@@ -3376,3 +3376,15 @@ button.vx-r:hover {
   color: var(--fg-body);
   max-width: 60ch;
 }
+/* Agenda del CRM en pantallas angostas: columnas más justas y texto que envuelve en vez de cortarse. */
+@media (max-width: 560px) {
+  [data-vk='ux-crm-1'] .vx-r {
+    grid-template-columns: 46px minmax(0, 1.5fr) minmax(0, 1fr) 70px !important;
+    gap: 0 8px;
+  }
+  [data-vk='ux-crm-1'] .vx-r > span,
+  [data-vk='ux-crm-1'] .vx-r small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

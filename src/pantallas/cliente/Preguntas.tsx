@@ -25,6 +25,7 @@ export default function Preguntas(props: any) {
     goAuto,
     goCanales,
     onDraft,
+    periodo,
     send,
     showAuto,
     showCanales,
@@ -183,7 +184,13 @@ export default function Preguntas(props: any) {
                 ))}{' '}
                 <div className="ms-g">Internos</div>{' '}
                 {INTERNOS.map((n) => (
-                  <button key={n.nombre} className="ch-i" type="button" aria-current="false">
+                  <button
+                    key={n.nombre}
+                    className="ch-i"
+                    type="button"
+                    aria-current="false"
+                    onClick={avisarAccion}
+                  >
                     <span className="av" style={{ background: 'var(--surface-2)' }}>
                       #
                     </span>
@@ -220,6 +227,9 @@ export default function Preguntas(props: any) {
                   </div>
                   <div className="mem" aria-label="Participantes">
                     <i>{USUARIO_INICIALES}</i>
+                    {(ch?.equipo ?? []).map((e: string) => (
+                      <i key={e}>{e}</i>
+                    ))}
                     <i>{ch?.ini}</i>
                     <i style={{ color: 'var(--fg-muted)' }}>v</i>
                   </div>
@@ -367,11 +377,13 @@ export default function Preguntas(props: any) {
                 </div>{' '}
                 <div className="au-where">
                   <b>Dónde se configura.</b>
-                  {' Reglas de la firma (qué evento, qué plantilla, qué canal) en '}
-                  <b>Operación › Ajustes › Comunicaciones</b>. Excepciones por familia (pausar,
-                  cambiar destinatarios, idioma) en el canal de cada familia, con el interruptor de
-                  abajo. Todo mensaje automático queda en el canal con la etiqueta «automático» y la
-                  regla que lo originó.
+                  <span>
+                    {'Reglas de la firma (qué evento, qué plantilla, qué canal) en '}
+                    <b>Operación › Ajustes › Comunicaciones</b>. Excepciones por familia (pausar,
+                    cambiar destinatarios, idioma) en el canal de cada familia, con el interruptor
+                    de abajo. Todo mensaje automático queda en el canal con la etiqueta «automático»
+                    y la regla que lo originó.
+                  </span>
                 </div>{' '}
                 <div className="au-grid">
                   {(autos ?? []).map((a: any, i186: number) => (
@@ -417,7 +429,7 @@ export default function Preguntas(props: any) {
                   ))}
                 </div>{' '}
                 <span style={{ font: '400 12px/1.4 var(--font-sans)', color: 'var(--fg-muted)' }}>
-                  envíos de sep 2026 · varenne prepara; la decisión es tuya.
+                  {`envíos de ${periodo ?? ''} · varenne prepara; la decisión es tuya.`}
                 </span>
               </section>
             ) : null}

@@ -7,5 +7,13 @@
     { "custodioId": "CUS-AND", "canal": "SFTP", "desde": "06:00", "hasta": "09:00", "corte": "10:00", "requerido": true },
     { "custodioId": "CUS-PUE", "canal": "correo", "desde": "06:00", "hasta": "09:00", "corte": "10:00", "requerido": true },
     { "custodioId": "CUS-ATL", "canal": "SFTP", "desde": "06:00", "hasta": "09:00", "corte": "10:00", "requerido": true }
+  ],
+  "proveedorPrecios": { "canal": "SFTP", "desde": "07:00", "hasta": "07:30", "corte": "08:30", "requerido": false },
+  "fuentes": [
+    { "id": "FTE-BCCH", "nombre": "Banco Central", "canal": "API", "desde": "08:30", "hasta": "09:30", "corte": "10:30", "requerido": true },
+    { "id": "FTE-ADM", "nombre": "Administradoras de fondos", "canal": "descarga", "desde": "07:00", "hasta": "08:30", "corte": "09:30", "requerido": true },
+    { "id": "FTE-AUS", "nombre": "Proveedor Austral", "canal": "API", "desde": "06:30", "hasta": "07:30", "corte": "08:30", "requerido": true },
+    { "id": "FTE-BOR", "nombre": "Proveedor Boreal", "canal": "API", "desde": "06:30", "hasta": "07:30", "corte": "08:30", "requerido": true },
+    { "id": "FTE-BM1", "nombre": "Bolsa · Mercado M1", "canal": "SFTP", "desde": "07:00", "hasta": "08:00", "corte": "09:00", "requerido": true }
   ]
 }
