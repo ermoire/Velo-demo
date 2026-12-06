@@ -72,7 +72,7 @@ function FormProspecto({ existentes, alCerrar }: { existentes: readonly Prospect
     if (nombre.length < 3) errores.nombre = 'Escribe el nombre de la familia o sociedad.'
     else if (existentes.some((p) => p.nombre.toLowerCase() === nombre.toLowerCase()))
       errores.nombre = 'Ese prospecto ya está en el embudo.'
-    if (monto === null) errores.monto = `Escribe el monto estimado en ${UNIDAD_MM}, por ejemplo 450 o 1.200.`
+    if (monto === null) errores.monto = `Escribe el monto estimado en ${UNIDAD_MM}, como 450 o 1.200.`
     if (errores.nombre || errores.monto) return setErr(errores)
     const id = nuevoId('crm-n')
     PROSPECTOS_CRM.hacer(

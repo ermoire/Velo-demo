@@ -45,7 +45,7 @@ export function kpis(): Kpi[] {
       etiqueta: 'Patrimonio administrado',
       valor: clp ? millones(clp.patrimonio, 'CLP').replace(' MM CLP', '') : SIN_DATO,
       unidad: 'MM CLP',
-      sub: usd ? `y ${millones(usd.patrimonio, 'USD')} · monedas separadas, sin convertir` : 'Sin dato en dólares',
+      sub: usd ? `y ${millones(usd.patrimonio, 'USD')} · monedas separadas, sin convertir` : 'Sin patrimonio en dólares',
       cls: 'c3',
     },
     {
@@ -170,7 +170,7 @@ export function tituloPatrimonio(): string {
   const s = orgClp()?.serie ?? []
   const a = s[0]
   const z = s[s.length - 1]
-  return a && z ? `El patrimonio en pesos pasó de ${millones(a.valor, MON)} a ${millones(z.valor, MON)} en el año.` : 'Patrimonio en pesos: Sin dato.'
+  return a && z ? `El patrimonio en pesos pasó de ${millones(a.valor, MON)} a ${millones(z.valor, MON)} en el año.` : 'Patrimonio en pesos: sin registro en el año.'
 }
 
 // ───────────────────────── ingresos ─────────────────────────

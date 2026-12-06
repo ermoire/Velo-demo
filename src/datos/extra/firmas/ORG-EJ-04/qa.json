@@ -171,13 +171,13 @@
    "moneda": "CLP",
    "twr": "6.47",
    "referencia": "1.11",
-   "mwr": "6.47",
+   "mwr": "6.57",
    "flujo": "0",
    "meses": 34,
    "brecha": "5.36",
-   "difMwr": "0.00",
-   "implicita": "6.47",
-   "difImplicita": "0.00",
+   "difMwr": "0.10",
+   "implicita": "6.57",
+   "difImplicita": "0.10",
    "media": "0.60",
    "desvio": "1.33",
    "z": "4.4",
@@ -249,13 +249,13 @@
    "moneda": "CLP",
    "twr": "-1.16",
    "referencia": "1.43",
-   "mwr": "-1.16",
+   "mwr": "-1.04",
    "flujo": "0",
    "meses": 16,
    "brecha": "-2.59",
-   "difMwr": "0.00",
-   "implicita": "-1.16",
-   "difImplicita": "-0.00",
+   "difMwr": "0.12",
+   "implicita": "-1.04",
+   "difImplicita": "0.12",
    "media": "0.28",
    "desvio": "1.34",
    "z": "-1.1",
@@ -321,17 +321,19 @@
    "moneda": "USD",
    "twr": "-0.98",
    "referencia": "-0.06",
-   "mwr": "-0.98",
+   "mwr": "0.34",
    "flujo": "0.00",
    "meses": 34,
    "brecha": "-0.92",
-   "difMwr": "0.00",
-   "implicita": "-0.98",
-   "difImplicita": "0.00",
+   "difMwr": "1.32",
+   "implicita": "0.34",
+   "difImplicita": "1.32",
    "media": "0.37",
    "desvio": "1.34",
    "z": "-1.0",
-   "fuera": []
+   "fuera": [
+    "QA-R04"
+   ]
   },
   {
    "carteraId": "C18",
@@ -375,17 +377,19 @@
    "moneda": "CLP",
    "twr": "1.83",
    "referencia": "1.11",
-   "mwr": "1.83",
+   "mwr": "0.65",
    "flujo": "0",
    "meses": 34,
    "brecha": "0.72",
-   "difMwr": "0.00",
-   "implicita": "1.83",
-   "difImplicita": "-0.00",
+   "difMwr": "-1.18",
+   "implicita": "0.65",
+   "difImplicita": "-1.18",
    "media": "0.71",
    "desvio": "3.76",
    "z": "0.3",
-   "fuera": []
+   "fuera": [
+    "QA-R04"
+   ]
   },
   {
    "carteraId": "C21",
@@ -475,23 +479,23 @@
    {
     "carteraId": "C09",
     "emisor": "Banco Cordillera",
-    "peso": "38.52",
+    "peso": "38.49",
     "posicionIds": [
      "POS-C09-004",
      "POS-C09-036"
     ],
     "limite": "15",
-    "exceso": "23.52"
+    "exceso": "23.49"
    },
    {
     "carteraId": "C09",
     "emisor": "Forestal Lenga S.A.",
-    "peso": "37.34",
+    "peso": "37.31",
     "posicionIds": [
      "POS-C09-015"
     ],
     "limite": "15",
-    "exceso": "22.34"
+    "exceso": "22.31"
    },
    {
     "carteraId": "C23",
@@ -527,13 +531,13 @@
    {
     "carteraId": "C13",
     "emisor": "Banco Cordillera",
-    "peso": "34.80",
+    "peso": "34.76",
     "posicionIds": [
      "POS-C13-013",
      "POS-C13-036"
     ],
     "limite": "20",
-    "exceso": "14.80"
+    "exceso": "14.76"
    },
    {
     "carteraId": "C22",
@@ -578,12 +582,12 @@
    {
     "carteraId": "C17",
     "emisor": "Atlas Industrial",
-    "peso": "18.34",
+    "peso": "18.09",
     "posicionIds": [
      "POS-C17-006"
     ],
     "limite": "15",
-    "exceso": "3.34"
+    "exceso": "3.09"
    },
    {
     "carteraId": "C01",
@@ -609,24 +613,24 @@
    {
     "carteraId": "C20",
     "emisor": "Banco Cordillera",
-    "peso": "16.96",
+    "peso": "17.16",
     "posicionIds": [
      "POS-C20-004",
      "POS-C20-036",
      "POS-C20-035"
     ],
     "limite": "15",
-    "exceso": "1.96"
+    "exceso": "2.16"
    },
    {
     "carteraId": "C13",
     "emisor": "Viña Valle Central S.A.",
-    "peso": "20.88",
+    "peso": "20.85",
     "posicionIds": [
      "POS-C13-017"
     ],
     "limite": "20",
-    "exceso": "0.88"
+    "exceso": "0.85"
    },
    {
     "carteraId": "C14",

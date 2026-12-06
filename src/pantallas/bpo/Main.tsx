@@ -14,7 +14,7 @@ import { useMemo } from 'react'
 import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
 import { firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
 import { RESOLUCIONES_CASO, useAhora, useMapa, useSesion } from '@/comp/sesion'
-import { diaAgregado, hitosDe, pendientesDe } from './Main.firmas'
+import { agendaDe, diaAgregado, hitosDe, pendientesDe } from './Main.firmas'
 import { CLAVE_AGENDA, CLAVE_PROPIOS, HECHOS_MIDIA, type EventoPropio, type PendientePropio } from './Main.sesion'
 import Bosque from './Main.bosque'
 import { ROTULO_CORTE } from './Main.datos'
@@ -32,7 +32,8 @@ export default function Main(props: any) {
   const dia = useMemo(() => diaAgregado(ids, resol), [ids, resol])
   const pend = useMemo(() => pendientesDe(ids), [ids])
   const hitos = useMemo(() => hitosDe(ids), [ids])
-  const dc_ = useDC(Component, { ...props, dia, pend, hitos, resol, hechos, propios, eventos, ahora })
+  const agenda = useMemo(() => agendaDe(ids), [ids])
+  const dc_ = useDC(Component, { ...props, dia, pend, hitos, agenda, resol, hechos, propios, eventos, ahora })
   const {
     cd,
     close,

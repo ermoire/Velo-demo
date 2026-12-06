@@ -177,7 +177,7 @@ export function validarCambio(e: EstructuraFirma, d: DatosApex, c: Cambio): Prob
         out.push({ campo: 'cuenta', texto: 'Elige la cuenta del libro.' })
         break
       }
-      if (c.nombre.trim().length < 3) out.push({ campo: 'nombre', texto: 'Ponle un nombre al libro (por ejemplo «Libro de renta fija»).' })
+      if (c.nombre.trim().length < 3) out.push({ campo: 'nombre', texto: 'Ponle un nombre al libro (como «Libro de renta fija»).' })
       if (c.posicionIds.length === 0) out.push({ campo: 'posiciones', texto: 'Elige al menos una posición para el libro.' })
       const ajenas = c.posicionIds.filter((id) => d.posiciones.find((p) => p.id === id)?.cuentaId !== c.cuentaId)
       if (ajenas.length) out.push({ campo: 'posiciones', texto: `Un libro pertenece a una sola cuenta: ${ajenas.length === 1 ? 'una posición es' : `${ajenas.length} posiciones son`} de otra cuenta.` })

@@ -12,8 +12,8 @@ const Q = 'ORG-EJ-01'
 describe('Monitor multi-cliente', () => {
   it('con los 4 clientes, el conteo de cuadre es la suma de las firmas', () => {
     const suma = IDS.map((id) => ctxBpo(id).conteoCuadre()).reduce((a, k) => ({ c: a.c + k.cuadran, t: a.t + k.total }), { c: 0, t: 0 })
-    expect(suma).toEqual({ c: 122, t: 144 })
-    expect(titular(vista(IDS))).toMatch(/^122 de 144 cuentas cuadran al corte en 4 clientes del BPO\./)
+    expect(suma).toEqual({ c: 109, t: 144 })
+    expect(titular(vista(IDS))).toMatch(/^109 de 144 cuentas cuadran al corte en 4 clientes del BPO\./)
     expect(titular(vista([Q]))).toMatch(/^37 de 42 cuentas cuadran al corte\./)
   })
 

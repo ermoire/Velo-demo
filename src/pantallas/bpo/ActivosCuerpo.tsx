@@ -744,7 +744,7 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                   className="ac-sel"
                   value={nName}
                   onChange={onNName}
-                  placeholder="Por ejemplo: Mandato"
+                  placeholder="Ej.: Mandato"
                 />{' '}
                 <label>Tipo</label>{' '}
                 <div
@@ -1642,7 +1642,7 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                 className="input"
                 value={tkTitle}
                 onChange={onTkTitle}
-                placeholder="Por ejemplo: Bonos chilenos con tasa fija, base ACT/365"
+                placeholder="Ej.: Bonos chilenos con tasa fija, base ACT/365"
               />
             </div>{' '}
             <div className="ac-fld">
@@ -1652,7 +1652,7 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                 className="input ac-ta"
                 value={tkBody}
                 onChange={onTkBody}
-                placeholder="Por ejemplo: quiero que todos los bonos chilenos con tasa fija tengan tipo de tasa «Fija» y base de días «ACT/365»."
+                placeholder="Ej.: quiero que todos los bonos chilenos con tasa fija tengan tipo de tasa «Fija» y base de días «ACT/365»."
               />
             </div>{' '}
             <div className="ac-fld">

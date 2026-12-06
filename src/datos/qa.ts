@@ -1,6 +1,9 @@
 // Resultados de los controles de QA que requieren una cuenta: src/datos/extra/qa.json, generado una sola vez por
 // scripts/generar-qa.mjs a partir de Quillay, referencias.json y linaje.json. Aquí solo se busca: nada se calcula.
-import datos from '@/datos/extra/qa.json'
+import type QA_Q from '@/datos/extra/qa.json'
+import { extraActiva } from '@/datos/firma-activa'
+
+const datos = await extraActiva<typeof QA_Q>('qa')
 
 export interface QaRentabilidad {
   carteraId: string

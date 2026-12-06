@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as Keyb
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Lado, Pregunta, Respuesta } from '@/datos/asistente'
 import AsistenteGraficos from './AsistenteGraficos'
+import { firmaActiva, firmaCatalogo } from '@/datos/firma-seleccion'
 import './Asistente.css'
 
 // Ask varenne: panel de preguntas libres sobre la información de Quillay, sin backend. Se abre con cualquier [data-ask] o .gask-b
@@ -180,7 +181,9 @@ export default function Asistente() {
         <header className="vasis-cab">
           <div>
             <h2 id="vasis-titulo">Ask varenne</h2>
-            <p>{lado === 'bpo' ? 'Equipo' : 'Cliente'} · Quillay Patrimonial</p>
+            <p>
+              {lado === 'bpo' ? 'Equipo' : 'Cliente'} · {firmaCatalogo(firmaActiva())?.nombre}
+            </p>
           </div>
           <button type="button" className="vasis-cerrar" aria-label="Cerrar Ask varenne" onClick={() => cerrar()}>
             <svg viewBox="0 0 20 20" aria-hidden="true">

@@ -135,13 +135,13 @@
    "moneda": "CLP",
    "twr": "-1.24",
    "referencia": "-0.07",
-   "mwr": "-1.24",
+   "mwr": "-1.05",
    "flujo": "0",
    "meses": 34,
    "brecha": "-1.17",
-   "difMwr": "0.00",
-   "implicita": "-1.24",
-   "difImplicita": "-0.00",
+   "difMwr": "0.19",
+   "implicita": "-1.05",
+   "difImplicita": "0.19",
    "media": "0.32",
    "desvio": "0.78",
    "z": "-2.0",
@@ -207,13 +207,13 @@
    "moneda": "CLP",
    "twr": "-0.50",
    "referencia": "-0.07",
-   "mwr": "-0.50",
+   "mwr": "-0.28",
    "flujo": "0",
    "meses": 34,
    "brecha": "-0.43",
-   "difMwr": "0.00",
-   "implicita": "-0.50",
-   "difImplicita": "0.00",
+   "difMwr": "0.22",
+   "implicita": "-0.28",
+   "difImplicita": "0.22",
    "media": "0.40",
    "desvio": "1.02",
    "z": "-0.9",
@@ -261,13 +261,13 @@
    "moneda": "CLP",
    "twr": "-0.39",
    "referencia": "-0.07",
-   "mwr": "-0.39",
+   "mwr": "0.01",
    "flujo": "-140000000",
    "meses": 12,
    "brecha": "-0.32",
-   "difMwr": "0.00",
-   "implicita": "-0.39",
-   "difImplicita": "-0.00",
+   "difMwr": "0.40",
+   "implicita": "0.01",
+   "difImplicita": "0.40",
    "media": "0.66",
    "desvio": "1.07",
    "z": "-1.0",
@@ -315,13 +315,13 @@
    "moneda": "CLP",
    "twr": "3.42",
    "referencia": "-0.07",
-   "mwr": "3.42",
+   "mwr": "2.97",
    "flujo": "-29000000",
    "meses": 34,
    "brecha": "3.49",
-   "difMwr": "0.00",
-   "implicita": "3.42",
-   "difImplicita": "0.00",
+   "difMwr": "-0.45",
+   "implicita": "2.97",
+   "difImplicita": "-0.45",
    "media": "0.42",
    "desvio": "0.88",
    "z": "3.4",
@@ -526,12 +526,12 @@
    {
     "carteraId": "C17",
     "emisor": "Forestal Lenga S.A.",
-    "peso": "19.45",
+    "peso": "19.53",
     "posicionIds": [
      "POS-C17-015"
     ],
     "limite": "15",
-    "exceso": "4.45"
+    "exceso": "4.53"
    },
    {
     "carteraId": "C08",
@@ -556,22 +556,22 @@
    {
     "carteraId": "C14",
     "emisor": "Retail Austral S.A.",
-    "peso": "16.96",
+    "peso": "16.89",
     "posicionIds": [
      "POS-C14-012"
     ],
     "limite": "15",
-    "exceso": "1.96"
+    "exceso": "1.89"
    },
    {
     "carteraId": "C11",
     "emisor": "Retail Austral S.A.",
-    "peso": "16.17",
+    "peso": "16.14",
     "posicionIds": [
      "POS-C11-012"
     ],
     "limite": "15",
-    "exceso": "1.17"
+    "exceso": "1.14"
    },
    {
     "carteraId": "C09",
@@ -582,6 +582,16 @@
     ],
     "limite": "15",
     "exceso": "0.67"
+   },
+   {
+    "carteraId": "C17",
+    "emisor": "Minera Cumbre S.A.",
+    "peso": "15.06",
+    "posicionIds": [
+     "POS-C17-014"
+    ],
+    "limite": "15",
+    "exceso": "0.06"
    }
   ]
  }

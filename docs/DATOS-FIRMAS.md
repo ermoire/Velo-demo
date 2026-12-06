@@ -221,16 +221,19 @@ Cases built into the data (all checked in `estructura.test.ts`):
 
 ## Pending, by screen
 
-`lectura.ts` reads the active firm. The modules below still import the Quillay JSON statically, so when you choose another firm, their **extra** part keeps showing Quillay. They do not break: IDs are local and the shape is the same. To migrate each one, apply the `extraActiva` recipe; every one of these extras already exists for every firm.
+`lectura.ts` reads the active firm, and every client-side data module now reads its extras through `extraActiva` (the last ones migrated: `vistas-posiciones.ts` for `posiciones` and `activos-mercado`, and `qa.ts`). With another firm active, no client screen shows Quillay figures. What still imports a Quillay JSON statically:
 
-| Module                                                                                                                                                                               | Quillay extras it imports                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `src/datos/ingesta.ts`, `operacion-cliente.ts`, `precios-extra.ts`, `qa.ts`, `ventanas.ts`, `vistas-barra.ts`, `vistas-posiciones.ts` (`linaje.ts`, `operacion.ts` y `referencias.ts` ya leen la firma activa) | ingesta, linaje, operacion, operacion-cliente, precios-extra, qa, referencias, ventanas, preguntas, posiciones, activos-mercado |
-| `pantallas/bpo/Activos.alta.ts`, `Activos.ficha.ts`, `Activos.vistas.ts` (market master only: shared by every firm; positions, values and contribution already come per firm from `Activos.fuente.ts`), `Equivalencias.datos.ts`, `Riesgos.*` | activos-altas, activos-ficha, equivalencias, riesgos, riesgos-tendencias        |
-| `pantallas/cliente/CRM`, `Cartola.logica`, `CierreSLA`, `CliEstado`, `CliSolic`, `CuboOps`, `Insights.datos`, `Preguntas`, `Propuestas`                                              | crm, activos-ficha, cierresla, cliestado, clisolic, cubo, cuboops, insights, preguntas, propuestas                              |
-| `pantallas/cliente/Cubo.datos.ts`                                                                                                                                                    | Also imports `quillay.json` directly: it needs `datos` from `firma-activa`                                                      |
+| Module | Why it stays |
+| ------ | ------------ |
+| `pantallas/bpo/Activos.alta.ts`, `Activos.ficha.ts`, `Activos.vistas.ts` | Market master: shared by every firm. Positions, values and contribution already come per firm from `Activos.fuente.ts`. |
+| `pantallas/bpo/Flujo.datos.ts` | `jornada-ingesta.json` already covers the 4 firms. |
+| `src/datos/ingesta.ts` | No screen imports it (`/bpo/flujo` reads `jornada-ingesta`). |
+| `src/datos/ventanas.ts` | Imports the 4 firms' files and reads the active one with `extraActiva`. |
+
+Known leftover: `src/varenne/formato.ts` (`porcentaje(null)`) still returns «Sin dato»; that folder is copied from varenne and is not edited here. `SIN_DATO` in `src/datos/vistas.ts` is «Sin registro».
+
+## Queue per firm
+
+`generar-firmas.mjs` gives each new firm, besides the «ABONO VARIOS REF 4471» case, one more movement «sin clasificar» for every ~4 families (Arrayán 6, Canelo 5, Peumo 5 in total), in carteras after `F.sinClasC` and in different families, each with its `mapping_required` case in a different state (abierto, investigando, esperando_aprobacion, esperando_cliente). Their cuentas-día stay `SIN_EVALUAR` until the glosa is classified; `generar-operacion.mjs` gives them the preliminary difference (the movement amount). Quillay is unchanged.
 
 These were checked with another firm active (Arrayán, Canelo, Peumo) at 1440/768/390: `/cliente/insights` and `/cliente/posiciones` show the firm's name and figures, with no console errors and no horizontal scroll.
-
-- Insights: the headline and KPIs come from `lectura`; the income breakdown and the «a vigilar» list still come from Quillay's `insights.json`.
-- Posiciones: the positions come from `lectura`; the market extras are Quillay's.

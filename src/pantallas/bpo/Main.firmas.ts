@@ -305,15 +305,31 @@ export function pendientesDe(ids: readonly string[], porFirma = 2, soloUna = 5):
 
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic']
 
+/** «12 familias», «20 clientes» o, con varias firmas, «72 familias y clientes»: sale de las firmas visibles. */
+export function perimetroDe(ids: readonly string[]): string {
+  const n = ids.reduce((a, id) => a + datosDe(id).familias.length, 0)
+  const plurales = [...new Set(ids.map((id) => FIRMAS.find((f) => f.id === id)?.perimetro.plural ?? 'familias'))]
+  return `${n} ${plurales.length === 1 ? plurales[0] : 'familias y clientes'}`
+}
+
+const NUM_PERIMETRO = /\d+ (familias|clientes)/
+
 /** Hitos del cierre de las firmas visibles (las fechas son comunes); el envío de informes cuenta todas las familias. */
 export function hitosDe(ids: readonly string[]): { d: string; m: string; iso: string; t: string; s: string }[] {
   const base = ids[0] ? opDe(ids[0]).hitos : []
-  const fams = ids.reduce((a, id) => a + datosDe(id).familias.length, 0)
+  const per = perimetroDe(ids)
   return base.map((h) => ({
     d: h.fecha.slice(8, 10),
     m: MES_CORTO[Number(h.fecha.slice(5, 7)) - 1] ?? '',
     iso: h.fecha,
     t: h.titulo,
-    s: ids.length > 1 && /^\d+ (familias|clientes)/.test(h.sub) ? h.sub.replace(/^\d+ (familias|clientes)/, `${fams} familias y clientes`) : h.sub,
+    s: h.sub.replace(NUM_PERIMETRO, per),
   }))
+}
+
+/** Agenda del día de las firmas visibles (las horas son comunes); los envíos cuentan las familias de esas firmas. */
+export function agendaDe(ids: readonly string[]): { hora: string; titulo: string; sub: string; clave: boolean }[] {
+  const base = ids[0] ? opDe(ids[0]).agenda : []
+  const per = perimetroDe(ids)
+  return base.map((e) => ({ ...e, sub: e.sub.replace(NUM_PERIMETRO, per) }))
 }

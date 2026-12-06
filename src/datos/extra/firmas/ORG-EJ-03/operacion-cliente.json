@@ -126,31 +126,31 @@
   },
   {
    "fecha": "2026-11-24",
-   "carteras": 8
-  },
-  {
-   "fecha": "2026-11-25",
-   "carteras": 8
-  },
-  {
-   "fecha": "2026-11-26",
    "carteras": 9
   },
   {
+   "fecha": "2026-11-25",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-26",
+   "carteras": 10
+  },
+  {
    "fecha": "2026-11-27",
-   "carteras": 8
+   "carteras": 10
   },
   {
    "fecha": "2026-11-28",
-   "carteras": 8
+   "carteras": 10
   },
   {
    "fecha": "2026-11-29",
-   "carteras": 6
+   "carteras": 10
   },
   {
    "fecha": "2026-11-30",
-   "carteras": 5
+   "carteras": 9
   }
  ],
  "diarios": [

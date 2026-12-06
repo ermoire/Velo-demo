@@ -415,7 +415,7 @@ function FilaEditable({
   const guardar = () => {
     const t = (borrador ?? '').trim()
     if (t.length < 5)
-      return setError('Describe los umbrales (por ejemplo «acción ±5 %, renta fija ±1 %»).')
+      return setError('Describe los umbrales (como «acción ±5 %, renta fija ±1 %»).')
     setBorrador(null)
     setError(null)
     guardarAjuste(m, sec, rotulo, inicial, t)
@@ -502,7 +502,7 @@ const EXCEPCIONES: Record<'proveedor' | 'idioma' | 'pie', DefExcepcion> = {
         id: 'fuentes',
         rotulo: 'Fuentes, en orden',
         tipo: 'texto',
-        ayuda: 'Por ejemplo «1 · Bloomberg, 2 · Custodio»',
+        ayuda: 'Como «1 · Bloomberg, 2 · Custodio»',
       },
     ],
     componer: (v) =>

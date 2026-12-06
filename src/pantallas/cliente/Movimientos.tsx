@@ -962,7 +962,7 @@ export default function Movimientos() {
                           form.modo === 'justificar'
                             ? 'Por qué este movimiento está bien así (queda en la bitácora con tu nombre)'
                             : form.modo === 'cliente'
-                              ? '¿Qué es este movimiento? Por ejemplo: ¿es un aporte desde su cuenta personal?'
+                              ? '¿Qué es este movimiento? Ej.: ¿es un aporte desde su cuenta personal?'
                               : '¿Cuándo sale la caja de esta compra en la cartola?'
                         }
                         onChange={(e) => setForm({ ...form, texto: e.target.value, error: null })}

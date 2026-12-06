@@ -11,7 +11,7 @@ const OP = leerExtra('operacion')
 const ALTAS = leerExtra('activos-altas')
 const CORTE = Q.firma.corte
 
-const COD = { 'CUS-AND': 'AND', 'CUS-PUE': 'PUE', 'CUS-ATL': 'ATL' }
+const COD = Object.fromEntries(Q.custodios.map((c) => [c.id, c.id.replace(/^CUS-/, '')]))
 const VIGENCIAS = ['2024-01-02', '2024-03-01', '2024-07-01', '2025-01-02', '2025-06-02']
 const PROPONEN = ['P-01', 'P-03']
 const custodioPorNombre = Object.fromEntries(Q.custodios.map((c) => [c.nombre, c.id]))

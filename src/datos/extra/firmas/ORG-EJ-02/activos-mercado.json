@@ -286,7 +286,7 @@
         }
       ],
       "valorClp": "853060585",
-      "pesoFirma": "1.34",
+      "pesoFirma": "1.33",
       "var12": "-14.07",
       "vol3a": "12.5",
       "rating": "No aplica",
@@ -454,11 +454,11 @@
       "valores": [
         {
           "moneda": "CLP",
-          "valor": "3732827766"
+          "valor": "3739127766"
         }
       ],
-      "valorClp": "3732827766",
-      "pesoFirma": "5.84",
+      "valorClp": "3739127766",
+      "pesoFirma": "5.85",
       "var12": "0.00",
       "vol3a": "0.0",
       "rating": "No aplica",
@@ -470,11 +470,11 @@
       "valores": [
         {
           "moneda": "USD",
-          "valor": "1297482"
+          "valor": "1311082"
         }
       ],
-      "valorClp": "1167474538",
-      "pesoFirma": "1.83",
+      "valorClp": "1179711818",
+      "pesoFirma": "1.85",
       "var12": "0.00",
       "vol3a": "0.0",
       "rating": "No aplica",
@@ -634,7 +634,7 @@
         }
       ],
       "valorClp": "1428402162",
-      "pesoFirma": "2.24",
+      "pesoFirma": "2.23",
       "var12": "-9.67",
       "vol3a": "8.6",
       "rating": "No aplica",
@@ -717,7 +717,7 @@
         }
       ],
       "valorClp": "5026292050",
-      "pesoFirma": "7.87",
+      "pesoFirma": "7.86",
       "var12": "-1.05",
       "vol3a": "2.7",
       "rating": "No aplica",

@@ -457,11 +457,11 @@
       "valores": [
         {
           "moneda": "CLP",
-          "valor": "4360133778"
+          "valor": "4359543778"
         }
       ],
-      "valorClp": "4360133778",
-      "pesoFirma": "8.37",
+      "valorClp": "4359543778",
+      "pesoFirma": "8.36",
       "var12": "0.00",
       "vol3a": "0.0",
       "rating": "No aplica",
@@ -473,11 +473,11 @@
       "valores": [
         {
           "moneda": "USD",
-          "valor": "803676"
+          "valor": "812576"
         }
       ],
-      "valorClp": "723147647",
-      "pesoFirma": "1.39",
+      "valorClp": "731155867",
+      "pesoFirma": "1.40",
       "var12": "0.00",
       "vol3a": "0.0",
       "rating": "No aplica",

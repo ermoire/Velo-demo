@@ -222,7 +222,7 @@ export function graficoPatrimonio(moneda: Moneda): GraficoPatrimonio | null {
   })
   const primeraConApertura = serie.findIndex((_, i) => aperturas[i] !== undefined)
   const avisoBarras =
-    primeraConApertura > 0 ? `Sin dato de aportes y resultado antes de ${mesCorto(serie[primeraConApertura]!.fecha)}` : primeraConApertura < 0 ? 'Sin dato de aportes y resultado' : null
+    primeraConApertura > 0 ? `Aportes y resultado registrados desde ${mesCorto(serie[primeraConApertura]!.fecha)}` : primeraConApertura < 0 ? 'Sin registro de aportes y resultado' : null
   const mesVigente = r.ventanas[VENTANA_CORTE]
   const resumenMes = mesVigente
     ? `${mesCorto(CORTE)}: ${millonesConSigno(mesVigente.flujosNetos, moneda)} aportes netos · ${millonesConSigno(mesVigente.resultado, moneda)} resultado`

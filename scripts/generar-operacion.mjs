@@ -115,9 +115,12 @@ const AJUSTES = ['Redondeo de la comisión de administración', 'Cargo de custod
 // Diferencias preliminares de las cuentas aún sin evaluar (cartola − libro): se explican con la cola de Quillay.
 // En Quillay: el abono es MOV-00072 en CTA-015 y la cartola faltante es la de CTA-005 (Puerto Valores).
 const movSinClasificar = Q.movimientos.find((m) => m.estado === 'sin_clasificar')
+// Las demás glosas sin regla (firmas con cola más larga) también explican la diferencia de su cuenta-día.
+const otrosSinClasificar = Q.movimientos.filter((m) => m.estado === 'sin_clasificar' && m !== movSinClasificar)
 const cuentaFaltante = Q.cola.find((i) => i.tipo === 'file_missing')?.cuentaId
 const PRELIMINAR = {
   // Abono «ABONO VARIOS REF 4471» en la cartola y no en el libro.
+  ...Object.fromEntries(otrosSinClasificar.map((m) => [`CD-${m.cuentaId}-20261130`, m.monto])),
   ...(movSinClasificar ? { [`CD-${movSinClasificar.cuentaId}-20261130`]: movSinClasificar.monto } : {}),
   // Sin la cartola de movimientos del custodio, el libro no recoge los cargos de noviembre.
   ...(cuentaFaltante ? { [`CD-${cuentaFaltante}-20261130`]: '-3120500' } : {}),

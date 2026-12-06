@@ -662,7 +662,7 @@ button.q:hover {
 
 /* ── detalle ── */
 .jr-dr {
-  width: min(720px, 92vw);
+  width: min(720px, 92%);
 }
 .jr-migas {
   font: 400 13px/1.4 var(--font-sans);
@@ -1013,7 +1013,7 @@ button.q:hover {
     justify-content: flex-start;
   }
   .jr-dr {
-    width: 100vw;
+    width: 100%;
     border-radius: 0;
   }
   .jr-dl {
@@ -1051,10 +1051,16 @@ button.q:hover {
 
 /* Textos largos (encabezados, claves, rutas de evidencia) parten línea dentro del panel. */
 .jr-t td {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
 }
 .jr-t td.n {
-  white-space: normal;
+  white-space: nowrap;
+}
+.jr-t td .jr-cel {
+  display: block;
+  min-width: 7ch;
 }
 .jr-dl code,
 .jr-lin code {
@@ -1063,11 +1069,19 @@ button.q:hover {
 }
 .jr-dr .dr-body {
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 767px) {
   .jr .jr-dr .dr-head,
   .jr .jr-dr .dr-body {
     padding-left: 16px;
     padding-right: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .jr-t th,
+  .jr-t td {
+    padding-left: 4px;
+    padding-right: 4px;
   }
 }

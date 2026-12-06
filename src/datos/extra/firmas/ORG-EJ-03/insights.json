@@ -11,7 +11,7 @@
    },
    {
     "etiqueta": "Honorario family office",
-    "monto": "15000000"
+    "monto": "15100000"
    },
    {
     "etiqueta": "Retrocesiones de fondos",
@@ -22,7 +22,7 @@
     "monto": "2600000"
    }
   ],
-  "total": "103900000",
+  "total": "104000000",
   "pesoAdministracion": "75",
   "margenBps": "61"
  },
@@ -91,7 +91,7 @@
    ],
    "clientes": "6",
    "CLP": {
-    "patrimonio": "11185834706",
+    "patrimonio": "11192134706",
     "captacion": "148000000",
     "peso": "60.2"
    },
@@ -100,7 +100,7 @@
     "captacion": "219000.00",
     "peso": "13.5"
    },
-   "abiertos": "7",
+   "abiertos": "11",
    "ingresos": "40100000",
    "margen": "33"
   }

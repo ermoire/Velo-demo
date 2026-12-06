@@ -65,6 +65,25 @@ const HORAS = [6, 7, 8, 9, 10].map((h) => h * 3600)
 const pct = (s: number) => `${(((s - INICIO) / (FIN - INICIO)) * 100).toFixed(3)}%`
 
 /** Clase del cuadrito por estado del archivo. */
+/** Texto de celda que parte por palabra: los encabezados «a;b;c» parten después de cada «;». */
+function Partible({ texto }: { texto: string }) {
+  const partes = texto.split(';')
+  return (
+    <span className="jr-cel" title={texto}>
+      {partes.map((p, i) => (
+        <span key={i}>
+          {p}
+          {i < partes.length - 1 ? (
+            <>
+              ;<wbr />
+            </>
+          ) : null}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 const CUADRO: Record<EstadoArchivo, string> = {
   aprobado: 'q-ok',
   alerta: 'q-warn',
@@ -1114,10 +1133,18 @@ function DetalleControl({
                     }
                   >
                     <td className="n">{f.linea}</td>
-                    <td>{f.clave}</td>
-                    <td className="n">{valorFila(f.esperado, f.moneda)}</td>
-                    <td className="n">{valorFila(f.recibido, f.moneda)}</td>
-                    <td className="n">{valorFila(f.diferencia, f.moneda)}</td>
+                    <td>
+                      <Partible texto={f.clave} />
+                    </td>
+                    <td>
+                      <Partible texto={valorFila(f.esperado, f.moneda)} />
+                    </td>
+                    <td>
+                      <Partible texto={valorFila(f.recibido, f.moneda)} />
+                    </td>
+                    <td>
+                      <Partible texto={valorFila(f.diferencia, f.moneda)} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
