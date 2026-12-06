@@ -32,6 +32,35 @@ Ejemplos migrados (cópialos):
 7. Horas: `Date.now()` real, mostrado con `haceCuanto` («ahora», «hace 2 min»). No inventes fechas de datos.
 8. Sin cifras nuevas: una acción no recalcula montos; si hace falta una cifra, que salga de `src/datos/**`.
 
+### Sesión por firma (regla única)
+
+Los ids de los datos (F01, C01, CTA-001, MOV-…, Q-1042, T-0419) se repiten entre las 4 firmas. La separación la hace
+**el almacén**, en un solo lugar (`claveAlmacen` en `src/comp/sesion.ts`), no cada pantalla:
+
+1. **Cliente (y toda clave no marcada): por firma activa.** `leerSesion`, `escribirSesion`, `useSesion`, `useMapa`,
+   `definirMapa(…).hacer/poner` guardan en `varenne:<clave>@<firma activa>`. Lo hecho en Quillay no aparece en
+   Arrayán y sigue ahí al volver a Quillay. El registro de acciones (historial, `<EstadoAccion>`, `ultimoHecho`)
+   también es por firma (`_registro`). Una pantalla nueva no tiene que hacer nada.
+2. **BPO: claves globales con ids `claveGlobal(firmaId, id)`.** El BPO mira las 4 firmas a la vez y al bajar a una
+   recarga en ella; sus mapas deben sobrevivir a eso. Son globales: toda clave que empiece por `bpo.` y los mapas
+   declarados con `definirMapa(clave, { global: true })`. En ellos **cada id va con `claveGlobal(firmaId, id)`**
+   («ORG-EJ-02/INC-0412»). Sus acciones van al registro global `bpo._registro`; `registroSesion()` y `useHistorial`
+   unen los dos.
+3. **Mercado: global.** Los ids de instrumento son los mismos en todas las firmas (maestro de activos y precios), así
+   que `precios.*` y `activos.*` son globales y van por id de instrumento.
+
+Claves globales hoy: `bpo.*`, `precios.ajustes`, `precios.pedidos`, `activos.atributos`, `activos.atributos.definidos`,
+`activos.altas`, `activos.decisiones`, `activos.documentos` (mercado); `movimientos.decisiones`,
+`movimientos.seguimientos`, `cola.resoluciones`, `cola.solicitudes`, `cola.decisiones`, `cola.asignaciones`,
+`cierre.valorizacion`, `qa.decisiones`, `estructura.cambios`, `auditoria.senales` (BPO o compartidas con el BPO, por
+`claveGlobal`/`idEnFirma`). Todo lo demás es por firma.
+
+- Clave nueva de una pantalla del cliente: `definirMapa('cliente.<pantalla>.<cosa>')`, ids locales. Nada más.
+- Clave nueva del BPO: prefijo `bpo.` (o `{ global: true }` si la comparte con el cliente) e ids con `claveGlobal`.
+- El cliente lee una clave global del BPO con `claveGlobal(firmaActiva(), id)` (p. ej. `DECISIONES_MOVIMIENTO`).
+- `idEnFirma` / `deFirma` / `idsDeFirma` siguen funcionando; en claves del cliente el prefijo ya es redundante.
+- Pruebas: `src/comp/sesion.firma.test.ts` (Quillay → Arrayán → Quillay, deshacer, globales del BPO).
+
 ## 2. API
 
 ```ts
@@ -140,7 +169,8 @@ Deshacer los pone `hacer`. (Un snackbar local que no cambia datos —«Selecció
 
 Toda clave que lean dos pantallas o más se declara en `src/comp/sesion.ts` con su tipo y se lista aquí. Las de una
 sola pantalla pueden vivir en ella, con prefijo de ruta (`cliente.cubo.guardado`, `bpo.qa.revisadas`).
-En `sessionStorage` quedan como `varenne:<clave>`.
+En `sessionStorage` quedan como `varenne:<clave>@<firma activa>`, o `varenne:<clave>` si la clave es global
+(ver «Sesión por firma» más abajo).
 
 | Constante | Clave | Valor por id | Escribe | Debería leer |
 | --- | --- | --- | --- | --- |
@@ -148,13 +178,13 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
 | `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
-| `CUBOS_GUARDADOS` | `cubo.guardados@<firma>` | `CB-001`… (`siguienteId(CUBOS_GUARDADOS, 'CB')`) → `{ nombre, config: ConfigCubo, origen, personaId, en }` | `/cliente/cubo`, `/cliente/cuboops` («Guardar cubo», renombrar, borrar) | los dos cubos (ya) |
-| `REPORTES_CUBO` | `cubo.reportes@<firma>` | `RP-001`… → mismo tipo que un cubo guardado | los dos cubos («Convertir en reporte», descartar) | Reporting (`/cliente/cartola`) |
-| `GESTION_MOVIMIENTOS` | `movimientos.gestion@<firma>` | id de movimiento → `{ estado?: 'done'｜'pend'｜'q', tipo?, pregunta?, justificacion?, revisado?, recordado?, aviso?, personaId, en }` | `/cliente/movimientos` | `/bpo/movimientos`, `/bpo/qa`, cierre (`/cliente/main`) |
+| `CUBOS_GUARDADOS` | `cubo.guardados` | `CB-001`… (`siguienteId(CUBOS_GUARDADOS, 'CB')`) → `{ nombre, config: ConfigCubo, origen, personaId, en }` | `/cliente/cubo`, `/cliente/cuboops` («Guardar cubo», renombrar, borrar) | los dos cubos (ya) |
+| `REPORTES_CUBO` | `cubo.reportes` | `RP-001`… → mismo tipo que un cubo guardado | los dos cubos («Convertir en reporte», descartar) | Reporting (`/cliente/cartola`) |
+| `GESTION_MOVIMIENTOS` | `movimientos.gestion` | id de movimiento → `{ estado?: 'done'｜'pend'｜'q', tipo?, pregunta?, justificacion?, revisado?, recordado?, aviso?, personaId, en }` | `/cliente/movimientos` | `/bpo/movimientos`, `/bpo/qa`, cierre (`/cliente/main`) |
 
-Las tres últimas llevan la firma activa en la clave (`porFirma('cubo.guardados')` → `cubo.guardados@ORG-EJ-02`): los ids
-son locales a cada firma (docs/DATOS-FIRMAS.md) y lo hecho con una no debe aparecer en otra. Úsalo para claves nuevas
-indexadas por ids de la firma.
+Como toda clave no global, se guardan por firma activa (`varenne:cubo.guardados@ORG-EJ-02`): los ids son locales a
+cada firma (docs/DATOS-FIRMAS.md) y lo hecho con una no debe aparecer en otra. (`porFirma` ya no existe: lo hace el
+almacén.)
 
 | `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en, familia?, tipo? }` | Precios («Abrir ticket» / «Pedir ticket a varenne»), `/cliente/clisolic` («Nueva solicitud», con `familia` y `tipo`) | `/cliente/clisolic` y `/cliente/cliestado` (ya: las de `lado: 'cliente'`), `/bpo/proceso`, barra «Tickets» |
 | `SEGUIMIENTO_SOLICITUDES` | `solicitudes.seguimiento` | id de solicitud (`SUP-0414`, `T-0419`) → `{ pasos: [{ tipo: 'respuesta'｜'mensaje'｜'reabrir', texto?, en }] }` | `/cliente/clisolic` (responder, escribir, reabrir; Deshacer quita solo el último paso) | `/cliente/cliestado` (ya), `/bpo/proceso` |

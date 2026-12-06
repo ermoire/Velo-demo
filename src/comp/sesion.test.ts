@@ -39,13 +39,13 @@ beforeEach(() => {
 })
 
 describe('almacén de sesión', () => {
-  it('guarda en el almacén con prefijo y devuelve la misma identidad entre lecturas', () => {
+  it('guarda en el almacén con prefijo y firma activa, y devuelve la misma identidad entre lecturas', () => {
     escribirSesion('x', { a: 1 })
-    expect(almacen.datos.get('varenne:x')).toBe('{"a":1}')
+    expect(almacen.datos.get('varenne:x@ORG-EJ-01')).toBe('{"a":1}')
     expect(leerSesion('x')).toBe(leerSesion('x'))
     escribirSesion('x', undefined)
     expect(leerSesion('x')).toBeUndefined()
-    expect(almacen.datos.has('varenne:x')).toBe(false)
+    expect(almacen.datos.has('varenne:x@ORG-EJ-01')).toBe(false)
   })
 
   it('sobrevive a «navegar»: otra instancia del módulo lee lo guardado', () => {
@@ -64,7 +64,7 @@ describe('almacén de sesión', () => {
   })
 
   it('un JSON roto cuenta como sin cambios', () => {
-    almacen.datos.set('varenne:roto', '{no')
+    almacen.datos.set('varenne:roto@ORG-EJ-01', '{no')
     expect(leerSesion('roto')).toBeUndefined()
   })
 })
