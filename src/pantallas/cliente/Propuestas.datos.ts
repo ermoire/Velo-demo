@@ -2,7 +2,7 @@
 // Los pesos de la propuesta son los del perfil de la firma; los importes vienen en el JSON, no se calculan aquí.
 import datos from '@/datos/extra/propuestas.json'
 import { ETIQUETA_CLASE, nombrePersona, perfilDe } from '@/varenne/lectura'
-import { anchoBarra, fechaCorta, fecha, millones, porcentaje } from '@/varenne/formato'
+import { anchoBarra, fechaCorta, millones, porcentaje } from '@/varenne/formato'
 import { SIN_DATO } from '@/datos/vistas'
 import type { ClaseRaiz } from '@/varenne/tipos'
 
@@ -62,4 +62,5 @@ export const clasesDetalle = (): FilaClase[] => {
   })
 }
 
-export const rotuloHoy = (): string => `Referencia interna · al ${fecha(datos.hoy)}`
+// Mismo corte y formato que el filtro de fecha de la barra («Hoy · 30 nov 2026»).
+export const rotuloHoy = (): string => `Referencia interna · al ${fechaCorta(datos.hoy)} ${datos.hoy.slice(0, 4)}`
