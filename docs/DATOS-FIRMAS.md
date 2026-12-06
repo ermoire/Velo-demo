@@ -21,6 +21,7 @@ The total is 72 families or clients. The exact counts are in `src/datos/extra/fi
 | `src/datos/extra/firmas/catalogo.json`           | Catalog of the 4 firms                                           | `scripts/generar-firmas.mjs`                                       |
 | `src/datos/extra/firmas/ORG-EJ-0X/<nombre>.json` | Extras for each firm, with the same names and shape as Quillay's | `scripts/generar-*.mjs --firma` and `scripts/generar-manuales.mjs` |
 | `src/datos/extra/estructura.json`                | ADR-058 structure for the 4 firms                                | `scripts/generar-estructura.mjs`                                   |
+| `src/datos/extra/jornada-ingesta.json`           | Ingestion day of the 4 firms + common price sources, second by second (arrivals, QC queue, control results, failing staged records with lineage). Read by `/bpo/flujo` (`src/pantallas/bpo/Flujo.datos.ts`) | `scripts/generar-jornada-ingesta.mjs` (last step of `generar-todo`) |
 
 ### Shared and per-firm data
 

@@ -1,6 +1,9 @@
 // Ventanas de entrega por custodio: única fuente en src/datos/extra/ventanas.json (dato propio).
 // Quillay trae la hora de llegada y si llegó a tiempo, pero no la ventana pactada.
 import VENTANAS from '@/datos/extra/ventanas.json'
+import V02 from '@/datos/extra/firmas/ORG-EJ-02/ventanas.json'
+import V03 from '@/datos/extra/firmas/ORG-EJ-03/ventanas.json'
+import V04 from '@/datos/extra/firmas/ORG-EJ-04/ventanas.json'
 import { SIN_DATO } from '@/datos/vistas'
 
 export interface Ventana {
@@ -42,3 +45,14 @@ export function textoVentanaPrecios(): string {
   const v = VENTANAS.proveedorPrecios
   return `${v.canal} · ${v.desde} a ${v.hasta} · corte ${v.corte}`
 }
+
+/** Ventanas de custodios de cada firma que atiende el BPO (cada una en su ventanas.json; Quillay en el de arriba). */
+const POR_FIRMA: Record<string, { custodios: Ventana[] }> = {
+  'ORG-EJ-01': VENTANAS,
+  'ORG-EJ-02': V02,
+  'ORG-EJ-03': V03,
+  'ORG-EJ-04': V04,
+}
+/** Ventana pactada de un custodio con una firma dada (multi-cliente del BPO). */
+export const ventanaDeFirma = (firmaId: string, custodioId: string): Ventana | undefined =>
+  (POR_FIRMA[firmaId] ?? VENTANAS).custodios.find((v) => v.custodioId === custodioId)

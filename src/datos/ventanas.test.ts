@@ -10,7 +10,7 @@ const PANTALLAS = [
   'src/pantallas/bpo/Riesgos.datos.ts',
   'src/pantallas/bpo/Riesgos.logica.ts',
   'src/pantallas/bpo/Gerencial.logica.ts',
-  'src/pantallas/bpo/Flujo.logica.ts',
+  'src/pantallas/bpo/Flujo.datos.ts',
 ]
 const leer = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
 
