@@ -179,6 +179,8 @@ indexadas por ids de la firma.
 
 | `CARTOLAS_BPO` | `bpo.cartolas` | `claveGlobal(firma, cuenta-día)` → `EstadoCartola` (`ap`, `dev`, `add`, `esc`, `rel`, `resp`) | Slide de cartola (`/bpo/cartola` y la misma slide en Mi día, Proceso y Monitor) | Lista de casos de `/bpo/cartola`; Mi día y Monitor (liberadas, escaladas) |
 
+| `DECISIONES_QA` | `qa.decisiones` | `claveGlobal(firmaId, idExcepción)` (`ORG-EJ-01/p-INS-003`) → `{ estado: 'jus'｜'fix'｜'esc'｜'open', motivo?, personaId, en }` | `/bpo/qa` (una a una o «Aceptar las N abiertas con justificación», `decidirVarias` en `QA.universo.ts`) | `/bpo/riesgos` (excepciones abiertas y aceptadas por cliente) |
+
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
 (cliente: `USUARIO_ID` de `@/datos/vistas-barra`; BPO: `HEAD_ID`/`ANALISTA_ID` de `@/datos/vistas-bpo`), y cada
@@ -385,3 +387,14 @@ alinean la firma activa con el selector y recargan en esa firma cuando hace falt
 | Carteras | Favoritas (estrella del panel de alcance); «Exportar cartolas» descarga un .xlsx (resumen + una hoja de posiciones por cartera) | `bpo.carteras.favoritas` (`claveGlobal(firma, cartera)` → boolean) |
 | Cartola 360 | «Guardar vista» (alcance, período y moneda; se reaplica o se quita desde «Tus vistas»), «Enviar a revisión» del Head y «Retirar de revisión» | `bpo.cartola360.vistas`, `bpo.cartola360.revision` |
 | Las tres, con «Todos los clientes» | «Exportar a Excel» del bosque (lo visible, con la búsqueda) | — |
+
+## 14. /bpo/qa y /bpo/riesgos (multi-cliente)
+
+- `/bpo/qa`: corregir y recalcular (→ «Corregida», nota en la pantalla), aceptar con justificación (≥ 10 caracteres),
+  escalar al Head, reabrir; y aceptar en lote todas las abiertas que muestra el filtro (pestaña, control y cliente) con
+  una justificación común, en un solo aviso con «Deshacer». Un ajuste aprobado en `/bpo/precios` (`DECISIONES_AJUSTE`)
+  deja la excepción de precio como «Corregida · ajuste aprobado en Precios», salvo que haya una decisión de QA posterior.
+- `/bpo/riesgos`: en cada insight, crear plan de acción (texto precargado con la recomendación + responsable),
+  asignar responsable, descartar con motivo (≥ 10 caracteres) y reabrir. Clave local `bpo.riesgos.gestion`
+  (`GESTION_RIESGOS` en `Riesgos.logica.ts`), por `claveGlobal(firmaId, idInsight)`. La línea «Excepciones de QA» y la
+  columna del bosque leen `DECISIONES_QA`.

@@ -632,6 +632,14 @@ export interface DecisionMovimiento {
   destino?: 'cliente' | 'custodio'
   texto?: string
   /** Quien decide (id de `personas`: el equipo BPO, P-01..P-03). */
+
+/** Decisión sobre una excepción de QA (sobre el estado con que la trae la corrida). */
+export interface DecisionQA {
+  /** jus = aceptada con justificación · fix = corregida (se recalcula) · esc = escalada al Head · open = reabierta. */
+  estado: 'jus' | 'fix' | 'esc' | 'open'
+  /** Justificación (aceptar) tal como se escribió. */
+  motivo?: string
+  /** Quien decide (id de `personas`, equipo BPO). */
   personaId: string
   en: number
 }
@@ -708,3 +716,8 @@ export interface EstadoCartola {
 /** Por claveGlobal(firmaId, id de cuenta-día) («ORG-EJ-02/CD-CTA-003-20261130»). Escribe la slide de cartola (/bpo/cartola
  *  y la misma slide dentro de Mi día, Proceso y Monitor); lee también la lista de casos del corte. */
 export const CARTOLAS_BPO = definirMapa<EstadoCartola>('bpo.cartolas')
+
+ * Por clave global de la excepción (`claveGlobal(firmaId, id)` → «ORG-EJ-01/p-INS-003»). Escribe /bpo/qa (una o
+ * varias a la vez); lee /bpo/riesgos (excepciones abiertas y aceptadas por cliente).
+ */
+export const DECISIONES_QA = definirMapa<DecisionQA>('qa.decisiones')
