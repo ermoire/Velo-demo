@@ -6,6 +6,8 @@ import AsistenteGraficos from '@/comp/AsistenteGraficos'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import Component from './Home.logica'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
+import { usuarioBarra } from '@/datos/vistas-barra'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -98,40 +100,7 @@ export default function Home(props: any) {
                 <kbd className="gk">esc</kbd>
                 <div className="gres" role="listbox" aria-label="Resultados">
                   <PaletaPantallas />
-                  <div className="gh">Clientes</div>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Beltrán</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Altamira</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Cifuentes</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Garcés</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <a className="gr" href="/cliente/crm" data-k="clientes">
-                    <b>Familia Donoso</b>
-                    <span>Ficha en CRM</span>
-                  </a>
-                  <div className="gh">Mensajes</div>
-                  <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                    <b>Familia Beltrán</b>
-                    <span>2 sin responder</span>
-                  </a>
-                  <a className="gr" href="/cliente/preguntas" data-k="mensajes">
-                    <b>Familia Cifuentes</b>
-                    <span>1 pregunta pendiente</span>
-                  </a>
-                  <div className="gnone" hidden>
-                    Sin resultados. Prueba con un cliente o una pantalla.
-                  </div>
-                  <div className="gres-f">Resultados · corte 30 nov 2026</div>
+                  <ResultadosBusqueda />
                 </div>
               </div>
               <div className="gi gmore">
@@ -185,97 +154,14 @@ export default function Home(props: any) {
                     </svg>
                   </button>
                 </div>
-                <div className="gi gw">
-                  <button
-                    className="gl"
-                    type="button"
-                    aria-haspopup="menu"
-                    aria-expanded="false"
-                    aria-label="Mensajes, 4 sin responder"
-                  >
-                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M4 5.5h12v8H9.5L6 16v-2.5H4z" />
-                    </svg>
-                    <span className="gb">4</span>
-                  </button>
-                  <div className="gp gp-R gp-w" role="menu">
-                    <span className="gp-h">
-                      <b>Mensajes</b>
-                      <em>4 sin responder</em>
-                    </span>
-                    <div className="gp-list">
-                      <span className="gp-s">
-                        <b>Familia Beltrán</b>
-                        <span>2 sin responder</span>
-                      </span>
-                      <span className="gp-s">
-                        <b>Familia Cifuentes</b>
-                        <span>1 pregunta pendiente</span>
-                      </span>
-                      <span className="gp-s">
-                        <b>Familia Donoso</b>
-                        <span>1 sin responder</span>
-                      </span>
-                    </div>
-                    <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
-                      Abrir Mensajes
-                    </a>
-                    <span className="gp-ft">Datos al corte 30 nov 2026</span>
-                  </div>
-                </div>
+                <MenuPendientes />
               </div>
-              <div className="gi gav">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Carla Ibáñez · Gerencia · menú de tu cuenta"
-                >
-                  <span className="gm">CI</span>
-                </button>
-                <div className="gp gp-R" role="menu">
-                  <div className="gp-top">
-                    <span className="gp-h">
-                      <b>Carla Ibáñez · Gerencia</b>
-                    </span>
-                    <span className="gp-d">
-                      Ves la firma completa y tus clientes.
-                    </span>
-                  </div>
-                  <div className="gp-list">
-                    <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                      <b>Ajustes</b>
-                      <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                    </a>
-                    <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                      <b>Apariencia</b>
-                      <span>Tu color. Se aplica en todas las pantallas.</span>
-                    </a>
-                    <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                      <b>Atajos de teclado</b>
-                      <span>⌘K buscar · E expandir · ? ver todos</span>
-                    </button>
-                    <a className="gp-s" role="menuitem" href="/cliente/clisolic">
-                      <b>Ayuda</b>
-                      <span>Guías y contacto con el equipo de varenne.</span>
-                    </a>
-                    <button
-                      className="gp-s gp-out"
-                      type="button"
-                      role="menuitem"
-                      data-vk-logout="1"
-                    >
-                      <b>Cerrar sesión</b>
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <MenuCuenta />
             </div>
           </div>{' '}
           {home ? (
             <div className={`center ${listenCls ?? ''}`}>
-              <h1 className="hello">Hola, Carla.</h1>{' '}
+              <h1 className="hello">{`Hola, ${usuarioBarra().nombre.split(' ')[0]}.`}</h1>{' '}
               {idle ? (
                 <div style={{ display: 'grid', gap: '18px', justifyItems: 'center' }}>
                   <form className="cmp" onSubmit={send}>

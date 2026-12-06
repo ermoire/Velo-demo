@@ -1,6 +1,35 @@
 // Partes de la barra superior del cliente que antes eran texto fijo: búsqueda, pendientes y cuenta.
 // Los datos salen de src/datos/vistas-barra.ts (Quillay Patrimonial).
 import { gruposBusqueda, pendientesBarra, rotuloBusqueda, usuarioBarra } from '@/datos/vistas-barra'
+import { FIRMAS, elegirFirma, firmaActiva } from '@/datos/firma-seleccion'
+
+/** «Cambiar de organización»: las firmas que atiende varenne; elegir una guarda la firma activa y recarga. */
+export function CambiarOrganizacion() {
+  const activa = firmaActiva()
+  return (
+    <>
+      <span className="gp-h gp-org" style={{ padding: '10px 14px 2px' }}>
+        <b>Cambiar de organización</b>
+      </span>
+      {FIRMAS.map((f) => (
+        <button
+          key={f.id}
+          className={`gp-s ${f.id === activa ? 'cur' : ''}`}
+          type="button"
+          role="menuitemradio"
+          aria-checked={f.id === activa}
+          data-firma={f.id}
+          onClick={() => {
+            if (f.id !== activa) elegirFirma(f.id)
+          }}
+        >
+          <b>{f.nombre}</b>
+          <span>{f.id === activa ? 'Activa · ' : ''}{`${f.familias} ${f.perimetro.plural}`}</span>
+        </button>
+      ))}
+    </>
+  )
+}
 
 export function ResultadosBusqueda() {
   return (
@@ -88,6 +117,7 @@ export function MenuCuenta() {
             <b>Ayuda</b>
             <span>Guías y contacto con el equipo de varenne.</span>
           </a>
+          <CambiarOrganizacion />
           <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
             <b>Cerrar sesión</b>
           </button>

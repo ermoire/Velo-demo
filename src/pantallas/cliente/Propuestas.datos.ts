@@ -1,12 +1,16 @@
 // Datos de Propuestas: propios de la pantalla y coherentes con Quillay (perfiles, clases raíz, banqueros).
 // Los pesos de la propuesta son los del perfil de la firma; los importes de la propuesta de los datos vienen en el
 // JSON; los de una propuesta creada o editada en la sesión salen del perfil × monto (decimal, Propuestas.sesion.ts).
-import datos from '@/datos/extra/propuestas.json'
+import type PROPUESTAS from '@/datos/extra/propuestas.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { DATOS, ETIQUETA_CLASE, nombrePersona, perfilDe } from '@/varenne/lectura'
 import { anchoBarra, fechaCorta, millones, porcentaje } from '@/varenne/formato'
 import { USUARIO_ID } from '@/datos/vistas-barra'
 import type { ClaseRaiz } from '@/varenne/tipos'
 import { montoPorClase, type EstadoPropuesta, type Propuesta, type PropuestaBase, type ResumenPropuestas } from './Propuestas.sesion'
+
+// Extra de la firma activa (Quillay u otra de las 4 firmas: mismo formato).
+const datos = await extraActiva<typeof PROPUESTAS>('propuestas')
 
 export const ROTULO = datos.rotulo
 export const DETALLE = datos.detalle
@@ -92,7 +96,7 @@ const LARGO: Record<EstadoPropuesta, string> = {
 export const estadoLargo = (e: EstadoPropuesta): string => LARGO[e]
 
 export const tituloDetalle = (p: Propuesta): string =>
-  esDetalle(p) ? DETALLE.titulo : `${p.nombre}: cartera ${nombrePerfil(p.perfilId).toLowerCase()} por ${montoMM(p.monto)}.`
+  esDetalle(p) ? DETALLE.titulo : `${p.nombre}: perfil ${nombrePerfil(p.perfilId).toLowerCase()} por ${montoMM(p.monto)}.`
 
 /** Indicadores esperados: solo los de la propuesta de los datos con su perfil original. */
 export const indicadoresDe = (p: Propuesta) => (p.id === DETALLE.propuestaId && p.perfilId === DETALLE.perfilId ? DETALLE.indicadores : [])

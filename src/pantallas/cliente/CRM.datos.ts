@@ -2,12 +2,16 @@
 // string decimal en pesos y se muestra con formato.millones. Los contadores se derivan de las filas (CRM.sesion.ts)
 // y coinciden con el resumen del JSON mientras no haya cambios en la sesión.
 import Decimal from 'decimal.js'
-import datos from '@/datos/extra/crm.json'
+import type CRM from '@/datos/extra/crm.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { millones, fechaCorta, numero } from '@/varenne/formato'
 import { nombrePersona } from '@/varenne/lectura'
 import { resumenPorMoneda } from '@/datos/vistas'
 import { USUARIO_ID } from '@/datos/vistas-barra'
 import { idDe, type ActividadBase, type Etapa, type Prospecto, type ResumenAgenda, type ResumenEmbudo } from './CRM.sesion'
+
+// Extra de la firma activa (Quillay u otra de las 4 firmas: mismo formato).
+const datos = await extraActiva<typeof CRM>('crm')
 
 export const ROTULO = datos.rotulo
 export const MONEDA = datos.moneda
@@ -92,7 +96,7 @@ export const tituloEmbudo = (r: ResumenEmbudo): string => {
 export const tituloActividades = (r: ResumenAgenda): string => {
   const v = r.vencidos
   const s = r.semana
-  const venc = v === 0 ? 'No hay seguimientos vencidos' : `${mayuscula(enPalabras(v))} ${pl(v, 'seguimiento está vencido', 'seguimientos están vencidos')}`
+  const venc = v === 0 ? 'No hay seguimientos vencidos' : v === 1 ? 'Un seguimiento está vencido' : `${mayuscula(enPalabras(v))} seguimientos están vencidos`
   const reu = s === 0 ? 'no hay reuniones esta semana' : `hay ${enPalabras(s, true)} ${pl(s, 'reunión', 'reuniones')} esta semana`
   return `${venc} y ${reu}.`
 }

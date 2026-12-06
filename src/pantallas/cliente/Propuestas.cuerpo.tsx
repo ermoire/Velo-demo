@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { definirMapa, haceCuanto, useAhora, useMapa, PROSPECTOS_CRM } from '@/comp/sesion'
 import { USUARIO_ID } from '@/datos/vistas-barra'
-import crm from '@/datos/extra/crm.json'
+import { PROSPECTOS_BASE } from './CRM.datos'
 import { leerMontoMM, montoAMM } from './CRM.sesion'
 import {
   BANQUEROS,
@@ -210,7 +210,7 @@ export default function CuerpoPropuestas() {
   const r = resumenPropuestas(ps)
   const p = ps.find((x) => x.id === sel) ?? ps[0]!
   const sugerencias = [
-    ...new Set([...crm.etapas.flatMap((e) => e.prospectos.map((x) => x.nombre)), ...Object.values(prospectos).map((x) => x.nombre), ...FAMILIAS]),
+    ...new Set([...PROSPECTOS_BASE.map((x) => x.nombre), ...Object.values(prospectos).map((x) => x.nombre), ...FAMILIAS]),
   ]
 
   const elegir = (id: string) => {
@@ -439,7 +439,7 @@ export default function CuerpoPropuestas() {
             <li>Al aceptarse, las órdenes pasan a operación y la propuesta queda ligada a la cartola.</li>
           </ol>
           <p className="vx-note">
-            Ask varenne podrá armar el borrador desde una frase: «propuesta moderada para la Familia Ovalle, 1.900 millones, sin alternativos ilíquidos».
+            {`Ask varenne podrá armar el borrador desde una frase: «propuesta de perfil ${nombrePerfil(DETALLE.perfilId).toLowerCase()} para ${PROPUESTAS_BASE.find((x) => x.id === DETALLE.propuestaId)?.nombre ?? 'la familia'}, ${cifraMM(DETALLE.monto).replace(/,0$/, '')} millones, sin alternativos ilíquidos».`}
           </p>
         </section>
       </div>

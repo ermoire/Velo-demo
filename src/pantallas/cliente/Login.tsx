@@ -2,6 +2,7 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Login.logica.ts
 import { useState } from 'react'
 import { useDC } from '@/comp/dc'
+import { FIRMAS, elegirFirma, firmaActiva } from '@/datos/firma-seleccion'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { useAtributoHtml } from '@/comp/useAtributoHtml'
 import Component from './Login.logica'
@@ -26,6 +27,12 @@ const PIE: Record<string, string> = {
 export default function Login(props: any) {
   const dc_ = useDC(Component, props)
   const [pie, setPie] = useState<string | null>(null)
+  // Organización a la que entras: queda como firma activa (sin recargar); el portal la abre al entrar.
+  const [org, setOrg] = useState(firmaActiva)
+  const cambiarOrg = (id: string) => {
+    setOrg(id)
+    elegirFirma(id, { recargar: false })
+  }
   useAtributoHtml('data-vk-force-theme', 'grafito')
   const {
     back,
@@ -71,6 +78,18 @@ export default function Login(props: any) {
                 <div className="lg-h">
                   <h1>Entra a tu portal</h1>
                   <p>Tu patrimonio, tus carteras y tus cartolas, al día.</p>
+                </div>
+                <div className="lg-f">
+                  <label htmlFor="org">Organización</label>
+                  <div className="lg-i">
+                    <select id="org" className="lg-sel" value={org} onChange={(e) => cambiarOrg(e.target.value)}>
+                      {FIRMAS.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
                 <div className="lg-f">
                   <label htmlFor="em">Correo</label>
