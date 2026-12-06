@@ -398,3 +398,30 @@ alinean la firma activa con el selector y recargan en esa firma cuando hace falt
   asignar responsable, descartar con motivo (≥ 10 caracteres) y reabrir. Clave local `bpo.riesgos.gestion`
   (`GESTION_RIESGOS` en `Riesgos.logica.ts`), por `claveGlobal(firmaId, idInsight)`. La línea «Excepciones de QA» y la
   columna del bosque leen `DECISIONES_QA`.
+
+## BPO · Monitor (`/bpo/gerencial`) y Conciliación (`/bpo/conciliacion`)
+
+Multi-cliente: las dos pantallas leen `useClienteBpo()`; con «Todos los clientes» muestran el bosque de las 4 firmas
+(totales por firma) y al elegir una bajan a familia → cuenta → detalle. Todo id que cruza firmas es `claveGlobal`.
+Contexto por firma en `src/datos/bpo-contexto.ts`: `ctxBpo(firmaId)`, `ctxsBpo(ids)`, `ctxDeClave(clave)` y
+`colaConSesion(ctx, { decisiones, asignaciones, familias })` (la cola con la sesión encima; probado en
+`Gerencial.multicliente.test.ts`).
+
+Claves compartidas nuevas (en `sesion.ts`, por `claveGlobal(firmaId, código del ítem de la cola)`):
+
+| Constante | Clave | Valor por id | Escribe | Debería leer |
+| --- | --- | --- | --- | --- |
+| `DECISIONES_COLA` | `cola.decisiones` | `{ estado: 'Aprobada'｜'Devuelta', instruccion?, personaId, en }` | Monitor (alerta «Aprobar propuesta» / «Devolver con instrucción») | `/bpo/main`, `/bpo/proceso`, `/bpo/qa` (ítem resuelto o devuelto) |
+| `ASIGNACIONES_COLA` | `cola.asignaciones` | `{ personaId, porId, en }` | Monitor («Tomar el caso», «Reasignar») | `/bpo/main`, `/bpo/proceso` (responsable del caso) |
+
+Claves locales: `bpo.gerencial.carteras` (`CARTERAS_REASIGNADAS`, familia global → `{ personaId, en }`, «Reasignar
+cartera» del equipo; mueve los casos BPO de esa familia) y `bpo.conciliacion.preguntas` (`PREGUNTAS_CONCILIACION`,
+cuenta-día global → `{ texto, personaId, en }`, pregunta al cliente preparada desde el panel de una diferencia).
+
+Filtros por URL de Conciliación: `/bpo/conciliacion?cliente=ORG-EJ-02&familia=F02&cuenta=CTA-003` (ids locales de la
+firma). `filtrosDeUrl(search)` los lee (familia y cuenta sin cliente válido no aplican) y `urlDeFiltros(...)` los
+reescribe con `history.replaceState` al cambiar filtros. Con cuenta, se abre sola su diferencia. El Monitor arma el
+enlace con `urlConciliacion(firmaId, familiaId, cuentaId)` («Abrir en Conciliación»).
+
+Exportar: «Exportar flujo completo · Excel» (hoja por etapa + contexto), «Descargar ficha del archivo» (CSV) y la
+exportación de la tabla de Conciliación (`data-vk`).

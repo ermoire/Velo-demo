@@ -21,7 +21,8 @@ describe('ventanas de entrega: una sola fuente', () => {
   it('Ajustes (equipo y cliente), Riesgos, Gerencial y Flujo leen @/datos/ventanas y no escriben horas de ventana a mano', () => {
     for (const p of PANTALLAS) {
       const s = leer(p)
-      expect(s, p).toContain("from '@/datos/ventanas'")
+      // Las pantallas BPO multi-cliente leen las ventanas de cada firma desde @/datos/bpo-contexto (ventanas.json de la firma).
+      expect(s.includes("from '@/datos/ventanas'") || s.includes("from '@/datos/bpo-contexto'"), p).toBe(true)
       // Las versiones anteriores: «07:00 a 07:30 · corte 08:30», «límite 07:45», «corte 09:30»…
       expect(s, p).not.toMatch(/\d{2}:\d{2} a \d{2}:\d{2} · corte|límite \d{2}:\d{2}|corte \d{2}:\d{2}|"lim":|"cor":/)
     }

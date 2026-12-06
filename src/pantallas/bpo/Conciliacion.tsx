@@ -3,7 +3,12 @@
 import { useDC } from '@/comp/dc'
 import { barraBpo } from '@/datos/vistas-bpo'
 import EstilosPantalla from '@/comp/EstilosPantalla'
-import { Fragment } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
+import EstadoAccion from '@/comp/EstadoAccion'
+import { firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
+import { useMapa } from '@/comp/sesion'
+import { PREGUNTAS_CONCILIACION, filtrosDeUrl } from './Conciliacion.filtros'
 import Component from './Conciliacion.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -16,8 +21,37 @@ const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Conciliacion(props: any) {
   const b = barraBpo()
-  const dc_ = useDC(Component, props)
+  const [elegido, elegir] = useClienteBpo()
+  // ?cliente=…&familia=…&cuenta=… (desde «Abrir en Conciliación» del Monitor): la firma de la URL queda elegida
+  const busqueda = useMemo(() => (typeof window === 'undefined' ? '' : window.location.search), [])
+  const desdeUrl = useMemo(() => filtrosDeUrl(busqueda), [busqueda])
+  const [pendiente, setPendiente] = useState<string | null>(desdeUrl.cliente)
+  useEffect(() => {
+    if (pendiente) {
+      elegir(pendiente)
+      setPendiente(null)
+    }
+    // solo al llegar: después manda el selector
+  }, [])
+  const efectivo = pendiente ?? elegido
+  const firmas = useMemo(() => firmasVisibles(efectivo), [efectivo])
+  const preguntas = useMapa(PREGUNTAS_CONCILIACION)
+  const dc_ = useDC(Component, { ...props, firmas, elegido: efectivo, elegirCliente: elegir, preguntas, busqueda })
   const {
+    varias,
+    bosque,
+    famGroups,
+    ctaOpts,
+    ctaVal,
+    onCta,
+    hasCta,
+    ctaNom,
+    hasFam,
+    famNom,
+    quitarCta,
+    quitarFam,
+    ask,
+    askLbl,
     allChk,
     clearF,
     cliOpts,
@@ -979,6 +1013,48 @@ export default function Conciliacion(props: any) {
           ) : null}{' '}
           {isCon ? (
             <>
+              <div className="fl-fl cn-scope" role="group" aria-label="Alcance de la conciliación">
+                <SelectorClienteBpo />
+                <select className="mv-sel" aria-label="Familia" value={cliVal} onChange={onCli}>
+                  <option value="all">Familia: todas</option>
+                  {(famGroups ?? []).map((g: any) => (
+                    <optgroup key={g.firma} label={g.firma}>
+                      {(g.familias ?? []).map((f: any) => (
+                        <option key={f.id} value={f.id}>
+                          {f.nombre}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <select className="mv-sel" aria-label="Cuenta" value={ctaVal} onChange={onCta}>
+                  {(ctaOpts ?? []).map((o: any) => (
+                    <option key={o.v} value={o.v}>
+                      {o.l}
+                    </option>
+                  ))}
+                </select>
+                {hasFam ? (
+                  <button className="mv-pill" type="button" onClick={quitarFam} aria-label={`Quitar el filtro de familia ${famNom}`}>
+                    {famNom} ×
+                  </button>
+                ) : null}
+                {hasCta ? (
+                  <button className="mv-pill" type="button" onClick={quitarCta} aria-label={`Quitar el filtro de cuenta ${ctaNom}`}>
+                    {ctaNom} ×
+                  </button>
+                ) : null}
+              </div>{' '}
+              {varias ? (
+                <div className="fl-fl cn-bosque" role="group" aria-label="Conciliación por cliente del BPO">
+                  {(bosque ?? []).map((f: any) => (
+                    <button key={f.id} className="mv-pill" type="button" onClick={f.pick}>
+                      <i className={`sq ${f.tono}`} />
+                      <b>{f.nombre}</b> {f.txt}
+                    </button>
+                  ))}
+                </div>
+              ) : null}{' '}
               <section className="cn-ctl" aria-label="Control del proceso de conciliación">
                 <div>
                   <div className="card-t">Control del proceso</div>
@@ -1048,18 +1124,7 @@ export default function Conciliacion(props: any) {
                         {'Cuadradas '}
                         <b>{cn?.C}</b>
                       </button>{' '}
-                      <select
-                        className="mv-sel"
-                        aria-label="Cliente"
-                        value={cliVal}
-                        onChange={onCli}
-                      >
-                        {(cliOpts ?? []).map((o: any, i130: number) => (
-                          <option key={i130} value={o?.v} data-sel={o?.sel || undefined}>
-                            {o?.l}
-                          </option>
-                        ))}
-                      </select>{' '}
+
                       <select
                         className="mv-sel"
                         aria-label="Custodio"
@@ -1464,8 +1529,41 @@ export default function Conciliacion(props: any) {
                     {ln?.hasNote ? <span className="mini">{ln?.note}</span> : null}{' '}
                     {hasAskV ? (
                       <div className="tk-act2" style={{ marginTop: '6px' }}>
-                        <button className="btn btn-secondary tk-sm" type="button" onClick={askV}>
-                          Preparar una pregunta al cliente
+                        <button className="btn btn-secondary tk-sm" type="button" onClick={askV} aria-expanded={ask?.open}>
+                          {askLbl}
+                        </button>
+                      </div>
+                    ) : null}
+                    {ask?.open ? (
+                      <div className="field cn-ask">
+                        <label htmlFor="cn-ask">Pregunta para la firma</label>
+                        <textarea
+                          id="cn-ask"
+                          className="input"
+                          rows={4}
+                          style={{ height: 'auto', padding: '12px 16px' }}
+                          value={ask?.txt}
+                          onChange={ask?.setTxt}
+                          aria-invalid={ask?.err ? true : undefined}
+                        />
+                        {ask?.err ? (
+                          <span className="cn-err" role="alert">
+                            {ask?.err}
+                          </span>
+                        ) : null}
+                        <div className="tk-act2">
+                          <button className="btn btn-accent tk-sm" type="button" onClick={ask?.save}>
+                            Guardar la pregunta
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+                    {ask?.hecha ? (
+                      <div className="cn-ask-ok" role="status">
+                        <EstadoAccion texto="Pregunta preparada" en={ask?.en} tono="c-resp" />
+                        <span>«{ask?.texto}»</span>
+                        <button className="btn btn-ghost tk-sm" type="button" onClick={ask?.retirar}>
+                          Retirar
                         </button>
                       </div>
                     ) : null}
