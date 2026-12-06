@@ -424,3 +424,29 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+// ── CRM y Propuestas (cliente · Gerencial) ──
+
+/** Prospecto creado en la sesión desde /cliente/crm («Nuevo prospecto»). Monto en pesos, string decimal. */
+export interface ProspectoSesion {
+  nombre: string
+  nota: string
+  origen: 'referida' | 'evento' | 'web' | 'otro'
+  monto: string
+  banqueroId: string | null
+  /** Etapa en que se creó (id de etapa del embudo: primer, diagnostico, propuesta, cierre). */
+  etapa: string
+  personaId: string
+  en: number
+}
+/** Por id de prospecto («crm-n-…»). Escribe /cliente/crm; lo lee /cliente/propuestas (a quién va una propuesta nueva). */
+export const PROSPECTOS_CRM = definirMapa<ProspectoSesion>('crm.prospectos')
+
+/** Etapa a la que se movió un prospecto (de los datos o de la sesión). */
+export interface EtapaProspecto {
+  etapa: string
+  personaId: string
+  en: number
+}
+/** Por id de prospecto. Escribe /cliente/crm («Mover a…»); lo puede leer /cliente/propuestas. */
+export const ETAPAS_PROSPECTO = definirMapa<EtapaProspecto>('crm.etapas')

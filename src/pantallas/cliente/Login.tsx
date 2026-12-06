@@ -1,7 +1,7 @@
 // Origen: Login.dc.html (Acceso · portal de clientes)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Login.logica.ts
+import { useState } from 'react'
 import { useDC } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { useAtributoHtml } from '@/comp/useAtributoHtml'
 import Component from './Login.logica'
@@ -13,14 +13,19 @@ import css from './Login.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
-// Los enlaces del pie no tienen página propia: responden con el aviso en vez de saltar a «#».
-function pieAviso(e: React.MouseEvent) {
-  e.preventDefault()
-  avisarAccion()
+// Los enlaces del pie no tienen página propia: abren una nota breve bajo el pie (otro clic la cierra).
+const PIE: Record<string, string> = {
+  Privacidad:
+    'Tus datos se usan solo para operar tu portal y preparar tus cartolas. Puedes pedir una copia o corregirlos con tu banquero.',
+  Términos:
+    'El acceso es personal. Las cifras del portal son las del último cierre publicado; las del período en curso pueden cambiar hasta el cierre.',
+  Ayuda:
+    '¿No puedes entrar? Usa «¿Olvidaste tu contraseña?». Si tu invitación venció, tu banquero te envía una nueva.',
 }
 
 export default function Login(props: any) {
   const dc_ = useDC(Component, props)
+  const [pie, setPie] = useState<string | null>(null)
   useAtributoHtml('data-vk-force-theme', 'grafito')
   const {
     back,
@@ -32,6 +37,13 @@ export default function Login(props: any) {
     isCode,
     isCred,
     isDone,
+    isReset,
+    isResetSent,
+    forgot,
+    sendReset,
+    resend,
+    reenvioMsg,
+    puedeReenviar,
     maskEmail,
     onCode,
     onEmail,
@@ -121,7 +133,7 @@ export default function Login(props: any) {
                     <input type="checkbox" defaultChecked />
                     <span>Recordarme en este equipo</span>
                   </label>
-                  <button className="lg-lnk" type="button" onClick={avisarAccion}>
+                  <button className="lg-lnk" type="button" onClick={forgot}>
                     ¿Olvidaste tu contraseña?
                   </button>
                 </div>
@@ -203,13 +215,73 @@ export default function Login(props: any) {
                   <button className="lg-lnk" type="button" onClick={back}>
                     ‹ Volver
                   </button>
-                  <span className="mini">
-                    {'¿No llegó? Revisa spam o '}
-                    <button className="lg-lnk" type="button" onClick={avisarAccion}>
-                      reenvía el código
-                    </button>
-                  </span>
+                  {puedeReenviar ? (
+                    <span className="mini">
+                      {'¿No llegó? Revisa spam o '}
+                      <button className="lg-lnk" type="button" onClick={resend}>
+                        reenvía el código
+                      </button>
+                    </span>
+                  ) : null}
                 </div>
+                {reenvioMsg ? (
+                  <p className="mini lg-fn" role="status">
+                    {reenvioMsg}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            {isReset ? (
+              <form className="lg-step" onSubmit={sendReset} noValidate>
+                <div className="lg-h">
+                  <h1>Recupera tu acceso</h1>
+                  <p>Escribe tu correo y te enviamos un enlace para crear una contraseña nueva.</p>
+                </div>
+                <div className="lg-f">
+                  <label htmlFor="em-r">Correo</label>
+                  <div className="lg-i">
+                    <input
+                      id="em-r"
+                      type="email"
+                      value={email}
+                      onChange={onEmail}
+                      placeholder="nombre@familia.cl"
+                      autoComplete="username"
+                      spellCheck="false"
+                    />
+                  </div>
+                </div>
+                {hasErr ? (
+                  <div className="lg-err" role="alert">
+                    <i className="x-dot" style={{ background: 'var(--p-st-err)' }} />
+                    <span>{err}</span>
+                  </div>
+                ) : null}
+                <button className="btn btn-primary lg-b" type="submit">
+                  Enviar enlace
+                </button>
+                <button className="lg-lnk" type="button" onClick={back}>
+                  ‹ Volver a entrar
+                </button>
+              </form>
+            ) : null}
+            {isResetSent ? (
+              <div className="lg-step" role="status">
+                <div className="lg-h">
+                  <h1>Revisa tu correo</h1>
+                  <p>
+                    {'Si '}
+                    <b>{maskEmail}</b>
+                    {' tiene acceso al portal, te llega un enlace para crear una contraseña nueva. Vence en 30 minutos.'}
+                  </p>
+                </div>
+                <p className="mini lg-fn">¿No llegó en 5 minutos? Revisa spam o pide otro enlace.</p>
+                <button className="btn btn-primary lg-b" type="button" onClick={back}>
+                  Volver a entrar
+                </button>
+                <button className="lg-lnk" type="button" onClick={forgot}>
+                  Pedir otro enlace
+                </button>
               </div>
             ) : null}
             {isDone ? (
@@ -231,16 +303,25 @@ export default function Login(props: any) {
             ) : null}
             <footer className="lg-ft">
               <span>© 2026 varenne</span>
-              <a href="#" onClick={pieAviso}>
-                Privacidad
-              </a>
-              <a href="#" onClick={pieAviso}>
-                Términos
-              </a>
-              <a href="#" onClick={pieAviso}>
-                Ayuda
-              </a>
+              {Object.keys(PIE).map((k) => (
+                <a
+                  key={k}
+                  href={'#' + k.toLowerCase()}
+                  aria-expanded={pie === k}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setPie(pie === k ? null : k)
+                  }}
+                >
+                  {k}
+                </a>
+              ))}
             </footer>
+            {pie ? (
+              <p className="mini lg-fn" role="note">
+                {PIE[pie]}
+              </p>
+            ) : null}
           </main>
           <aside
             className="lg-ph"

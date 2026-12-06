@@ -84,7 +84,7 @@ export function MenuCuenta() {
             <b>Atajos de teclado</b>
             <span>⌘K buscar · E expandir · ? ver todos</span>
           </button>
-          <a className="gp-s" role="menuitem" href="#ayuda">
+          <a className="gp-s" role="menuitem" href="/cliente/clisolic">
             <b>Ayuda</b>
             <span>Guías y contacto con el equipo de varenne.</span>
           </a>

@@ -5,7 +5,7 @@ import { DCLogic } from '@/comp/dc'
 class Component extends DCLogic {
   constructor(props) {
     super(props)
-    this.state = { step: 'cred', email: '', pw: '', code: '', show: false, err: '' }
+    this.state = { step: 'cred', email: '', pw: '', code: '', show: false, err: '', reenvios: 0 }
   }
   renderVals() {
     const self = this,
@@ -19,6 +19,16 @@ class Component extends DCLogic {
       isCred: s.step === 'cred',
       isCode: s.step === 'code',
       isDone: s.step === 'done',
+      isReset: s.step === 'reset',
+      isResetSent: s.step === 'resetSent',
+      reenvios: s.reenvios,
+      reenvioMsg:
+        s.reenvios === 0
+          ? ''
+          : s.reenvios >= 3
+            ? 'Ya pediste 3 códigos. Usa el último que llegó o espera 15 minutos para pedir otro.'
+            : 'Te enviamos un código nuevo a ' + masked + '. El anterior ya no sirve; vence en 10 minutos.',
+      puedeReenviar: s.reenvios < 3,
       email: s.email,
       pw: s.pw,
       code: s.code,
@@ -64,7 +74,22 @@ class Component extends DCLogic {
         window.location.assign(import.meta.env.BASE_URL + 'cliente/insights')
       },
       back: function () {
-        self.setState({ step: 'cred', code: '', err: '' })
+        self.setState({ step: 'cred', code: '', err: '', reenvios: 0 })
+      },
+      // «¿Olvidaste tu contraseña?»: pide el correo y confirma el envío del enlace (vence en 30 minutos).
+      forgot: function () {
+        self.setState({ step: 'reset', pw: '', err: '' })
+      },
+      sendReset: function (e) {
+        if (e && e.preventDefault) e.preventDefault()
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email))
+          return self.setState({ err: 'Escribe el correo con que entras, como nombre@familia.cl.' })
+        self.setState({ step: 'resetSent', err: '' })
+      },
+      // «reenvía el código»: un código nuevo invalida el anterior; hasta 3 por intento de entrada.
+      resend: function () {
+        if (s.reenvios >= 3) return
+        self.setState({ reenvios: s.reenvios + 1, code: '', err: '' })
       },
     }
   }
