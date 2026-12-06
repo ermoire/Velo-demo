@@ -4,10 +4,11 @@
 // (reglas de tipo de movimiento) y de src/datos/extra/activos-altas.json (altas por aprobar).
 // Uso: node scripts/generar-equivalencias.mjs
 import fs from 'node:fs'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
-const OP = JSON.parse(fs.readFileSync('src/datos/extra/operacion.json', 'utf8'))
-const ALTAS = JSON.parse(fs.readFileSync('src/datos/extra/activos-altas.json', 'utf8'))
+const Q = leerDatos()
+const OP = leerExtra('operacion')
+const ALTAS = leerExtra('activos-altas')
 const CORTE = Q.firma.corte
 
 const COD = { 'CUS-AND': 'AND', 'CUS-PUE': 'PUE', 'CUS-ATL': 'ATL' }
@@ -181,7 +182,7 @@ const out = {
   porAprobar,
   exclusiones,
 }
-fs.writeFileSync('src/datos/extra/equivalencias.json', JSON.stringify(out, null, 1) + '\n')
+escribirExtra('equivalencias', JSON.stringify(out, null, 1) + '\n')
 console.log(
   `equivalencias.json: ${reglasActivo.length} de activo, ${reglasCuenta.length} de cuenta, ${reglasMoneda.length} de moneda, ${reemplazadas.length} reemplazadas, ${porAprobar.length} por aprobar, ${exclusiones.length} exclusiones`,
 )

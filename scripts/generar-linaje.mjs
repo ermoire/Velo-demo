@@ -12,10 +12,11 @@
 // las pantallas no calculan. Lee quillay.json, referencias.json y precios-extra.json sin modificarlos.
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
-const REF = JSON.parse(fs.readFileSync('src/datos/extra/referencias.json', 'utf8'))
-const PX = JSON.parse(fs.readFileSync('src/datos/extra/precios-extra.json', 'utf8'))
+const Q = leerDatos()
+const REF = leerExtra('referencias')
+const PX = leerExtra('precios-extra')
 const CORTE = Q.firma.corte
 
 // ───────────────────────── utilidades ─────────────────────────
@@ -89,6 +90,10 @@ const CUSTODIOS = {
     vigente: '2026-10-06',
   },
 }
+const CUSTODIOS_OTRAS_FIRMAS = {
+  'CUS-MAU': { corto: 'MAU', via: 'SFTP', lector: 'lector-maule@1.4', regla: 'v2', vigente: '2026-06-15' },
+  'CUS-BRI': { corto: 'BRI', via: 'API', lector: 'lector-brisa@2.0', regla: 'v3', vigente: '2026-09-01' },
+}
 const PROCESOS = {
   ingesta: 'ingesta@v2',
   mapeo: 'mapeo@v4',
@@ -97,7 +102,9 @@ const PROCESOS = {
   conciliacion: 'conciliacion@v2',
 }
 const reglas = Object.fromEntries(
-  Object.entries(CUSTODIOS).map(([id, c]) => [
+  Object.entries({ ...CUSTODIOS, ...CUSTODIOS_OTRAS_FIRMAS })
+    .filter(([id]) => Q.custodios.some((x) => x.id === id))
+    .map(([id, c]) => [
     id,
     {
       id: `MAP-${c.corto}-POS@${c.regla}`,
@@ -132,6 +139,8 @@ const RF = {
   'INS-009': { tir: '4.15', dur: '6.3' },
   'INS-010': { tir: '5.38', dur: '1.2' },
   'INS-039': { tir: '5.02', dur: '0.4' },
+  'INS-041': { tir: '5.41', dur: '2.6' },
+  'INS-043': { tir: '4.21', dur: '6.1' },
 }
 const TASA_CAJA = { CLP: 4.75, USD: 4.1 }
 /** Ingreso anual en % del valor: cupones, dividendos, distribuciones o intereses. Los fondos mutuos capitalizan. */
@@ -449,7 +458,7 @@ const out = {
   carteras: carterasOut,
   posiciones,
 }
-fs.writeFileSync('src/datos/extra/linaje.json', `${JSON.stringify(out)}\n`)
+escribirExtra('linaje', `${JSON.stringify(out)}\n`)
 const Rs = Object.values(posiciones).flatMap((p) => Object.values(p.rent).map((x) => Number(x[1])))
 console.log(
   'linaje.json',
