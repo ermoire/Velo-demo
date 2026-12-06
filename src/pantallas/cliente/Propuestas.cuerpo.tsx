@@ -77,7 +77,7 @@ function FormPropuesta({
     const monto = leerMontoMM(b.monto)
     const errores: typeof err = {}
     if (!editar && b.nombre.trim().length < 3) errores.nombre = 'Escribe a qué familia o prospecto va la propuesta.'
-    if (monto === null) errores.monto = `Escribe el monto en ${UNIDAD_MM}, por ejemplo 800 o 1.900.`
+    if (monto === null) errores.monto = `Escribe el monto en ${UNIDAD_MM}, como 800 o 1.900.`
     if (errores.nombre || errores.monto) return setErr(errores)
     const nota = b.nota.trim()
     if (editar) {

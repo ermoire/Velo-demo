@@ -39,7 +39,7 @@
    ],
    "clientes": "6",
    "CLP": {
-    "patrimonio": "15607264047",
+    "patrimonio": "15614154047",
     "captacion": "-69000000",
     "peso": "32.7"
    },
@@ -48,7 +48,7 @@
     "captacion": "-74000.00",
     "peso": "13.8"
    },
-   "abiertos": "3",
+   "abiertos": "4",
    "ingresos": "74500000",
    "margen": "46"
   },
@@ -64,7 +64,7 @@
    ],
    "clientes": "6",
    "CLP": {
-    "patrimonio": "15495857937",
+    "patrimonio": "15500877937",
     "captacion": "1550000172",
     "peso": "32.5"
    },
@@ -73,7 +73,7 @@
     "captacion": "1138000.00",
     "peso": "25.7"
    },
-   "abiertos": "5",
+   "abiertos": "6",
    "ingresos": "82200000",
    "margen": "46"
   },
@@ -88,18 +88,18 @@
    ],
    "clientes": "5",
    "CLP": {
-    "patrimonio": "6865373532",
+    "patrimonio": "6868523532",
     "captacion": "191000000",
     "peso": "14.4"
    },
    "USD": {
-    "patrimonio": "5022932.15",
+    "patrimonio": "5036532.15",
     "captacion": "-111000.00",
-    "peso": "27.9"
+    "peso": "28.0"
    },
-   "abiertos": "5",
+   "abiertos": "7",
    "ingresos": "47500000",
-   "margen": "46"
+   "margen": "45"
   },
   {
    "personaId": "P-13",
@@ -112,16 +112,16 @@
    ],
    "clientes": "5",
    "CLP": {
-    "patrimonio": "9756276085",
+    "patrimonio": "9747516085",
     "captacion": "-711000000",
     "peso": "20.4"
    },
    "USD": {
     "patrimonio": "5840058.33",
     "captacion": "-388000.00",
-    "peso": "32.6"
+    "peso": "32.5"
    },
-   "abiertos": "1",
+   "abiertos": "2",
    "ingresos": "62700000",
    "margen": "46"
   }

@@ -22,14 +22,14 @@ export interface UsuarioBarra {
 
 export function usuarioBarra(): UsuarioBarra {
   const p = persona(USUARIO_ID)
-  const nombre = p?.nombre ?? 'Sin dato'
+  const nombre = p?.nombre ?? '—'
   const iniciales = nombre
     .split(' ')
     .map((x) => x.charAt(0))
     .join('')
     .slice(0, 2)
     .toUpperCase()
-  return { nombre, funcion: p?.funcion ?? 'Sin dato', iniciales }
+  return { nombre, funcion: p?.funcion ?? '—', iniciales }
 }
 
 export interface ResultadoBusqueda {

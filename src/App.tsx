@@ -21,7 +21,7 @@ const entradas = [
 
 function Indice() {
   useEffect(() => {
-    document.title = 'Varenne · instancia de demo'
+    document.title = 'varenne'
   }, [])
   const base = import.meta.env.BASE_URL
   return (
@@ -31,7 +31,7 @@ function Indice() {
     >
       <main className="indice">
         <img className="indice-logo" src={`${base}recursos/wordmark-negro.svg`} alt="varenne" />
-        <h1>Varenne instancia de demo</h1>
+        <h1>Entrar a varenne</h1>
         <div className="entradas">
           {entradas.map((e, i) => (
             <Link

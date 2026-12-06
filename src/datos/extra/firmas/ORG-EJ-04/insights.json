@@ -39,16 +39,16 @@
    ],
    "clientes": "6",
    "CLP": {
-    "patrimonio": "13403904189",
+    "patrimonio": "13403314189",
     "captacion": "-991000000",
     "peso": "29.5"
    },
    "USD": {
-    "patrimonio": "2889666.76",
+    "patrimonio": "2898566.76",
     "captacion": "290000.00",
     "peso": "38.6"
    },
-   "abiertos": "7",
+   "abiertos": "11",
    "ingresos": "77900000",
    "margen": "53"
   },

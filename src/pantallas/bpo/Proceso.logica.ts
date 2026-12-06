@@ -7,6 +7,8 @@ import { ENVIOS_VALORIZACION, RESOLUCIONES_CASO, SOLICITUDES_FAMILIA, haceCuanto
 import { claveGlobal } from '@/datos/firmas'
 import { rotuloResolucion } from '@/datos/cola-sesion'
 import * as D from './Proceso.datos'
+import { cartolasConSesion } from './Proceso.cartolas'
+import { DATOS } from '@/varenne/lectura'
 
 const NOMBRE_PASO = [
   '',
@@ -40,7 +42,16 @@ class Component extends DCLogic {
       ['esp', 'Esperando a otros'],
       ['lib', 'Liberadas'],
     ]
-    const todas = D.FILAS_CARTOLA
+    const P = this.props
+    const todas = cartolasConSesion(DATOS, D.FILAS_CARTOLA, {
+      res: P.resol || {},
+      cartolas: P.cartolas || {},
+      envio: P.envio,
+      publicado: P.publicado,
+      enviadas: P.enviadas || [],
+      ahora: P.ahora,
+      sesion: D.SESION,
+    })
     const enTab = todas.filter((r) => r.tab === st.tab)
     const turnoDe = (cuentaDia) => D.casosCon(this.props.resol || {}).filter((c) => c.cuentaDia === cuentaDia && c.turno)
     const rows = enTab
@@ -86,6 +97,7 @@ class Component extends DCLogic {
         pick: () => set({ tab: t[0] }),
       })),
       cpRows: rows,
+      cpConCasos: todas.filter((r) => r.tab !== 'lib').length,
       cpPf: [
         [1, 'Prioridad 1'],
         [2, 'Prioridad 2'],
@@ -579,8 +591,9 @@ class Component extends DCLogic {
             title: m0 ? m0.t : '',
           }
 
+    const cpv = this.cpVals()
     return {
-      ...this.cpVals(),
+      ...cpv,
       recF: D.RECEPCION,
       steps,
       stepD: String(st.step === 1 ? 1 : st.step - 1),
@@ -687,7 +700,7 @@ class Component extends DCLogic {
       goCaseV: () => this.setState({ view: 'case' }),
       goCartV: () => this.setState({ view: 'cart' }),
       nCases: String(POR_RESOLVER + ESPERANDO),
-      nCarts: String(D.CARTOLAS_CON_CASOS),
+      nCarts: String(cpv.cpConCasos),
       vHint:
         st.view === 'case'
           ? 'Resuelves cada caso aquí, con su evidencia, su propuesta y su trazabilidad.'

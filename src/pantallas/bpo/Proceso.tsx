@@ -16,7 +16,17 @@ import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
 import { TODAS, firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
 import { elegirFirma } from '@/datos/firmas'
 import { resolucionesDeFirma } from '@/datos/cola-sesion'
-import { ENVIOS_VALORIZACION, RESOLUCIONES_CASO, SOLICITUDES_FAMILIA, useAhora, useMapa } from '@/comp/sesion'
+import {
+  CARTOLAS_BPO,
+  CIERRES_PUBLICADOS,
+  ENVIOS_CARTOLA,
+  ENVIOS_VALORIZACION,
+  RESOLUCIONES_CASO,
+  SOLICITUDES_FAMILIA,
+  useAhora,
+  useMapa,
+} from '@/comp/sesion'
+import { deFirma } from './Proceso.cartolas'
 import { FIRMA_ID, ROTULO } from './Proceso.datos'
 import { procesoFirmas } from './Proceso.firmas'
 import ProcesoBosque from './Proceso.bosque'
@@ -36,7 +46,25 @@ export default function Proceso(props: any) {
   const envios = useMapa(ENVIOS_VALORIZACION)
   const ahora = useAhora()
   const filas = useMemo(() => (todas ? procesoFirmas(firmasVisibles(TODAS), todasRes) : []), [todas, todasRes])
-  const dc_ = useDC(Component, { ...props, resol, solic, envio: envios[FIRMA_ID], ahora })
+  const cartolasBpo = useMapa(CARTOLAS_BPO)
+  const publicados = useMapa(CIERRES_PUBLICADOS)
+  const enviosCartola = useMapa(ENVIOS_CARTOLA)
+  const cartolas = useMemo(() => deFirma(cartolasBpo, FIRMA_ID), [cartolasBpo])
+  const publicado = useMemo(
+    () => Object.values(deFirma(publicados, FIRMA_ID)).sort((a, b) => b.en - a.en)[0],
+    [publicados],
+  )
+  const enviadas = useMemo(() => Object.values(deFirma(enviosCartola, FIRMA_ID)), [enviosCartola])
+  const dc_ = useDC(Component, {
+    ...props,
+    resol,
+    solic,
+    envio: envios[FIRMA_ID],
+    cartolas,
+    publicado,
+    enviadas,
+    ahora,
+  })
   const {
     sent,
     sentTxt,

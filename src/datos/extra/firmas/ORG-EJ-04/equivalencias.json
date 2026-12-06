@@ -14,7 +14,7 @@
    "vigenteDesde": "2024-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00121",
+    "MOV-00125",
     "MOV-00032"
    ],
    "propuso": "P-01",
@@ -51,7 +51,7 @@
    "movimientos": [
     "MOV-00001",
     "MOV-00052",
-    "MOV-00083"
+    "MOV-00085"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -102,7 +102,7 @@
    "vigenteDesde": "2024-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00104"
+    "MOV-00107"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -136,10 +136,10 @@
    "vigenteDesde": "2024-07-01",
    "version": 1,
    "movimientos": [
-    "MOV-00081",
-    "MOV-00062",
-    "MOV-00091",
-    "MOV-00097"
+    "MOV-00083",
+    "MOV-00063",
+    "MOV-00093",
+    "MOV-00099"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -156,7 +156,7 @@
    "vigenteDesde": "2025-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00068"
+    "MOV-00069"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -191,8 +191,8 @@
    "version": 1,
    "movimientos": [
     "MOV-00045",
-    "MOV-00058",
-    "MOV-00110",
+    "MOV-00059",
+    "MOV-00114",
     "MOV-00007"
    ],
    "propuso": "P-01",
@@ -211,8 +211,8 @@
    "version": 1,
    "movimientos": [
     "MOV-00026",
-    "MOV-00064",
-    "MOV-00077"
+    "MOV-00065",
+    "MOV-00079"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -248,9 +248,9 @@
    "version": 1,
    "movimientos": [
     "MOV-00029",
-    "MOV-00114",
-    "MOV-00079",
-    "MOV-00107"
+    "MOV-00118",
+    "MOV-00081",
+    "MOV-00110"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -267,7 +267,7 @@
    "vigenteDesde": "2025-06-02",
    "version": 1,
    "movimientos": [
-    "MOV-00096"
+    "MOV-00098"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -301,7 +301,7 @@
    "vigenteDesde": "2024-03-01",
    "version": 1,
    "movimientos": [
-    "MOV-00075"
+    "MOV-00076"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -335,7 +335,7 @@
    "vigenteDesde": "2025-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00122",
+    "MOV-00126",
     "MOV-00015"
    ],
    "propuso": "P-01",
@@ -596,6 +596,7 @@
    "version": 1,
    "movimientos": [
     "MOV-00057",
+    "MOV-00058",
     "MOV-00054",
     "MOV-00055",
     "MOV-00056",
@@ -617,10 +618,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00063",
-    "MOV-00060",
+    "MOV-00064",
     "MOV-00061",
-    "MOV-00059"
+    "MOV-00062",
+    "MOV-00060"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -637,8 +638,8 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00062",
-    "MOV-00058"
+    "MOV-00063",
+    "MOV-00059"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -655,10 +656,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00068",
     "MOV-00067",
-    "MOV-00066",
-    "MOV-00064",
-    "MOV-00065"
+    "MOV-00065",
+    "MOV-00066"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -675,10 +676,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00073",
     "MOV-00072",
     "MOV-00071",
-    "MOV-00070",
-    "MOV-00069"
+    "MOV-00070"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -695,7 +696,7 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00068"
+    "MOV-00069"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -727,10 +728,11 @@
    "vigenteDesde": "2025-06-30",
    "version": 1,
    "movimientos": [
-    "MOV-00076",
-    "MOV-00074",
+    "MOV-00077",
+    "MOV-00078",
     "MOV-00075",
-    "MOV-00073"
+    "MOV-00076",
+    "MOV-00074"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -747,12 +749,12 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00081",
+    "MOV-00083",
+    "MOV-00084",
     "MOV-00082",
+    "MOV-00081",
     "MOV-00080",
-    "MOV-00079",
-    "MOV-00078",
-    "MOV-00077"
+    "MOV-00079"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -769,11 +771,11 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00086",
+    "MOV-00088",
+    "MOV-00089",
     "MOV-00087",
-    "MOV-00085",
-    "MOV-00084",
-    "MOV-00083"
+    "MOV-00086",
+    "MOV-00085"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -790,10 +792,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00094",
+    "MOV-00091",
     "MOV-00092",
-    "MOV-00089",
-    "MOV-00090",
-    "MOV-00088"
+    "MOV-00090"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -810,7 +812,7 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00091"
+    "MOV-00093"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -827,12 +829,13 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00098",
-    "MOV-00097",
-    "MOV-00094",
-    "MOV-00095",
+    "MOV-00100",
+    "MOV-00099",
+    "MOV-00101",
     "MOV-00096",
-    "MOV-00093"
+    "MOV-00097",
+    "MOV-00098",
+    "MOV-00095"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -849,9 +852,9 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00101",
-    "MOV-00100",
-    "MOV-00099"
+    "MOV-00104",
+    "MOV-00103",
+    "MOV-00102"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -898,10 +901,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00104",
-    "MOV-00105",
-    "MOV-00103",
-    "MOV-00102"
+    "MOV-00107",
+    "MOV-00108",
+    "MOV-00106",
+    "MOV-00105"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -918,9 +921,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00109",
-    "MOV-00108",
-    "MOV-00106"
+    "MOV-00112",
+    "MOV-00113",
+    "MOV-00111",
+    "MOV-00109"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -937,7 +941,7 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00107"
+    "MOV-00110"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -954,13 +958,13 @@
    "vigenteDesde": "2025-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00119",
+    "MOV-00120",
+    "MOV-00117",
+    "MOV-00118",
     "MOV-00115",
-    "MOV-00116",
-    "MOV-00113",
     "MOV-00114",
-    "MOV-00111",
-    "MOV-00110",
-    "MOV-00112"
+    "MOV-00116"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -977,10 +981,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00120",
-    "MOV-00119",
-    "MOV-00117",
-    "MOV-00118"
+    "MOV-00124",
+    "MOV-00123",
+    "MOV-00121",
+    "MOV-00122"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -1012,11 +1016,11 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00130",
+    "MOV-00129",
+    "MOV-00128",
     "MOV-00126",
-    "MOV-00125",
-    "MOV-00124",
-    "MOV-00122",
-    "MOV-00123"
+    "MOV-00127"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -1033,7 +1037,7 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00121"
+    "MOV-00125"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -1054,44 +1058,45 @@
     "MOV-00057",
     "MOV-00005",
     "MOV-00006",
-    "MOV-00086",
-    "MOV-00072",
-    "MOV-00104",
-    "MOV-00105",
+    "MOV-00088",
+    "MOV-00073",
+    "MOV-00107",
+    "MOV-00108",
     "MOV-00044",
-    "MOV-00087",
-    "MOV-00120",
+    "MOV-00089",
+    "MOV-00124",
+    "MOV-00058",
     "MOV-00042",
     "MOV-00054",
-    "MOV-00071",
-    "MOV-00085",
+    "MOV-00072",
+    "MOV-00087",
     "MOV-00024",
     "MOV-00055",
-    "MOV-00070",
+    "MOV-00071",
     "MOV-00003",
     "MOV-00043",
     "MOV-00004",
     "MOV-00023",
     "MOV-00056",
-    "MOV-00103",
-    "MOV-00119",
+    "MOV-00106",
+    "MOV-00123",
     "MOV-00022",
     "MOV-00033",
-    "MOV-00117",
+    "MOV-00121",
     "MOV-00021",
     "MOV-00041",
-    "MOV-00084",
+    "MOV-00086",
     "MOV-00001",
     "MOV-00052",
-    "MOV-00083",
-    "MOV-00102",
-    "MOV-00118",
-    "MOV-00121",
+    "MOV-00085",
+    "MOV-00105",
+    "MOV-00122",
+    "MOV-00125",
     "MOV-00040",
     "MOV-00002",
     "MOV-00032",
     "MOV-00053",
-    "MOV-00069"
+    "MOV-00070"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -1109,41 +1114,43 @@
    "version": 1,
    "movimientos": [
     "MOV-00020",
-    "MOV-00109",
-    "MOV-00063",
-    "MOV-00126",
-    "MOV-00076",
-    "MOV-00101",
+    "MOV-00112",
+    "MOV-00064",
+    "MOV-00130",
+    "MOV-00077",
+    "MOV-00104",
+    "MOV-00113",
     "MOV-00039",
-    "MOV-00092",
+    "MOV-00094",
+    "MOV-00078",
     "MOV-00018",
     "MOV-00037",
-    "MOV-00060",
-    "MOV-00089",
-    "MOV-00090",
-    "MOV-00125",
-    "MOV-00038",
     "MOV-00061",
-    "MOV-00108",
-    "MOV-00074",
-    "MOV-00100",
-    "MOV-00124",
-    "MOV-00019",
+    "MOV-00091",
+    "MOV-00092",
+    "MOV-00129",
+    "MOV-00038",
+    "MOV-00062",
+    "MOV-00111",
     "MOV-00075",
-    "MOV-00088",
+    "MOV-00103",
+    "MOV-00128",
+    "MOV-00019",
+    "MOV-00076",
+    "MOV-00090",
     "MOV-00036",
-    "MOV-00106",
+    "MOV-00109",
     "MOV-00014",
     "MOV-00017",
     "MOV-00035",
-    "MOV-00059",
-    "MOV-00122",
+    "MOV-00060",
+    "MOV-00126",
     "MOV-00016",
     "MOV-00034",
-    "MOV-00073",
+    "MOV-00074",
     "MOV-00015",
-    "MOV-00099",
-    "MOV-00123"
+    "MOV-00102",
+    "MOV-00127"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -1160,11 +1167,11 @@
    "vigenteDesde": "2024-07-01",
    "version": 1,
    "movimientos": [
-    "MOV-00062",
-    "MOV-00091",
-    "MOV-00058",
-    "MOV-00068",
-    "MOV-00107"
+    "MOV-00063",
+    "MOV-00093",
+    "MOV-00059",
+    "MOV-00069",
+    "MOV-00110"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -1181,49 +1188,50 @@
    "vigenteDesde": "2025-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00067",
-    "MOV-00081",
-    "MOV-00082",
-    "MOV-00115",
+    "MOV-00068",
+    "MOV-00083",
+    "MOV-00084",
+    "MOV-00119",
     "MOV-00031",
     "MOV-00013",
     "MOV-00050",
     "MOV-00051",
-    "MOV-00098",
+    "MOV-00100",
     "MOV-00030",
-    "MOV-00097",
-    "MOV-00116",
+    "MOV-00099",
+    "MOV-00101",
+    "MOV-00120",
     "MOV-00011",
     "MOV-00029",
     "MOV-00049",
-    "MOV-00094",
+    "MOV-00096",
     "MOV-00012",
     "MOV-00028",
-    "MOV-00066",
-    "MOV-00080",
-    "MOV-00095",
-    "MOV-00113",
-    "MOV-00096",
-    "MOV-00114",
+    "MOV-00067",
+    "MOV-00082",
+    "MOV-00097",
+    "MOV-00117",
+    "MOV-00098",
+    "MOV-00118",
     "MOV-00008",
-    "MOV-00079",
-    "MOV-00093",
+    "MOV-00081",
+    "MOV-00095",
     "MOV-00009",
     "MOV-00045",
     "MOV-00046",
     "MOV-00048",
-    "MOV-00111",
+    "MOV-00115",
     "MOV-00010",
     "MOV-00027",
     "MOV-00047",
-    "MOV-00078",
-    "MOV-00110",
+    "MOV-00080",
+    "MOV-00114",
     "MOV-00007",
     "MOV-00026",
-    "MOV-00064",
     "MOV-00065",
-    "MOV-00077",
-    "MOV-00112"
+    "MOV-00066",
+    "MOV-00079",
+    "MOV-00116"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -1231,45 +1239,9 @@
  ],
  "reemplazadas": [
   {
-   "id": "EQ-AND-APO-01-V1",
-   "reemplazadaPor": "EQ-AND-APO-01",
+   "id": "EQ-AND-COM-01-V1",
+   "reemplazadaPor": "EQ-AND-COM-01",
    "custodioId": "CUS-AND",
-   "clave": "ABONO TRANSFERENCIA *",
-   "descripcion": "Glosas que empiezan con «ABONO TRANSFERENCIA»",
-   "canon": "Aporte",
-   "signo": "preserve",
-   "instrumento": false,
-   "caja": true,
-   "comision": "No aplica",
-   "precio": false,
-   "vigenteDesde": "2023-06-01",
-   "vigenteHasta": "2025-01-01",
-   "version": 1,
-   "propuso": "Importación",
-   "aprobo": "P-02"
-  },
-  {
-   "id": "EQ-AND-RET-01-V1",
-   "reemplazadaPor": "EQ-AND-RET-01",
-   "custodioId": "CUS-AND",
-   "clave": "CARGO TRANSFERENCIA *",
-   "descripcion": "Glosas que empiezan con «CARGO TRANSFERENCIA»",
-   "canon": "Retiro",
-   "signo": "preserve",
-   "instrumento": false,
-   "caja": true,
-   "comision": "No aplica",
-   "precio": false,
-   "vigenteDesde": "2023-06-01",
-   "vigenteHasta": "2024-02-29",
-   "version": 1,
-   "propuso": "Importación",
-   "aprobo": "P-02"
-  },
-  {
-   "id": "EQ-ATL-COM-01-V1",
-   "reemplazadaPor": "EQ-ATL-COM-01",
-   "custodioId": "CUS-ATL",
    "clave": "COMISION ADMINISTRACION *",
    "descripcion": "Glosas que empiezan con «COMISION ADMINISTRACION»",
    "canon": "Comisión",
@@ -1279,33 +1251,15 @@
    "comision": "Administración",
    "precio": false,
    "vigenteDesde": "2023-06-01",
-   "vigenteHasta": "2024-06-30",
+   "vigenteHasta": "2025-01-01",
    "version": 1,
    "propuso": "Importación",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-ATL-CPA-01-V1",
-   "reemplazadaPor": "EQ-ATL-CPA-01",
-   "custodioId": "CUS-ATL",
-   "clave": "COMPRA *",
-   "descripcion": "Glosas que empiezan con «COMPRA»",
-   "canon": "Compra",
-   "signo": "preserve",
-   "instrumento": true,
-   "caja": true,
-   "comision": "No aplica",
-   "precio": true,
-   "vigenteDesde": "2023-06-01",
-   "vigenteHasta": "2024-02-29",
-   "version": 1,
-   "propuso": "Importación",
-   "aprobo": "P-02"
-  },
-  {
-   "id": "EQ-ATL-DIV-01-V1",
-   "reemplazadaPor": "EQ-ATL-DIV-01",
-   "custodioId": "CUS-ATL",
+   "id": "EQ-PUE-DIV-01-V1",
+   "reemplazadaPor": "EQ-PUE-DIV-01",
+   "custodioId": "CUS-PUE",
    "clave": "DIVIDENDO *",
    "descripcion": "Glosas que empiezan con «DIVIDENDO»",
    "canon": "Dividendo en efectivo",
@@ -1315,7 +1269,25 @@
    "comision": "No aplica",
    "precio": false,
    "vigenteDesde": "2023-06-01",
-   "vigenteHasta": "2024-06-30",
+   "vigenteHasta": "2025-06-01",
+   "version": 1,
+   "propuso": "Importación",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-ATL-APO-01-V1",
+   "reemplazadaPor": "EQ-ATL-APO-01",
+   "custodioId": "CUS-ATL",
+   "clave": "ABONO TRANSFERENCIA *",
+   "descripcion": "Glosas que empiezan con «ABONO TRANSFERENCIA»",
+   "canon": "Aporte",
+   "signo": "preserve",
+   "instrumento": false,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": false,
+   "vigenteDesde": "2023-06-01",
+   "vigenteHasta": "2024-02-29",
    "version": 1,
    "propuso": "Importación",
    "aprobo": "P-02"

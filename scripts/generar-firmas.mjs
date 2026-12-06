@@ -450,6 +450,24 @@ function generarFirma(F) {
   const movimientos = []
   const VENTANA_MOV = new Set(['2026-09-30', '2026-10-31', '2026-11-30'])
   let nMov = 0
+  // Cola proporcional a la firma: además del abono «ABONO VARIOS REF 4471» (F.sinClasC), una glosa sin regla por cada
+  // ~4 familias, en carteras posteriores a F.sinClasC (así el primer «sin_clasificar» sigue siendo el de 4471) y de
+  // familias distintas. Montos fijos por índice: no consumen la semilla.
+  const SIN_CLAS_EXTRA = (() => {
+    const desde = carteras.findIndex((c) => c.id === F.sinClasC) + 1
+    const vistas = new Set([carteras[desde - 1]?.familiaId])
+    const cand = carteras.slice(desde).filter((c) => c.id !== F.pendienteC && !vistas.has(c.familiaId) && vistas.add(c.familiaId))
+    const n = Math.max(2, Math.round(familias.length / 4) - 1)
+    const paso = Math.max(1, Math.floor(cand.length / n))
+    return new Map(
+      cand
+        .filter((_, k) => k % paso === 0)
+        .slice(0, n)
+        .map((c, k) => [c.id, k]),
+    )
+  })()
+  const GLOSAS_SIN_CLAS = ['ABONO VARIOS REF 5520', 'TRASPASO INTERNO REF 0917', 'ABONO SWIFT REF 7734', 'CARGO OPERACION REF 2290', 'ABONO DEPOSITO REF 6105', 'ABONO VARIOS REF 8836']
+  const FECHAS_SIN_CLAS = ['2026-11-18', '2026-11-20', '2026-11-24', '2026-11-25', '2026-11-27', '2026-11-28']
   const valorar = (c, fecha) => {
     const porInstr = new Map()
     let total = CERO
@@ -605,6 +623,15 @@ function generarFirma(F) {
         moverCaja(c, monto)
         pendiente = pendiente.plus(monto)
         registrar(c, fin, 'sin_clasificar', monto, { estado: 'sin_clasificar', glosaOrigen: 'ABONO VARIOS REF 4471', fecha: '2026-11-26' })
+      }
+      if (fin === CORTE && SIN_CLAS_EXTRA.has(c.id)) {
+        const k = SIN_CLAS_EXTRA.get(c.id)
+        const glosaOrigen = GLOSAS_SIN_CLAS[k % GLOSAS_SIN_CLAS.length]
+        const signo = glosaOrigen.startsWith('CARGO') ? -1 : 1
+        const monto = (c.monedaBase === 'CLP' ? d(3_150_000 + k * 1_870_000) : d(4_200 + k * 2_350)).times(signo)
+        moverCaja(c, monto)
+        pendiente = pendiente.plus(monto)
+        registrar(c, fin, 'sin_clasificar', monto, { estado: 'sin_clasificar', glosaOrigen, fecha: FECHAS_SIN_CLAS[k % FECHAS_SIN_CLAS.length] })
       }
       const despues = valorar(c, fin)
       const previo = meses[meses.length - 1]
@@ -923,7 +950,7 @@ function generarFirma(F) {
       `2026-12-0${k + 1}`,
     )
   })
-  const movSin = movimientos.find((m) => m.estado === 'sin_clasificar')
+  const movSin = movimientos.find((m) => m.estado === 'sin_clasificar' && m.glosaOrigen === 'ABONO VARIOS REF 4471')
   const itSin = item(
     { tipo: 'mapping_required', clase: 'Movimiento no identificado', causa: 'Glosa del custodio sin regla de equivalencia', ownerSide: 'bpo', estado: 'esperando_cliente', espera: 'cliente', asignadoA: 'P-01', propuestoPor: null, titulo: 'Abono «ABONO VARIOS REF 4471» sin clasificar', detalle: 'La glosa no tiene regla vigente con la llave (feed, valor de origen, moneda, tipo de información). Se preguntó a la firma qué es.', familiaId: movSin.familiaId, carteraId: movSin.carteraId, cuentaId: movSin.cuentaId, instrumentoId: null, cuentaDia: cuentaDiaId(movSin.cuentaId), abiertoEn: '2026-12-01T08:52:00-03:00', residual: null, pregunta: null, propuesta: { texto: 'Aporte del titular (flujo externo)', certeza: 'media' } },
     '2026-12-01',
@@ -1003,6 +1030,56 @@ function generarFirma(F) {
     { tipo: 'client_question', clase: 'Pregunta a la firma', causa: 'Borrador del equipo', ownerSide: 'cliente', estado: 'borrador', espera: null, asignadoA: 'P-03', propuestoPor: null, titulo: 'Borrador: confirmar la nueva cuenta en dólares', detalle: 'Borrador interno: la firma nunca lo ve.', familiaId: familias[8].id, carteraId: null, cuentaId: null, instrumentoId: null, cuentaDia: null, abiertoEn: '2026-12-03T08:30:00-03:00', residual: null, pregunta: { tipo: 'Confirmar', texto: 'Borrador sin enviar.', siNoResponde: '—', respuesta: null }, propuesta: null },
     '2026-12-03',
   )
+
+  // Glosas sin regla del resto de la cola (SIN_CLAS_EXTRA), en distintos estados del ciclo del caso.
+  const CICLO_SIN_CLAS = [
+    { estado: 'abierto', espera: null, asignadoA: null, propuestoPor: null, propuesta: { texto: 'Aporte del titular (flujo externo)', certeza: 'baja' }, que: null },
+    { estado: 'investigando', espera: null, asignadoA: 'P-02', propuestoPor: null, propuesta: null, que: 'Tomó el ítem y revisa la cartola del custodio' },
+    { estado: 'esperando_aprobacion', espera: 'aprobacion', asignadoA: 'P-01', propuestoPor: 'P-01', propuesta: { texto: 'Traspaso entre cuentas de la misma familia', certeza: 'alta' }, que: 'Propuso una regla de equivalencia con evidencia' },
+    { estado: 'esperando_cliente', espera: 'cliente', asignadoA: 'P-03', propuestoPor: null, propuesta: { texto: 'Cargo por operación del custodio (gasto)', certeza: 'media' }, que: 'Preguntó a la firma qué es el movimiento' },
+    { estado: 'abierto', espera: null, asignadoA: 'P-03', propuestoPor: null, propuesta: null, que: null },
+  ]
+  movimientos
+    .filter((m) => m.estado === 'sin_clasificar' && m !== movSin)
+    .forEach((m, k) => {
+      const e = CICLO_SIN_CLAS[k % CICLO_SIN_CLAS.length]
+      const dia = `2026-12-0${1 + (k % 3)}`
+      const abiertoEn = `${dia}T0${8 + (k % 2)}:${String(5 + k * 9).padStart(2, '0')}:00-03:00`
+      const abono = !m.monto.startsWith('-')
+      const it = item(
+        {
+          tipo: 'mapping_required',
+          clase: 'Movimiento no identificado',
+          causa: 'Glosa del custodio sin regla de equivalencia',
+          ownerSide: 'bpo',
+          estado: e.estado,
+          espera: e.espera,
+          asignadoA: e.asignadoA,
+          propuestoPor: e.propuestoPor,
+          titulo: `${abono ? 'Abono' : 'Cargo'} «${m.glosaOrigen}» sin clasificar`,
+          detalle: 'La glosa no tiene regla vigente con la llave (feed, valor de origen, moneda, tipo de información). Queda fuera de los flujos netos hasta clasificarla.',
+          familiaId: m.familiaId,
+          carteraId: m.carteraId,
+          cuentaId: m.cuentaId,
+          instrumentoId: null,
+          cuentaDia: cuentaDiaId(m.cuentaId),
+          abiertoEn,
+          residual: null,
+          pregunta: null,
+          propuesta: e.propuesta,
+          ...(e.que
+            ? {
+                actividad: [
+                  { en: abiertoEn, quien: 'Proceso automático', que: 'Abrió el ítem' },
+                  { en: `${dia}T1${1 + (k % 5)}:20:00-03:00`, quien: `${nombrePersona(e.asignadoA)} · bpo_operator`, que: e.que },
+                ],
+              }
+            : {}),
+        },
+        dia,
+      )
+      m.itemId = it.codigo
+    })
 
   const entregas = []
   const sha = (k) => createHash('sha256').update(`${F.id}-entrega-${k}`).digest('hex')

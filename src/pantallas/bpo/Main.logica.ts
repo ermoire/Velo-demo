@@ -76,7 +76,7 @@ class Component extends DCLogic {
     const pace = textoRitmoDe(A)
     const hello = hh < 12 ? 'Buenos días' : hh < 20 ? 'Buenas tardes' : 'Buenas noches'
     /* agenda */
-    const EV0 = D.AGENDA_DIA.map((e) => [e.hora, e.titulo, e.sub, e.clave ? 1 : 0])
+    const EV0 = (P.agenda || D.AGENDA_DIA).map((e) => [e.hora, e.titulo, e.sub, e.clave ? 1 : 0])
     const toMin = (t) => {
       const a = String(t).split(':')
       return +a[0] * 60 + (+a[1] || 0)
@@ -240,7 +240,7 @@ class Component extends DCLogic {
       ;(MKS[k] = MKS[k] || []).push(t)
     }
     mk_(D.CORTE, 'Hoy · ' + D.ROTULO_CORTE)
-    D.AGENDA_DIA.filter((e) => e.clave).forEach((e) => mk_(D.CORTE, e.titulo + ' ' + e.hora))
+    ;(P.agenda || D.AGENDA_DIA).filter((e) => e.clave).forEach((e) => mk_(D.CORTE, e.titulo + ' ' + e.hora))
     ;(P.hitos || []).forEach((h) => mk_(h.iso, h.t))
     const m = st.wm,
       y = D.ANIO_CORTE,

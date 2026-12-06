@@ -4,8 +4,9 @@
 // serie mensual salen de Quillay (src/varenne/lectura); resultado, ingresos, realizado y rentabilidad por ventana, lotes
 // de compra y TIR salen de src/datos/extra/posiciones.json (scripts/generar-posiciones.mjs); duración de
 // extra/activos-mercado.json y vencimiento de la ficha del maestro (precios-extra).
-import EXTRA from '@/datos/extra/posiciones.json'
-import MERCADO from '@/datos/extra/activos-mercado.json'
+import type EXTRA_Q from '@/datos/extra/posiciones.json'
+import type MERCADO_Q from '@/datos/extra/activos-mercado.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { DATOS, ETIQUETA_CLASE, alcancePorClave, ancestros, cartera, custodio, familia, instrumento, nombreCustodio, nombreInstrumento, perfilDe, posicionesDe, precioDe } from '@/varenne/lectura'
 import { cantidad, etiquetaMoneda, fecha, fechaCorta, mesCorto, millones, monto, numero, plural, precio } from '@/varenne/formato'
 import { Decimal, type DecimalValue } from '@/varenne/decimal'
@@ -14,6 +15,10 @@ import { rotuloCorte } from '@/datos/vistas'
 import { cifra, partirMM } from '@/datos/vistas-cartola-cliente'
 import { twrAlcance } from '@/datos/referencias'
 import { extraDe } from '@/datos/precios-extra'
+
+// Extras de la firma activa (mismo nombre y forma que los de Quillay).
+const EXTRA = await extraActiva<typeof EXTRA_Q>('posiciones')
+const MERCADO = await extraActiva<typeof MERCADO_Q>('activos-mercado')
 
 export type Cols = 'val' | 'res' | 'ren' | 'rf' | 'cal' | 'all'
 export type Metrica = 'v' | 'qty' | 'un' | 'rm'

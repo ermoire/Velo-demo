@@ -599,7 +599,7 @@ export default function AuditoriaCartera({
                       maxLength={520}
                       aria-invalid={form.intentado && errForm !== null}
                       aria-describedby="au-sg-ay"
-                      placeholder={form.tipo === 'justificada' ? 'Por ejemplo: la administradora informa el valor con un mes de desfase.' : 'Por ejemplo: el comité aprobó mantenerla hasta el vencimiento.'}
+                      placeholder={form.tipo === 'justificada' ? 'Ej.: la administradora informa el valor con un mes de desfase.' : 'Ej.: el comité aprobó mantenerla hasta el vencimiento.'}
                       onChange={(e) => setForm({ ...form, texto: e.target.value })}
                     />
                     <span id="au-sg-ay" className={form.intentado && errForm ? 'au-sg-err' : 'au-sg-ay'} role={form.intentado && errForm ? 'alert' : undefined}>

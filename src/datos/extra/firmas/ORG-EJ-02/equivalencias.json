@@ -14,7 +14,7 @@
    "vigenteDesde": "2024-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00142"
+    "MOV-00147"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -33,8 +33,8 @@
    "movimientos": [
     "MOV-00019",
     "MOV-00057",
-    "MOV-00138",
-    "MOV-00080"
+    "MOV-00143",
+    "MOV-00081"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -51,8 +51,8 @@
    "vigenteDesde": "2024-07-01",
    "version": 1,
    "movimientos": [
-    "MOV-00096",
-    "MOV-00073"
+    "MOV-00098",
+    "MOV-00074"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -69,9 +69,9 @@
    "vigenteDesde": "2025-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00129",
-    "MOV-00150",
-    "MOV-00139",
+    "MOV-00133",
+    "MOV-00155",
+    "MOV-00144",
     "MOV-00014"
    ],
    "propuso": "P-03",
@@ -89,7 +89,7 @@
    "vigenteDesde": "2025-06-02",
    "version": 1,
    "movimientos": [
-    "MOV-00062"
+    "MOV-00063"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -106,7 +106,7 @@
    "vigenteDesde": "2024-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00083"
+    "MOV-00084"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -140,9 +140,9 @@
    "vigenteDesde": "2024-07-01",
    "version": 1,
    "movimientos": [
-    "MOV-00117",
+    "MOV-00120",
     "MOV-00030",
-    "MOV-00094",
+    "MOV-00096",
     "MOV-00036"
    ],
    "propuso": "P-03",
@@ -160,7 +160,7 @@
    "vigenteDesde": "2025-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00081",
+    "MOV-00082",
     "MOV-00033"
    ],
    "propuso": "P-01",
@@ -179,8 +179,8 @@
    "version": 1,
    "movimientos": [
     "MOV-00050",
-    "MOV-00133",
-    "MOV-00144",
+    "MOV-00137",
+    "MOV-00149",
     "MOV-00009",
     "MOV-00032"
    ],
@@ -199,7 +199,7 @@
    "vigenteDesde": "2024-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00091"
+    "MOV-00093"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -216,8 +216,8 @@
    "vigenteDesde": "2024-03-01",
    "version": 1,
    "movimientos": [
-    "MOV-00134",
-    "MOV-00102"
+    "MOV-00138",
+    "MOV-00105"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -253,13 +253,13 @@
    "vigenteDesde": "2025-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00114"
+    "MOV-00117"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-ACT-01",
+   "id": "EQ-MAU-ACT-01",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -276,7 +276,7 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-ACT-02",
+   "id": "EQ-MAU-ACT-02",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -293,7 +293,7 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-ACT-03",
+   "id": "EQ-MAU-ACT-03",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -304,13 +304,13 @@
    "vigenteDesde": "2024-03-01",
    "version": 1,
    "movimientos": [
-    "MOV-00086"
+    "MOV-00088"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-ACT-04",
+   "id": "EQ-MAU-ACT-04",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -322,7 +322,7 @@
    "version": 1,
    "movimientos": [
     "MOV-00039",
-    "MOV-00068",
+    "MOV-00069",
     "MOV-00002",
     "MOV-00020"
    ],
@@ -330,7 +330,7 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-ACT-05",
+   "id": "EQ-MAU-ACT-05",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -341,17 +341,17 @@
    "vigenteDesde": "2025-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00074",
-    "MOV-00107",
-    "MOV-00119",
-    "MOV-00125",
-    "MOV-00087"
+    "MOV-00075",
+    "MOV-00110",
+    "MOV-00123",
+    "MOV-00129",
+    "MOV-00089"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-ACT-06",
+   "id": "EQ-MAU-ACT-06",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -362,17 +362,17 @@
    "vigenteDesde": "2025-06-02",
    "version": 1,
    "movimientos": [
-    "MOV-00148",
-    "MOV-00111",
-    "MOV-00123",
-    "MOV-00122",
-    "MOV-00146"
+    "MOV-00153",
+    "MOV-00114",
+    "MOV-00127",
+    "MOV-00126",
+    "MOV-00151"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-ACT-07",
+   "id": "EQ-MAU-ACT-07",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -383,13 +383,13 @@
    "vigenteDesde": "2024-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00099"
+    "MOV-00101"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-ACT-08",
+   "id": "EQ-MAU-ACT-08",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -400,13 +400,13 @@
    "vigenteDesde": "2024-03-01",
    "version": 1,
    "movimientos": [
-    "MOV-00078"
+    "MOV-00079"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-01",
+   "id": "EQ-MAU-CTA-01",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -472,7 +472,7 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-02",
+   "id": "EQ-MAU-CTA-02",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -571,7 +571,7 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-03",
+   "id": "EQ-MAU-CTA-03",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -652,7 +652,7 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-04",
+   "id": "EQ-MAU-CTA-04",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -664,6 +664,7 @@
    "version": 1,
    "movimientos": [
     "MOV-00061",
+    "MOV-00062",
     "MOV-00059",
     "MOV-00060",
     "MOV-00058"
@@ -715,18 +716,18 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00068",
+    "MOV-00066",
     "MOV-00067",
     "MOV-00065",
-    "MOV-00066",
-    "MOV-00064",
-    "MOV-00062",
-    "MOV-00063"
+    "MOV-00063",
+    "MOV-00064"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-05",
+   "id": "EQ-MAU-CTA-05",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -737,11 +738,11 @@
    "vigenteDesde": "2025-03-31",
    "version": 1,
    "movimientos": [
-    "MOV-00072",
-    "MOV-00070",
+    "MOV-00073",
     "MOV-00071",
-    "MOV-00068",
-    "MOV-00069"
+    "MOV-00072",
+    "MOV-00069",
+    "MOV-00070"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -762,7 +763,7 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-06",
+   "id": "EQ-MAU-CTA-06",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -773,12 +774,12 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00079",
-    "MOV-00076",
+    "MOV-00080",
     "MOV-00077",
     "MOV-00078",
-    "MOV-00074",
-    "MOV-00075"
+    "MOV-00079",
+    "MOV-00075",
+    "MOV-00076"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -795,7 +796,7 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00073"
+    "MOV-00074"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -812,11 +813,12 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00086",
+    "MOV-00087",
     "MOV-00085",
-    "MOV-00084",
-    "MOV-00082",
-    "MOV-00080",
-    "MOV-00083"
+    "MOV-00083",
+    "MOV-00081",
+    "MOV-00084"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -833,13 +835,13 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00081"
+    "MOV-00082"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-07",
+   "id": "EQ-MAU-CTA-07",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -850,11 +852,11 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00090",
+    "MOV-00092",
+    "MOV-00091",
+    "MOV-00088",
     "MOV-00089",
-    "MOV-00086",
-    "MOV-00087",
-    "MOV-00088"
+    "MOV-00090"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -871,17 +873,17 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00094",
+    "MOV-00096",
+    "MOV-00097",
     "MOV-00095",
-    "MOV-00093",
-    "MOV-00092",
-    "MOV-00091"
+    "MOV-00094",
+    "MOV-00093"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-08",
+   "id": "EQ-MAU-CTA-08",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -892,11 +894,12 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00101",
+    "MOV-00103",
+    "MOV-00102",
+    "MOV-00104",
     "MOV-00100",
-    "MOV-00098",
-    "MOV-00099",
-    "MOV-00097"
+    "MOV-00101",
+    "MOV-00099"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -913,7 +916,7 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00096"
+    "MOV-00098"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -930,10 +933,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00106",
-    "MOV-00105",
-    "MOV-00104",
-    "MOV-00103"
+    "MOV-00109",
+    "MOV-00108",
+    "MOV-00107",
+    "MOV-00106"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -950,13 +953,13 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00102"
+    "MOV-00105"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-09",
+   "id": "EQ-MAU-CTA-09",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -967,12 +970,12 @@
    "vigenteDesde": "2025-09-30",
    "version": 1,
    "movimientos": [
+    "MOV-00114",
+    "MOV-00115",
+    "MOV-00113",
     "MOV-00111",
-    "MOV-00112",
     "MOV-00110",
-    "MOV-00108",
-    "MOV-00107",
-    "MOV-00109"
+    "MOV-00112"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -989,10 +992,11 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00121",
+    "MOV-00122",
     "MOV-00118",
-    "MOV-00115",
-    "MOV-00116",
-    "MOV-00113"
+    "MOV-00119",
+    "MOV-00116"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -1009,14 +1013,14 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00117",
-    "MOV-00114"
+    "MOV-00120",
+    "MOV-00117"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-10",
+   "id": "EQ-MAU-CTA-10",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -1031,7 +1035,7 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-11",
+   "id": "EQ-MAU-CTA-11",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -1042,18 +1046,18 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00123",
+    "MOV-00127",
+    "MOV-00128",
+    "MOV-00125",
+    "MOV-00126",
     "MOV-00124",
-    "MOV-00121",
-    "MOV-00122",
-    "MOV-00120",
-    "MOV-00119"
+    "MOV-00123"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-12",
+   "id": "EQ-MAU-CTA-12",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -1064,10 +1068,10 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00128",
-    "MOV-00127",
-    "MOV-00125",
-    "MOV-00126"
+    "MOV-00132",
+    "MOV-00131",
+    "MOV-00129",
+    "MOV-00130"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -1084,16 +1088,16 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00132",
-    "MOV-00131",
-    "MOV-00129",
-    "MOV-00130"
+    "MOV-00136",
+    "MOV-00135",
+    "MOV-00133",
+    "MOV-00134"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-13",
+   "id": "EQ-MAU-CTA-13",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -1119,11 +1123,12 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
+    "MOV-00141",
+    "MOV-00142",
+    "MOV-00140",
+    "MOV-00139",
     "MOV-00137",
-    "MOV-00136",
-    "MOV-00135",
-    "MOV-00133",
-    "MOV-00134"
+    "MOV-00138"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -1140,18 +1145,18 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00143",
-    "MOV-00142",
-    "MOV-00141",
-    "MOV-00139",
-    "MOV-00140",
-    "MOV-00138"
+    "MOV-00148",
+    "MOV-00147",
+    "MOV-00146",
+    "MOV-00144",
+    "MOV-00145",
+    "MOV-00143"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-14",
+   "id": "EQ-MAU-CTA-14",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -1162,11 +1167,11 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00149",
-    "MOV-00148",
-    "MOV-00147",
-    "MOV-00146",
-    "MOV-00145"
+    "MOV-00154",
+    "MOV-00153",
+    "MOV-00152",
+    "MOV-00151",
+    "MOV-00150"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -1183,7 +1188,7 @@
    "vigenteDesde": "2023-12-31",
    "version": 1,
    "movimientos": [
-    "MOV-00144"
+    "MOV-00149"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -1200,18 +1205,18 @@
    "vigenteDesde": "2026-01-31",
    "version": 1,
    "movimientos": [
-    "MOV-00154",
+    "MOV-00159",
+    "MOV-00160",
+    "MOV-00157",
+    "MOV-00158",
     "MOV-00155",
-    "MOV-00152",
-    "MOV-00153",
-    "MOV-00150",
-    "MOV-00151"
+    "MOV-00156"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-CTA-15",
+   "id": "EQ-MAU-CTA-15",
    "tipo": "account",
    "custodioId": "CUS-MAU",
    "fuente": "saldos",
@@ -1237,63 +1242,65 @@
    "vigenteDesde": "2024-01-02",
    "version": 1,
    "movimientos": [
-    "MOV-00067",
-    "MOV-00143",
-    "MOV-00154",
+    "MOV-00068",
+    "MOV-00148",
+    "MOV-00159",
     "MOV-00049",
-    "MOV-00106",
-    "MOV-00132",
+    "MOV-00109",
+    "MOV-00136",
     "MOV-00017",
     "MOV-00048",
-    "MOV-00118",
-    "MOV-00155",
+    "MOV-00121",
+    "MOV-00122",
+    "MOV-00160",
     "MOV-00018",
-    "MOV-00085",
+    "MOV-00086",
+    "MOV-00087",
     "MOV-00047",
-    "MOV-00105",
-    "MOV-00131",
-    "MOV-00065",
-    "MOV-00142",
-    "MOV-00104",
-    "MOV-00016",
-    "MOV-00084",
-    "MOV-00141",
-    "MOV-00152",
-    "MOV-00153",
-    "MOV-00046",
+    "MOV-00108",
+    "MOV-00135",
     "MOV-00066",
-    "MOV-00115",
-    "MOV-00116",
+    "MOV-00147",
+    "MOV-00107",
+    "MOV-00016",
+    "MOV-00085",
+    "MOV-00146",
+    "MOV-00157",
+    "MOV-00158",
+    "MOV-00046",
+    "MOV-00067",
+    "MOV-00118",
+    "MOV-00119",
     "MOV-00045",
-    "MOV-00064",
-    "MOV-00082",
-    "MOV-00129",
-    "MOV-00150",
-    "MOV-00062",
-    "MOV-00151",
-    "MOV-00019",
+    "MOV-00065",
+    "MOV-00083",
+    "MOV-00133",
+    "MOV-00155",
     "MOV-00063",
-    "MOV-00096",
-    "MOV-00103",
-    "MOV-00113",
-    "MOV-00139",
-    "MOV-00140",
+    "MOV-00156",
+    "MOV-00019",
+    "MOV-00064",
+    "MOV-00098",
+    "MOV-00106",
+    "MOV-00116",
+    "MOV-00144",
+    "MOV-00145",
     "MOV-00014",
     "MOV-00015",
     "MOV-00044",
     "MOV-00057",
-    "MOV-00073",
-    "MOV-00130",
-    "MOV-00138",
+    "MOV-00074",
+    "MOV-00134",
+    "MOV-00143",
     "MOV-00043",
-    "MOV-00080",
-    "MOV-00083"
+    "MOV-00081",
+    "MOV-00084"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-undefined-MON-01",
+   "id": "EQ-MAU-MON-01",
    "tipo": "currency",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -1304,70 +1311,72 @@
    "vigenteDesde": "2024-03-01",
    "version": 1,
    "movimientos": [
-    "MOV-00090",
-    "MOV-00101",
-    "MOV-00149",
+    "MOV-00092",
+    "MOV-00103",
+    "MOV-00154",
     "MOV-00025",
-    "MOV-00148",
+    "MOV-00153",
     "MOV-00007",
     "MOV-00008",
-    "MOV-00128",
+    "MOV-00132",
     "MOV-00024",
     "MOV-00042",
     "MOV-00061",
-    "MOV-00072",
-    "MOV-00079",
-    "MOV-00100",
-    "MOV-00111",
-    "MOV-00112",
-    "MOV-00123",
-    "MOV-00124",
+    "MOV-00073",
+    "MOV-00080",
+    "MOV-00102",
+    "MOV-00114",
+    "MOV-00115",
+    "MOV-00104",
+    "MOV-00127",
+    "MOV-00128",
+    "MOV-00062",
     "MOV-00023",
-    "MOV-00098",
+    "MOV-00100",
     "MOV-00005",
-    "MOV-00070",
-    "MOV-00076",
-    "MOV-00147",
-    "MOV-00004",
     "MOV-00071",
     "MOV-00077",
+    "MOV-00152",
+    "MOV-00004",
+    "MOV-00072",
     "MOV-00078",
-    "MOV-00110",
-    "MOV-00127",
+    "MOV-00079",
+    "MOV-00113",
+    "MOV-00131",
     "MOV-00006",
     "MOV-00041",
-    "MOV-00089",
-    "MOV-00099",
-    "MOV-00121",
-    "MOV-00122",
+    "MOV-00091",
+    "MOV-00101",
+    "MOV-00125",
+    "MOV-00126",
     "MOV-00059",
     "MOV-00060",
     "MOV-00001",
-    "MOV-00120",
+    "MOV-00124",
     "MOV-00039",
     "MOV-00040",
-    "MOV-00068",
-    "MOV-00097",
-    "MOV-00108",
+    "MOV-00069",
+    "MOV-00099",
+    "MOV-00111",
     "MOV-00002",
     "MOV-00003",
-    "MOV-00074",
-    "MOV-00086",
-    "MOV-00107",
-    "MOV-00119",
-    "MOV-00125",
-    "MOV-00126",
-    "MOV-00146",
+    "MOV-00075",
+    "MOV-00088",
+    "MOV-00110",
+    "MOV-00123",
+    "MOV-00129",
+    "MOV-00130",
+    "MOV-00151",
     "MOV-00020",
     "MOV-00021",
     "MOV-00022",
     "MOV-00058",
-    "MOV-00075",
-    "MOV-00087",
-    "MOV-00088",
-    "MOV-00069",
-    "MOV-00109",
-    "MOV-00145"
+    "MOV-00076",
+    "MOV-00089",
+    "MOV-00090",
+    "MOV-00070",
+    "MOV-00112",
+    "MOV-00150"
    ],
    "propuso": "P-03",
    "aprobo": "P-02"
@@ -1384,11 +1393,11 @@
    "vigenteDesde": "2024-07-01",
    "version": 1,
    "movimientos": [
+    "MOV-00120",
+    "MOV-00082",
     "MOV-00117",
-    "MOV-00081",
-    "MOV-00114",
-    "MOV-00144",
-    "MOV-00102"
+    "MOV-00149",
+    "MOV-00105"
    ],
    "propuso": "P-01",
    "aprobo": "P-02"
@@ -1408,17 +1417,18 @@
     "MOV-00038",
     "MOV-00030",
     "MOV-00031",
-    "MOV-00094",
-    "MOV-00137",
+    "MOV-00096",
+    "MOV-00141",
+    "MOV-00142",
     "MOV-00037",
     "MOV-00056",
     "MOV-00013",
     "MOV-00036",
     "MOV-00055",
-    "MOV-00095",
+    "MOV-00097",
     "MOV-00035",
-    "MOV-00093",
-    "MOV-00136",
+    "MOV-00095",
+    "MOV-00140",
     "MOV-00028",
     "MOV-00053",
     "MOV-00054",
@@ -1428,14 +1438,14 @@
     "MOV-00011",
     "MOV-00050",
     "MOV-00051",
-    "MOV-00092",
+    "MOV-00094",
     "MOV-00052",
-    "MOV-00135",
+    "MOV-00139",
     "MOV-00026",
     "MOV-00027",
-    "MOV-00091",
-    "MOV-00133",
-    "MOV-00134",
+    "MOV-00093",
+    "MOV-00137",
+    "MOV-00138",
     "MOV-00009",
     "MOV-00034",
     "MOV-00032",
@@ -1447,17 +1457,35 @@
  ],
  "reemplazadas": [
   {
-   "id": "EQ-AND-CUP-01-V1",
-   "reemplazadaPor": "EQ-AND-CUP-01",
+   "id": "EQ-AND-VTA-01-V1",
+   "reemplazadaPor": "EQ-AND-VTA-01",
    "custodioId": "CUS-AND",
-   "clave": "CORTE CUPON *",
-   "descripcion": "Glosas que empiezan con «CORTE CUPON»",
-   "canon": "Cupón",
+   "clave": "VENTA *",
+   "descripcion": "Glosas que empiezan con «VENTA»",
+   "canon": "Venta",
    "signo": "preserve",
    "instrumento": true,
    "caja": true,
    "comision": "No aplica",
-   "precio": false,
+   "precio": true,
+   "vigenteDesde": "2023-06-01",
+   "vigenteHasta": "2024-01-01",
+   "version": 1,
+   "propuso": "Importación",
+   "aprobo": "P-02"
+  },
+  {
+   "id": "EQ-MAU-VTA-01-V1",
+   "reemplazadaPor": "EQ-MAU-VTA-01",
+   "custodioId": "CUS-MAU",
+   "clave": "VENTA *",
+   "descripcion": "Glosas que empiezan con «VENTA»",
+   "canon": "Venta",
+   "signo": "preserve",
+   "instrumento": true,
+   "caja": true,
+   "comision": "No aplica",
+   "precio": true,
    "vigenteDesde": "2023-06-01",
    "vigenteHasta": "2025-06-01",
    "version": 1,
@@ -1465,14 +1493,14 @@
    "aprobo": "P-02"
   },
   {
-   "id": "EQ-MAU-APO-01-V1",
-   "reemplazadaPor": "EQ-MAU-APO-01",
+   "id": "EQ-MAU-DIV-01-V1",
+   "reemplazadaPor": "EQ-MAU-DIV-01",
    "custodioId": "CUS-MAU",
-   "clave": "ABONO TRANSFERENCIA *",
-   "descripcion": "Glosas que empiezan con «ABONO TRANSFERENCIA»",
-   "canon": "Aporte",
+   "clave": "DIVIDENDO *",
+   "descripcion": "Glosas que empiezan con «DIVIDENDO»",
+   "canon": "Dividendo en efectivo",
    "signo": "preserve",
-   "instrumento": false,
+   "instrumento": true,
    "caja": true,
    "comision": "No aplica",
    "precio": false,
@@ -1517,7 +1545,7 @@
    "motivo": "Primer llamado de capital informado por Cumbre Partners el 25-11-2026."
   },
   {
-   "id": "EQ-undefined-ACT-P29",
+   "id": "EQ-MAU-ACT-P29",
    "tipo": "asset",
    "custodioId": "CUS-MAU",
    "fuente": "movimientos",
@@ -1548,7 +1576,7 @@
    "custodioId": "CUS-MAU",
    "motivo": "Línea de control del archivo, no es un hecho: el contrato de Maule Custodia la declara como total de control y se usa para cuadrar el archivo (QC-08)",
    "regla": "Contrato Maule Custodia · QC-08",
-   "lote": "L-3011-undefined-01",
+   "lote": "L-3011-MAU-01",
    "tipo": "transaction_type",
    "registros": 15
   }

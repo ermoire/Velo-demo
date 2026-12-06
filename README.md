@@ -95,8 +95,8 @@ nada de lo de aquí se devuelve a varenne.
 ## Reglas del prototipo
 
 - Todo es ficticio: solo la firma Quillay y nombres inventados.
-- Franja fija «Prototipo · datos de ejemplo»; cada grupo de cifras dice su fecha de corte.
-- Las cifras son strings decimales ya formateados o `Decimal`; nunca `number` para dinero. Si una cifra no existe, la pantalla dice «Sin dato» (nunca 0).
+- Cada grupo de cifras dice su fecha de corte. En pantalla nunca aparecen «Sin dato», «prototipo», «demo», «ejemplo», «ficticia», «maqueta», «simulado» ni «M CLP» (los millones son «MM CLP»).
+- Las cifras son strings decimales ya formateados o `Decimal`; nunca `number` para dinero. Si una cifra no existe, la pantalla dice «Sin registro» o «—» (nunca 0).
 - Lo positivo no va en verde (va en tinta con su signo); el verde es solo estado. Botón principal negro; «tu color» no rellena botones; sin fondos oscuros.
 - Autoridad visual: `DESIGN.md` y `reglas-de-interaccion.md` (del paquete de insumos).
 

@@ -1560,7 +1560,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                         id="prTkB"
                         className="input pr-ta"
                         value={ticket.cuerpo}
-                        placeholder="Por ejemplo: el precio llega con 3 días de atraso; pide al proveedor el valor del corte y avísame cuando llegue."
+                        placeholder="Ej.: el precio llega con 3 días de atraso; pide al proveedor el valor del corte y avísame cuando llegue."
                         onChange={(e) =>
                           setTicket({ ...ticket, cuerpo: e.target.value, error: false })
                         }

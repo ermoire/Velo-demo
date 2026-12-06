@@ -187,13 +187,13 @@
    "moneda": "CLP",
    "twr": "-0.39",
    "referencia": "-0.83",
-   "mwr": "-0.39",
+   "mwr": "-0.21",
    "flujo": "0",
    "meses": 34,
    "brecha": "0.44",
-   "difMwr": "0.00",
-   "implicita": "-0.39",
-   "difImplicita": "-0.00",
+   "difMwr": "0.18",
+   "implicita": "-0.21",
+   "difImplicita": "0.18",
    "media": "0.49",
    "desvio": "1.44",
    "z": "-0.6",
@@ -259,13 +259,13 @@
    "moneda": "CLP",
    "twr": "0.80",
    "referencia": "0.61",
-   "mwr": "0.80",
+   "mwr": "1.10",
    "flujo": "0",
    "meses": 34,
    "brecha": "0.19",
-   "difMwr": "0.00",
-   "implicita": "0.80",
-   "difImplicita": "0.00",
+   "difMwr": "0.30",
+   "implicita": "1.10",
+   "difImplicita": "0.30",
    "media": "0.38",
    "desvio": "0.40",
    "z": "1.1",
@@ -313,13 +313,13 @@
    "moneda": "CLP",
    "twr": "-0.18",
    "referencia": "-0.83",
-   "mwr": "-0.18",
+   "mwr": "0.13",
    "flujo": "-115000000",
    "meses": 34,
    "brecha": "0.65",
-   "difMwr": "0.00",
-   "implicita": "-0.18",
-   "difImplicita": "-0.00",
+   "difMwr": "0.31",
+   "implicita": "0.13",
+   "difImplicita": "0.31",
    "media": "0.58",
    "desvio": "1.41",
    "z": "-0.5",
@@ -367,13 +367,13 @@
    "moneda": "CLP",
    "twr": "0.41",
    "referencia": "-0.83",
-   "mwr": "0.41",
+   "mwr": "0.08",
    "flujo": "0",
    "meses": 34,
    "brecha": "1.24",
-   "difMwr": "0.00",
-   "implicita": "0.41",
-   "difImplicita": "-0.00",
+   "difMwr": "-0.33",
+   "implicita": "0.08",
+   "difImplicita": "-0.33",
    "media": "0.54",
    "desvio": "2.36",
    "z": "-0.1",
@@ -439,13 +439,13 @@
    "moneda": "USD",
    "twr": "-0.05",
    "referencia": "-0.24",
-   "mwr": "-0.05",
+   "mwr": "0.36",
    "flujo": "0.00",
    "meses": 34,
    "brecha": "0.19",
-   "difMwr": "0.00",
-   "implicita": "-0.05",
-   "difImplicita": "0.00",
+   "difMwr": "0.41",
+   "implicita": "0.36",
+   "difImplicita": "0.41",
    "media": "0.24",
    "desvio": "0.65",
    "z": "-0.4",
@@ -569,12 +569,12 @@
    {
     "carteraId": "C14",
     "emisor": "Banco Cordillera",
-    "peso": "32.60",
+    "peso": "32.50",
     "posicionIds": [
      "POS-C14-005"
     ],
     "limite": "10",
-    "exceso": "22.60"
+    "exceso": "22.50"
    },
    {
     "carteraId": "C21",
@@ -599,12 +599,12 @@
    {
     "carteraId": "C17",
     "emisor": "Naviera Austral S.A.",
-    "peso": "34.27",
+    "peso": "34.16",
     "posicionIds": [
      "POS-C17-044"
     ],
     "limite": "15",
-    "exceso": "19.27"
+    "exceso": "19.16"
    },
    {
     "carteraId": "C07",
@@ -671,23 +671,23 @@
    {
     "carteraId": "C20",
     "emisor": "Banco Cordillera",
-    "peso": "21.12",
+    "peso": "21.19",
     "posicionIds": [
      "POS-C20-005",
      "POS-C20-035"
     ],
     "limite": "15",
-    "exceso": "6.12"
+    "exceso": "6.19"
    },
    {
     "carteraId": "C20",
     "emisor": "Atlas Industrial",
-    "peso": "20.53",
+    "peso": "20.60",
     "posicionIds": [
      "POS-C20-006"
     ],
     "limite": "15",
-    "exceso": "5.53"
+    "exceso": "5.60"
    },
    {
     "carteraId": "C06",

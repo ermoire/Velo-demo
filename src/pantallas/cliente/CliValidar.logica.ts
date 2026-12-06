@@ -7,6 +7,7 @@ import { RESPUESTAS_PREGUNTAS, haceCuanto } from '@/comp/sesion'
 import { USUARIO_ID } from '@/datos/vistas-barra'
 import { preguntasFirma } from '@/datos/vistas-cliente-extra'
 import { CORTE } from '@/datos/vistas'
+import { DATOS } from '@/varenne/lectura'
 import { itemOperacion } from '@/datos/operacion'
 import { fecha, fechaHora } from '@/varenne/formato'
 
@@ -337,7 +338,8 @@ class Component extends DCLogic {
         ' de ' +
         vs.length +
         ' preguntas · cola de ' +
-        'Quillay Patrimonial, corte ' +
+        DATOS.firma.nombre +
+        ', corte ' +
         fecha(CORTE),
       noRes: sorted.length === 0,
       hasRows: sorted.length > 0,
