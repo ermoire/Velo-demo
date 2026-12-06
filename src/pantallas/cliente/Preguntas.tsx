@@ -9,19 +9,42 @@ import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
-import { avisarAccion } from '@/comp/Aviso'
-import { INTERNOS, USUARIO_INICIALES } from './Preguntas.datos'
+import { RESPUESTAS_PREGUNTAS, useAhora, useMapa } from '@/comp/sesion'
+import { USUARIO_INICIALES } from './Preguntas.datos'
+import { AUTOMATIZACIONES_SESION, CANALES_NUEVOS, MENSAJES_ENVIADOS } from './Preguntas.sesion'
 import css from './Preguntas.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Preguntas(props: any) {
-  const dc_ = useDC(Component, props)
+  // Lo hecho en la sesión: respuestas (compartidas con CliValidar), mensajes enviados, canales nuevos e interruptores.
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const enviados = useMapa(MENSAJES_ENVIADOS)
+  const nuevos = useMapa(CANALES_NUEVOS)
+  const autosSesion = useMapa(AUTOMATIZACIONES_SESION)
+  const ahora = useAhora()
+  const dc_ = useDC(Component, { ...props, respuestas, enviados, nuevos, autos: autosSesion, ahora })
   const {
+    abrirNuevo,
+    adj,
+    adjuntar,
     autos,
     ch,
     chans,
+    crearNuevo,
     draft,
+    errDraft,
+    errDraftStr,
+    hasAdj,
+    hasNuevoErr,
+    insertarCifra,
+    internos,
+    nuevo,
+    nuevoErr,
+    nuevoTxt,
+    onNuevo,
+    puedeCifra,
+    quitarAdj,
     goAuto,
     goCanales,
     onDraft,
@@ -142,12 +165,41 @@ export default function Preguntas(props: any) {
             <aside className="ms-l">
               <div className="hd2">
                 <b>Mensajes</b>
-                <button className="icon-btn" type="button" aria-label="Nuevo canal" onClick={avisarAccion}>
+                <button
+                  className="icon-btn"
+                  type="button"
+                  aria-label="Nuevo canal"
+                  aria-expanded={nuevo ? 'true' : 'false'}
+                  onClick={abrirNuevo}
+                >
                   <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M10 5v10M5 10h10" />
                   </svg>
                 </button>
               </div>{' '}
+              {nuevo ? (
+                <form className="ms-nuevo" onSubmit={crearNuevo}>
+                  <label htmlFor="ms-nuevo-n">Canal interno nuevo</label>
+                  <input
+                    id="ms-nuevo-n"
+                    className="input"
+                    value={nuevoTxt}
+                    onChange={onNuevo}
+                    placeholder="p. ej. directorio-lirquen"
+                    aria-invalid={hasNuevoErr ? 'true' : 'false'}
+                    autoFocus
+                  />
+                  {hasNuevoErr ? <small className="err">{nuevoErr}</small> : null}
+                  <div className="acts">
+                    <button className="btn btn-secondary" type="button" onClick={abrirNuevo}>
+                      Cancelar
+                    </button>
+                    <button className="btn btn-accent" type="submit">
+                      Crear canal
+                    </button>
+                  </div>
+                </form>
+              ) : null}
               <div className="ms-tabs">
                 <button type="button" aria-pressed={tCanales} onClick={goCanales}>
                   Canales
@@ -183,20 +235,20 @@ export default function Preguntas(props: any) {
                   </button>
                 ))}{' '}
                 <div className="ms-g">Internos</div>{' '}
-                {INTERNOS.map((n) => (
+                {(internos ?? []).map((n: any) => (
                   <button
-                    key={n.nombre}
+                    key={n.name}
                     className="ch-i"
                     type="button"
-                    aria-current="false"
-                    onClick={avisarAccion}
+                    aria-current={n.onStr}
+                    onClick={n.pick}
                   >
                     <span className="av" style={{ background: 'var(--surface-2)' }}>
                       #
                     </span>
                     <span>
-                      <b>{n.nombre}</b>
-                      <small>{n.ultimo}</small>
+                      <b>{n.name}</b>
+                      <small>{n.last}</small>
                     </span>
                     <span className="cnt off">·</span>
                   </button>
@@ -230,9 +282,11 @@ export default function Preguntas(props: any) {
                     {(ch?.equipo ?? []).map((e: string) => (
                       <i key={e}>{e}</i>
                     ))}
-                    <i>{ch?.ini}</i>
+                    {ch?.esFamilia ? <i>{ch?.ini}</i> : null}
                     <i style={{ color: 'var(--fg-muted)' }}>v</i>
                   </div>
+                  {ch?.esFamilia ? (
+                    <>
                   <a
                     className="btn btn-ghost"
                     href="/cliente/cartola"
@@ -247,6 +301,8 @@ export default function Preguntas(props: any) {
                   >
                     Caso en Hoy
                   </a>
+                    </>
+                  ) : null}
                 </div>{' '}
                 <div className="ms-feed">
                   {(ch?.msgs ?? []).map((m: any, i185: number) => (
@@ -279,24 +335,79 @@ export default function Preguntas(props: any) {
                               <div className="card">
                                 <b>{m?.card?.t}</b>
                                 <small>{m?.card?.s}</small>
+                                {m?.card?.open ? (
+                                  <div className="card-r">
+                                    <label className="sr-only" htmlFor={`card-${i185}`}>
+                                      Tu respuesta
+                                    </label>
+                                    <textarea
+                                      id={`card-${i185}`}
+                                      value={m?.card?.txt}
+                                      onChange={m?.card?.onTxt}
+                                      aria-invalid={m?.card?.errStr}
+                                      placeholder="Cuéntanos qué fue, con las fechas y los montos que tengas"
+                                      autoFocus
+                                    />
+                                    {m?.card?.err ? (
+                                      <small className="err">
+                                        Escribe tu respuesta antes de enviarla.
+                                      </small>
+                                    ) : null}
+                                  </div>
+                                ) : null}
                                 <div className="acts">
-                                  <button
-                                    className="btn btn-accent"
-                                    type="button"
-                                    onClick={m?.card?.ok}
-                                    style={{ height: '32px', padding: '0 14px' }}
-                                  >
-                                    {m?.card?.cta}
-                                  </button>
-                                  <button
-                                    className="btn btn-secondary"
-                                    type="button"
-                                    onClick={avisarAccion}
-                                    style={{ height: '32px', padding: '0 14px' }}
-                                  >
-                                    Adjuntar instrucción
-                                  </button>
+                                  {m?.card?.open ? (
+                                    <>
+                                      <button
+                                        className="btn btn-accent"
+                                        type="button"
+                                        onClick={m?.card?.send}
+                                        style={{ height: '32px', padding: '0 14px' }}
+                                      >
+                                        Enviar respuesta
+                                      </button>
+                                      <button
+                                        className="btn btn-secondary"
+                                        type="button"
+                                        onClick={m?.card?.cancel}
+                                        style={{ height: '32px', padding: '0 14px' }}
+                                      >
+                                        Cancelar
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <button
+                                        className="btn btn-accent"
+                                        type="button"
+                                        onClick={m?.card?.ok}
+                                        style={{ height: '32px', padding: '0 14px' }}
+                                      >
+                                        {m?.card?.cta}
+                                      </button>
+                                      <button
+                                        className="btn btn-secondary"
+                                        type="button"
+                                        onClick={m?.card?.att}
+                                        style={{ height: '32px', padding: '0 14px' }}
+                                      >
+                                        {m?.card?.attCta}
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
+                              </div>
+                            ) : null}{' '}
+                            {m?.hasDone ? (
+                              <div className="card done" role="status">
+                                <b>{m?.done?.t}</b>
+                                <small>
+                                  <i className="sq resp" aria-hidden="true" />
+                                  {m?.done?.s}
+                                  {' · '}
+                                  {m?.done?.who}
+                                </small>
+                                <span className="done-b">«{m?.done?.body}»</span>
                               </div>
                             ) : null}{' '}
                             {m?.hasAtt ? (
@@ -324,24 +435,47 @@ export default function Preguntas(props: any) {
                       id="msg"
                       value={draft}
                       onChange={onDraft}
-                      placeholder={`Escribe a ${ch?.name ?? ''} · la familia lo ve en su portal y por correo`}
+                      placeholder={ch?.placeholder}
+                      aria-invalid={errDraftStr}
                     />{' '}
+                    {hasAdj || errDraft ? (
+                      <div className="ms-adj">
+                        {hasAdj ? (
+                          <span className="att">
+                            <svg viewBox="0 0 20 20" aria-hidden="true">
+                              <rect x="4" y="3" width="12" height="14" rx="2" />
+                              <path d="M7 8h6M7 11h6" />
+                            </svg>
+                            {adj}
+                            <button type="button" aria-label={`Quitar ${adj}`} onClick={quitarAdj}>
+                              ×
+                            </button>
+                          </span>
+                        ) : null}
+                        {errDraft ? (
+                          <small className="err">Escribe un mensaje o adjunta un archivo.</small>
+                        ) : null}
+                      </div>
+                    ) : null}
                     <div className="bar">
-                      <button className="icon-btn" type="button" aria-label="Adjuntar" onClick={avisarAccion}>
+                      <button className="icon-btn" type="button" aria-label="Adjuntar" onClick={adjuntar}>
                         <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                           <path d="M13.5 8.5l-5 5a2.1 2.1 0 0 1-3-3l6-6a3.5 3.5 0 0 1 5 5l-6.5 6.5" />
                         </svg>
                       </button>
-                      <button
-                        className="icon-btn"
-                        type="button"
-                        onClick={avisarAccion}
-                        aria-label="Insertar cifra de varenne"
-                      >
-                        <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                          <path d="M3 14l4-5 3 3 4-6 3 4" />
-                        </svg>
-                      </button>
+                      {puedeCifra ? (
+                        <button
+                          className="icon-btn"
+                          type="button"
+                          onClick={insertarCifra}
+                          aria-label="Insertar cifra de varenne"
+                          title="Insertar el patrimonio de la familia al corte"
+                        >
+                          <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M3 14l4-5 3 3 4-6 3 4" />
+                          </svg>
+                        </button>
+                      ) : null}
                       <span className="sp" />
                       <span
                         style={{

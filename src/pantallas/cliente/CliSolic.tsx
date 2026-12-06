@@ -1,6 +1,7 @@
 // Origen: CliSolic.dc.html (O8 · Ops · Mis solicitudes)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CliSolic.logica.ts
 import { useDC } from '@/comp/dc'
+import { SEGUIMIENTO_SOLICITUDES, TICKETS, useAhora, useMapa } from '@/comp/sesion'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
@@ -14,9 +15,12 @@ import css from './CliSolic.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CliSolic(props: any) {
-  const dc_ = useDC(Component, props)
+  // Solicitudes creadas y pasos del cliente en la sesión (claves compartidas; las lee también CliEstado).
+  const tickets = useMapa(TICKETS)
+  const seguimiento = useMapa(SEGUIMIENTO_SOLICITUDES)
+  const ahora = useAhora()
+  const dc_ = useDC(Component, { ...props, tickets, seguimiento, ahora })
   const {
-    canUndo,
     clearF,
     closeDr,
     dAria,
@@ -32,7 +36,6 @@ export default function CliSolic(props: any) {
     hasDr,
     hasF,
     hasRows,
-    hasToast,
     heads,
     infoTxt,
     mineStr,
@@ -53,11 +56,9 @@ export default function CliSolic(props: any) {
     sel,
     sendReply,
     tiles,
-    toast,
     toggleFull,
     toggleMine,
     typOpts,
-    undo,
   } = dc_
   return (
     <>
@@ -668,18 +669,6 @@ export default function CliSolic(props: any) {
             </aside>
           </>
         ) : null}{' '}
-        {hasToast ? (
-          <div className="toast">
-            <div className="snackbar">
-              {toast}
-              {canUndo ? (
-                <button type="button" onClick={undo}>
-                  Deshacer
-                </button>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
       </div>
     </>
   )

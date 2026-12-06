@@ -2,6 +2,9 @@
 // Origen: CliEstado.dc.html. Las preguntas salen de la cola de Quillay (vistas-cliente-extra) con su plazo de
 // respuesta (datos/operacion), las solicitudes de src/datos/extra/clisolic.json, como en Mis solicitudes, y el
 // cumplimiento por prioridad y el equipo de src/datos/extra/cliestado.json (personas de Quillay).
+// Lo hecho en la sesión llega por props (claves compartidas de src/comp/sesion.ts): las preguntas respondidas
+// (respuestas) salen de «Lo que espera tu respuesta», y las solicitudes creadas, respondidas o reabiertas
+// (tickets, seguimiento) cambian «Solicitudes abiertas», igual que en Mis solicitudes.
 import { DCLogic } from '@/comp/dc'
 import { preguntasFirma } from '@/datos/vistas-cliente-extra'
 import { itemOperacion, venceRespuesta } from '@/datos/operacion'
@@ -9,13 +12,19 @@ import { DATOS } from '@/varenne/lectura'
 import { fecha } from '@/varenne/formato'
 import estado from '@/datos/extra/cliestado.json'
 import { OBJETIVOS, SOLICITUDES } from './CliSolic.datos'
+import { solicitudesConSesion } from './CliSolic.sesion'
 
 class Component extends DCLogic {
   cliTickets() {
-    return SOLICITUDES
+    const p = this.props
+    return solicitudesConSesion(SOLICITUDES, p.tickets || {}, p.seguimiento || {}, p.ahora || Date.now())
   }
   cliVals() {
-    return preguntasFirma()
+    const resp = this.props.respuestas || {}
+    // Una pregunta respondida en la sesión pasa a «Respondida · varenne la revisa» (paso 1), como en CliValidar.
+    return preguntasFirma().map(function (v) {
+      return resp[v.codigo] && v.paso === 0 ? Object.assign({}, v, { paso: 1 }) : v
+    })
   }
   cliSla() {
     return estado.cumplimiento30d
@@ -83,6 +92,11 @@ class Component extends DCLogic {
       }),
       wait = tk.filter(function (t) {
         return t.st === 2
+      }),
+      nuevas = tk.filter(function (t) {
+        return !SOLICITUDES.some(function (b) {
+          return b.id === t.id
+        })
       })
     const pv = vs
       .filter(function (v) {
@@ -138,7 +152,10 @@ class Component extends DCLogic {
         name: 'Solicitudes abiertas',
         sq: 'proc',
         v: String(open.length),
-        sub: wait.length + ' esperan tu respuesta',
+        sub:
+          wait.length +
+          ' esperan tu respuesta' +
+          (nuevas.length ? ' · ' + nuevas.length + (nuevas.length === 1 ? ' nueva' : ' nuevas') : ''),
       },
       {
         name: 'Preguntas por validar',

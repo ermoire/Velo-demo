@@ -97,10 +97,19 @@ export function pendientesBarra(): PendientesBarra {
 
 
 /** Números del menú lateral: cierres por revisar, tickets que esperan a la firma y canales sin responder. */
-export function contadoresMenu(): { porRevisar: number; tickets: number; mensajes: number } {
+export function contadoresMenu(
+  /** Preguntas respondidas en la sesión (RESPUESTAS_PREGUNTAS): dejan de contar como pendientes. */
+  respondidas: Readonly<Record<string, unknown>> = {},
+): { porRevisar: number; tickets: number; mensajes: number } {
   return {
     porRevisar: porRevisar(),
-    tickets: pendientesDeLaFirma().length,
-    mensajes: datosMensajes.canales.filter((c) => c.pendientes > 0).length,
+    tickets: pendientesDeLaFirma().filter((i) => !respondidas[i.codigo]).length,
+    mensajes: datosMensajes.canales.filter((c) => {
+      const tarjetas = c.mensajes.filter((m) => {
+        const codigo = (m as { tarjeta?: { codigo: string } }).tarjeta?.codigo
+        return codigo !== undefined && respondidas[codigo] !== undefined
+      })
+      return c.pendientes - tarjetas.length > 0
+    }).length,
   }
 }

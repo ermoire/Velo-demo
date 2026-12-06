@@ -47,7 +47,14 @@ export interface Automatizacion {
 
 export const ROTULO = datos.rotulo
 export const CANALES = datos.canales as Canal[]
-export const INTERNOS = datos.internos as { nombre: string; ultimo: string }[]
+/** Canal interno de la firma con varenne (sin familia): su propio hilo. */
+export interface CanalInterno {
+  nombre: string
+  ultimo: string
+  meta: string
+  mensajes: Mensaje[]
+}
+export const INTERNOS = datos.internos as CanalInterno[]
 export const AUTOMATIZACIONES = datos.automatizaciones as Automatizacion[]
 export const USUARIO_INICIALES = datos.usuario.iniciales
 

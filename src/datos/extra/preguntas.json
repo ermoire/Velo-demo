@@ -199,8 +199,28 @@
     }
   ],
   "internos": [
-    { "nombre": "ops-cierres", "ultimo": "Josefa: cuadrada la cuenta CTA-004" },
-    { "nombre": "varenne-soporte", "ultimo": "Martín: precio de fondo privado cargado" }
+    {
+      "nombre": "ops-cierres",
+      "ultimo": "Josefa: cuadrada la cuenta CTA-004",
+      "meta": "Canal interno · tu equipo y el equipo de cierres de varenne",
+      "mensajes": [
+        { "dia": "28 nov" },
+        { "quien": "Carla Ibáñez", "iniciales": "CI", "tinte": "acento", "hora": "17:20", "texto": "¿Cómo va el cuadre de la cuenta CTA-004? La familia preguntó por su cartola." },
+        { "dia": "29 nov" },
+        { "quien": "Josefa Muñoz", "iniciales": "JM", "tinte": "petrol", "hora": "09:15", "texto": "Cuadrada la cuenta CTA-004. La diferencia era un cargo de custodia que llegó tarde en la cartola del custodio." }
+      ]
+    },
+    {
+      "nombre": "varenne-soporte",
+      "ultimo": "Martín: precio de fondo privado cargado",
+      "meta": "Canal interno · tu equipo y soporte de varenne",
+      "mensajes": [
+        { "dia": "27 nov" },
+        { "quien": "Carla Ibáñez", "iniciales": "CI", "tinte": "acento", "hora": "10:05", "texto": "Uno de los fondos privados sigue sin precio de noviembre. ¿Lo pueden revisar antes del cierre?" },
+        { "dia": "28 nov" },
+        { "quien": "Martín Rivas", "iniciales": "MR", "tinte": "slate", "hora": "15:40", "texto": "Precio de fondo privado cargado. Quedó con la fecha del aviso del administrador." }
+      ]
+    }
   ],
   "automatizaciones": [
     { "id": "evento", "titulo": "Evento de capital", "descripcion": "Llamados, distribuciones y vencimientos con el monto, la cuenta que lo cubre y el aviso del administrador adjunto.", "cuando": "llamado o distribución registrada", "que": "mensaje con cifra y PDF", "como": "canal + correo", "envios": "6 envíos en nov", "familias": "todas las familias", "tinte": "ochre", "activa": true, "icono": "cal" },

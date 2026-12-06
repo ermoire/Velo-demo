@@ -1,6 +1,7 @@
 // Origen: CliEstado.dc.html (O9 · Ops · Estado del servicio)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CliEstado.logica.ts
 import { useDC } from '@/comp/dc'
+import { RESPUESTAS_PREGUNTAS, SEGUIMIENTO_SOLICITUDES, TICKETS, useAhora, useMapa } from '@/comp/sesion'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
@@ -13,7 +14,12 @@ import css from './CliEstado.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CliEstado(props: any) {
-  const dc_ = useDC(Component, props)
+  // Preguntas respondidas y solicitudes de la sesión (mismas claves que CliValidar, Mensajes y Mis solicitudes).
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const tickets = useMapa(TICKETS)
+  const seguimiento = useMapa(SEGUIMIENTO_SOLICITUDES)
+  const ahora = useAhora()
+  const dc_ = useDC(Component, { ...props, respuestas, tickets, seguimiento, ahora })
   const { meta, pend, slaRows, team, tiles } = dc_
   return (
     <>

@@ -1,14 +1,16 @@
 // @ts-nocheck
-// Origen: CliSolic.dc.html · lógica heredada tal cual (clase Component). Fase 2 la reemplaza por lecturas de src/varenne.
+// Origen: CliSolic.dc.html · lógica heredada (clase Component). Las solicitudes salen de clisolic.json más lo hecho
+// en la sesión (props.tickets = TICKETS, props.seguimiento = SEGUIMIENTO_SOLICITUDES; ver ./CliSolic.sesion.ts).
+// Crear, responder, escribir y reabrir escriben en esas claves con «Deshacer» (src/comp/sesion.ts).
 import { DCLogic } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
+import { SEGUIMIENTO_SOLICITUDES, TICKETS, siguienteTicket } from '@/comp/sesion'
 import { SOLICITUDES, FAMILIAS_SOLICITUD, OBJETIVOS, HOY_SOLICITUDES } from './CliSolic.datos'
+import { numeroSolicitud, solicitudesConSesion } from './CliSolic.sesion'
 
 class Component extends DCLogic {
   constructor(props) {
     super(props)
     this.state = {
-      ts: SOLICITUDES,
       q: '',
       fSt: -1,
       fTyp: 'todos',
@@ -113,17 +115,34 @@ class Component extends DCLogic {
   closeDr() {
     this.setState({ dr: '', full: false, reply: '', errReply: false })
   }
-  tsel() {
+  /** Solicitudes de origen + las de la sesión (creadas, respondidas, reabiertas). */
+  todas() {
+    const p = this.props
+    return solicitudesConSesion(SOLICITUDES, p.tickets || {}, p.seguimiento || {}, p.ahora || Date.now())
+  }
+  tsel(ts) {
     const s = this.state
-    return s.ts.filter(function (t) {
+    return ts.filter(function (t) {
       return t.id === s.sel
     })[0]
+  }
+  /** Agrega un paso del cliente a la solicitud (con Deshacer, que quita solo ese paso). */
+  paso(id, paso, texto, detalle) {
+    const antes = SEGUIMIENTO_SOLICITUDES.get(id)
+    SEGUIMIENTO_SOLICITUDES.hacer(
+      id,
+      { pasos: (antes ? antes.pasos : []).concat([paso]) },
+      texto,
+      detalle ? { detalle: detalle } : {},
+    )
+    this.setState({ reply: '', errReply: false })
   }
   renderVals() {
     const s = this.state,
       self = this,
-      ST = this.cliSt()
-    const base = s.ts.filter(function (t) {
+      ST = this.cliSt(),
+      ts = this.todas()
+    const base = ts.filter(function (t) {
       return self.passOther(t)
     })
     const counts = ST.map(function (x, i) {
@@ -135,7 +154,7 @@ class Component extends DCLogic {
       return s.fSt < 0 || t.st === s.fSt
     })
     const idn = function (t) {
-      return parseInt(t.id.slice(4), 10)
+      return numeroSolicitud(t.id)
     }
     const keys = {
       id: idn,
@@ -194,7 +213,7 @@ class Component extends DCLogic {
       }),
     )
     const hasF = !!s.q || s.fSt >= 0 || s.fTyp !== 'todos' || s.mine
-    const T0 = s.dr === 't' ? this.tsel() : null,
+    const T0 = s.dr === 't' ? this.tsel(ts) : null,
       hasDr = s.dr === 'new' || !!T0,
       drT = !!T0,
       drNew = s.dr === 'new' && !T0
@@ -351,7 +370,7 @@ class Component extends DCLogic {
         'Mostrando ' +
         sorted.length +
         ' de ' +
-        s.ts.length +
+        ts.length +
         ' solicitudes · 30 nov 2026',
       noRes: sorted.length === 0,
       hasRows: sorted.length > 0,
@@ -390,10 +409,16 @@ class Component extends DCLogic {
           self.setState({ errReply: true })
           return
         }
-        avisarAccion()
+        const wasWait = T.st === 2
+        self.paso(
+          T.id,
+          { tipo: wasWait ? 'respuesta' : 'mensaje', texto: b, en: Date.now() },
+          wasWait ? 'Respuesta enviada · ' + T.id : 'Mensaje enviado a varenne · ' + T.id,
+          wasWait ? 'El plazo de varenne vuelve a correr.' : T.title,
+        )
       },
       reopen: function () {
-        avisarAccion()
+        self.paso(T.id, { tipo: 'reabrir', en: Date.now() }, T.id + ' reabierta', 'varenne la retoma y define un plazo nuevo.')
       },
       nf: nf,
       nvFam: function (e) {
@@ -412,12 +437,26 @@ class Component extends DCLogic {
           setNf({ errT: !ti, errD: !bo })
           return
         }
-        avisarAccion()
+        const numero = siguienteTicket()
+        TICKETS.hacer(
+          numero,
+          {
+            numero: numero,
+            titulo: ti,
+            detalle: bo,
+            urgente: f.urg === 'Urgente',
+            origen: '/cliente/clisolic',
+            referencias: f.fam === 'Todas las familias' ? [] : [f.fam],
+            lado: 'cliente',
+            en: Date.now(),
+            familia: f.fam,
+            tipo: f.typ,
+          },
+          numero + ' enviada a varenne',
+          { detalle: ti, textoDeshecho: 'Solicitud ' + numero + ' retirada' },
+        )
+        self.setState({ dr: 't', sel: numero, q: '', fSt: -1, fTyp: 'todos', mine: false, nf: self.nfBlank() })
       },
-      hasToast: false,
-      toast: '',
-      canUndo: false,
-      undo: function () {},
     }
   }
 }

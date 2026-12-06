@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { contadoresMenu } from '@/datos/vistas-barra'
+import { RESPUESTAS_PREGUNTAS, useMapa } from '@/comp/sesion'
 import {
   ENTRADAS_MENU,
   PIE_MENU,
@@ -24,7 +25,8 @@ export default function MenuCliente() {
   const { pathname } = useLocation()
   const activa = entradaActiva(pathname)
   const iActiva = ENTRADAS_MENU.findIndex((e) => e === activa)
-  const contadores = contadoresMenu()
+  // Las preguntas respondidas en la sesión dejan de contar (misma clave que CliValidar y Mensajes).
+  const contadores = contadoresMenu(useMapa(RESPUESTAS_PREGUNTAS))
   const teclas = teclasMenu()
   return (
     <>
