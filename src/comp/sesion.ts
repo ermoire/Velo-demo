@@ -424,3 +424,30 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+/** Decisión del equipo BPO sobre un movimiento (registrarlo con un tipo, marcarlo por liquidar o preguntar qué es). */
+export interface DecisionMovimiento {
+  accion: 'registrado' | 'por_liquidar' | 'pregunta'
+  /** Tipo con que se registró («aporte», «dividendo»…), solo en «registrado». */
+  tipo?: string
+  /** A quién se preguntó y qué, solo en «pregunta». */
+  destino?: 'cliente' | 'custodio'
+  texto?: string
+  /** Quien decide (id de `personas`: el equipo BPO, P-01..P-03). */
+  personaId: string
+  en: number
+}
+/**
+ * Por clave global de movimiento, `claveGlobal(firmaId, movId)` («ORG-EJ-02/MOV-0123»): los ids se repiten entre firmas.
+ * Escribe /bpo/movimientos; lo puede leer /cliente/movimientos con `claveGlobal(firmaActiva(), id)`.
+ */
+export const DECISIONES_MOVIMIENTO = definirMapa<DecisionMovimiento>('movimientos.decisiones')
+
+/** Seguimiento pedido sobre un movimiento: recordatorio a la firma o aviso si la caja no llega. */
+export interface SeguimientoMovimiento {
+  tipo: 'recordatorio' | 'aviso'
+  personaId: string
+  en: number
+}
+/** Por `claveGlobal(firmaId, movId)` + «:recordatorio» o «:aviso». Escribe /bpo/movimientos. */
+export const SEGUIMIENTOS_MOVIMIENTO = definirMapa<SeguimientoMovimiento>('movimientos.seguimientos')

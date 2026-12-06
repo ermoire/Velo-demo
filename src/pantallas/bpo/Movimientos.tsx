@@ -6,6 +6,9 @@ import EstilosPantalla from '@/comp/EstilosPantalla'
 import { Fragment } from 'react'
 import RawSelect from '@/comp/RawSelect'
 import Component from './Movimientos.logica'
+import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
+import { firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
+import { DECISIONES_MOVIMIENTO, SEGUIMIENTOS_MOVIMIENTO, useAhora, useMapa } from '@/comp/sesion'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/bpo/velo.css?inline'
@@ -15,9 +18,26 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Movimientos(props: any) {
   const b = barraBpo()
-  const dc_ = useDC(Component, props)
+  const [cliente, elegirCliente] = useClienteBpo()
+  const decisiones = useMapa(DECISIONES_MOVIMIENTO)
+  const seguimientos = useMapa(SEGUIMIENTOS_MOVIMIENTO)
+  const ahora = useAhora()
+  const dc_ = useDC(Component, { ...props, firmas: firmasVisibles(cliente), decisiones, seguimientos, ahora, elegirCliente })
   const {
     accts,
+    askCli,
+    askCus,
+    askErr,
+    askOff,
+    askTo,
+    askTxt,
+    asking,
+    bosque,
+    cancelAsk,
+    hasBosque,
+    onAskTxt,
+    sendAsk,
+    undoDecision,
     clearFilters,
     clients,
     close,
@@ -37,7 +57,6 @@ export default function Movimientos(props: any) {
     goLista,
     groups,
     hasSel,
-    hasToast,
     headline,
     ht,
     isFlujo,
@@ -51,7 +70,6 @@ export default function Movimientos(props: any) {
     onClient,
     onPer,
     pers,
-    ask,
     onCls,
     pills,
     pillsLabel,
@@ -65,14 +83,11 @@ export default function Movimientos(props: any) {
     tOpen,
     tQ,
     tUncl,
-    toast,
-    toastUndo,
     togglePills,
     types,
     typesAll,
     typesAllOn,
     umbralTxt,
-    undo,
     vFlujo,
     vHist,
     vLista,
@@ -581,6 +596,7 @@ export default function Movimientos(props: any) {
               <h1>{headline}</h1> <div className="pg-meta">{meta}</div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <SelectorClienteBpo className="mv-cli" />
               <div className="seg" role="group" aria-label="Vista">
                 <button type="button" aria-pressed={vLista} onClick={goLista}>
                   Lista
@@ -660,6 +676,22 @@ export default function Movimientos(props: any) {
                 </b>
                 <span className="s">{tBig?.s}</span>
               </button>
+            </div>
+          ) : null}{' '}
+          {hasBosque ? (
+            <div className="mv-bosque" role="group" aria-label="Movimientos por cliente">
+              {(bosque ?? []).map((c: any) => (
+                <button key={c?.id} className="mv-cl" type="button" onClick={c?.pick} title={`Ver solo ${c?.nombre}`}>
+                  <b>{c?.nombre}</b>
+                  <span>
+                    {c?.n} · {c?.neto}
+                  </span>
+                  <span className="s">
+                    <i className={`sq ${c?.alert ? 'resp' : 'ok'}`} />
+                    {c?.sub}
+                  </span>
+                </button>
+              ))}
             </div>
           ) : null}{' '}
           {isHist ? (
@@ -947,7 +979,7 @@ export default function Movimientos(props: any) {
                       </div>{' '}
                       {(g?.rows ?? []).map((r: any, i278: number) => (
                         <button
-                          key={i278}
+                          key={r?.clave_ ?? i278}
                           className="mv-r"
                           type="button"
                           aria-selected={r?.selStr}
@@ -1094,46 +1126,78 @@ export default function Movimientos(props: any) {
                   {' · '}
                   {sel?.dateFull}
                 </span>{' '}
-                {sel?.isUncl ? (
+                {sel?.hecho ? (
+                  <div className="mv-hecho" role="status">
+                    <span className={`chip ${sel?.chip ?? ''}`}>{sel?.hecho}</span>
+                    <span className="mini">por {sel?.hechoQuien}</span>
+                    <button className="btn btn-ghost" type="button" onClick={undoDecision}>
+                      Volver a como venía
+                    </button>
+                  </div>
+                ) : null}
+                {sel?.isUncl && !asking ? (
                   <div className="dr-acts">
                     <button className="btn btn-accent" type="button" onClick={register}>
                       Registrar
                     </button>
-                    <button className="btn btn-secondary" type="button" onClick={ask}>
+                    <button className="btn btn-secondary" type="button" onClick={askCli}>
                       Preguntar al cliente
                     </button>
                   </div>
-                ) : null}{' '}
-                {sel?.isOpen ? (
+                ) : null}
+                {sel?.isOpen && !asking ? (
                   <div className="dr-acts">
-                    <button className="btn btn-accent" type="button" onClick={ask}>
+                    <button className="btn btn-accent" type="button" onClick={askCus}>
                       Preguntar al custodio
                     </button>
                     <button className="btn btn-secondary" type="button" onClick={markPend}>
                       Marcar por liquidar
                     </button>
                   </div>
-                ) : null}{' '}
+                ) : null}
+                {asking ? (
+                  <div className="mv-ask">
+                    <label htmlFor="mvAsk">{askTo}</label>
+                    <textarea id="mvAsk" className="input" rows={4} value={askTxt} onChange={onAskTxt} />
+                    {askErr ? <span className="mv-err">{askErr}</span> : null}
+                    <div className="dr-acts">
+                      <button className="btn btn-accent" type="button" disabled={askOff} onClick={sendAsk}>
+                        Enviar pregunta
+                      </button>
+                      <button className="btn btn-ghost" type="button" onClick={cancelAsk}>
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
                 {sel?.isQ ? (
                   <div className="dr-acts">
-                    <a className="btn btn-accent" href="/bpo/main">
+                    {sel?.noRec ? (
+                      <button className="btn btn-accent" type="button" onClick={remind}>
+                        Recordar a la firma
+                      </button>
+                    ) : (
+                      <span className="chip c-wait">{sel?.recTxt}</span>
+                    )}
+                    <a className="btn btn-secondary" href="/bpo/main">
                       Ver la pregunta
                     </a>
-                    <button className="btn btn-secondary" type="button" onClick={remind}>
-                      Recordar a la firma
-                    </button>
                   </div>
-                ) : null}{' '}
+                ) : null}
                 {sel?.isPend ? (
                   <div className="dr-acts">
-                    <button className="btn btn-accent" type="button" onClick={notify}>
-                      Avisarme si no llega
-                    </button>
+                    {sel?.noAvi ? (
+                      <button className="btn btn-accent" type="button" onClick={notify}>
+                        Avisarme si no llega
+                      </button>
+                    ) : (
+                      <span className="chip c-pend">{sel?.aviTxt}</span>
+                    )}
                     <a className="btn btn-secondary" href="/bpo/cartola360">
                       Ver en la cartola
                     </a>
                   </div>
-                ) : null}{' '}
+                ) : null}
                 {sel?.isDone ? (
                   <div className="dr-acts">
                     <a className="btn btn-secondary" href="/bpo/activos">
@@ -1256,18 +1320,6 @@ export default function Movimientos(props: any) {
               </div>
             </aside>
           </>
-        ) : null}{' '}
-        {hasToast ? (
-          <div className="toast" role="status">
-            <div className="snackbar">
-              {toast}
-              {toastUndo ? (
-                <button type="button" onClick={undo}>
-                  Deshacer
-                </button>
-              ) : null}
-            </div>
-          </div>
         ) : null}
       </div>
     </>

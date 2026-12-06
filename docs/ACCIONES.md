@@ -148,6 +148,8 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
 | `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `DECISIONES_MOVIMIENTO` | `movimientos.decisiones` | `claveGlobal(firmaId, movId)` → `{ accion: 'registrado'｜'por_liquidar'｜'pregunta', tipo?, destino?, texto?, personaId, en }` | `/bpo/movimientos` | `/cliente/movimientos` (con `claveGlobal(firmaActiva(), id)`), `/bpo/proceso` |
+| `SEGUIMIENTOS_MOVIMIENTO` | `movimientos.seguimientos` | `claveGlobal(firmaId, movId) + ':recordatorio'｜':aviso'` → `{ tipo, personaId, en }` | `/bpo/movimientos` | — |
 
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
@@ -197,3 +199,21 @@ pantalla**, así que cada uso debe migrarse:
 
 `avisarAccion(texto, { detalle })` con texto equivale a `accionHecha(texto, { detalle })`.
 Comprobación: `grep -rn avisarAccion src/pantallas/<lado>/<Pantalla>*` debe quedar vacío al terminar una pantalla.
+
+## 6. BPO · Movimientos y Equivalencias (multi-cliente)
+
+Las dos pantallas leen las 4 firmas (`@/datos/firmas`) y respetan el selector «Cliente» (`useClienteBpo`). Con «Todos los
+clientes» muestran el bosque (una ficha por firma, clic para bajar a esa firma) y una columna «Cliente» en las tablas.
+Todo id de la sesión es `claveGlobal(firmaId, id)`.
+
+| Pantalla | Acción | Clave | Qué cambia |
+| --- | --- | --- | --- |
+| `/bpo/movimientos` | Registrar como (tipo) | `DECISIONES_MOVIMIENTO` | fila «Registrado» con el tipo elegido; fichas y bosque recuentan; «Volver a como venía» |
+| | Preguntar al cliente / al custodio (texto ≥ 10) | `DECISIONES_MOVIMIENTO` | fila «En pregunta» con la pregunta en el panel |
+| | Marcar por liquidar | `DECISIONES_MOVIMIENTO` | fila «Por liquidar» |
+| | Recordar a la firma · Avisarme si no llega | `SEGUIMIENTOS_MOVIMIENTO` | pastilla «Recordatorio enviado · ahora» en lugar del botón |
+| | Exportar (histórico) | — | CSV con filtros y orden, todas las páginas, con columna Cliente |
+| `/bpo/equivalencias` | Proponer, Aprobar, Rechazar con motivo (≥ 10), «No sé · preguntar al cliente», Reabrir | `bpo.equivalencias.casos` (`EQ_CASOS`) | estado del caso en la cola, fichas (claves por resolver, esperan aprobación), bosque, historial y aviso «Ver en el monitor» |
+| | Nueva equivalencia (evidencia obligatoria, sin duplicar llave) · Proponer corrección (versión nueva) · Aprobar / Rechazar / Retirar una manual | `bpo.equivalencias.manuales` (`EQ_MANUALES`) | regla «Por aprobar» en el repositorio, pestaña «Por aprobar» recuenta |
+| | Aprobar / Rechazar con motivo una regla «por aprobar» del repositorio | `bpo.equivalencias.reglas` (`EQ_REGLAS`) | la regla pasa a Vigente o Rechazada, con quién y cuándo |
+| | «Ver como» (propone / aprueba) | `bpo.equivalencias.rol` | estado de vista; cuatro ojos: quien propone no aprueba |
