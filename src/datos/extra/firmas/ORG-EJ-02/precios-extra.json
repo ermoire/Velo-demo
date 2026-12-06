@@ -1,0 +1,4322 @@
+{
+ "rotulo": "Dato propio de varenne: cartola y testigo por instrumento, indicadores diarios de noviembre y ficha del maestro",
+ "corte": "2026-11-30",
+ "dias": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-16",
+  "2026-11-17",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27",
+  "2026-11-30"
+ ],
+ "resumenMes": {
+  "dias": 21,
+  "rezagoMedio": "1.1",
+  "diasConDesfase": 22,
+  "instrumentosConDesfase": 2,
+  "difierenDeCartola": 9,
+  "mayorSalto": {
+   "instrumentoId": "INS-015",
+   "pct": "16.16",
+   "fecha": "2026-11-30"
+  }
+ },
+ "opciones": {
+  "sector": [
+   "Caja y equivalentes",
+   "Capital privado",
+   "Consumo",
+   "Derivados",
+   "Deuda corporativa",
+   "Deuda soberana",
+   "Energía",
+   "Financiero",
+   "Infraestructura",
+   "Inmobiliario",
+   "Materiales",
+   "Materias primas",
+   "Multiactivo",
+   "Renta variable global",
+   "Renta variable local",
+   "Telecomunicaciones"
+  ],
+  "region": [
+   "Chile",
+   "Emergentes",
+   "Estados Unidos",
+   "Europa",
+   "Global"
+  ]
+ },
+ "bitacora": [
+  {
+   "id": "BIT-001",
+   "fecha": "2026-01-12",
+   "instrumentoId": "INS-001",
+   "campo": "Política de precios",
+   "antes": "POL-05 v2",
+   "despues": "POL-05 v3",
+   "personaId": "P-02"
+  },
+  {
+   "id": "BIT-002",
+   "fecha": "2026-01-12",
+   "instrumentoId": "INS-011",
+   "campo": "Política de precios",
+   "antes": "POL-05 v2",
+   "despues": "POL-05 v3",
+   "personaId": "P-02"
+  },
+  {
+   "id": "BIT-003",
+   "fecha": "2026-01-12",
+   "instrumentoId": "INS-024",
+   "campo": "Política de precios",
+   "antes": "POL-05 v2",
+   "despues": "POL-05 v3",
+   "personaId": "P-02"
+  },
+  {
+   "id": "BIT-004",
+   "fecha": "2026-02-03",
+   "instrumentoId": "INS-018",
+   "campo": "Sector de reporte",
+   "antes": "Renta variable local",
+   "despues": "Renta variable global",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-005",
+   "fecha": "2026-02-03",
+   "instrumentoId": "INS-019",
+   "campo": "Región",
+   "antes": "Latinoamérica",
+   "despues": "Emergentes",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-006",
+   "fecha": "2026-03-02",
+   "instrumentoId": "INS-001",
+   "campo": "Tabla de desarrollo",
+   "antes": "versión 2023",
+   "despues": "versión 2026",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-007",
+   "fecha": "2026-03-18",
+   "instrumentoId": "INS-008",
+   "campo": "Fuente de precio",
+   "antes": "Valor cuota de la administradora",
+   "despues": "Cartola Atlas Global Custody",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-008",
+   "fecha": "2026-04-06",
+   "instrumentoId": "INS-037",
+   "campo": "Clase de activo",
+   "antes": "Renta variable",
+   "despues": "Otros",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-009",
+   "fecha": "2026-04-06",
+   "instrumentoId": "INS-037",
+   "campo": "Sector de reporte",
+   "antes": "Renta variable global",
+   "despues": "Materias primas",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-010",
+   "fecha": "2026-05-11",
+   "instrumentoId": "INS-022",
+   "campo": "Serie",
+   "antes": "Serie A",
+   "despues": "Serie APV",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-011",
+   "fecha": "2026-06-08",
+   "instrumentoId": "INS-026",
+   "campo": "Política de precios",
+   "antes": "POL-05 v3",
+   "despues": "POL-05 v3 · fondo con NAV semanal",
+   "personaId": "P-02"
+  },
+  {
+   "id": "BIT-012",
+   "fecha": "2026-06-26",
+   "instrumentoId": "INS-035",
+   "campo": "Vencimiento",
+   "antes": "29-06-2026",
+   "despues": "29-12-2026",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-013",
+   "fecha": "2026-07-15",
+   "instrumentoId": "INS-004",
+   "campo": "Rating",
+   "antes": "AA",
+   "despues": "AA+",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-014",
+   "fecha": "2026-08-10",
+   "instrumentoId": "INS-012",
+   "campo": "Nemotécnico",
+   "antes": "RETAIL-A",
+   "despues": "RETAILAU",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-015",
+   "fecha": "2026-08-24",
+   "instrumentoId": "INS-033",
+   "campo": "Región",
+   "antes": "Estados Unidos",
+   "despues": "Global",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-016",
+   "fecha": "2026-09-07",
+   "instrumentoId": "INS-025",
+   "campo": "Fuente de precio",
+   "antes": "Cartola del custodio",
+   "despues": "Valor cuota de la administradora",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-017",
+   "fecha": "2026-09-21",
+   "instrumentoId": "INS-040",
+   "campo": "Sector de reporte",
+   "antes": "Renta variable global",
+   "despues": "Capital privado",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-018",
+   "fecha": "2026-10-14",
+   "instrumentoId": "INS-005",
+   "campo": "Vencimiento",
+   "antes": "13-10-2026",
+   "despues": "12-04-2027",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-019",
+   "fecha": "2026-10-14",
+   "instrumentoId": "INS-005",
+   "campo": "Tasa",
+   "antes": "5,40 %",
+   "despues": "5,10 %",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-020",
+   "fecha": "2026-10-19",
+   "instrumentoId": "INS-016",
+   "campo": "Sector de reporte",
+   "antes": "Consumo",
+   "despues": "Telecomunicaciones",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-021",
+   "fecha": "2026-11-04",
+   "instrumentoId": "INS-036",
+   "campo": "Testigo de precio",
+   "antes": "Vector de precios Proveedor Austral",
+   "despues": "Sin segunda fuente",
+   "personaId": "P-02"
+  },
+  {
+   "id": "BIT-022",
+   "fecha": "2026-11-09",
+   "instrumentoId": "INS-029",
+   "campo": "Custodios",
+   "antes": "Atlas Global Custody",
+   "despues": "Atlas Global Custody · Puerto Valores",
+   "personaId": "P-01"
+  },
+  {
+   "id": "BIT-023",
+   "fecha": "2026-11-23",
+   "instrumentoId": "INS-027",
+   "campo": "Región",
+   "antes": "Estados Unidos",
+   "despues": "Global",
+   "personaId": "P-03"
+  },
+  {
+   "id": "BIT-024",
+   "fecha": "2026-11-26",
+   "instrumentoId": "INS-015",
+   "campo": "Tolerancia de precio",
+   "antes": "10,0 %",
+   "despues": "12,0 %",
+   "personaId": "P-02"
+  }
+ ],
+ "instrumentos": {
+  "INS-001": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1.0634",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1.0629",
+     "fecha": "2026-11-30",
+     "difPct": "-0.05"
+    },
+    "diario": {
+     "precios": [
+      "1.0616",
+      "1.0610",
+      "1.0613",
+      "1.0612",
+      "1.0626",
+      "1.0633",
+      "1.0620",
+      "1.0620",
+      "1.0620",
+      "1.0620",
+      "1.0628",
+      "1.0628",
+      "1.0627",
+      "1.0636",
+      "1.0641",
+      "1.0635",
+      "1.0630",
+      "1.0630",
+      "1.0624",
+      "1.0627",
+      "1.0634"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.13",
+      "fecha": "2026-11-06"
+     }
+    }
+   },
+   "vol3a": "1.2",
+   "activo": {
+    "nemotecnico": "TESUF-0330",
+    "emisor": null,
+    "rating": "AAA",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 2,
+    "sector": "Deuda soberana",
+    "region": "Chile",
+    "tipoDeposito": "Bono de la Tesorería en UF",
+    "liquidacion": "T+0",
+    "indexacion": "reajustable en UF",
+    "terminos": {
+     "cupon": "2.00",
+     "periodicidad": "semestral",
+     "vencimiento": "2030-03-01",
+     "duracion": "3.0"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-09-18",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-01-23",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-03-02",
+     "personaId": "P-03"
+    },
+    "documentos": [
+     {
+      "nombre": "Prospecto de emisión",
+      "fecha": "2023-11-20",
+      "formato": "PDF · 2,4 MB"
+     },
+     {
+      "nombre": "Tabla de desarrollo",
+      "fecha": "2026-03-02",
+      "formato": "PDF · 180 KB"
+     },
+     {
+      "nombre": "Informe de clasificación",
+      "fecha": "2026-07-15",
+      "formato": "PDF · 640 KB"
+     }
+    ]
+   }
+  },
+  "INS-002": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1.0358",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1.0354",
+     "fecha": "2026-11-30",
+     "difPct": "-0.04"
+    },
+    "diario": {
+     "precios": [
+      "1.0415",
+      "1.0408",
+      "1.0404",
+      "1.0403",
+      "1.0393",
+      "1.0390",
+      "1.0388",
+      "1.0384",
+      "1.0377",
+      "1.0364",
+      "1.0382",
+      "1.0381",
+      "1.0376",
+      "1.0361",
+      "1.0361",
+      "1.0364",
+      "1.0361",
+      "1.0382",
+      "1.0379",
+      "1.0365",
+      "1.0358"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.20",
+      "fecha": "2026-11-25"
+     }
+    }
+   },
+   "vol3a": "2.1",
+   "activo": {
+    "nemotecnico": "TESUF-0335",
+    "emisor": null,
+    "rating": "AAA",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 3,
+    "sector": "Deuda soberana",
+    "region": "Chile",
+    "tipoDeposito": "Bono de la Tesorería en UF",
+    "liquidacion": "T+0",
+    "indexacion": "reajustable en UF",
+    "terminos": {
+     "cupon": "2.50",
+     "periodicidad": "semestral",
+     "vencimiento": "2035-03-01",
+     "duracion": "7.6"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-10",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-09-21",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-09-21",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Prospecto de emisión",
+      "fecha": "2023-11-20",
+      "formato": "PDF · 2,4 MB"
+     },
+     {
+      "nombre": "Tabla de desarrollo",
+      "fecha": "2026-03-02",
+      "formato": "PDF · 180 KB"
+     },
+     {
+      "nombre": "Informe de clasificación",
+      "fecha": "2026-07-15",
+      "formato": "PDF · 640 KB"
+     }
+    ]
+   }
+  },
+  "INS-003": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1017.9030",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1017.1898",
+     "fecha": "2026-11-30",
+     "difPct": "-0.07"
+    },
+    "diario": {
+     "precios": [
+      "1011.2099",
+      "1010.8637",
+      "1010.0202",
+      "1009.1828",
+      "1010.1905",
+      "1009.6915",
+      "1011.1447",
+      "1009.6661",
+      "1009.8709",
+      "1010.4393",
+      "1012.3719",
+      "1012.9484",
+      "1014.9051",
+      "1014.7367",
+      "1015.7400",
+      "1016.0727",
+      "1016.9848",
+      "1016.7610",
+      "1016.2281",
+      "1017.4660",
+      "1017.9030"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.19",
+      "fecha": "2026-11-18"
+     }
+    }
+   },
+   "vol3a": "1.6",
+   "activo": {
+    "nemotecnico": "TESCLP-0332",
+    "emisor": null,
+    "rating": "AAA",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 2,
+    "sector": "Deuda soberana",
+    "region": "Chile",
+    "tipoDeposito": "Bono de la Tesorería en pesos",
+    "liquidacion": "T+0",
+    "indexacion": "sin indexación",
+    "terminos": {
+     "cupon": "5.00",
+     "periodicidad": "semestral",
+     "vencimiento": "2032-03-01",
+     "duracion": "4.6"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-30",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-05-04",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-05-04",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Prospecto de emisión",
+      "fecha": "2023-11-20",
+      "formato": "PDF · 2,4 MB"
+     },
+     {
+      "nombre": "Tabla de desarrollo",
+      "fecha": "2026-03-02",
+      "formato": "PDF · 180 KB"
+     },
+     {
+      "nombre": "Informe de clasificación",
+      "fecha": "2026-07-15",
+      "formato": "PDF · 640 KB"
+     }
+    ]
+   }
+  },
+  "INS-004": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-PUE",
+     "precio": "1048.0260",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1048.6263",
+     "fecha": "2026-11-30",
+     "difPct": "0.06"
+    },
+    "diario": {
+     "precios": [
+      "1043.8323",
+      "1043.6365",
+      "1043.8075",
+      "1043.9193",
+      "1043.6155",
+      "1043.1261",
+      "1044.7678",
+      "1043.9676",
+      "1044.4141",
+      "1046.4195",
+      "1046.4919",
+      "1047.3240",
+      "1048.1647",
+      "1047.3353",
+      "1046.8094",
+      "1046.8157",
+      "1047.4344",
+      "1048.1288",
+      "1047.5878",
+      "1047.7757",
+      "1048.0260"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.19",
+      "fecha": "2026-11-13"
+     }
+    }
+   },
+   "vol3a": "1.0",
+   "activo": {
+    "nemotecnico": "CORD-B0628",
+    "emisor": null,
+    "rating": "AA+",
+    "clasificadora": "Clasificadora del Pacífico",
+    "riesgo": 2,
+    "sector": "Financiero",
+    "region": "Chile",
+    "tipoDeposito": "Bono bancario",
+    "liquidacion": "T+0",
+    "indexacion": "sin indexación",
+    "terminos": {
+     "cupon": "4.50",
+     "periodicidad": "semestral",
+     "vencimiento": "2028-06-01",
+     "duracion": "1.4"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-11-13",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-05-18",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-07-15",
+     "personaId": "P-01"
+    },
+    "documentos": [
+     {
+      "nombre": "Prospecto de emisión",
+      "fecha": "2023-11-20",
+      "formato": "PDF · 2,4 MB"
+     },
+     {
+      "nombre": "Tabla de desarrollo",
+      "fecha": "2026-03-02",
+      "formato": "PDF · 180 KB"
+     },
+     {
+      "nombre": "Informe de clasificación",
+      "fecha": "2026-07-15",
+      "formato": "PDF · 640 KB"
+     }
+    ]
+   }
+  },
+  "INS-005": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1152.7025",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1153.2654",
+     "fecha": "2026-11-30",
+     "difPct": "0.05"
+    },
+    "diario": {
+     "precios": [
+      "1148.4362",
+      "1148.0689",
+      "1147.8972",
+      "1147.5253",
+      "1148.4676",
+      "1148.2610",
+      "1148.7070",
+      "1149.0432",
+      "1148.0234",
+      "1148.7344",
+      "1149.6690",
+      "1149.6489",
+      "1149.9067",
+      "1149.4465",
+      "1149.8987",
+      "1151.4485",
+      "1151.6693",
+      "1152.1488",
+      "1152.0357",
+      "1152.6167",
+      "1152.7025"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.13",
+      "fecha": "2026-11-23"
+     }
+    }
+   },
+   "vol3a": "0.1",
+   "activo": {
+    "nemotecnico": "DPF-CORD-180",
+    "emisor": null,
+    "rating": "N1+",
+    "clasificadora": "Clasificadora del Pacífico",
+    "riesgo": 1,
+    "sector": "Financiero",
+    "region": "Chile",
+    "tipoDeposito": "Depósito a plazo fijo",
+    "liquidacion": "T+0",
+    "indexacion": "sin indexación",
+    "terminos": {
+     "cupon": "5.10",
+     "periodicidad": "al vencimiento",
+     "vencimiento": "2027-04-12",
+     "duracion": "0.4"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-06-20",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-05-01",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-10-14",
+     "personaId": "P-03"
+    },
+    "documentos": [
+     {
+      "nombre": "Certificado del depósito",
+      "fecha": "2026-10-14",
+      "formato": "PDF · 120 KB"
+     },
+     {
+      "nombre": "Condiciones de la renovación",
+      "fecha": "2026-10-14",
+      "formato": "PDF · 95 KB"
+     }
+    ]
+   }
+  },
+  "INS-006": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "100.1384",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "100.0937",
+     "fecha": "2026-11-27",
+     "difPct": "-0.04"
+    },
+    "diario": {
+     "precios": [
+      "100.4233",
+      "100.7701",
+      "100.6986",
+      "100.8915",
+      "100.7450",
+      "100.8075",
+      "100.6084",
+      "100.7568",
+      "100.6085",
+      "100.5989",
+      "100.4185",
+      "100.4472",
+      "100.6563",
+      "100.5338",
+      "100.3475",
+      "99.9759",
+      "100.1261",
+      "100.1213",
+      "100.1191",
+      "100.1384",
+      "100.1384"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-0.37",
+      "fecha": "2026-11-23"
+     }
+    }
+   },
+   "vol3a": "2.5",
+   "activo": {
+    "nemotecnico": "ATLAS-5.25-31",
+    "emisor": null,
+    "rating": "BBB",
+    "clasificadora": "Clasificadora del Pacífico · escala global",
+    "riesgo": 3,
+    "sector": "Deuda corporativa",
+    "region": "Estados Unidos",
+    "tipoDeposito": "Bono extranjero · custodia internacional",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": {
+     "cupon": "5.25",
+     "periodicidad": "semestral",
+     "vencimiento": "2031-09-15",
+     "duracion": "4.2"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-06-30",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-09-04",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-09-04",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Prospecto de emisión",
+      "fecha": "2023-11-20",
+      "formato": "PDF · 2,4 MB"
+     },
+     {
+      "nombre": "Tabla de desarrollo",
+      "fecha": "2026-03-02",
+      "formato": "PDF · 180 KB"
+     },
+     {
+      "nombre": "Informe de clasificación",
+      "fecha": "2026-07-15",
+      "formato": "PDF · 640 KB"
+     }
+    ]
+   }
+  },
+  "INS-007": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1687.4933",
+     "fecha": "2026-11-27",
+     "difPct": "-0.09"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1689.1001",
+     "fecha": "2026-11-30",
+     "difPct": "0.01"
+    },
+    "diario": {
+     "precios": [
+      "1681.3752",
+      "1682.1491",
+      "1682.3144",
+      "1682.5418",
+      "1682.6307",
+      "1683.3753",
+      "1684.2009",
+      "1684.1744",
+      "1684.9714",
+      "1685.5117",
+      "1684.7621",
+      "1685.1099",
+      "1686.6115",
+      "1687.2738",
+      "1688.1309",
+      "1686.8725",
+      "1687.3404",
+      "1688.0454",
+      "1687.1471",
+      "1687.4933",
+      "1688.9306"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.09",
+      "fecha": "2026-11-18"
+     }
+    }
+   },
+   "vol3a": "0.6",
+   "activo": {
+    "nemotecnico": "QUEB-DLOC-A",
+    "emisor": null,
+    "rating": "AA+fm",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 2,
+    "sector": "Deuda corporativa",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-24",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-07-27",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-07-27",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-008": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "122.3599",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "122.4115",
+     "fecha": "2026-11-27",
+     "difPct": "0.04"
+    },
+    "diario": {
+     "precios": [
+      "122.4320",
+      "122.4464",
+      "122.4799",
+      "122.3864",
+      "122.3429",
+      "122.3636",
+      "122.3208",
+      "122.2349",
+      "122.2276",
+      "122.1271",
+      "122.1912",
+      "122.1994",
+      "122.2807",
+      "122.2747",
+      "122.3229",
+      "122.4545",
+      "122.4375",
+      "122.4078",
+      "122.3553",
+      "122.3599",
+      "122.3599"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.11",
+      "fecha": "2026-11-23"
+     }
+    }
+   },
+   "vol3a": "1.1",
+   "activo": {
+    "nemotecnico": "QUEB-DUSD-B",
+    "emisor": null,
+    "rating": "AAfm",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 3,
+    "sector": "Deuda corporativa",
+    "region": "Global",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-09-22",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-03-10",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-03-18",
+     "personaId": "P-01"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-009": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "49.5103",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "49.5079",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "diario": {
+     "precios": [
+      "49.8631",
+      "49.7596",
+      "49.7224",
+      "49.6607",
+      "49.6527",
+      "49.6061",
+      "49.5711",
+      "49.6798",
+      "49.6272",
+      "49.5115",
+      "49.5788",
+      "49.6706",
+      "49.5330",
+      "49.5204",
+      "49.5466",
+      "49.5494",
+      "49.4463",
+      "49.3875",
+      "49.3581",
+      "49.5103",
+      "49.5103"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.31",
+      "fecha": "2026-11-27"
+     }
+    }
+   },
+   "vol3a": "2.9",
+   "activo": {
+    "nemotecnico": "GN-BAGG",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "ETF de renta fija",
+    "riesgo": 3,
+    "sector": "Deuda corporativa",
+    "region": "Global",
+    "tipoDeposito": "ETF extranjero · custodia internacional",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-24",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-11-09",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-11-09",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Folleto del ETF",
+      "fecha": "2026-02-27",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Ficha mensual de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 340 KB"
+     }
+    ]
+   }
+  },
+  "INS-010": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1042.7754",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1042.4877",
+     "fecha": "2026-11-30",
+     "difPct": "-0.03"
+    },
+    "diario": {
+     "precios": [
+      "1040.8930",
+      "1040.2681",
+      "1040.3350",
+      "1041.1600",
+      "1041.3473",
+      "1041.9206",
+      "1042.7175",
+      "1043.2554",
+      "1042.6292",
+      "1042.6333",
+      "1042.4372",
+      "1041.7862",
+      "1042.3379",
+      "1042.2814",
+      "1041.5162",
+      "1040.8827",
+      "1041.1950",
+      "1040.6920",
+      "1041.8311",
+      "1042.4972",
+      "1042.7754"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.11",
+      "fecha": "2026-11-26"
+     }
+    }
+   },
+   "vol3a": "1.0",
+   "activo": {
+    "nemotecnico": "TESCLP-0328",
+    "emisor": null,
+    "rating": "AAA",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 2,
+    "sector": "Deuda soberana",
+    "region": "Chile",
+    "tipoDeposito": "Bono de la Tesorería en pesos",
+    "liquidacion": "T+0",
+    "indexacion": "sin indexación",
+    "terminos": {
+     "cupon": "4.50",
+     "periodicidad": "semestral",
+     "vencimiento": "2028-03-01",
+     "duracion": "1.2"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-04",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-08-31",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-08-31",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Prospecto de emisión",
+      "fecha": "2023-11-20",
+      "formato": "PDF · 2,4 MB"
+     },
+     {
+      "nombre": "Tabla de desarrollo",
+      "fecha": "2026-03-02",
+      "formato": "PDF · 180 KB"
+     },
+     {
+      "nombre": "Informe de clasificación",
+      "fecha": "2026-07-15",
+      "formato": "PDF · 640 KB"
+     }
+    ]
+   }
+  },
+  "INS-011": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1785.3018",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Boletín de cierre Mercado M1",
+     "precio": "1789.3822",
+     "fecha": "2026-11-30",
+     "difPct": "0.23"
+    },
+    "diario": {
+     "precios": [
+      "1894.0371",
+      "1890.9926",
+      "1876.0898",
+      "1884.4696",
+      "1890.3731",
+      "1891.2544",
+      "1891.7310",
+      "1874.3368",
+      "1836.6847",
+      "1851.7955",
+      "1854.8642",
+      "1846.2286",
+      "1835.1360",
+      "1817.9982",
+      "1801.3925",
+      "1776.5490",
+      "1769.6909",
+      "1773.8931",
+      "1791.5854",
+      "1778.7576",
+      "1785.3018"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-2.01",
+      "fecha": "2026-11-12"
+     }
+    }
+   },
+   "vol3a": "13.4",
+   "activo": {
+    "nemotecnico": null,
+    "emisor": null,
+    "rating": "Primera clase nivel 1",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 6,
+    "sector": "Energía",
+    "region": "Chile",
+    "tipoDeposito": "Acción ordinaria",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-08-25",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-08-13",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-08-13",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Memoria anual 2025",
+      "fecha": "2026-04-28",
+      "formato": "PDF · 5,6 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-29",
+      "formato": "PDF · 1,3 MB"
+     }
+    ]
+   }
+  },
+  "INS-012": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "3556.8965",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Boletín de cierre Mercado M1",
+     "precio": "3553.6915",
+     "fecha": "2026-11-30",
+     "difPct": "-0.09"
+    },
+    "diario": {
+     "precios": [
+      "3682.8180",
+      "3679.0144",
+      "3645.9835",
+      "3667.5210",
+      "3684.1195",
+      "3691.4341",
+      "3704.7280",
+      "3657.1700",
+      "3717.1762",
+      "3745.7438",
+      "3693.4177",
+      "3645.3904",
+      "3640.6576",
+      "3671.2385",
+      "3641.7344",
+      "3611.6313",
+      "3622.5064",
+      "3604.5681",
+      "3559.8930",
+      "3564.5213",
+      "3556.8965"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "1.64",
+      "fecha": "2026-11-12"
+     }
+    }
+   },
+   "vol3a": "13.4",
+   "activo": {
+    "nemotecnico": null,
+    "emisor": null,
+    "rating": "Primera clase nivel 2",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 6,
+    "sector": "Consumo",
+    "region": "Chile",
+    "tipoDeposito": "Acción ordinaria",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-26",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-07-24",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-08-10",
+     "personaId": "P-03"
+    },
+    "documentos": [
+     {
+      "nombre": "Memoria anual 2025",
+      "fecha": "2026-04-28",
+      "formato": "PDF · 5,6 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-29",
+      "formato": "PDF · 1,3 MB"
+     }
+    ]
+   }
+  },
+  "INS-013": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "115.1530",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Boletín de cierre Mercado M1",
+     "precio": "115.1337",
+     "fecha": "2026-11-30",
+     "difPct": "-0.02"
+    },
+    "diario": {
+     "precios": [
+      "120.3910",
+      "119.8732",
+      "118.3465",
+      "118.8675",
+      "117.9299",
+      "119.5324",
+      "120.0187",
+      "119.2779",
+      "118.7610",
+      "119.6229",
+      "118.2022",
+      "117.9267",
+      "116.7559",
+      "116.1381",
+      "114.9963",
+      "115.0221",
+      "116.0740",
+      "115.5026",
+      "115.0382",
+      "114.6001",
+      "115.1530"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "1.36",
+      "fecha": "2026-11-09"
+     }
+    }
+   },
+   "vol3a": "12.9",
+   "activo": {
+    "nemotecnico": null,
+    "emisor": null,
+    "rating": "Primera clase nivel 1",
+    "clasificadora": "Clasificadora del Pacífico",
+    "riesgo": 5,
+    "sector": "Financiero",
+    "region": "Chile",
+    "tipoDeposito": "Acción ordinaria",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-17",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-01-26",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-01-26",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Memoria anual 2025",
+      "fecha": "2026-04-28",
+      "formato": "PDF · 5,6 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-29",
+      "formato": "PDF · 1,3 MB"
+     }
+    ]
+   }
+  },
+  "INS-014": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-MAU",
+     "precio": "6669.7165",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Boletín de cierre Mercado M1",
+     "precio": "6668.5309",
+     "fecha": "2026-11-30",
+     "difPct": "-0.02"
+    },
+    "diario": {
+     "precios": [
+      "6696.3709",
+      "6771.8161",
+      "6773.2253",
+      "6719.0741",
+      "6657.5659",
+      "6693.1730",
+      "6705.0893",
+      "6667.4622",
+      "6686.4465",
+      "6629.6541",
+      "6636.7625",
+      "6751.9267",
+      "6643.9127",
+      "6621.6609",
+      "6512.5374",
+      "6699.2238",
+      "6570.4438",
+      "6641.9742",
+      "6637.3250",
+      "6648.1122",
+      "6669.7165"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "2.87",
+      "fecha": "2026-11-23"
+     }
+    }
+   },
+   "vol3a": "18.4",
+   "activo": {
+    "nemotecnico": null,
+    "emisor": null,
+    "rating": "Primera clase nivel 1",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 6,
+    "sector": "Materiales",
+    "region": "Chile",
+    "tipoDeposito": "Acción ordinaria",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-06-16",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-01-16",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-01-16",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Memoria anual 2025",
+      "fecha": "2026-04-28",
+      "formato": "PDF · 5,6 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-29",
+      "formato": "PDF · 1,3 MB"
+     }
+    ]
+   }
+  },
+  "INS-015": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1905.1730",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Boletín de cierre Mercado M1",
+     "precio": "1640.1200",
+     "fecha": "2026-11-30",
+     "difPct": "-13.91"
+    },
+    "diario": {
+     "precios": [
+      "1617.7791",
+      "1649.8357",
+      "1629.7779",
+      "1656.8647",
+      "1666.3463",
+      "1682.2352",
+      "1699.2011",
+      "1707.2091",
+      "1683.6853",
+      "1667.8039",
+      "1656.7083",
+      "1640.4385",
+      "1640.1134",
+      "1633.2978",
+      "1673.4590",
+      "1644.4347",
+      "1619.9360",
+      "1612.5884",
+      "1618.3920",
+      "1640.1200",
+      "1905.1730"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "16.16",
+      "fecha": "2026-11-30"
+     }
+    }
+   },
+   "vol3a": "17.0",
+   "activo": {
+    "nemotecnico": null,
+    "emisor": null,
+    "rating": "Primera clase nivel 2",
+    "clasificadora": "Clasificadora del Pacífico",
+    "riesgo": 6,
+    "sector": "Materiales",
+    "region": "Chile",
+    "tipoDeposito": "Acción ordinaria",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-23",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-06-08",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-11-26",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Memoria anual 2025",
+      "fecha": "2026-04-28",
+      "formato": "PDF · 5,6 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-29",
+      "formato": "PDF · 1,3 MB"
+     }
+    ]
+   }
+  },
+  "INS-016": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "427.6094",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Boletín de cierre Mercado M1",
+     "precio": "426.5404",
+     "fecha": "2026-11-30",
+     "difPct": "-0.25"
+    },
+    "diario": {
+     "precios": [
+      "453.2845",
+      "449.8088",
+      "448.7245",
+      "443.5469",
+      "447.1526",
+      "440.0352",
+      "441.0204",
+      "436.9233",
+      "440.0348",
+      "438.4722",
+      "439.0053",
+      "446.5024",
+      "444.5531",
+      "437.8855",
+      "432.0404",
+      "432.5853",
+      "428.6818",
+      "429.5979",
+      "423.4161",
+      "427.8058",
+      "427.6094"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "1.71",
+      "fecha": "2026-11-17"
+     }
+    }
+   },
+   "vol3a": "12.9",
+   "activo": {
+    "nemotecnico": null,
+    "emisor": null,
+    "rating": "Primera clase nivel 2",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 5,
+    "sector": "Telecomunicaciones",
+    "region": "Chile",
+    "tipoDeposito": "Acción ordinaria",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-04",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-04-28",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-10-19",
+     "personaId": "P-01"
+    },
+    "documentos": [
+     {
+      "nombre": "Memoria anual 2025",
+      "fecha": "2026-04-28",
+      "formato": "PDF · 5,6 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-29",
+      "formato": "PDF · 1,3 MB"
+     }
+    ]
+   }
+  },
+  "INS-017": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "3442.8062",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Boletín de cierre Mercado M1",
+     "precio": "3446.0552",
+     "fecha": "2026-11-30",
+     "difPct": "0.09"
+    },
+    "diario": {
+     "precios": [
+      "3436.1200",
+      "3381.7722",
+      "3415.6053",
+      "3407.7117",
+      "3413.4198",
+      "3404.5215",
+      "3428.4417",
+      "3394.2239",
+      "3369.7326",
+      "3368.2316",
+      "3354.4229",
+      "3364.9098",
+      "3350.9736",
+      "3375.1812",
+      "3410.0443",
+      "3427.4622",
+      "3431.8559",
+      "3460.6111",
+      "3443.3207",
+      "3464.7002",
+      "3442.8062"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-1.58",
+      "fecha": "2026-11-03"
+     }
+    }
+   },
+   "vol3a": "11.9",
+   "activo": {
+    "nemotecnico": null,
+    "emisor": null,
+    "rating": "Primera clase nivel 3",
+    "clasificadora": "Clasificadora del Pacífico",
+    "riesgo": 6,
+    "sector": "Consumo",
+    "region": "Chile",
+    "tipoDeposito": "Acción ordinaria",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-17",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-02-09",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-02-09",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Memoria anual 2025",
+      "fecha": "2026-04-28",
+      "formato": "PDF · 5,6 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-29",
+      "formato": "PDF · 1,3 MB"
+     }
+    ]
+   }
+  },
+  "INS-018": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "454.0497",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "453.4605",
+     "fecha": "2026-11-27",
+     "difPct": "-0.13"
+    },
+    "diario": {
+     "precios": [
+      "439.9071",
+      "432.8395",
+      "433.4721",
+      "430.8851",
+      "435.3980",
+      "439.9051",
+      "446.5006",
+      "449.9537",
+      "447.8269",
+      "450.7268",
+      "449.6241",
+      "447.3044",
+      "451.1991",
+      "443.7391",
+      "446.7444",
+      "450.3720",
+      "452.2672",
+      "449.3722",
+      "450.9552",
+      "454.0497",
+      "454.0497"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-1.65",
+      "fecha": "2026-11-19"
+     }
+    }
+   },
+   "vol3a": "12.5",
+   "activo": {
+    "nemotecnico": "GN-USEQ",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "ETF de renta variable",
+    "riesgo": 5,
+    "sector": "Renta variable global",
+    "region": "Estados Unidos",
+    "tipoDeposito": "ETF extranjero · custodia internacional",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-16",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-02-19",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-02-19",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Folleto del ETF",
+      "fecha": "2026-02-27",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Ficha mensual de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 340 KB"
+     }
+    ]
+   }
+  },
+  "INS-019": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "65.3625",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "65.4452",
+     "fecha": "2026-11-27",
+     "difPct": "0.13"
+    },
+    "diario": {
+     "precios": [
+      "65.2148",
+      "65.1228",
+      "65.1592",
+      "64.7580",
+      "64.0345",
+      "63.9885",
+      "63.9127",
+      "63.2230",
+      "62.7512",
+      "63.1694",
+      "62.9106",
+      "62.7309",
+      "63.0420",
+      "63.4050",
+      "63.4958",
+      "63.9768",
+      "64.2618",
+      "64.6709",
+      "64.7789",
+      "65.3625",
+      "65.3625"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-1.12",
+      "fecha": "2026-11-06"
+     }
+    }
+   },
+   "vol3a": "10.4",
+   "activo": {
+    "nemotecnico": "GN-EMEQ",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "ETF de renta variable",
+    "riesgo": 6,
+    "sector": "Renta variable global",
+    "region": "Emergentes",
+    "tipoDeposito": "ETF extranjero · custodia internacional",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-11-02",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-09-14",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-09-14",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Folleto del ETF",
+      "fecha": "2026-02-27",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Ficha mensual de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 340 KB"
+     }
+    ]
+   }
+  },
+  "INS-020": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "56.5279",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "56.5438",
+     "fecha": "2026-11-27",
+     "difPct": "0.03"
+    },
+    "diario": {
+     "precios": [
+      "53.9443",
+      "54.4614",
+      "53.9465",
+      "54.8218",
+      "54.7811",
+      "55.2306",
+      "55.4530",
+      "55.7068",
+      "55.6418",
+      "55.5545",
+      "55.2379",
+      "55.6705",
+      "56.0458",
+      "55.2927",
+      "55.1090",
+      "55.0960",
+      "55.0535",
+      "55.0517",
+      "55.8665",
+      "56.5279",
+      "56.5279"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "1.62",
+      "fecha": "2026-11-05"
+     }
+    }
+   },
+   "vol3a": "13.5",
+   "activo": {
+    "nemotecnico": "GN-EUEQ",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "ETF de renta variable",
+    "riesgo": 5,
+    "sector": "Renta variable global",
+    "region": "Europa",
+    "tipoDeposito": "ETF extranjero · custodia internacional",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-17",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-06-15",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-06-15",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Folleto del ETF",
+      "fecha": "2026-02-27",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Ficha mensual de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 340 KB"
+     }
+    ]
+   }
+  },
+  "INS-021": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "217.8337",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "218.2317",
+     "fecha": "2026-11-27",
+     "difPct": "0.18"
+    },
+    "diario": {
+     "precios": [
+      "228.9726",
+      "226.6785",
+      "225.2238",
+      "224.8656",
+      "227.3521",
+      "225.5185",
+      "225.9664",
+      "226.8634",
+      "224.0371",
+      "223.0038",
+      "223.1656",
+      "222.5109",
+      "219.7515",
+      "218.6989",
+      "221.1292",
+      "219.1772",
+      "218.3038",
+      "215.9269",
+      "212.4846",
+      "217.8337",
+      "217.8337"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "2.52",
+      "fecha": "2026-11-27"
+     }
+    }
+   },
+   "vol3a": "17.1",
+   "activo": {
+    "nemotecnico": "GN-TECH",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "ETF de renta variable",
+    "riesgo": 6,
+    "sector": "Renta variable global",
+    "region": "Global",
+    "tipoDeposito": "ETF extranjero · custodia internacional",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-08-08",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-06-08",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-06-08",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Folleto del ETF",
+      "fecha": "2026-02-27",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Ficha mensual de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 340 KB"
+     }
+    ]
+   }
+  },
+  "INS-022": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "2201.7167",
+     "fecha": "2026-11-27",
+     "difPct": "1.62"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "2166.2574",
+     "fecha": "2026-11-30",
+     "difPct": "-0.01"
+    },
+    "diario": {
+     "precios": [
+      "2255.2104",
+      "2266.1054",
+      "2264.1239",
+      "2243.7961",
+      "2254.7237",
+      "2265.7594",
+      "2220.1066",
+      "2218.5453",
+      "2222.4757",
+      "2232.8888",
+      "2231.6401",
+      "2237.4084",
+      "2242.2057",
+      "2207.5301",
+      "2244.6408",
+      "2242.7822",
+      "2242.6625",
+      "2234.7930",
+      "2213.3143",
+      "2201.7167",
+      "2166.5595"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-2.01",
+      "fecha": "2026-11-10"
+     }
+    }
+   },
+   "vol3a": "13.7",
+   "activo": {
+    "nemotecnico": "QUEB-ACCL-APV",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "fondo de renta variable",
+    "riesgo": 6,
+    "sector": "Renta variable local",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-27",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-06-01",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-06-01",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-023": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "201.1358",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "200.8008",
+     "fecha": "2026-11-27",
+     "difPct": "-0.17"
+    },
+    "diario": {
+     "precios": [
+      "191.5280",
+      "191.8920",
+      "194.0158",
+      "191.2611",
+      "194.9552",
+      "195.2348",
+      "194.1471",
+      "193.4313",
+      "195.3192",
+      "197.9357",
+      "199.9083",
+      "200.4481",
+      "202.1581",
+      "199.6055",
+      "199.3710",
+      "200.6156",
+      "199.9314",
+      "200.4119",
+      "201.3507",
+      "201.1358",
+      "201.1358"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "1.93",
+      "fecha": "2026-11-06"
+     }
+    }
+   },
+   "vol3a": "10.9",
+   "activo": {
+    "nemotecnico": "QUEB-ACGL-I",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "fondo de renta variable",
+    "riesgo": 5,
+    "sector": "Renta variable global",
+    "region": "Global",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-11-24",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-02-09",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-02-09",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-024": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "13283.3022",
+     "fecha": "2026-11-27",
+     "difPct": "-0.04"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "13264.5469",
+     "fecha": "2026-11-30",
+     "difPct": "-0.18"
+    },
+    "diario": {
+     "precios": [
+      "13210.1868",
+      "13213.5718",
+      "13218.0017",
+      "13223.2213",
+      "13231.0976",
+      "13239.1175",
+      "13245.3266",
+      "13256.3542",
+      "13264.8630",
+      "13261.7810",
+      "13260.1496",
+      "13263.4983",
+      "13256.7585",
+      "13254.8868",
+      "13254.6311",
+      "13267.9744",
+      "13272.4768",
+      "13270.3022",
+      "13278.2445",
+      "13283.3022",
+      "13289.0343"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.10",
+      "fecha": "2026-11-23"
+     }
+    }
+   },
+   "vol3a": "0.5",
+   "activo": {
+    "nemotecnico": "LENGA-DPRIV-A",
+    "emisor": null,
+    "rating": "Primera clase nivel 3",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 5,
+    "sector": "Deuda corporativa",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo de inversión",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-09-05",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-04-27",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-04-27",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2024-01-22",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-30",
+      "formato": "PDF · 1,7 MB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 300 KB"
+     }
+    ]
+   }
+  },
+  "INS-025": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1.0968",
+     "fecha": "2026-10-31",
+     "difPct": "0.43"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1.0914",
+     "fecha": "2026-09-30",
+     "difPct": "-0.06"
+    },
+    "diario": {
+     "precios": [
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921",
+      "1.0921"
+     ],
+     "estados": "ossssssssssssssssssss",
+     "rezagoMedio": "32.0",
+     "diasConDesfase": 20,
+     "mayorSalto": {
+      "pct": "0.00",
+      "fecha": "2026-11-02"
+     }
+    }
+   },
+   "vol3a": "0.8",
+   "activo": {
+    "nemotecnico": "LENGA-RINM-B",
+    "emisor": null,
+    "rating": "Primera clase nivel 3",
+    "clasificadora": "Clasificadora del Pacífico",
+    "riesgo": 5,
+    "sector": "Inmobiliario",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo de inversión",
+    "liquidacion": "T+2",
+    "indexacion": "reajustable en UF",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-08-02",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-10-15",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-10-15",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2024-01-22",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-30",
+      "formato": "PDF · 1,7 MB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 300 KB"
+     }
+    ]
+   }
+  },
+  "INS-026": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "1.3209",
+     "fecha": "2026-11-25",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Reporte trimestral del gestor",
+     "precio": "1.3210",
+     "fecha": "2026-09-30",
+     "difPct": "0.01"
+    },
+    "diario": {
+     "precios": [
+      "1.3191",
+      "1.3200",
+      "1.3176",
+      "1.3179",
+      "1.3184",
+      "1.3175",
+      "1.3169",
+      "1.3147",
+      "1.3148",
+      "1.3156",
+      "1.3186",
+      "1.3211",
+      "1.3236",
+      "1.3228",
+      "1.3196",
+      "1.3160",
+      "1.3176",
+      "1.3209",
+      "1.3209",
+      "1.3209",
+      "1.3209"
+     ],
+     "estados": "oooooooooooooooooooss",
+     "rezagoMedio": "1.1",
+     "diasConDesfase": 2,
+     "mayorSalto": {
+      "pct": "-0.27",
+      "fecha": "2026-11-23"
+     }
+    }
+   },
+   "vol3a": "3.3",
+   "activo": {
+    "nemotecnico": "CUMBRE-CCII-A",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "fondo privado",
+    "riesgo": 6,
+    "sector": "Capital privado",
+    "region": "Global",
+    "tipoDeposito": "Cuota de fondo privado · custodia internacional",
+    "liquidacion": "según llamado de capital",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": {
+     "patrimonio": "420000000",
+     "participes": 38
+    },
+    "alta": {
+     "fecha": "2023-08-24",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-03-13",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-06-08",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Contrato de suscripción",
+      "fecha": "2024-05-17",
+      "formato": "PDF · 1,5 MB"
+     },
+     {
+      "nombre": "Reporte trimestral al 30-09-2026",
+      "fecha": "2026-11-12",
+      "formato": "PDF · 2,1 MB"
+     },
+     {
+      "nombre": "Aviso de llamado de capital",
+      "fecha": "2026-10-06",
+      "formato": "PDF · 140 KB"
+     }
+    ]
+   }
+  },
+  "INS-027": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "112.9731",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Reporte trimestral del gestor",
+     "precio": "112.0038",
+     "fecha": "2026-09-30",
+     "difPct": "-0.86"
+    },
+    "diario": {
+     "precios": [
+      "112.5940",
+      "112.6903",
+      "112.7603",
+      "112.8535",
+      "112.7298",
+      "112.7007",
+      "112.7086",
+      "112.8769",
+      "112.8803",
+      "112.8253",
+      "112.9948",
+      "113.0024",
+      "113.0172",
+      "113.0182",
+      "112.9569",
+      "112.7836",
+      "112.7068",
+      "112.7469",
+      "112.9670",
+      "112.9731",
+      "112.9731"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.20",
+      "fecha": "2026-11-26"
+     }
+    }
+   },
+   "vol3a": "1.5",
+   "activo": {
+    "nemotecnico": "CUMBRE-INFRA-B",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "fondo privado",
+    "riesgo": 5,
+    "sector": "Infraestructura",
+    "region": "Global",
+    "tipoDeposito": "Cuota de fondo privado · custodia internacional",
+    "liquidacion": "según llamado de capital",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": {
+     "patrimonio": "655000000",
+     "participes": 51
+    },
+    "alta": {
+     "fecha": "2023-06-19",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-04-08",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-11-23",
+     "personaId": "P-03"
+    },
+    "documentos": [
+     {
+      "nombre": "Contrato de suscripción",
+      "fecha": "2024-05-17",
+      "formato": "PDF · 1,5 MB"
+     },
+     {
+      "nombre": "Reporte trimestral al 30-09-2026",
+      "fecha": "2026-11-12",
+      "formato": "PDF · 2,1 MB"
+     },
+     {
+      "nombre": "Aviso de llamado de capital",
+      "fecha": "2026-10-06",
+      "formato": "PDF · 140 KB"
+     }
+    ]
+   }
+  },
+  "INS-028": {
+   "precio": {
+    "variacionMesPct": "0.00",
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Saldo informado por el custodio",
+     "precio": "1",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "diario": {
+     "precios": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.00",
+      "fecha": "2026-11-02"
+     }
+    }
+   },
+   "vol3a": "0.0",
+   "activo": {
+    "nemotecnico": "CAJA-CLP",
+    "emisor": "Saldo en el custodio",
+    "rating": "No aplica",
+    "clasificadora": "caja",
+    "riesgo": 1,
+    "sector": "Caja y equivalentes",
+    "region": "Chile",
+    "tipoDeposito": "Saldo en cuenta",
+    "liquidacion": "T+0",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-09",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-04-08",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-04-08",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Contrato de custodia",
+      "fecha": "2023-09-01",
+      "formato": "PDF · 760 KB"
+     }
+    ]
+   }
+  },
+  "INS-029": {
+   "precio": {
+    "variacionMesPct": "0.00",
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "1",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Saldo informado por el custodio",
+     "precio": "1",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "diario": {
+     "precios": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.00",
+      "fecha": "2026-11-02"
+     }
+    }
+   },
+   "vol3a": "0.0",
+   "activo": {
+    "nemotecnico": "CAJA-USD",
+    "emisor": "Saldo en el custodio",
+    "rating": "No aplica",
+    "clasificadora": "caja",
+    "riesgo": 1,
+    "sector": "Caja y equivalentes",
+    "region": "Estados Unidos",
+    "tipoDeposito": "Saldo en cuenta · custodia internacional",
+    "liquidacion": "T+0",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-11-13",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-10-26",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-11-09",
+     "personaId": "P-01"
+    },
+    "documentos": [
+     {
+      "nombre": "Contrato de custodia",
+      "fecha": "2023-09-01",
+      "formato": "PDF · 760 KB"
+     }
+    ]
+   }
+  },
+  "INS-030": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1383.5439",
+     "fecha": "2026-11-27",
+     "difPct": "-0.03"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1383.9331",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "diario": {
+     "precios": [
+      "1378.6134",
+      "1379.3980",
+      "1379.7095",
+      "1379.4765",
+      "1380.0667",
+      "1380.6307",
+      "1380.5449",
+      "1380.4615",
+      "1380.8210",
+      "1381.1407",
+      "1381.4761",
+      "1380.7919",
+      "1380.6773",
+      "1380.6511",
+      "1380.7228",
+      "1381.5442",
+      "1381.9542",
+      "1382.0606",
+      "1382.5771",
+      "1383.5439",
+      "1383.9331"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.07",
+      "fecha": "2026-11-27"
+     }
+    }
+   },
+   "vol3a": "0.1",
+   "activo": {
+    "nemotecnico": "QUEB-MMCLP-A",
+    "emisor": null,
+    "rating": "AAfm",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 1,
+    "sector": "Caja y equivalentes",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+0",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-06-05",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-10-19",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-10-19",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-031": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "114.2190",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "114.2190",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "diario": {
+     "precios": [
+      "113.8273",
+      "113.8318",
+      "113.8491",
+      "113.9162",
+      "113.9166",
+      "114.0309",
+      "114.0165",
+      "114.0664",
+      "113.9917",
+      "113.9813",
+      "113.9264",
+      "113.9789",
+      "114.0047",
+      "114.0190",
+      "114.0685",
+      "114.1220",
+      "114.1474",
+      "114.1257",
+      "114.1513",
+      "114.2190",
+      "114.2190"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.10",
+      "fecha": "2026-11-09"
+     }
+    }
+   },
+   "vol3a": "0.1",
+   "activo": {
+    "nemotecnico": "QUEB-MMUSD-I",
+    "emisor": null,
+    "rating": "AAfm",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 1,
+    "sector": "Caja y equivalentes",
+    "region": "Estados Unidos",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-09-11",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-04-27",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-04-27",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-032": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1806.6078",
+     "fecha": "2026-11-27",
+     "difPct": "-0.04"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1808.0548",
+     "fecha": "2026-11-30",
+     "difPct": "0.04"
+    },
+    "diario": {
+     "precios": [
+      "1839.4914",
+      "1843.6308",
+      "1844.1547",
+      "1846.3365",
+      "1846.9104",
+      "1848.3083",
+      "1840.6554",
+      "1846.5671",
+      "1843.1299",
+      "1825.6865",
+      "1826.1225",
+      "1825.1874",
+      "1838.6658",
+      "1838.7082",
+      "1836.8250",
+      "1826.1535",
+      "1813.8160",
+      "1802.3604",
+      "1800.7952",
+      "1806.6078",
+      "1807.3091"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-0.95",
+      "fecha": "2026-11-13"
+     }
+    }
+   },
+   "vol3a": "5.8",
+   "activo": {
+    "nemotecnico": "QUEB-BALCLP-B",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "fondo balanceado",
+    "riesgo": 4,
+    "sector": "Multiactivo",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-31",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-03-16",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-03-16",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-033": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "142.4283",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "142.4513",
+     "fecha": "2026-11-27",
+     "difPct": "0.02"
+    },
+    "diario": {
+     "precios": [
+      "143.4305",
+      "143.0013",
+      "143.6020",
+      "143.3254",
+      "142.9837",
+      "143.3877",
+      "143.5125",
+      "144.1310",
+      "143.7397",
+      "144.2574",
+      "144.2954",
+      "143.6918",
+      "143.7240",
+      "143.7159",
+      "143.1969",
+      "142.9075",
+      "142.9012",
+      "143.0433",
+      "142.7641",
+      "142.4283",
+      "142.4283"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-0.48",
+      "fecha": "2026-11-02"
+     }
+    }
+   },
+   "vol3a": "5.4",
+   "activo": {
+    "nemotecnico": "QUEB-BALUSD-I",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "fondo balanceado",
+    "riesgo": 4,
+    "sector": "Multiactivo",
+    "region": "Global",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-23",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-10-15",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-10-15",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-034": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1581.9223",
+     "fecha": "2026-11-27",
+     "difPct": "-0.27"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1586.1779",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "diario": {
+     "precios": [
+      "1573.5783",
+      "1570.7903",
+      "1570.6031",
+      "1572.0428",
+      "1566.6809",
+      "1565.5200",
+      "1565.8463",
+      "1561.4182",
+      "1561.4689",
+      "1561.2643",
+      "1564.7220",
+      "1566.6711",
+      "1566.7482",
+      "1571.3012",
+      "1578.7464",
+      "1578.2754",
+      "1579.0601",
+      "1575.6523",
+      "1578.8447",
+      "1581.9223",
+      "1586.1378"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.47",
+      "fecha": "2026-11-20"
+     }
+    }
+   },
+   "vol3a": "2.9",
+   "activo": {
+    "nemotecnico": "QUEB-MACON-A",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "fondo balanceado",
+    "riesgo": 3,
+    "sector": "Multiactivo",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-06-14",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-01-27",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-01-27",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-035": {
+   "precio": {
+    "variacionMesPct": "9.85",
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "-40.2000",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "-40.8015",
+     "fecha": "2026-11-30",
+     "difPct": "1.50"
+    },
+    "diario": {
+     "precios": [
+      "-44.3330",
+      "-44.4256",
+      "-48.6049",
+      "-49.5222",
+      "-48.3616",
+      "-48.9570",
+      "-45.1101",
+      "-45.5158",
+      "-42.3141",
+      "-42.2299",
+      "-43.0892",
+      "-42.9923",
+      "-44.3102",
+      "-43.4281",
+      "-44.7852",
+      "-43.4809",
+      "-39.0352",
+      "-39.8920",
+      "-42.3171",
+      "-39.1538",
+      "-40.2000"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "10.22",
+      "fecha": "2026-11-24"
+     }
+    }
+   },
+   "vol3a": null,
+   "activo": {
+    "nemotecnico": "FWD-USDCLP-2612",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "derivado",
+    "riesgo": 5,
+    "sector": "Derivados",
+    "region": "Chile",
+    "tipoDeposito": "Contrato forward de monedas",
+    "liquidacion": "compensación al vencimiento",
+    "indexacion": "sin indexación",
+    "terminos": {
+     "cupon": null,
+     "periodicidad": "compensación en pesos",
+     "vencimiento": "2026-12-29",
+     "duracion": "0.1"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-19",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-05-12",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-06-26",
+     "personaId": "P-03"
+    },
+    "documentos": [
+     {
+      "nombre": "Confirmación de la operación",
+      "fecha": "2026-06-26",
+      "formato": "PDF · 150 KB"
+     },
+     {
+      "nombre": "Contrato marco de derivados",
+      "fecha": "2024-03-11",
+      "formato": "PDF · 870 KB"
+     }
+    ]
+   }
+  },
+  "INS-036": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1082.8074",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": null,
+    "diario": {
+     "precios": [
+      "1101.0749",
+      "1099.9556",
+      "1102.0868",
+      "1097.7344",
+      "1093.5189",
+      "1091.7533",
+      "1087.7719",
+      "1087.8424",
+      "1086.8619",
+      "1088.5473",
+      "1088.8105",
+      "1086.7491",
+      "1087.9055",
+      "1086.6273",
+      "1084.4422",
+      "1080.5080",
+      "1080.6053",
+      "1080.9156",
+      "1082.5890",
+      "1081.1219",
+      "1082.8074"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-0.39",
+      "fecha": "2026-11-05"
+     }
+    }
+   },
+   "vol3a": "4.0",
+   "activo": {
+    "nemotecnico": "NOTA-CORD-PROT28",
+    "emisor": null,
+    "rating": "AA",
+    "clasificadora": "Clasificadora del Pacífico",
+    "riesgo": 3,
+    "sector": "Financiero",
+    "region": "Chile",
+    "tipoDeposito": "Nota estructurada",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": {
+     "cupon": null,
+     "periodicidad": "capital protegido al 100 % · participa del 80 % del alza de la Referencia Acciones Globales",
+     "vencimiento": "2028-12-29",
+     "duracion": "2.0"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-11-27",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-06-01",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-11-04",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Hoja de términos",
+      "fecha": "2025-12-29",
+      "formato": "PDF · 410 KB"
+     },
+     {
+      "nombre": "Prospecto de la nota",
+      "fecha": "2025-12-29",
+      "formato": "PDF · 1,9 MB"
+     },
+     {
+      "nombre": "Informe de valorización de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 230 KB"
+     }
+    ]
+   }
+  },
+  "INS-037": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "167.0920",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "167.0956",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "diario": {
+     "precios": [
+      "165.9280",
+      "166.4154",
+      "165.4444",
+      "165.3132",
+      "164.7639",
+      "164.8737",
+      "165.7122",
+      "166.1683",
+      "165.5744",
+      "164.5614",
+      "164.9964",
+      "164.7104",
+      "165.5946",
+      "166.4367",
+      "166.0658",
+      "166.8406",
+      "166.4610",
+      "166.5020",
+      "166.2489",
+      "167.0920",
+      "167.0920"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.81",
+      "fecha": "2026-11-02"
+     }
+    }
+   },
+   "vol3a": "8.3",
+   "activo": {
+    "nemotecnico": "GN-GOLD",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "ETF de materias primas",
+    "riesgo": 5,
+    "sector": "Materias primas",
+    "region": "Global",
+    "tipoDeposito": "ETF extranjero · custodia internacional",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-08-30",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-08-27",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-08-27",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Folleto del ETF",
+      "fecha": "2026-02-27",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Ficha mensual de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 340 KB"
+     }
+    ]
+   }
+  },
+  "INS-038": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "61.0165",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "61.0415",
+     "fecha": "2026-11-27",
+     "difPct": "0.04"
+    },
+    "diario": {
+     "precios": [
+      "62.4060",
+      "62.2947",
+      "62.3596",
+      "61.9853",
+      "61.8581",
+      "61.5998",
+      "60.9786",
+      "60.9508",
+      "61.2418",
+      "61.4809",
+      "61.0342",
+      "62.0231",
+      "61.9805",
+      "62.0365",
+      "61.5785",
+      "61.1687",
+      "61.4096",
+      "61.0980",
+      "61.3744",
+      "61.0165",
+      "61.0165"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "1.62",
+      "fecha": "2026-11-17"
+     }
+    }
+   },
+   "vol3a": "8.6",
+   "activo": {
+    "nemotecnico": "GN-DIVG",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "ETF de renta variable",
+    "riesgo": 5,
+    "sector": "Renta variable global",
+    "region": "Global",
+    "tipoDeposito": "ETF extranjero · custodia internacional",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-10-26",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-11-09",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-11-09",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Folleto del ETF",
+      "fecha": "2026-02-27",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Ficha mensual de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 340 KB"
+     }
+    ]
+   }
+  },
+  "INS-039": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-PUE",
+     "precio": "1254.5468",
+     "fecha": "2026-11-27",
+     "difPct": "-0.05"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1255.5627",
+     "fecha": "2026-11-30",
+     "difPct": "0.03"
+    },
+    "diario": {
+     "precios": [
+      "1250.4837",
+      "1251.0644",
+      "1251.0144",
+      "1251.0923",
+      "1250.9589",
+      "1251.1977",
+      "1251.8999",
+      "1252.2503",
+      "1252.4475",
+      "1252.9234",
+      "1253.0275",
+      "1252.8268",
+      "1253.6530",
+      "1254.0627",
+      "1253.6598",
+      "1253.6381",
+      "1253.9358",
+      "1253.5228",
+      "1253.8990",
+      "1254.5468",
+      "1255.1996"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.07",
+      "fecha": "2026-11-18"
+     }
+    }
+   },
+   "vol3a": "0.3",
+   "activo": {
+    "nemotecnico": "QUEB-DCP-A",
+    "emisor": null,
+    "rating": "AA+fm",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 2,
+    "sector": "Deuda corporativa",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo mutuo",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-31",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-11-03",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-11-03",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2025-08-04",
+      "formato": "PDF · 920 KB"
+     },
+     {
+      "nombre": "Folleto informativo",
+      "fecha": "2026-06-30",
+      "formato": "PDF · 280 KB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 310 KB"
+     }
+    ]
+   }
+  },
+  "INS-040": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "1.2953",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Reporte trimestral del gestor",
+     "precio": "1.2990",
+     "fecha": "2026-09-30",
+     "difPct": "0.29"
+    },
+    "diario": {
+     "precios": [
+      "1.3015",
+      "1.3024",
+      "1.3057",
+      "1.3061",
+      "1.3049",
+      "1.3051",
+      "1.3058",
+      "1.3033",
+      "1.3049",
+      "1.3039",
+      "1.3026",
+      "1.2996",
+      "1.2972",
+      "1.2973",
+      "1.2972",
+      "1.2985",
+      "1.2984",
+      "1.2985",
+      "1.2950",
+      "1.2953",
+      "1.2953"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.35",
+      "fecha": "2026-11-02"
+     }
+    }
+   },
+   "vol3a": "2.3",
+   "activo": {
+    "nemotecnico": "CUMBRE-FOF-A",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "fondo privado",
+    "riesgo": 6,
+    "sector": "Capital privado",
+    "region": "Global",
+    "tipoDeposito": "Cuota de fondo privado · custodia internacional",
+    "liquidacion": "según llamado de capital",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": {
+     "patrimonio": "1180000000",
+     "participes": 112
+    },
+    "alta": {
+     "fecha": "2023-06-16",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-09-07",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-09-21",
+     "personaId": "P-01"
+    },
+    "documentos": [
+     {
+      "nombre": "Contrato de suscripción",
+      "fecha": "2024-05-17",
+      "formato": "PDF · 1,5 MB"
+     },
+     {
+      "nombre": "Reporte trimestral al 30-09-2026",
+      "fecha": "2026-11-12",
+      "formato": "PDF · 2,1 MB"
+     },
+     {
+      "nombre": "Aviso de llamado de capital",
+      "fecha": "2026-10-06",
+      "formato": "PDF · 140 KB"
+     }
+    ]
+   }
+  },
+  "INS-041": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-AND",
+     "precio": "1077.3473",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "1077.3292",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "diario": {
+     "precios": [
+      "1080.6259",
+      "1080.1313",
+      "1077.7603",
+      "1078.1166",
+      "1077.9882",
+      "1078.9755",
+      "1077.8467",
+      "1078.6026",
+      "1078.6501",
+      "1079.3744",
+      "1078.4659",
+      "1079.1562",
+      "1080.2438",
+      "1080.2320",
+      "1079.8583",
+      "1079.6326",
+      "1077.8976",
+      "1077.4558",
+      "1078.8240",
+      "1078.0006",
+      "1077.3473"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-0.22",
+      "fecha": "2026-11-04"
+     }
+    }
+   },
+   "vol3a": "1.5",
+   "activo": {
+    "nemotecnico": "MAULE-B0529",
+    "emisor": null,
+    "rating": "AA",
+    "clasificadora": "Clasificadora del Pacífico",
+    "riesgo": 2,
+    "sector": "Financiero",
+    "region": "Chile",
+    "tipoDeposito": "Bono bancario",
+    "liquidacion": "T+0",
+    "indexacion": "sin indexación",
+    "terminos": {
+     "cupon": "4.80",
+     "periodicidad": "semestral",
+     "vencimiento": "2029-05-01",
+     "duracion": "2.6"
+    },
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-07-14",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-04-07",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-04-07",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Prospecto de emisión",
+      "fecha": "2023-11-20",
+      "formato": "PDF · 2,4 MB"
+     },
+     {
+      "nombre": "Tabla de desarrollo",
+      "fecha": "2026-03-02",
+      "formato": "PDF · 180 KB"
+     },
+     {
+      "nombre": "Informe de clasificación",
+      "fecha": "2026-07-15",
+      "formato": "PDF · 640 KB"
+     }
+    ]
+   }
+  },
+  "INS-042": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-MAU",
+     "precio": "12511.7717",
+     "fecha": "2026-11-27",
+     "difPct": "-0.08"
+    },
+    "testigo": {
+     "fuente": "Vector de precios Proveedor Austral",
+     "precio": "12678.2176",
+     "fecha": "2026-11-30",
+     "difPct": "1.25"
+    },
+    "diario": {
+     "precios": [
+      "12427.1849",
+      "12428.2541",
+      "12442.1898",
+      "12450.7062",
+      "12465.0128",
+      "12461.2637",
+      "12463.0971",
+      "12472.9779",
+      "12478.1220",
+      "12482.0093",
+      "12478.2584",
+      "12483.3524",
+      "12480.6234",
+      "12489.9786",
+      "12496.6636",
+      "12500.7236",
+      "12505.9831",
+      "12504.5232",
+      "12506.3788",
+      "12511.7717",
+      "12521.8365"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.11",
+      "fecha": "2026-11-06"
+     }
+    }
+   },
+   "vol3a": "0.8",
+   "activo": {
+    "nemotecnico": "NIRRE-AGRO-A",
+    "emisor": null,
+    "rating": "BBB+fi",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 5,
+    "sector": "Inmobiliario",
+    "region": "Chile",
+    "tipoDeposito": "Cuota de fondo de inversión",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-09-18",
+     "personaId": "P-01"
+    },
+    "revision": {
+     "fecha": "2026-09-16",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-09-16",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Reglamento interno",
+      "fecha": "2024-01-22",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-30",
+      "formato": "PDF · 1,7 MB"
+     },
+     {
+      "nombre": "Factsheet de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 300 KB"
+     }
+    ]
+   }
+  },
+  "INS-043": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-ATL",
+     "precio": "94.7247",
+     "fecha": "2026-11-27",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Proveedor de precios Boreal",
+     "precio": "94.6908",
+     "fecha": "2026-11-27",
+     "difPct": "-0.04"
+    },
+    "diario": {
+     "precios": [
+      "94.2440",
+      "94.2801",
+      "94.3467",
+      "94.5867",
+      "94.7927",
+      "94.7767",
+      "94.7607",
+      "94.6151",
+      "94.6179",
+      "94.7624",
+      "94.6793",
+      "94.6318",
+      "94.6203",
+      "94.6863",
+      "94.6016",
+      "94.6659",
+      "94.8850",
+      "94.8787",
+      "94.7615",
+      "94.7247",
+      "94.7247"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "1.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "0.25",
+      "fecha": "2026-11-05"
+     }
+    }
+   },
+   "vol3a": "2.7",
+   "activo": {
+    "nemotecnico": "GN-UST",
+    "emisor": null,
+    "rating": "No aplica",
+    "clasificadora": "ETF de renta fija",
+    "riesgo": 2,
+    "sector": "Deuda soberana",
+    "region": "Estados Unidos",
+    "tipoDeposito": "ETF extranjero · custodia internacional",
+    "liquidacion": "T+1",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-11-06",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-09-07",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-09-07",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Folleto del ETF",
+      "fecha": "2026-02-27",
+      "formato": "PDF · 1,1 MB"
+     },
+     {
+      "nombre": "Ficha mensual de noviembre",
+      "fecha": "2026-11-30",
+      "formato": "PDF · 340 KB"
+     }
+    ]
+   }
+  },
+  "INS-044": {
+   "precio": {
+    "variacionMesPct": null,
+    "cartola": {
+     "custodioId": "CUS-MAU",
+     "precio": "1873.5278",
+     "fecha": "2026-11-30",
+     "difPct": "0.00"
+    },
+    "testigo": {
+     "fuente": "Boletín de cierre Mercado M1",
+     "precio": "1876.8698",
+     "fecha": "2026-11-30",
+     "difPct": "0.18"
+    },
+    "diario": {
+     "precios": [
+      "1913.6564",
+      "1904.7368",
+      "1931.8940",
+      "1912.9484",
+      "1921.9323",
+      "1902.1790",
+      "1898.8963",
+      "1914.3239",
+      "1938.3337",
+      "1955.0879",
+      "1947.2795",
+      "1961.9848",
+      "1947.5327",
+      "1961.7668",
+      "1966.5834",
+      "1951.0392",
+      "1934.9685",
+      "1928.5378",
+      "1923.3331",
+      "1901.9468",
+      "1873.5278"
+     ],
+     "estados": "ooooooooooooooooooooo",
+     "rezagoMedio": "0.0",
+     "diasConDesfase": 0,
+     "mayorSalto": {
+      "pct": "-1.49",
+      "fecha": "2026-11-30"
+     }
+    }
+   },
+   "vol3a": "13.6",
+   "activo": {
+    "nemotecnico": null,
+    "emisor": null,
+    "rating": "Primera clase nivel 2",
+    "clasificadora": "Clasificadora Andina",
+    "riesgo": 6,
+    "sector": "Infraestructura",
+    "region": "Chile",
+    "tipoDeposito": "Acción ordinaria",
+    "liquidacion": "T+2",
+    "indexacion": "sin indexación",
+    "terminos": null,
+    "fondo": null,
+    "alta": {
+     "fecha": "2023-06-01",
+     "personaId": "P-03"
+    },
+    "revision": {
+     "fecha": "2026-08-11",
+     "personaId": "P-02"
+    },
+    "ultimaEdicion": {
+     "fecha": "2026-08-11",
+     "personaId": "P-02"
+    },
+    "documentos": [
+     {
+      "nombre": "Memoria anual 2025",
+      "fecha": "2026-04-28",
+      "formato": "PDF · 5,6 MB"
+     },
+     {
+      "nombre": "Estados financieros al 30-09-2026",
+      "fecha": "2026-10-29",
+      "formato": "PDF · 1,3 MB"
+     }
+    ]
+   }
+  }
+ }
+}

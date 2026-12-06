@@ -4,9 +4,10 @@
 // Uso: node scripts/generar-insights.mjs
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
-const RUTA = 'src/datos/extra/insights.json'
-const REF = JSON.parse(fs.readFileSync('src/datos/extra/referencias.json', 'utf8'))
+const RUTA = rutaExtra('insights')
+const REF = leerExtra('referencias')
 const INS = JSON.parse(fs.readFileSync(RUTA, 'utf8'))
 const ANIO = INS.corte.slice(0, 4)
 

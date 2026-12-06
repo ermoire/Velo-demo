@@ -1,0 +1,263 @@
+{
+ "rotulo": "Series diarias y mensuales de Operación en vivo (cliente)",
+ "corte": "2026-11-30",
+ "respuesta": [
+  {
+   "mes": "2026-06",
+   "dias": "2.2"
+  },
+  {
+   "mes": "2026-07",
+   "dias": "2.1"
+  },
+  {
+   "mes": "2026-08",
+   "dias": "1.9"
+  },
+  {
+   "mes": "2026-09",
+   "dias": "1.7"
+  },
+  {
+   "mes": "2026-10",
+   "dias": "1.6"
+  },
+  {
+   "mes": "2026-11",
+   "dias": "1.4"
+  }
+ ],
+ "diferencias": [
+  {
+   "fecha": "2026-10-31",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-01",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-02",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-03",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-04",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-05",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-06",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-07",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-08",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-09",
+   "carteras": 8
+  },
+  {
+   "fecha": "2026-11-10",
+   "carteras": 8
+  },
+  {
+   "fecha": "2026-11-11",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-12",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-13",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-14",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-15",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-16",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-17",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-18",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-19",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-20",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-21",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-22",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-23",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-24",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-25",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-26",
+   "carteras": 10
+  },
+  {
+   "fecha": "2026-11-27",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-28",
+   "carteras": 9
+  },
+  {
+   "fecha": "2026-11-29",
+   "carteras": 7
+  },
+  {
+   "fecha": "2026-11-30",
+   "carteras": 6
+  }
+ ],
+ "diarios": [
+  {
+   "fecha": "2026-11-02",
+   "cartolas": 83,
+   "posiciones": 195
+  },
+  {
+   "fecha": "2026-11-03",
+   "cartolas": 84,
+   "posiciones": 201
+  },
+  {
+   "fecha": "2026-11-04",
+   "cartolas": 81,
+   "posiciones": 201
+  },
+  {
+   "fecha": "2026-11-05",
+   "cartolas": 84,
+   "posiciones": 196
+  },
+  {
+   "fecha": "2026-11-06",
+   "cartolas": 84,
+   "posiciones": 201
+  },
+  {
+   "fecha": "2026-11-09",
+   "cartolas": 84,
+   "posiciones": 201
+  },
+  {
+   "fecha": "2026-11-10",
+   "cartolas": 81,
+   "posiciones": 202
+  },
+  {
+   "fecha": "2026-11-11",
+   "cartolas": 84,
+   "posiciones": 197
+  },
+  {
+   "fecha": "2026-11-12",
+   "cartolas": 81,
+   "posiciones": 197
+  },
+  {
+   "fecha": "2026-11-13",
+   "cartolas": 81,
+   "posiciones": 201
+  },
+  {
+   "fecha": "2026-11-16",
+   "cartolas": 82,
+   "posiciones": 204
+  },
+  {
+   "fecha": "2026-11-17",
+   "cartolas": 84,
+   "posiciones": 204
+  },
+  {
+   "fecha": "2026-11-18",
+   "cartolas": 84,
+   "posiciones": 205
+  },
+  {
+   "fecha": "2026-11-19",
+   "cartolas": 81,
+   "posiciones": 201
+  },
+  {
+   "fecha": "2026-11-20",
+   "cartolas": 84,
+   "posiciones": 204
+  },
+  {
+   "fecha": "2026-11-23",
+   "cartolas": 84,
+   "posiciones": 205
+  },
+  {
+   "fecha": "2026-11-24",
+   "cartolas": 84,
+   "posiciones": 203
+  },
+  {
+   "fecha": "2026-11-25",
+   "cartolas": 84,
+   "posiciones": 204
+  },
+  {
+   "fecha": "2026-11-26",
+   "cartolas": 84,
+   "posiciones": 202
+  },
+  {
+   "fecha": "2026-11-27",
+   "cartolas": 84,
+   "posiciones": 207
+  },
+  {
+   "fecha": "2026-11-30",
+   "cartolas": 83,
+   "posiciones": 208
+  }
+ ]
+}
