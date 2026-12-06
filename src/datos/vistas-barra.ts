@@ -5,7 +5,11 @@ import { fecha } from '@/varenne/formato'
 import type { ItemCola } from '@/varenne/tipos'
 import { porRevisar } from '@/datos/vistas-main'
 import { contadoresConSesion, pendientesConSesion, type SesionCierre } from '@/datos/cierre-sesion'
-import datosMensajes from '@/datos/extra/preguntas.json'
+import type PREGUNTAS from '@/datos/extra/preguntas.json'
+import { extraActiva } from '@/datos/firma-activa'
+
+// Canales de Mensajes de la firma activa (contador del menú).
+const datosMensajes = await extraActiva<typeof PREGUNTAS>('preguntas')
 
 /** Quien tiene la sesión de ejemplo: la banquera administradora de la firma (P-10). */
 export const USUARIO_ID = 'P-10'
@@ -99,12 +103,20 @@ export function pendientesBarra(ses?: SesionCierre): PendientesBarra {
 
 
 /** Números del menú lateral: cierres por revisar, tickets que esperan a la firma y canales sin responder. */
-/** Con `ses`, «por revisar» y «tickets» descuentan lo respondido o decidido en la sesión. */
+/** Con `ses`, «por revisar» y «tickets» descuentan lo respondido o decidido en la sesión; los canales descuentan las
+ *  tarjetas respondidas (RESPUESTAS_PREGUNTAS). */
 export function contadoresMenu(ses?: SesionCierre): { porRevisar: number; tickets: number; mensajes: number } {
   const conSesion = ses ? contadoresConSesion(ses) : null
+  const respondidas: Readonly<Record<string, unknown>> = ses?.respuestas ?? {}
   return {
     porRevisar: conSesion ? conSesion.porRevisar : porRevisar(),
     tickets: conSesion ? conSesion.tickets : pendientesDeLaFirma().length,
-    mensajes: datosMensajes.canales.filter((c) => c.pendientes > 0).length,
+    mensajes: datosMensajes.canales.filter((c) => {
+      const tarjetas = c.mensajes.filter((m) => {
+        const codigo = (m as { tarjeta?: { codigo: string } }).tarjeta?.codigo
+        return codigo !== undefined && respondidas[codigo] !== undefined
+      })
+      return c.pendientes - tarjetas.length > 0
+    }).length,
   }
 }

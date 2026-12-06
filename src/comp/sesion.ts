@@ -413,6 +413,10 @@ export interface TicketSesion {
   referencias: readonly string[]
   lado: 'cliente' | 'bpo'
   en: number
+  /** Familia a la que se refiere, tal como se eligió en el formulario («Todas las familias», «Familia Beltrán»). Opcional. */
+  familia?: string
+  /** Tipo de solicitud del cliente (Consulta, Dato, Soporte, Mejora). Opcional: sin él, CliSolic la muestra como «Dato». */
+  tipo?: string
 }
 /** Por número de ticket. Escriben las pantallas con «Abrir ticket» / «Pedir ticket a varenne»; leen CliSolic y Proceso. */
 export const TICKETS = definirMapa<TicketSesion>('tickets')
@@ -506,3 +510,20 @@ export interface GestionMovimiento {
 }
 /** Por id de movimiento. Escribe /cliente/movimientos; deberían leerlo /bpo/movimientos, /bpo/qa y el cierre. */
 export const GESTION_MOVIMIENTOS = definirMapa<GestionMovimiento>(porFirma('movimientos.gestion'))
+
+/** Un paso del cliente sobre una solicitud ya abierta: responder a varenne, escribirle o reabrirla. */
+export interface PasoSolicitud {
+  tipo: 'respuesta' | 'mensaje' | 'reabrir'
+  /** Texto enviado (respuesta o mensaje); vacío al reabrir. */
+  texto?: string
+  en: number
+}
+/** Lo que el cliente hizo en la sesión sobre una solicitud, en orden. */
+export interface SeguimientoSolicitud {
+  pasos: readonly PasoSolicitud[]
+}
+/**
+ * Por id de solicitud («SUP-0414», «T-0419»). Escribe /cliente/clisolic (responder, escribir, reabrir); lo lee
+ * /cliente/cliestado (abiertas, las que esperan tu respuesta). Deshacer quita solo el último paso.
+ */
+export const SEGUIMIENTO_SOLICITUDES = definirMapa<SeguimientoSolicitud>('solicitudes.seguimiento')
