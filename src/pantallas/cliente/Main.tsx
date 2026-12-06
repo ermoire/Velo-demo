@@ -5,6 +5,7 @@ import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { Fragment } from 'react'
 import Component from './Main.logica'
+import { DECISIONES_CIERRE, RESPUESTAS_PREGUNTAS, useAhora, useMapa } from '@/comp/sesion'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -14,12 +15,14 @@ import css from './Main.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Main(props: any) {
-  const dc_ = useDC(Component, props)
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const decisiones = useMapa(DECISIONES_CIERRE)
+  const ahora = useAhora()
+  const dc_ = useDC(Component, { ...props, respuestas, decisiones, ahora })
   const {
     cartTot,
     cliLine,
     closeDr,
-    accion,
     corrida,
     nTodos,
     confirmClient,
@@ -76,6 +79,14 @@ export default function Main(props: any) {
     tblSub,
     toggleFull,
     toggleReply,
+    sendReply,
+    errReply,
+    hecho,
+    puedeDecidir,
+    hechoTexto,
+    hechoDetalle,
+    retirar,
+    retirarLabel,
   } = dc_
   return (
     <>
@@ -520,18 +531,32 @@ export default function Main(props: any) {
                 </span>{' '}
                 <h3>{drTitle}</h3> <span className="pg-meta">{drMeta}</span>{' '}
                 <div className="dr-acts">
-                  <button className="btn btn-accent" type="button" onClick={confirmSel}>
-                    Confirmar varenne
-                  </button>{' '}
-                  <button className="btn btn-secondary" type="button" onClick={confirmClient}>
-                    Confirmar cliente
-                  </button>{' '}
-                  <button className="btn btn-secondary" type="button" onClick={sendClient}>
-                    Enviar al cliente
-                  </button>{' '}
-                  <button className="btn btn-ghost" type="button" onClick={toggleReply}>
-                    {replyLabel}
-                  </button>{' '}
+                  {puedeDecidir ? (
+                    <>
+                      <button className="btn btn-accent" type="button" onClick={confirmSel}>
+                        Confirmar varenne
+                      </button>{' '}
+                      <button className="btn btn-secondary" type="button" onClick={confirmClient}>
+                        Confirmar cliente
+                      </button>{' '}
+                      <button className="btn btn-secondary" type="button" onClick={sendClient}>
+                        Enviar al cliente
+                      </button>{' '}
+                      <button className="btn btn-ghost" type="button" onClick={toggleReply}>
+                        {replyLabel}
+                      </button>{' '}
+                    </>
+                  ) : null}
+                  {hecho ? (
+                    <>
+                      <span className="chip c-proc" data-hecho="1">
+                        {hechoTexto}
+                      </span>{' '}
+                      <button className="btn btn-ghost" type="button" onClick={retirar}>
+                        {retirarLabel}
+                      </button>{' '}
+                    </>
+                  ) : null}
                   <a className="btn btn-ghost" href="/cliente/carteras">
                     Ver la cartera
                   </a>
@@ -599,13 +624,29 @@ export default function Main(props: any) {
                           <br />
                           {sel?.case?.preguntaTexto}
                         </div>{' '}
+                        {hecho && hechoDetalle ? <span className="pg-meta">{hechoDetalle}</span> : null}
                         {replying ? (
-                          <textarea
-                            className="ta"
-                            value={reply}
-                            onChange={onReply}
-                            placeholder="Qué pasó y qué adjuntas"
-                          />
+                          <>
+                            <textarea
+                              className="ta"
+                              value={reply}
+                              onChange={onReply}
+                              placeholder="Qué pasó y qué adjuntas"
+                              aria-label="Tu respuesta"
+                              aria-invalid={errReply ? 'true' : 'false'}
+                              style={errReply ? { borderColor: 'var(--p-st-err, #B3261E)' } : undefined}
+                            />
+                            {errReply ? (
+                              <span className="pg-meta" role="alert" style={{ color: 'var(--p-st-err, #B3261E)' }}>
+                                Escribe qué pasó antes de enviar la respuesta.
+                              </span>
+                            ) : null}
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <button className="btn btn-accent" type="button" onClick={sendReply}>
+                                Enviar respuesta
+                              </button>
+                            </div>
+                          </>
                         ) : null}
                       </div>
                     </div>{' '}

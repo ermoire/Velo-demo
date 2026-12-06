@@ -11,13 +11,15 @@ import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import css from './Operacion.css?inline'
 import { mesDe, type CeldaDia, type Compromiso, type MesCierre } from './CierreSLA.datos'
-import { preguntasPendientes, resumenOperacion, type ResumenOperacion } from '@/datos/vistas-cliente-extra'
+import { preguntasPendientes, resumenOperacion, type PreguntaFirma, type ResumenOperacion } from '@/datos/vistas-cliente-extra'
+import { DECISIONES_CIERRE, RESPUESTAS_PREGUNTAS, haceCuanto, useAhora, useMapa, type DecisionCierre, type RespuestaPregunta } from '@/comp/sesion'
+import { textoDecision } from '@/datos/cierre-sesion'
 import { custodiosDia } from '@/datos/vistas-main'
 import { CORTE } from '@/datos/vistas'
 import { venceRespuesta } from '@/datos/operacion'
 import { diariosOperacion, diferenciasPorDia, respuestaPorMes } from '@/datos/operacion-cliente'
 import { ventanaDe } from '@/datos/ventanas'
-import { DATOS, compararDecimal } from '@/varenne/lectura'
+import { DATOS, compararDecimal, nombreFamilia } from '@/varenne/lectura'
 import { fecha, fechaCorta, fechaHora, mesCorto, numero } from '@/varenne/formato'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
@@ -25,7 +27,12 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 export default function Operacion(props: any) {
   useDC(Component, props)
   const R = resumenOperacion()
-  const pendientes = preguntasPendientes()
+  // Lo respondido en la sesión (Tickets o Cierre de hoy) deja de esperar: la misma cifra del menú y de Main.
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const decisiones = useMapa(DECISIONES_CIERRE)
+  const ahora = useAhora()
+  const pendientes = preguntasPendientes().filter((p) => !respuestas[p.codigo])
+  const nPreguntas = pendientes.length
   const nov = mesDe(CORTE.slice(0, 7))
   const kpiNov = nov.kpis['firma'] ?? []
   const dias = nov.cells.filter((c) => c.d > 0 && c.cls !== 'off' && c.cls !== 'out')
@@ -35,7 +42,8 @@ export default function Operacion(props: any) {
   const [solas = 0, totalDias = 1] = (kpiSin?.s.match(/\d[\d.]*/g) ?? []).map((x) => Number(x.replace(/\./g, '')))
   const resp = respuestaPorMes()
   const respHoy = resp[resp.length - 1]
-  const tareas = tareasPendientes(R)
+  const tareas = tareasPendientes(R, pendientes, respuestas, decisiones, ahora)
+  const nEspera = tareas.filter((t) => !t.hecha).length
   const difs = diferenciasPorDia()
   const difMax = Math.max(...difs.map((d) => d.carteras))
   return (
@@ -160,7 +168,7 @@ export default function Operacion(props: any) {
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>
                 El cierre del {fecha(CORTE)} va en el último paso: {R.cuentasCuadran} de {R.cuentasDia} cuentas cuadran y{' '}
-                {seg(R.preguntas, 'una pregunta espera', `${R.preguntas} preguntas esperan`)} tu respuesta.
+                {nPreguntas === 0 ? 'ninguna pregunta espera' : seg(nPreguntas, 'una pregunta espera', `${nPreguntas} preguntas esperan`)} tu respuesta.
               </h1>{' '}
               <div className="pg-meta">
                 Corte {fecha(CORTE)} · corrida generada el {R.generado} · {R.familias} familias · {R.carteras} carteras · {R.custodios} custodios ·{' '}
@@ -172,7 +180,7 @@ export default function Operacion(props: any) {
                 Ver calidad y SLA
               </a>
               <a className="btn btn-accent" href="/cliente/clivalidar">
-                Responder {seg(R.preguntas, '1 ticket', `${R.preguntas} tickets`)}
+                {nPreguntas === 0 ? 'Ver tickets' : `Responder ${seg(nPreguntas, '1 ticket', `${nPreguntas} tickets`)}`}
               </a>
             </div>
           </div>{' '}
@@ -197,7 +205,7 @@ export default function Operacion(props: any) {
                 </li>
               ))}
             </ol>{' '}
-            <p className="mini">{textoEspera(R)}</p>
+            <p className="mini">{textoEspera(R, pendientes)}</p>
           </section>{' '}
           <div className="x-g">
             <section className="x-card c3 ogk ">
@@ -272,13 +280,13 @@ export default function Operacion(props: any) {
             <section className="x-card c4" id="o-todo" aria-labelledby="o-todo-t">
               <div className="x-h">
                 <div>
-                  <h2 id="o-todo-t">{tareas.length === 0 ? 'Nada espera por ti.' : `${seg(tareas.length, 'Una cosa espera', `${palabra(tareas.length)} cosas esperan`)} por ti.`}</h2>
+                  <h2 id="o-todo-t">{nEspera === 0 ? 'Nada espera por ti.' : `${seg(nEspera, 'Una cosa espera', `${palabra(nEspera)} cosas esperan`)} por ti.`}</h2>
                   <div className="x-s">Lo que frena un cierre cuando no se responde · {R.rotulo}</div>
                 </div>
               </div>
               <ul className="td">
                 {tareas.map((t) => (
-                  <li key={t.clave}>
+                  <li key={t.clave} data-hecha={t.hecha ? '1' : undefined} style={t.hecha ? { opacity: 0.72 } : undefined}>
                     <span className={`x-pill ${t.pill}`}>{t.etiqueta}</span>
                     <div>
                       <b>{t.titulo}</b>
@@ -458,8 +466,8 @@ const palabra = (n: number): string => PALABRAS[n] ?? String(n)
 const sinFamilia = (f: string) => f.replace('Familia ', '')
 const enLista = (xs: string[]): string => (xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`)
 
-function textoEspera(r: ResumenOperacion): string {
-  const espera = [...new Set(preguntasPendientes().map((p) => sinFamilia(p.familia)))]
+function textoEspera(r: ResumenOperacion, pendientes: PreguntaFirma[]): string {
+  const espera = [...new Set(pendientes.map((p) => sinFamilia(p.familia)))]
   const dif = r.diferencias.filter((d) => d.descuadra).map((d) => `${sinFamilia(d.familia)} (${d.texto.replace('Diferencia de ', '')})`)
   const partes = [
     espera.length ? `${enLista(espera)} ${espera.length === 1 ? 'espera' : 'esperan'} una respuesta tuya` : '',
@@ -546,10 +554,45 @@ interface Tarea {
   sub: string
   href: string
   accion: string
+  /** Ya la resolviste en la sesión: se ve como hecha y no cuenta en «esperan por ti». */
+  hecha?: boolean
 }
-/** Lo que espera por ti: las preguntas de varenne (la que vence antes, destacada) y las diferencias que varenne investiga. */
-function tareasPendientes(r: ResumenOperacion): Tarea[] {
-  const preguntas = preguntasPendientes()
+/**
+ * Lo que espera por ti: las preguntas de varenne (la que vence antes, destacada) y las diferencias que varenne
+ * investiga. Lo que respondiste o decidiste en la sesión queda al final como hecho («Tú respondiste · ahora»).
+ */
+function tareasPendientes(
+  r: ResumenOperacion,
+  pendientes: PreguntaFirma[],
+  respuestas: Readonly<Record<string, RespuestaPregunta>>,
+  decisiones: Readonly<Record<string, DecisionCierre>>,
+  ahora: number,
+): Tarea[] {
+  const hechas: Tarea[] = [
+    ...preguntasPendientes()
+      .filter((p) => respuestas[p.codigo])
+      .map((p) => ({
+        clave: p.codigo,
+        pill: '',
+        etiqueta: 'Respondida',
+        titulo: p.titulo,
+        sub: `${p.familia} · ${p.codigo} · Tú respondiste ${haceCuanto(respuestas[p.codigo]!.en, ahora)} · varenne la revisa`,
+        href: '/cliente/clivalidar',
+        accion: 'Ver',
+        hecha: true,
+      })),
+    ...Object.entries(decisiones).map(([familiaId, d]) => ({
+      clave: `dec-${familiaId}`,
+      pill: '',
+      etiqueta: 'Decidido',
+      titulo: `${nombreFamilia(familiaId)} · ${d.codigo}`,
+      sub: `${textoDecision(d)} ${haceCuanto(d.en, ahora)} · el cierre vuelve a En proceso`,
+      href: '/cliente/main',
+      accion: 'Ver',
+      hecha: true,
+    })),
+  ]
+  const preguntas = pendientes
     .map((p) => ({ p, vence: venceRespuesta(p.codigo) }))
     .sort((a, b) => a.vence.split('-').reverse().join('').localeCompare(b.vence.split('-').reverse().join('')))
     .map(({ p, vence }, k) => ({
@@ -575,7 +618,7 @@ function tareasPendientes(r: ResumenOperacion): Tarea[] {
         },
       ]
     : []
-  return [...preguntas, ...casos]
+  return [...preguntas, ...casos, ...hechas]
 }
 
 function tituloDiferencias(max: number, hoy: number): string {

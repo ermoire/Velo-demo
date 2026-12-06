@@ -114,6 +114,22 @@ export function filas(): FilaCliente[] {
   return out.sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado] || a.nombre.localeCompare(b.nombre))
 }
 
+/** La misma fila con otro estado (lo usa la superposición de la sesión, src/datos/cierre-sesion.ts). */
+export function conEstado(f: FilaCliente, estado: EstadoCliente): FilaCliente {
+  return {
+    ...f,
+    estado,
+    etiqueta: ETIQUETA_ESTADO[estado],
+    chip: CHIP[estado],
+    accion: estado === 'err' || estado === 'resp' || estado === 'wait',
+    enProceso: estado === 'proc' || estado === 'stale',
+    conciliado: estado === 'ok' || estado === 'ok2',
+  }
+}
+/** Orden de la tabla: primero lo que requiere acción, luego por nombre. */
+export const ordenarFilas = (xs: FilaCliente[]): FilaCliente[] =>
+  [...xs].sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado] || a.nombre.localeCompare(b.nombre))
+
 export type FiltroCliente = 'accion' | 'faltan' | 'proceso' | 'ok' | 'todos'
 export const filtrar = (xs: FilaCliente[], f: FiltroCliente): FilaCliente[] =>
   xs.filter((x) => f === 'todos' || (f === 'accion' && x.accion) || (f === 'faltan' && x.faltan) || (f === 'proceso' && x.enProceso) || (f === 'ok' && x.conciliado))

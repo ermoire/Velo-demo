@@ -197,3 +197,20 @@ pantalla**, así que cada uso debe migrarse:
 
 `avisarAccion(texto, { detalle })` con texto equivale a `accionHecha(texto, { detalle })`.
 Comprobación: `grep -rn avisarAccion src/pantallas/<lado>/<Pantalla>*` debe quedar vacío al terminar una pantalla.
+
+## 6. Cierre de hoy, Operación y Calidad y SLA (cliente)
+
+Clave nueva en `sesion.ts`:
+
+| Constante | Clave | Valor por id | Escribe | Leen |
+| --- | --- | --- | --- | --- |
+| `DECISIONES_CIERRE` | `cierre.decisiones` | id de familia → `{ accion: 'confirmar'｜'cliente'｜'enviar'｜'responder', codigo, texto?, personaId, en }` | `/cliente/main` (caso sin pregunta abierta) | `/cliente/main`, `/cliente/operacion`, `/cliente/cierresla`, menú «Cierre de hoy · por revisar» |
+
+- En el panel de `/cliente/main`, «Confirmar varenne», «Confirmar cliente», «Enviar al cliente» y «Enviar respuesta» (textarea
+  obligatoria) escriben en `RESPUESTAS_PREGUNTAS[codigo]` si el caso es una pregunta abierta de la firma (la ven Tickets, el BPO,
+  Operación y SLA) y en `DECISIONES_CIERRE[familia]` si no. Al reabrir el caso se ve «Tú … · ahora» y «Retirar».
+- La superposición es pura y probada: `src/datos/cierre-sesion.ts` (`filasConSesion`, `preguntasConSesion`, `pendientesConSesion`,
+  `contadoresConSesion`). Una familia vuelve a «En proceso» con una decisión, o si esperaba respuesta y respondiste todo lo suyo.
+- `contadoresMenu(ses?)` y `pendientesBarra(ses?)` (`vistas-barra.ts`) aceptan la sesión; `MenuCliente` y `MenuPendientes` la
+  pasan, así que el menú, la campana, Main, Operación y SLA dicen la misma cifra.
+- Exportar: la tabla de Main y «Exportar informe» de SLA usan el menú de `gn.js` (descarga real CSV/Excel).

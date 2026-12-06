@@ -424,3 +424,20 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+/** Decisión de la firma sobre el caso abierto de un cliente en «Cierre de hoy» (/cliente/main). */
+export interface DecisionCierre {
+  /** confirmar: acepta la explicación de varenne · cliente: la familia confirmó por otro canal ·
+   *  enviar: la pregunta sale al canal de la familia en Mensajes · responder: respuesta con información. */
+  accion: 'confirmar' | 'cliente' | 'enviar' | 'responder'
+  /** Código del ítem de la cola que se decidió (INC-…). */
+  codigo: string
+  /** Texto de la respuesta, si la hubo. */
+  texto?: string
+  /** Quien decide (id de `personas`: la administradora de la firma). */
+  personaId: string
+  en: number
+}
+/** Por id de familia. Escribe /cliente/main (casos sin pregunta abierta); leen Main, el menú (cierres por revisar),
+ *  /cliente/operacion y /cliente/cierresla. Las preguntas abiertas se responden en RESPUESTAS_PREGUNTAS. */
+export const DECISIONES_CIERRE = definirMapa<DecisionCierre>('cierre.decisiones')

@@ -1,6 +1,7 @@
 // Partes de la barra superior del cliente que antes eran texto fijo: búsqueda, pendientes y cuenta.
 // Los datos salen de src/datos/vistas-barra.ts (Quillay Patrimonial).
 import { gruposBusqueda, pendientesBarra, rotuloBusqueda, usuarioBarra } from '@/datos/vistas-barra'
+import { DECISIONES_CIERRE, RESPUESTAS_PREGUNTAS, useMapa } from '@/comp/sesion'
 
 export function ResultadosBusqueda() {
   return (
@@ -25,7 +26,9 @@ export function ResultadosBusqueda() {
 }
 
 export function MenuPendientes() {
-  const p = pendientesBarra()
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const decisiones = useMapa(DECISIONES_CIERRE)
+  const p = pendientesBarra({ respuestas, decisiones })
   return (
     <div className="gi gw">
       <button className="gl" type="button" aria-haspopup="menu" aria-expanded="false" aria-label={`Pendientes, ${p.cantidad} esperan tu respuesta`}>

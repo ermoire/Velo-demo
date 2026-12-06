@@ -6,6 +6,7 @@ import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import { Fragment } from 'react'
 import Component from './CierreSLA.logica'
+import { DECISIONES_CIERRE, RESPUESTAS_PREGUNTAS, useAhora, useMapa } from '@/comp/sesion'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -14,7 +15,10 @@ import css from './CierreSLA.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CierreSLA(props: any) {
-  const dc_ = useDC(Component, props)
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const decisiones = useMapa(DECISIONES_CIERRE)
+  const ahora = useAhora()
+  const dc_ = useDC(Component, { ...props, respuestas, decisiones, ahora })
   const {
     calTitle,
     causes,

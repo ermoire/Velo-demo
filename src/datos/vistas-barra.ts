@@ -4,6 +4,7 @@ import { DATOS, colaPara, nombreFamilia, nombreCartera, persona, pendientesDeLaF
 import { fecha } from '@/varenne/formato'
 import type { ItemCola } from '@/varenne/tipos'
 import { porRevisar } from '@/datos/vistas-main'
+import { contadoresConSesion, pendientesConSesion, type SesionCierre } from '@/datos/cierre-sesion'
 import datosMensajes from '@/datos/extra/preguntas.json'
 
 /** Quien tiene la sesión de ejemplo: la banquera administradora de la firma (P-10). */
@@ -86,8 +87,9 @@ export interface PendientesBarra {
 
 const detalleItem = (i: ItemCola) => `${i.pregunta?.tipo ?? i.clase} · desde ${fecha(i.abiertoEn.slice(0, 10))}`
 
-export function pendientesBarra(): PendientesBarra {
-  const xs = pendientesDeLaFirma()
+/** Con `ses`, sin lo respondido en la sesión (src/datos/cierre-sesion.ts): la cifra de Main, Operación y SLA. */
+export function pendientesBarra(ses?: SesionCierre): PendientesBarra {
+  const xs = ses ? pendientesConSesion(ses) : pendientesDeLaFirma()
   return {
     cantidad: xs.length,
     items: xs.map((i) => ({ titulo: `${nombreFamilia(i.familiaId)} · ${i.codigo}`, detalle: detalleItem(i) })),
@@ -97,10 +99,12 @@ export function pendientesBarra(): PendientesBarra {
 
 
 /** Números del menú lateral: cierres por revisar, tickets que esperan a la firma y canales sin responder. */
-export function contadoresMenu(): { porRevisar: number; tickets: number; mensajes: number } {
+/** Con `ses`, «por revisar» y «tickets» descuentan lo respondido o decidido en la sesión. */
+export function contadoresMenu(ses?: SesionCierre): { porRevisar: number; tickets: number; mensajes: number } {
+  const conSesion = ses ? contadoresConSesion(ses) : null
   return {
-    porRevisar: porRevisar(),
-    tickets: pendientesDeLaFirma().length,
+    porRevisar: conSesion ? conSesion.porRevisar : porRevisar(),
+    tickets: conSesion ? conSesion.tickets : pendientesDeLaFirma().length,
     mensajes: datosMensajes.canales.filter((c) => c.pendientes > 0).length,
   }
 }
