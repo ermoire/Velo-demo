@@ -1,7 +1,10 @@
 // Ventanas de entrega por custodio: única fuente en src/datos/extra/ventanas.json (dato propio).
 // Quillay trae la hora de llegada y si llegó a tiempo, pero no la ventana pactada.
-import VENTANAS from '@/datos/extra/ventanas.json'
+import type VENTANASJ from '@/datos/extra/ventanas.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { SIN_DATO } from '@/datos/vistas'
+
+const VENTANAS = await extraActiva<typeof VENTANASJ>('ventanas')
 
 export interface Ventana {
   custodioId: string

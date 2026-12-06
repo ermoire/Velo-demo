@@ -2,7 +2,10 @@
 // de la familia por mes, carteras con diferencia abierta por día y cartolas y posiciones por día hábil del mes.
 // Única fuente: src/datos/extra/operacion-cliente.json, que escribe scripts/generar-operacion-cliente.mjs (determinista).
 // El último punto de cada serie coincide con el corte de Quillay. Aquí solo se lee.
-import OPC from '@/datos/extra/operacion-cliente.json'
+import type OPCJ from '@/datos/extra/operacion-cliente.json'
+import { extraActiva } from '@/datos/firma-activa'
+
+const OPC = await extraActiva<typeof OPCJ>('operacion-cliente')
 
 export interface RespuestaMes {
   mes: string

@@ -6,6 +6,7 @@ import { DCLogic } from '@/comp/dc'
 import { numero } from '@/varenne/formato'
 import { ticketsHaciaLaFirma } from '@/datos/vistas-cliente-extra'
 import { haceCuanto } from '@/comp/sesion'
+import { nombreFamilia } from '@/varenne/lectura'
 import { textoDecision } from '@/datos/cierre-sesion'
 import { MESES, ALCANCES, CIERRE, mesDe, alcanceDe, conAlcance } from './CierreSLA.datos'
 
@@ -122,6 +123,16 @@ class Component extends DCLogic {
         if (d) return Object.assign({}, o, { tag: 'Decidido', cls: '', d: textoDecision(d) + ' ' + haceCuanto(d.en, ahora) + ' · el cierre vuelve a En proceso.' })
         return o
       })
+      // Decisiones sobre casos que el día no listaba (p. ej. una diferencia de una familia que solo tenía preguntas).
+      Object.keys(dec).forEach(function (fam) {
+        if (A.famId && fam !== A.famId) return
+        if (day.open.some(function (o) { return o.fam === fam && o.tag === 'Decidido' })) return
+        const d = dec[fam]
+        day.open = day.open.concat([
+          { fam: fam, t: nombreFamilia(fam) + ' · ' + d.codigo, d: textoDecision(d) + ' ' + haceCuanto(d.en, ahora) + ' · el cierre vuelve a En proceso.', tag: 'Decidido', cls: '', href: '/cliente/main' },
+        ])
+      })
+      day.clean = day.open.length === 0
     }
     const tks = ticketsHaciaLaFirma(A.famId).filter(function (t) {
       return !resp[t.id]

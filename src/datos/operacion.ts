@@ -3,7 +3,10 @@
 // grande, estado de cada familia por día, repositorio de reglas de equivalencia).
 // Única fuente: src/datos/extra/operacion.json, que escribe scripts/generar-operacion.mjs (determinista). Las cifras
 // llegan calculadas; aquí solo se busca, se cuenta y se da formato.
-import OP from '@/datos/extra/operacion.json'
+import type OPJ from '@/datos/extra/operacion.json'
+import { extraActiva } from '@/datos/firma-activa'
+
+const OP = await extraActiva<typeof OPJ>('operacion')
 import { DATOS, nombrePersona } from '@/varenne/lectura'
 import { decimalesDe, etiquetaMoneda, fecha, fechaHora, numero } from '@/varenne/formato'
 import type { CuentaDia, ItemCola, Veredicto } from '@/varenne/tipos'
