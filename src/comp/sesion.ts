@@ -424,3 +424,43 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+// ───────────────────────── cola del cierre (BPO multi-cliente) ─────────────────────────
+// Las claves van por claveGlobal(firmaId, id) («ORG-EJ-02/INC-…»): los códigos se repiten entre las firmas del BPO.
+
+/** Cómo resolvió el equipo BPO un caso de la cola en Proceso del día. */
+export interface ResolucionCaso {
+  /** justificado: el caso queda resuelto · tarea: tarea interna creada · escalado: pasa a la familia o al supervisor. */
+  modo: 'justificado' | 'tarea' | 'escalado'
+  destino?: 'familia' | 'supervisor' | 'ambos'
+  /** Clasificación con que se resolvió (la de varenne o la que eligió la persona). */
+  clase: string
+  causa: string
+  /** Descripción, mensaje o texto de la tarea, tal como se escribió. */
+  texto: string
+  evidencia: string
+  /** Quien resolvió (id de `personas` del equipo BPO). */
+  personaId: string
+  en: number
+}
+/** Por claveGlobal(firmaId, código de la cola). Escribe /bpo/proceso; leen /bpo/main (pendientes y bosque de clientes). */
+export const RESOLUCIONES_CASO = definirMapa<ResolucionCaso>('cola.resoluciones')
+
+/** Solicitud publicada a la familia (o cliente) en su vista de cierre. */
+export interface SolicitudFamilia {
+  texto: string
+  personaId: string
+  en: number
+}
+/** Por claveGlobal(firmaId, código de la cola). Escribe /bpo/proceso («Solicitar a la familia», «Enviar a la familia»). */
+export const SOLICITUDES_FAMILIA = definirMapa<SolicitudFamilia>('cola.solicitudes')
+
+/** Envío de las cartolas listas de una firma a valorización. */
+export interface EnvioValorizacion {
+  /** Ids de cuenta-día enviados. */
+  cartolas: readonly string[]
+  personaId: string
+  en: number
+}
+/** Por id de firma. Escribe /bpo/proceso (paso 4); lo muestra /bpo/main en el bosque de clientes. */
+export const ENVIOS_VALORIZACION = definirMapa<EnvioValorizacion>('cierre.valorizacion')

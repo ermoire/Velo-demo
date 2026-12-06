@@ -10,19 +10,32 @@ import hVkBpo from '@/estilos/vk-bpo.css?inline'
 import hVelo from '@/estilos/bpo/velo.css?inline'
 import css from './Main.css?inline'
 import ImportCartola from './Cartola'
+import { useMemo } from 'react'
+import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
+import { firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
+import { RESOLUCIONES_CASO, useAhora, useMapa, useSesion } from '@/comp/sesion'
+import { diaAgregado, hitosDe, pendientesDe } from './Main.firmas'
+import { CLAVE_AGENDA, CLAVE_PROPIOS, HECHOS_MIDIA, type EventoPropio, type PendientePropio } from './Main.sesion'
+import Bosque from './Main.bosque'
+import { ROTULO_CORTE } from './Main.datos'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Main(props: any) {
-  const dc_ = useDC(Component, props)
+  const [elegido, elegir] = useClienteBpo()
+  const resol = useMapa(RESOLUCIONES_CASO)
+  const hechos = useMapa(HECHOS_MIDIA)
+  const propios = useSesion<PendientePropio[]>(CLAVE_PROPIOS, []).valor
+  const eventos = useSesion<EventoPropio[]>(CLAVE_AGENDA, []).valor
+  const ahora = useAhora()
+  const ids = useMemo(() => firmasVisibles(elegido), [elegido])
+  const dia = useMemo(() => diaAgregado(ids, resol), [ids, resol])
+  const pend = useMemo(() => pendientesDe(ids), [ids])
+  const hitos = useMemo(() => hitosDe(ids), [ids])
+  const dc_ = useDC(Component, { ...props, dia, pend, hitos, resol, hechos, propios, eventos, ahora })
   const {
     cd,
-    cliLbl,
-    clis,
     close,
-    dd,
-    ddOpen,
-    ddToggle,
     drCls,
     full,
     next,
@@ -581,53 +594,14 @@ export default function Main(props: any) {
               </div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <div className="md-cli">
-                <span className="mini">Cliente</span>
-                <div className="md-dd">
-                  <button
-                    className="md-dd-b"
-                    type="button"
-                    aria-haspopup="listbox"
-                    aria-expanded={ddOpen}
-                    aria-label="Filtrar por cliente"
-                    onClick={ddToggle}
-                  >
-                    <span>{cliLbl}</span>
-                    <svg viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M6 8l4 4 4-4" />
-                    </svg>
-                  </button>
-                  {dd ? (
-                    <>
-                      <div className="md-dd-v" onClick={ddToggle} />
-                      <div className="md-dd-l" role="listbox" aria-label="Clientes asignados">
-                        <div className="md-dd-h">Tus clientes asignados</div>
-                        {(clis ?? []).map((c: any, i253: number) => (
-                          <button
-                            key={i253}
-                            className="md-dd-i"
-                            type="button"
-                            role="option"
-                            aria-selected={c?.selStr}
-                            onClick={c?.pick}
-                          >
-                            <span>{c?.n}</span>
-                            <svg className="ck" viewBox="0 0 20 20" aria-hidden="true">
-                              <path d="M5 10.5l3.2 3L15 6.5" />
-                            </svg>
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  ) : null}
-                </div>
-              </div>{' '}
+              <SelectorClienteBpo className="md-sel" />{' '}
               <a className="btn btn-secondary tk-sm" href="/bpo/proceso">
                 Ir al proceso del día
               </a>
             </div>
           </div>{' '}
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="cli dt" />{' '}
+          <Bosque dia={dia} elegido={elegido} elegir={elegir} rotulo={ROTULO_CORTE} />{' '}
           <div
             className="ed-tiles"
             role="group"

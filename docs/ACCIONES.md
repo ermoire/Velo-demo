@@ -148,6 +148,9 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
 | `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `RESOLUCIONES_CASO` | `cola.resoluciones` | `claveGlobal(firmaId, código)` → `{ modo: 'justificado'｜'tarea'｜'escalado', destino?, clase, causa, texto, evidencia, personaId, en }` | `/bpo/proceso` (panel del caso) | `/bpo/main` (bosque, pendientes), `/bpo/conciliacion`, `/bpo/qa`, `/bpo/equivalencias` |
+| `SOLICITUDES_FAMILIA` | `cola.solicitudes` | `claveGlobal(firmaId, código)` → `{ texto, personaId, en }` | `/bpo/proceso` («Solicitar a la familia», «Enviar a la familia») | `/cliente/cliestado`, `/cliente/clivalidar` |
+| `ENVIOS_VALORIZACION` | `cierre.valorizacion` | id de firma → `{ cartolas: ids de cuenta-día, personaId, en }` | `/bpo/proceso` (paso «Pase a valorización») | `/bpo/main` y bosque de `/bpo/proceso` (ya), Monitor |
 
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
@@ -197,3 +200,30 @@ pantalla**, así que cada uso debe migrarse:
 
 `avisarAccion(texto, { detalle })` con texto equivale a `accionHecha(texto, { detalle })`.
 Comprobación: `grep -rn avisarAccion src/pantallas/<lado>/<Pantalla>*` debe quedar vacío al terminar una pantalla.
+
+## 6. BPO multi-cliente · Mi día y Proceso del día
+
+Las dos pantallas respetan el selector compartido «Cliente» (`SelectorClienteBpo`, en la cabecera):
+
+- **Todos los clientes**: primero el bosque. Mi día muestra las 4 firmas (avance del cierre, cuentas-día liberadas,
+  cartolas recibidas, casos abiertos, patrimonio en MM CLP, total) y los widgets suman las firmas visibles; Proceso
+  muestra los tres pasos por firma (completitud, casuísticas, pase a valorización) con el total.
+- **Un cliente**: Mi día baja a sus familias y, al abrir una, a cada cuenta-día con sus casos (`Main.bosque.tsx`,
+  selectores en `Main.firmas.ts`, con `datosDe`, sin recargar). Proceso trabaja el proceso completo de esa firma: si
+  no es la firma activa, la activa con `elegirFirma` (una recarga, porque `lectura.ts` lee una firma por carga).
+- Lo hecho en la sesión se superpone en ambas (`estadoEfectivo`, `src/datos/cola-sesion.ts`): justificar un caso en
+  Proceso lo saca de «por resolver», puede hacer pasar su cartola a valorización y libera la cuenta-día en el bosque
+  de Mi día; el pendiente correspondiente aparece hecho («Justificado en Proceso del día · ahora»).
+
+Acciones (todas con «Deshacer», en el aviso y en la pantalla):
+
+| Pantalla | Acción | Clave |
+| --- | --- | --- |
+| `/bpo/proceso` | Justificar (exige descripción), crear tarea interna, escalar a la familia / supervisor / ambos | `RESOLUCIONES_CASO` |
+| `/bpo/proceso` | «Solicitar a la familia» (paso 1) y «Enviar a la familia» (panel del mensaje) | `SOLICITUDES_FAMILIA` |
+| `/bpo/proceso` | «Enviar N cartolas a valorización» (paso 4); la tabla marca «Enviada a valorización» | `ENVIOS_VALORIZACION` |
+| `/bpo/proceso` | «Ver original» abre la cartola de la cuenta-día del caso | — |
+| `/bpo/main` | Marcar pendiente hecho / reabrir | `bpo.midia.hechos` (mapa) |
+| `/bpo/main` | Agregar y quitar pendiente propio; agregar evento a la agenda | `bpo.midia.propios`, `bpo.midia.agenda` |
+| `/bpo/main` | «Volver a lo predeterminado» (widgets) | preferencia local, con Deshacer |
+| `/bpo/main` y `/bpo/proceso` | «Exportar» del bosque (Excel / CSV de lo visible) | — |

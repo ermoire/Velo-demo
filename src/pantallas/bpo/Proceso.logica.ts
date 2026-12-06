@@ -1,8 +1,11 @@
 // @ts-nocheck
-// Proceso del día · estado de la interfaz. Las cifras salen de ./Proceso.datos (Quillay Patrimonial). Las acciones que
-// cambiarían datos no simulan éxito: responden con avisarAccion().
+// Proceso del día · estado de la interfaz. Las cifras salen de ./Proceso.datos (la firma activa) con lo que el equipo
+// hizo en la sesión, que llega por props: resoluciones de casos (RESOLUCIONES_CASO), solicitudes a la familia
+// (SOLICITUDES_FAMILIA) y el envío a valorización (ENVIOS_VALORIZACION). Cada acción escribe con «Deshacer».
 import { DCLogic } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
+import { ENVIOS_VALORIZACION, RESOLUCIONES_CASO, SOLICITUDES_FAMILIA, haceCuanto } from '@/comp/sesion'
+import { claveGlobal } from '@/datos/firmas'
+import { rotuloResolucion } from '@/datos/cola-sesion'
 import * as D from './Proceso.datos'
 
 const NOMBRE_PASO = [
@@ -39,7 +42,7 @@ class Component extends DCLogic {
     ]
     const todas = D.FILAS_CARTOLA
     const enTab = todas.filter((r) => r.tab === st.tab)
-    const turnoDe = (cuentaDia) => D.CASOS.filter((c) => c.cuentaDia === cuentaDia && c.turno)
+    const turnoDe = (cuentaDia) => D.casosCon(this.props.resol || {}).filter((c) => c.cuentaDia === cuentaDia && c.turno)
     const rows = enTab
       .filter((r) => st.pf === 'all' || r.pr === st.pf)
       .map((r, idx) => {
@@ -135,6 +138,29 @@ class Component extends DCLogic {
       },
       this.state || {},
     )
+    const P = this.props
+    const res = P.resol || {}
+    const solic = P.solic || {}
+    const envio = P.envio
+    const ahora = P.ahora || Date.now()
+    const KG = (codigo) => claveGlobal(D.FIRMA_ID, codigo)
+    const CASOS = D.casosCon(res)
+    const POR_RESOLVER = CASOS.filter((c) => c.turno).length
+    const ESPERANDO = CASOS.filter((c) => !c.turno && c.estado !== 'resuelto').length
+    const RESUELTOS = CASOS.filter((c) => c.estado === 'resuelto').length
+    const PASES = D.pasesCon(res)
+    const BUCKETS = D.bucketsCon(PASES)
+    const PASAN = PASES.filter((p) => p.b !== 'no').length
+    const NO_PASAN = PASES.length - PASAN
+    const yaSol = (id) => solic[KG(id)]
+    const solicitar = (msg) => {
+      SOLICITUDES_FAMILIA.hacer(
+        KG(msg.id),
+        { texto: msg.body, personaId: D.SESION, en: Date.now() },
+        'Solicitud publicada a ' + msg.cli + ' · ' + msg.id,
+        { detalle: 'Llega a su vista de cierre; el caso queda esperando su respuesta.' },
+      )
+    }
     const open = (id) => () =>
       this.setState({ open: true, kind: 'case', sel: id, dtab: 'jus', jd: null })
     const openMsg = (id) => () => this.setState({ open: true, kind: 'msg', msg: id })
@@ -158,14 +184,14 @@ class Component extends DCLogic {
       {
         n: 3,
         t: NOMBRE_PASO[3],
-        s: D.POR_RESOLVER ? D.POR_RESOLVER + ' por resolver' : 'todas resueltas',
-        cls: st.step > 3 ? 'done' : D.POR_RESOLVER ? 'warn' : 'done',
+        s: POR_RESOLVER ? POR_RESOLVER + ' por resolver' : 'todas resueltas',
+        cls: st.step > 3 ? 'done' : POR_RESOLVER ? 'warn' : 'done',
       },
       {
         n: 4,
         t: NOMBRE_PASO[4],
-        s: D.PASAN + ' de ' + D.TOTAL_CARTOLAS + ' cartolas listas',
-        cls: '',
+        s: envio ? envio.cartolas.length + ' enviadas a valorización' : PASAN + ' de ' + D.TOTAL_CARTOLAS + ' cartolas listas',
+        cls: envio ? 'done' : '',
       },
     ].map((s) => ({
       ...s,
@@ -204,30 +230,31 @@ class Component extends DCLogic {
       'varenne revisó las ' +
         D.COMPLETAS +
         ' cartolas completas: ' +
-        D.POR_RESOLVER +
+        POR_RESOLVER +
         ' casos necesitan a una persona y ' +
-        D.ESPERANDO +
+        ESPERANDO +
         ' esperan a otros.',
-      D.POR_RESOLVER
+      POR_RESOLVER
         ? 'Quedan ' +
-          D.POR_RESOLVER +
+          POR_RESOLVER +
           ' casos por resolver y ' +
-          D.ESPERANDO +
-          ' esperando a otros.'
+          ESPERANDO +
+          ' esperando a otros.' +
+          (RESUELTOS ? ' Hoy resolviste ' + RESUELTOS + '.' : '')
         : 'No quedan casos por resolver. Revisa el pase a valorización.',
-      D.PASAN +
+      PASAN +
         ' de ' +
         D.TOTAL_CARTOLAS +
         ' cartolas pasan a valorización. ' +
-        D.NO_PASAN +
+        NO_PASAN +
         ' todavía no.',
     ]
     const BAR = [
       '',
       D.COMPLETAS + ' cartolas completas pasan · ' + D.INCOMPLETAS_FILAS.length + ' esperan datos',
-      D.POR_RESOLVER + ' casos a resolver · ' + D.ESPERANDO + ' esperando a otros',
-      D.POR_RESOLVER + ' de ' + D.CASOS.length + ' casos por resolver · ' + D.ROTULO,
-      D.PASAN + ' pasan · ' + D.NO_PASAN + ' esperan · ' + D.ROTULO,
+      POR_RESOLVER + ' casos a resolver · ' + ESPERANDO + ' esperando a otros',
+      POR_RESOLVER + ' de ' + CASOS.length + ' casos por resolver · ' + D.ROTULO,
+      PASAN + ' pasan · ' + NO_PASAN + ' esperan · ' + D.ROTULO,
     ]
     const caps = [
       ['comp', 'Por componente'],
@@ -240,13 +267,16 @@ class Component extends DCLogic {
       d: r.lead,
       st: r.st,
       sc: r.sc,
-      can: r.canSend,
-      ask: () => avisarAccion(),
+      ...(yaSol(r.id)
+        ? { st: 'Solicitada · ' + haceCuanto(yaSol(r.id).en, ahora), sc: 'run', d: 'Tú la publicaste en la vista de cierre de ' + r.cli + ' · ' + r.lead }
+        : {}),
+      can: r.canSend && !yaSol(r.id),
+      ask: () => solicitar(r),
       open: openMsg(r.id),
     }))
 
     /* paso 3 · casos */
-    const ctypes = [{ id: 'all', t: 'Todas', s: 'ordenadas por prioridad', c: String(D.CASOS.length) }]
+    const ctypes = [{ id: 'all', t: 'Todas', s: 'ordenadas por prioridad', c: String(CASOS.length) }]
       .concat(D.CLASES.map((c) => ({ id: c.id, t: c.t, s: c.s, c: String(c.n) })))
       .map((t) => ({
         ...t,
@@ -254,7 +284,7 @@ class Component extends DCLogic {
         pick: () => this.setState({ ct: t.id }),
       }))
     const ctT = st.ct === 'all' ? 'Todas las casuísticas' : st.ct
-    const ordenados = D.CASOS.slice().sort(
+    const ordenados = CASOS.slice().sort(
       (a, b) =>
         Number(!a.turno) - Number(!b.turno) ||
         a.pr - b.pr ||
@@ -283,26 +313,29 @@ class Component extends DCLogic {
       : { title: '', why: '', open: () => {} }
 
     /* paso 4 */
-    const buckets = D.BUCKETS.map((b) => ({
+    const buckets = BUCKETS.map((b) => ({
       ...b,
       on: st.bk === b.id,
       pick: () => this.setState({ bk: st.bk === b.id ? 'all' : b.id }),
     }))
-    const bkRows = D.PASES.filter((r) => st.bk === 'all' || r.b === st.bk)
+    const bkRows = PASES.filter((r) => st.bk === 'all' || r.b === st.bk).map((r) =>
+      envio && envio.cartolas.includes(r.id) ? { ...r, st: 'Enviada a valorización', sc: 'ok' } : r,
+    )
     const bkTitle =
-      st.bk === 'all' ? 'Qué pasó con cada cartola' : D.BUCKETS.find((b) => b.id === st.bk).k
+      st.bk === 'all' ? 'Qué pasó con cada cartola' : BUCKETS.find((b) => b.id === st.bk).k
     const vals = D.VALIDACIONES.map((v) => ({
       t: v.t,
       cli: v.cli,
       tr: v.tr,
       view: 'Cierre',
-      sc: v.sc,
-      st: v.st,
+      sc: yaSol(v.id) ? 'run' : v.sc,
+      st: yaSol(v.id) ? 'Solicitada · ' + haceCuanto(yaSol(v.id).en, ahora) : v.st,
       open: openMsg(v.id),
     }))
 
     /* panel del caso */
-    const k0 = D.detalleCaso(st.sel) || D.detalleCaso((D.CASOS[0] || {}).id)
+    const k0 = D.detalleCaso(st.sel, res) || D.detalleCaso((CASOS[0] || {}).id, res)
+    const r0 = k0 ? res[k0.id] : null
     const o = st.opt[k0?.id] || 'corr'
     const eDst = st.edst[k0?.id] || (k0 ? k0.esc.dst : 'sup')
     const clsTy = (k0 && (st.jcls || {})[k0.id]) || (k0 ? k0.ty : '')
@@ -329,7 +362,7 @@ class Component extends DCLogic {
     const siblings = hermanos.map((h) => ({
       t: h.titulo.replace(/\.$/, ''),
       on: String(k0 && h.codigo === k0.id),
-      dot: h.estado === 'resuelto' ? 'ok' : '',
+      dot: h.estado === 'resuelto' || (res[h.codigo] && res[h.codigo].modo === 'justificado') ? 'ok' : res[h.codigo] ? 'wa' : '',
       go: () => this.setState({ sel: h.codigo, jd: null }),
     }))
     const addL =
@@ -440,10 +473,52 @@ class Component extends DCLogic {
           tk: jd.tk != null ? jd.tk : k0.taskTxt,
           setQ: (ev) => setJd({ q: ev && ev.target ? ev.target.value : ev }),
           setTk: (ev) => setJd({ tk: ev && ev.target ? ev.target.value : ev }),
-          addOff: false,
+          addOff: o === 'corr' && !String(jd.d || '').trim(),
+          addHint: o === 'corr' && !String(jd.d || '').trim() ? 'Escribe la descripción para justificar.' : '',
           addL,
           sibNote: '',
-          add: () => avisarAccion(),
+          add: () => {
+            const just = o === 'corr'
+            if (just && !String(jd.d || '').trim()) return
+            const destino = { cli: 'familia', sup: 'supervisor', both: 'ambos' }[eDst]
+            const texto =
+              o === 'corr'
+                ? String(jd.d).trim()
+                : o === 'task'
+                  ? String(jd.tk != null ? jd.tk : k0.taskTxt)
+                  : eDst === 'cli'
+                    ? String(jd.q != null ? jd.q : k0.ask)
+                    : String(jd.es != null ? jd.es : 'Necesito tu revisión: ' + k0.title)
+            const rec = {
+              modo: o === 'corr' ? 'justificado' : o === 'task' ? 'tarea' : 'escalado',
+              ...(o === 'esc' ? { destino } : {}),
+              clase: clsTy,
+              causa: causas.indexOf(jd.t) >= 0 ? jd.t : causas[0],
+              texto,
+              evidencia: String(jd.e || ''),
+              personaId: D.SESION,
+              en: Date.now(),
+            }
+            const txt =
+              o === 'corr'
+                ? 'Caso justificado · ' + k0.id
+                : o === 'task'
+                  ? 'Tarea creada en ClickUp · ' + k0.id
+                  : rotuloResolucion(rec) + ' · ' + k0.id
+            RESOLUCIONES_CASO.hacer(KG(k0.id), rec, txt, { detalle: k0.title })
+            this.setState({ jd: null })
+          },
+          done: !!r0,
+          doneLbl: r0 ? rotuloResolucion(r0) : '',
+          doneBy: r0 ? 'Tú · ' + haceCuanto(r0.en, ahora) : '',
+          doneT: r0 ? r0.clase + ' · ' + r0.causa : '',
+          doneD: r0 ? r0.texto : '',
+          doneE: r0 ? r0.evidencia : '',
+          undo: () => r0 && RESOLUCIONES_CASO.hacer(KG(k0.id), undefined, 'Resolución retirada · ' + k0.id, { detalle: k0.title }),
+          verOriginal: () => {
+            if (!k0.cuentaDia) return
+            this.setState({ open: false, full: false, cp: Object.assign({}, this.state.cp || {}, { open: true, sel: k0.cuentaDia }) })
+          },
           multi: siblings.length > 1,
           siblings,
         }
@@ -479,7 +554,16 @@ class Component extends DCLogic {
 
     /* panel del mensaje a la familia */
     const m0 = D.MENSAJES[st.msg] || D.SOLICITUDES[0] || D.VALIDACIONES[0]
-    const m = m0 ? { ...m0, canSend: m0.canSend } : { fields: [], hist: [] }
+    const sm = m0 ? yaSol(m0.id) : null
+    const m = m0
+      ? {
+          ...m0,
+          canSend: m0.canSend && !sm,
+          sent: !!sm,
+          sentTxt: sm ? 'Publicada en la vista de cierre de ' + m0.cli + ' · Tú · ' + haceCuanto(sm.en, ahora) : '',
+          hist: sm ? m0.hist.concat([{ t: 'Tú: publicaste la solicitud a ' + m0.cli, at: haceCuanto(sm.en, ahora) }]) : m0.hist,
+        }
+      : { fields: [], hist: [] }
     const pn =
       st.kind === 'case' && k0
         ? {
@@ -490,7 +574,7 @@ class Component extends DCLogic {
           }
         : {
             chip: m0 && m0.canSend ? 'chip-warn' : 'chip-info',
-            st: m0 ? m0.st : '',
+            st: sm ? 'Solicitada' : m0 ? m0.st : '',
             eyebrow: 'Mensaje a la familia · ' + (m0 ? m0.cli : '') + ' · vista de cierre',
             title: m0 ? m0.t : '',
           }
@@ -557,16 +641,33 @@ class Component extends DCLogic {
           x.custodio +
           '. Sus cartolas no pasan con saldo cero; entran cuando llegue el archivo.',
       })),
-      passN: String(D.PASAN),
+      passN: String(PASAN),
       hasPrev: st.step > 3,
       prevL: 'Volver a ' + NOMBRE_PASO[st.step - 1].toLowerCase(),
       prev: () => this.setState({ step: Math.max(3, st.step - 1) }),
       nextL:
-        st.step === 4 ? 'Enviar ' + D.PASAN + ' cartolas a valorización' : LBL_SIGUIENTE[st.step],
-      nextOff: false,
+        st.step === 4
+          ? envio
+            ? 'Enviadas a valorización'
+            : 'Enviar ' + PASAN + ' cartolas a valorización'
+          : LBL_SIGUIENTE[st.step],
+      nextOff: st.step === 4 && (!!envio || PASAN === 0),
+      sent: !!envio,
+      sentTxt: envio ? envio.cartolas.length + ' cartolas enviadas a valorización · Tú · ' + haceCuanto(envio.en, ahora) + '.' : '',
+      unsend: () =>
+        envio && ENVIOS_VALORIZACION.hacer(D.FIRMA_ID, undefined, 'Envío a valorización retirado', { detalle: envio.cartolas.length + ' cartolas vuelven al pase' }),
       barTxt: BAR[st.step],
-      next: () =>
-        st.step < 4 ? this.setState({ step: Math.max(3, st.step + 1) }) : avisarAccion(),
+      next: () => {
+        if (st.step < 4) return this.setState({ step: Math.max(3, st.step + 1) })
+        if (envio || !PASAN) return
+        const ids = PASES.filter((p) => p.b !== 'no').map((p) => p.id)
+        ENVIOS_VALORIZACION.hacer(
+          D.FIRMA_ID,
+          { cartolas: ids, personaId: D.SESION, en: Date.now() },
+          ids.length + ' cartolas enviadas a valorización',
+          { detalle: 'La valorización es automática; las que faltan entran cuando se completen.' },
+        )
+      },
       jc,
       open: st.open,
       pCase: st.kind === 'case',
@@ -576,7 +677,8 @@ class Component extends DCLogic {
       opts,
       oTask: o === 'task',
       m,
-      sendMsg: () => avisarAccion(),
+      sendMsg: () => m0 && solicitar(m0),
+      unsendMsg: () => m0 && sm && SOLICITUDES_FAMILIA.hacer(KG(m0.id), undefined, 'Solicitud retirada · ' + m0.id),
       nav,
       vCase: st.view === 'case',
       vCart: st.view === 'cart',
@@ -584,7 +686,7 @@ class Component extends DCLogic {
       vCartS: String(st.view === 'cart'),
       goCaseV: () => this.setState({ view: 'case' }),
       goCartV: () => this.setState({ view: 'cart' }),
-      nCases: String(D.CASOS.length),
+      nCases: String(POR_RESOLVER + ESPERANDO),
       nCarts: String(D.CARTOLAS_CON_CASOS),
       vHint:
         st.view === 'case'
