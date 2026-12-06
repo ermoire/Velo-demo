@@ -8,10 +8,11 @@
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
-const PX = JSON.parse(fs.readFileSync('src/datos/extra/precios-extra.json', 'utf8'))
-const VENTANAS = JSON.parse(fs.readFileSync('src/datos/extra/ventanas.json', 'utf8'))
+const Q = leerDatos()
+const PX = leerExtra('precios-extra')
+const VENTANAS = leerExtra('ventanas')
 const CORTE = Q.firma.corte
 
 let semilla = 20261201
@@ -159,5 +160,5 @@ const out = {
   precios,
   historial,
 }
-fs.writeFileSync('src/datos/extra/ingesta.json', JSON.stringify(out, null, 1) + '\n')
+escribirExtra('ingesta', JSON.stringify(out, null, 1) + '\n')
 console.log(`ingesta.json: ${precios.length} archivos de precios, historial de ${Object.keys(historial).length} archivos × ${cierres.length} cierres`)
