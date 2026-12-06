@@ -5,6 +5,15 @@ import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import Component from './CuboOps.logica'
+import { PERIODOS } from './CuboOps.datos'
+import {
+  BotonesCubo,
+  PanelCubos,
+  cssCuboGuardados,
+  exportarRegistros,
+  exportarVistaCubo,
+  useCubos,
+} from './Cubo.guardados'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -14,10 +23,13 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CuboOps(props: any) {
   const dc_ = useDC(Component, props)
+  // Guardar cubo / convertir en reporte: claves compartidas con el otro cubo (Cubo.guardados.tsx).
+  const cubos = useCubos('/cliente/cuboops', dc_.cfg, dc_.cubeName, dc_.periodoNombre)
+  const nombrePeriodo = (id: string) => PERIODOS.find((p) => p.id === id)?.nombre ?? id
   const {
+    abrirCfg,
     addOpts,
     canAdd,
-    canUndo,
     cdLbl,
     clientLbl,
     closeRecs,
@@ -26,8 +38,6 @@ export default function CuboOps(props: any) {
     curCode,
     curLbl,
     dims,
-    doRep,
-    doSave,
     dr,
     dtClose,
     dtNote,
@@ -39,7 +49,6 @@ export default function CuboOps(props: any) {
     footL,
     fullCls,
     gcls,
-    hasToast,
     headline,
     heads,
     m,
@@ -48,23 +57,17 @@ export default function CuboOps(props: any) {
     openRecs,
     rc,
     rdLbl,
-    repLbl,
-    repStr,
     rowHead,
     rows,
-    saveLbl,
-    savedStr,
     sd,
     setPct,
     setVal,
     setVar,
     subline,
-    toast,
     toggleClient,
     toggleCur,
     toggleFull,
     toggleMn,
-    undo,
     valTag,
     varBtn,
   } = dc_
@@ -79,7 +82,7 @@ export default function CuboOps(props: any) {
   }, [dtOpen, dtClose])
   return (
     <>
-      <EstilosPantalla hojas={hojas} css={css} />
+      <EstilosPantalla hojas={hojas} css={css + cssCuboGuardados} />
       <div className="shell">
         <div className="gbar">
           <div className="gb-l">
@@ -387,24 +390,7 @@ export default function CuboOps(props: any) {
                   {varBtn}
                 </button>
               </div>{' '}
-              <button
-                className="btn btn-secondary"
-                type="button"
-                aria-disabled={savedStr}
-                onClick={doSave}
-                style={{ height: '40px' }}
-              >
-                {saveLbl}
-              </button>{' '}
-              <button
-                className="btn btn-primary"
-                type="button"
-                aria-disabled={repStr}
-                onClick={doRep}
-                style={{ height: '40px' }}
-              >
-                {repLbl}
-              </button>
+              <BotonesCubo cubos={cubos} primario="btn-primary" />
             </div>
           </div>{' '}
           <div
@@ -525,6 +511,13 @@ export default function CuboOps(props: any) {
               </span>
             </div>
           </div>{' '}
+          <PanelCubos
+            cubos={cubos}
+            origen="/cliente/cuboops"
+            abrir={abrirCfg}
+            nombrePeriodo={nombrePeriodo}
+            exportar={() => exportarVistaCubo(dc_, 'Cubo de operación')}
+          />{' '}
           <div className="cb-wrap">
             <div className="vk-w" data-vk-w="cb-og" data-vk-cur={curCode}>
               <div className="vk-tt" data-vk-for="cb-og" />
@@ -783,6 +776,14 @@ export default function CuboOps(props: any) {
                     ) : null}
                   </div>
                 </div>{' '}
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  style={{ justifySelf: 'start' }}
+                  onClick={() => exportarRegistros(rc, 'Cubo de operación')}
+                >
+                  Exportar registros a Excel
+                </button>{' '}
                 <span className="pg-meta">
                   Registros ordenados de mayor a menor. La suma de las líneas es el
                   valor de la celda.
@@ -790,18 +791,6 @@ export default function CuboOps(props: any) {
               </div>
             </aside>
           </>
-        ) : null}{' '}
-        {hasToast ? (
-          <div className="toast">
-            <div className="snackbar">
-              {toast}
-              {canUndo ? (
-                <button type="button" onClick={undo}>
-                  Deshacer
-                </button>
-              ) : null}
-            </div>
-          </div>
         ) : null}
       </div>
     </>

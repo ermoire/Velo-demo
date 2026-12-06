@@ -1,8 +1,12 @@
-// Lecturas tipadas del cubo de renta fija (src/datos/extra/cubo.json). Dato de ejemplo propio de la pantalla,
-// derivado por script de las posiciones de Quillay Patrimonial: la pantalla solo busca, ordena y da formato.
-import datos from '@/datos/extra/cubo.json'
-import mercado from '@/datos/extra/activos-mercado.json'
-import quillay from '@/datos/quillay.json'
+// Lecturas tipadas del cubo de renta fija de la firma activa (extra «cubo»: src/datos/extra/cubo.json en Quillay,
+// src/datos/extra/firmas/<ID>/cubo.json en las demás), derivado por script de sus posiciones: aquí solo se busca, se
+// ordena y se da formato (docs/DATOS-FIRMAS.md).
+import type CuboJson from '@/datos/extra/cubo.json'
+import type MercadoJson from '@/datos/extra/activos-mercado.json'
+import firma, { extraActiva } from '@/datos/firma-activa'
+
+const datos = await extraActiva<typeof CuboJson>('cubo')
+const mercado = await extraActiva<typeof MercadoJson>('activos-mercado')
 import { Decimal, type DecimalValue } from '@/varenne/decimal'
 
 export type Moneda = 'CLP' | 'USD'
@@ -80,7 +84,7 @@ export const posicionCubo = (cur: Moneda, id: string) => CUBO.posiciones[cur][id
 export const UNIDAD = (cur: Moneda): string => CUBO.monedas[cur].unidad
 
 // Duración por fila del cubo: promedio de la duración de cada instrumento (src/datos/extra/activos-mercado.json)
-// ponderado por el valor de la posición al corte. Las posiciones salen de Quillay; los valores, del mismo cubo.
+// ponderado por el valor de la posición al corte. Las posiciones salen de la firma activa; los valores, del mismo cubo.
 interface PosQ {
   id: string
   cuentaId: string
@@ -88,7 +92,7 @@ interface PosQ {
   clase: string
   monedaBase: string
 }
-const Q = quillay as unknown as {
+const Q = firma as unknown as {
   posiciones: PosQ[]
   instrumentos: { id: string; tipo: string }[]
   cuentas: { id: string; familiaId: string }[]

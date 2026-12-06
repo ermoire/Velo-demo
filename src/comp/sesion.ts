@@ -4,6 +4,7 @@
 // Cada acción muestra un aviso en pasado con «Deshacer». Guía y claves compartidas: docs/ACCIONES.md.
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
+import { firmaActiva } from '@/datos/firma-seleccion'
 
 // ───────────────────────── almacén ─────────────────────────
 
@@ -441,3 +442,67 @@ export interface DecisionCierre {
 /** Por id de familia. Escribe /cliente/main (casos sin pregunta abierta); leen Main, el menú (cierres por revisar),
  *  /cliente/operacion y /cliente/cierresla. Las preguntas abiertas se responden en RESPUESTAS_PREGUNTAS. */
 export const DECISIONES_CIERRE = definirMapa<DecisionCierre>('cierre.decisiones')
+
+// ───────────────────────── cubo y movimientos (cliente) ─────────────────────────
+// Los ids (CTA-001, MOV-…) son locales a cada firma (docs/DATOS-FIRMAS.md): estas claves llevan la firma activa
+// («movimientos.gestion@ORG-EJ-02»), para que lo hecho con una firma no aparezca al cambiar a otra.
+
+/** Clave de sesión propia de la firma activa: `porFirma('cubo.guardados')` → «cubo.guardados@ORG-EJ-01». */
+export const porFirma = (clave: string): string => `${clave}@${firmaActiva()}`
+
+/** Cómo quedó armado un cubo: lo mínimo para volver a abrirlo igual. */
+export interface ConfigCubo {
+  /** Moneda base de las carteras ('CLP' | 'USD'). */
+  cur: string
+  /** Qué muestran las celdas: 'val' valores, 'pct' % del total, 'var' variación. */
+  mode: string
+  /** Dimensión en filas y en columnas (claves de las dimensiones del cubo). */
+  rd: string
+  cd: string
+  /** Métricas agregadas ('pos', 'dur'). */
+  extra: readonly string[]
+  /** Id del período del cubo. */
+  per: string
+}
+/** Cubo guardado (o reporte en borrador hecho desde un cubo). */
+export interface CuboGuardado {
+  nombre: string
+  config: ConfigCubo
+  /** Ruta desde la que se guardó («/cliente/cubo» o «/cliente/cuboops»). */
+  origen: string
+  personaId: string
+  en: number
+}
+/** Por id («CB-001»…). Escriben /cliente/cubo y /cliente/cuboops (mismos datos de renta fija); los dos los listan. */
+export const CUBOS_GUARDADOS = definirMapa<CuboGuardado>(porFirma('cubo.guardados'))
+/** Por id («RP-001»…). «Convertir en reporte» en los dos cubos; debería leerlo Reporting (/cliente/cartola). */
+export const REPORTES_CUBO = definirMapa<CuboGuardado>(porFirma('cubo.reportes'))
+
+/** Siguiente id libre de un mapa con ids «XX-001»: `siguienteId(CUBOS_GUARDADOS, 'CB')` → «CB-001», «CB-002»… */
+export function siguienteId(mapa: Pick<MapaSesion<unknown>, 'todos'>, prefijo: string): string {
+  const usados = Object.keys(mapa.todos())
+    .filter((k) => k.startsWith(`${prefijo}-`))
+    .map((k) => Number(k.slice(prefijo.length + 1)))
+    .filter((n) => Number.isFinite(n))
+  const n = usados.length ? Math.max(...usados) + 1 : 1
+  return `${prefijo}-${String(n).padStart(3, '0')}`
+}
+
+/** Lo que la firma hizo con un movimiento en la sesión (encima del estado que traen los datos). */
+export interface GestionMovimiento {
+  /** Nuevo estado: 'done' registrado y cuadrado, 'pend' por liquidar, 'q' en pregunta. Sin él, el de los datos. */
+  estado?: 'done' | 'pend' | 'q'
+  /** Tipo con que se registró (clave de TipoMovimiento: 'aporte', 'retiro'…). */
+  tipo?: string
+  /** Pregunta enviada desde la ficha del movimiento. */
+  pregunta?: { a: 'cliente' | 'custodio'; texto: string; en: number }
+  justificacion?: { texto: string; en: number }
+  /** Horas (ms) de «Marcar revisado», «Recordar» y «Avisarme si no llega». */
+  revisado?: number
+  recordado?: number
+  aviso?: number
+  personaId: string
+  en: number
+}
+/** Por id de movimiento. Escribe /cliente/movimientos; deberían leerlo /bpo/movimientos, /bpo/qa y el cierre. */
+export const GESTION_MOVIMIENTOS = definirMapa<GestionMovimiento>(porFirma('movimientos.gestion'))

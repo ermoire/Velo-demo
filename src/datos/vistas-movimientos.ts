@@ -148,6 +148,13 @@ function fila(m: Movimiento): FilaMov {
   }
 }
 
+/**
+ * Ajuste de la sesión sobre un movimiento (lo que la firma registró, preguntó o marcó en la pantalla): devuelve el
+ * movimiento con otro estado o tipo. Las vistas lo aplican antes de contar, filtrar y ordenar; sin él, los datos tal cual.
+ */
+export type AjusteMov = (m: Movimiento) => Movimiento
+const sinAjuste: AjusteMov = (m) => m
+
 export interface Filtro {
   mes: string
   familiaId: string
@@ -205,8 +212,8 @@ export interface VistaLista {
 
 const cuentaPorTipo = (ms: readonly Movimiento[], ...tipos: TipoMovimiento[]) => ms.filter((m) => tipos.includes(m.tipo)).length
 
-export function vistaLista(f: Filtro): VistaLista {
-  const ms = movimientosFiltrados(f)
+export function vistaLista(f: Filtro, ajuste: AjusteMov = sinAjuste): VistaLista {
+  const ms = movimientosFiltrados(f).map(ajuste)
   const n = ms.length
   const nombreMes = mesCorto(`${f.mes}-01`)
   const puente = lineasPuente(f)
@@ -296,9 +303,10 @@ function precioOperacion(m: Movimiento): string {
   return p ? `${numero(p, m.moneda === 'CLP' ? 2 : 4)} ${etiquetaMoneda(m.moneda)}` : 'No aplica'
 }
 
-export function detalleMov(id: string): DetalleMov | null {
-  const m = DATOS.movimientos.find((x) => x.id === id)
-  if (!m) return null
+export function detalleMov(id: string, ajuste: AjusteMov = sinAjuste): DetalleMov | null {
+  const m0 = DATOS.movimientos.find((x) => x.id === id)
+  if (!m0) return null
+  const m = ajuste(m0 as Movimiento)
   const r = fila(m)
   const item = itemDe(m.itemId)
   const info = ESTADOS[m.estado]
@@ -563,12 +571,12 @@ const ordenTexto = (k: ColumnaHist, dir: 'asc' | 'desc'): string => {
   return `ordenado por ${nombre}${c?.num ? (dir === 'desc' ? ', de mayor a menor' : ', de menor a mayor') : dir === 'desc' ? ', de la Z a la A' : ', de la A a la Z'}`
 }
 
-export function vistaHistorico(p: ParamsHist): VistaHist {
+export function vistaHistorico(p: ParamsHist, ajuste: AjusteMov = sinAjuste): VistaHist {
   const desde = p.desde || PRIMERA_FECHA
   const hasta = p.hasta || ULTIMA_FECHA
   const [lo, hi] = desde <= hasta ? [desde, hasta] : [hasta, desde]
   const q = p.q.trim().toLowerCase()
-  const universo = todas()
+  const universo = todas().map(ajuste)
   const rs = universo.filter((m) => {
     if (m.fecha < lo || m.fecha > hi) return false
     if (p.familia !== TODOS && m.familiaId !== p.familia) return false

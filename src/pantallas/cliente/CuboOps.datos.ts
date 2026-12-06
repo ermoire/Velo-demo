@@ -1,7 +1,12 @@
 // Lecturas tipadas del cubo de operación: el cubo de renta fija (src/datos/extra/cubo.json, compartido con el de
 // gerencia) y las métricas que este cubo agrega (src/datos/extra/cuboops.json, scripts/generar-cuboops.mjs). Solo se busca.
-import datos from '@/datos/extra/cubo.json'
-import ops from '@/datos/extra/cuboops.json'
+import type CuboJson from '@/datos/extra/cubo.json'
+import type OpsJson from '@/datos/extra/cuboops.json'
+import { extraActiva } from '@/datos/firma-activa'
+
+// Extras de la firma activa (docs/DATOS-FIRMAS.md): mismo nombre y forma que los de Quillay.
+const datos = await extraActiva<typeof CuboJson>('cubo')
+const ops = await extraActiva<typeof OpsJson>('cuboops')
 
 export type Moneda = 'CLP' | 'USD'
 export type DimFila = 'clase' | 'cliente' | 'cuenta' | 'instrumento'
