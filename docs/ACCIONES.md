@@ -251,3 +251,20 @@ Clave nueva en `sesion.ts`:
   `ajustarCon(gestiones)`: fichas, lista, detalle, histórico y sus filtros cuentan con el estado nuevo. Los montos y el
   flujo de caja no cambian (lo registrado entra con la corrida siguiente; la pantalla lo dice). «Exportar» de la lista
   descarga un CSV con lo filtrado.
+
+## 8. CRM, Propuestas y Login (cliente)
+
+| Constante | Clave | Valor por id | Escribe | Lee |
+| --- | --- | --- | --- | --- |
+| `PROSPECTOS_CRM` (sesion.ts) | `crm.prospectos` | id `crm-n-…` → `{ nombre, nota, origen, monto, banqueroId, etapa, personaId, en }` | `/cliente/crm` («Nuevo prospecto») | `/cliente/crm`, `/cliente/propuestas` (sugerencias de «Familia o prospecto») |
+| `ETAPAS_PROSPECTO` (sesion.ts) | `crm.etapas` | id de prospecto (`idDe(nombre)` o `crm-n-…`) → `{ etapa, personaId, en }` | `/cliente/crm` (selector «Mover a…» de cada tarjeta) | `/cliente/crm` |
+| `ACTIVIDADES_CRM` (CRM.cuerpo.tsx) | `cliente.crm.actividades` | `crm-a-…` → `{ fecha, con, para, banqueroId, tipo: 'agendada'｜'registrada', personaId, en }` | «Agendar» / «Registrar actividad» | `/cliente/crm` |
+| `REGISTROS_CRM` (CRM.cuerpo.tsx) | `cliente.crm.registros` | id de actividad → `{ nota, personaId, en }` | «Registrar» de una fila pendiente o vencida | `/cliente/crm` |
+| `PROPUESTAS_NUEVAS` / `_EDICIONES` / `_ESTADOS` (Propuestas.cuerpo.tsx) | `cliente.propuestas.nuevas` / `.ediciones` / `.estados` | id de propuesta → alta, `{ perfilId, monto, nota }` o `{ estado, motivo? }` | «Nueva propuesta», «Editar», «Enviar a la familia», «Marcar aceptada/rechazada», «Volver a borrador» | `/cliente/propuestas` |
+
+Lógica pura y probada: `CRM.sesion.ts` (embudo, agenda y contadores derivados: sin cambios reproducen el resumen del JSON),
+`Propuestas.sesion.ts` (estados, acciones por estado, resumen, monto por clase = perfil × monto con decimal.js).
+Login: «¿Olvidaste tu contraseña?» → pide el correo → «Revisa tu correo» (enlace que vence en 30 min); «reenvía el código»
+avisa en la propia pantalla (hasta 3). Nada sale del navegador. El selector «Organización» del login y «Cambiar de
+organización» del menú de cuenta (`CambiarOrganizacion` en BarraCliente.tsx) usan `elegirFirma`.
+Las claves de sesión no llevan la firma: lo creado en una firma sigue en la sesión si se cambia de organización.

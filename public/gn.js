@@ -1872,7 +1872,7 @@
     var px = t.closest('[data-vk-pgx]'); if (px) { e.preventDefault(); if (PMT === px) closePm(); else openPm(px); return; }
     var wd = t.closest('[data-vk-wide-t]'); if (wd) { e.preventDefault(); closeAll(); toggleWide(); return; }
     var ky = t.closest('[data-vk-keys]'); if (ky) { e.preventDefault(); closeAll(); keysDialog(); return; }
-    var lo = t.closest('[data-vk-logout]'); if (lo) { e.preventDefault(); closeAll(); toast('Esta acción no está disponible.'); return; }
+    var lo = t.closest('[data-vk-logout]'); if (lo) { e.preventDefault(); closeAll(); location.assign(/^\/bpo(\/|$)/.test(location.pathname) ? '/bpo/login' : '/cliente/login'); return; }
     var th = t.closest('[data-vk-theme-set]'); if (th) { var o = readTheme(); o.c = th.getAttribute('data-vk-theme-set'); W.__vkTheme.save(o); }
     var gi = t.closest('.gbar .gi');
     if (gi && !gi.classList.contains('gs')) {

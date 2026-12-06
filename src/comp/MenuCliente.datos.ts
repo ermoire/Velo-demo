@@ -115,7 +115,7 @@ export const ENTRADAS_MENU: EntradaMenu[] = [
 
 export const PIE_MENU = [
   { etiqueta: 'Ajustes', href: '/cliente/ajustes' },
-  { etiqueta: 'Ayuda', href: '#ayuda' },
+  { etiqueta: 'Ayuda', href: '/cliente/clisolic' },
 ]
 
 /** Pantallas cuya entrada activa o migas no salen directo de su propia fila del menú. */

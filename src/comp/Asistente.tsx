@@ -77,6 +77,13 @@ export default function Asistente() {
       if (!el || el.closest('.vasis')) return
       e.preventDefault()
       e.stopPropagation()
+      // En /cliente/home la barra lleva a la conversación de la propia pantalla: su cuadro de pregunta, no el panel.
+      if (!el.matches('[data-ask]') && /\/cliente\/home\/?$/.test(window.location.pathname)) {
+        const propio = document.querySelector<HTMLInputElement>('#ask2, #ask')
+        propio?.scrollIntoView({ block: 'center' })
+        propio?.focus()
+        return
+      }
       abrir('', el)
     }
     const alEvento = (e: Event) => abrir((e as CustomEvent<string>).detail ?? '', document.activeElement)

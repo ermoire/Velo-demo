@@ -8,21 +8,11 @@ import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
-import {
-  RESUMEN,
-  embudo,
-  actividades,
-  cifraMM,
-  UNIDAD_MM,
-  pesoSobrePatrimonio,
-  tituloEmbudo,
-  tituloActividades,
-  subReuniones,
-  rotuloHoy,
-} from './CRM.datos'
+import CuerpoCRM from './CRM.cuerpo'
+import hAcciones from './Gerencial.acciones.css?inline'
 import css from './CRM.css?inline'
 
-const hojas = [hVkTokens, hVkComponents, hVelo]
+const hojas = [hVkTokens, hVkComponents, hVelo, hAcciones]
 
 export default function CRM(props: any) {
   const dc_ = useDC(Component, props)
@@ -127,140 +117,7 @@ export default function CRM(props: any) {
             <MenuCuenta />
           </div>
         </div>{' '}
-        <div className="pg">
-          <div className="page-head" style={{ alignItems: 'center' }}>
-            <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-              <h1>CRM: cada familia, sus personas y lo próximo que hay que hacer.</h1>{' '}
-              <div className="pg-meta">
-                Módulo en construcción · todavía no está conectado a tu operación · {rotuloHoy()}
-              </div>
-            </div>
-          </div>{' '}
-          <div className="wip-b">
-            <span className="vx-tag a">En construcción</span>
-            <span>
-              Este módulo está en construcción. Nada de lo que ves aquí se guarda ni se
-              envía.
-            </span>
-            <span className="vx-fsp" />
-            <a className="vx-ib" href="/cliente/clisolic">
-              Cuéntanos qué necesitas
-            </a>
-          </div>{' '}
-          <div className="vx-k">
-            <div>
-              <span className="l">Prospectos activos</span>
-              <span className="v">{RESUMEN.prospectosActivos}</span>
-              <span className="s">{RESUMEN.referidos} llegaron por referidos</span>
-            </div>{' '}
-            <div>
-              <span className="l">Patrimonio en conversación</span>
-              <span className="v">
-                {cifraMM(RESUMEN.patrimonioEnConversacion)}
-                <small>{UNIDAD_MM}</small>
-              </span>
-              <span className="s">{pesoSobrePatrimonio()}</span>
-            </div>{' '}
-            <div>
-              <span className="l">Reuniones esta semana</span>
-              <span className="v">{RESUMEN.reunionesSemana}</span>
-              <span className="s">{subReuniones()}</span>
-            </div>{' '}
-            <div>
-              <span className="l">Seguimientos vencidos</span>
-              <span className="v vx-warn">{RESUMEN.seguimientosVencidos}</span>
-              <span className="s">el más antiguo, hace {RESUMEN.vencidoMasAntiguoDias} días</span>
-            </div>
-          </div>{' '}
-          <section className="vx-s" aria-labelledby="crm-p">
-            <div className="vx-sh">
-              <div>
-                <h2 id="crm-p">{tituloEmbudo()}</h2>
-                <p>Embudo de prospectos por etapa · {UNIDAD_MM} estimados</p>
-              </div>
-            </div>{' '}
-            <div className="wip-cols">
-              {embudo().map((c) => (
-                <div key={c.id} className="wip-col">
-                  <h3>
-                    {c.nombre + ' '}
-                    <span>{c.filas.length}</span>
-                  </h3>
-                  {c.filas.map((f) => (
-                    <div key={f.nombre} className="wip-card">
-                      {f.nombre}
-                      <small>{f.detalle}</small>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </section>{' '}
-          <div className="vx-2">
-            <section className="vx-s" aria-labelledby="crm-a">
-              <div className="vx-sh">
-                <div>
-                  <h2 id="crm-a">{tituloActividades()}</h2>
-                  <p>Próximas actividades con clientes y prospectos</p>
-                </div>
-              </div>{' '}
-              <div className="vk-w" data-vk-w="ux-crm-1">
-                <div className="vk-tt" data-vk-for="ux-crm-1" />
-                <div
-                  className="vx-g"
-                  data-vk="ux-crm-1"
-                  data-vk-name={tituloActividades()}
-                  data-vk-h=".vx-r.h"
-                  data-vk-r=".vx-r:not(.h):not(.t)"
-                  role="table"
-                  aria-label={tituloActividades()}
-                >
-                  <div
-                    className="vx-r h"
-                    style={{ gridTemplateColumns: '76px minmax(0,2.4fr) minmax(0,1fr) 110px' }}
-                  >
-                    <span>Fecha</span>
-                    <span>Con quién y para qué</span>
-                    <span>Banquero</span>
-                    <span />
-                  </div>
-                  {actividades().map((a) => (
-                    <div
-                      key={a.fecha + a.con}
-                      className="vx-r"
-                      style={{ gridTemplateColumns: '76px minmax(0,2.4fr) minmax(0,1fr) 110px' }}
-                    >
-                      <span>{a.fecha}</span>
-                      <span>
-                        {a.con}
-                        <small>{a.para}</small>
-                      </span>
-                      <span>{a.banquero}</span>
-                      <span>{a.vencida ? <span className="vx-tag w">Vencido</span> : null}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>{' '}
-            <section className="vx-s" aria-labelledby="crm-n">
-              <div className="vx-sh">
-                <div>
-                  <h2 id="crm-n">Lo que tendrá este módulo</h2>
-                  <p>Orden propuesto de construcción</p>
-                </div>
-              </div>{' '}
-              <ol className="wip-ul">
-                <li>
-                  Ficha de la familia: personas, sociedades, apoderados y documentos, junto a su
-                  cartola.
-                </li>
-                <li>Embudo de prospectos con monto estimado, etapa y banquero.</li>
-                <li>Agenda, minutas y tareas; Ask varenne redacta la minuta desde tus notas.</li>
-                <li>Avisos: cumpleaños, vencimientos de mandatos y documentos por renovar.</li>
-              </ol>
-            </section>
-          </div>
-        </div>
+        <CuerpoCRM />
       </div>
     </>
   )

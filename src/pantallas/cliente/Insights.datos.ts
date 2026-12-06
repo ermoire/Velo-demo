@@ -3,7 +3,8 @@
 // de la pantalla en src/datos/extra/insights.json. El TWR de la firma, las referencias, la captación antes de junio y el
 // desempeño de cada banquero contra su referencia vienen de src/datos/referencias (los mismos de Carteras y Cartola 360).
 // Ninguna cifra de dinero se calcula aquí.
-import propios from '@/datos/extra/insights.json'
+import type INSIGHTS from '@/datos/extra/insights.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { DATOS, alcancePorClave, cartera, colaPara, compararDecimal, nombreCartera, nombreFamilia, nombreInstrumento, nombrePersona, perfilDe, ETIQUETA_CLASE } from '@/varenne/lectura'
 import { anchoBarra, fecha, fechaCorta, mesCorto, millones, numero, porcentaje, signo } from '@/varenne/formato'
 import { CORTE, SIN_DATO, resumenPorMoneda } from '@/datos/vistas'
@@ -12,6 +13,9 @@ import { tablaRentabilidad } from '@/datos/vistas-head'
 import { carterasCajaSobreObjetivo } from '@/datos/vistas-cliente-extra'
 import { banqueroRef, mensualAlcance, rangoPolitica, referenciaAlcance, twrAlcance } from '@/datos/referencias'
 import type { ClaseRaiz, ResumenMoneda } from '@/varenne/tipos'
+
+// Extra de la firma activa (Quillay u otra de las 4 firmas: mismo formato).
+const propios = await extraActiva<typeof INSIGHTS>('insights')
 
 export const ROTULO = propios.rotulo
 export const rotuloCorte = (): string => `Corte ${fecha(CORTE)}`
