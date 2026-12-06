@@ -268,3 +268,25 @@ Login: «¿Olvidaste tu contraseña?» → pide el correo → «Revisa tu correo
 avisa en la propia pantalla (hasta 3). Nada sale del navegador. El selector «Organización» del login y «Cambiar de
 organización» del menú de cuenta (`CambiarOrganizacion` en BarraCliente.tsx) usan `elegirFirma`.
 Las claves de sesión no llevan la firma: lo creado en una firma sigue en la sesión si se cambia de organización.
+
+## 9. Ajustes (`/cliente/ajustes`, `/bpo/ajustes`)
+
+Un solo cuerpo, `src/comp/AjustesCuerpo.tsx` (+ `AjustesCuerpo.css`); cada pantalla pone su barra y sus datos
+(`src/pantallas/<lado>/Ajustes.datos.ts`: cliente = firma activa; BPO = su equipo, las 4 firmas de `FIRMAS` y los
+custodios de todas). Lógica pura en `src/comp/ajustes.logica.ts` (probada en `ajustes.logica.test.ts`); estado en
+`src/comp/ajustes.estado.ts`.
+
+- **Lo personal** (selects, casillas, interruptores, textos) se guarda al cambiar: «Idioma: English (US) · guardado»
+  con Deshacer. Volver al valor de origen borra la entrada.
+- **Políticas con vigencia** (acuerdo, custodios, precios, conciliación, redondeo, comisiones, datos): lo cambiado
+  queda como borrador («2 cambios sin proponer»); «Proponer nueva versión» pide motivo (≥ 10) y deja la propuesta
+  «espera aprobación» con la sección bloqueada hasta «Retirar propuesta».
+- Personas: cambiar rol (nunca sin administrador), invitar (nombre, correo válido y no repetido), retirar invitación.
+  Seguridad: cerrar sesiones, desconectar el asistente, historial (CSV). Integraciones: conectar, probar, desconectar.
+  Logo (SVG/PNG ≤ 1 MB), excepciones por familia, pie legal, tabla de rating (CSV), PDF de las versiones del acuerdo.
+- Solicitudes a varenne (agregar custodio, exportación, borrado) abren además un ticket en `TICKETS`; Deshacer quita ambos.
+- Temas: los seis de `gn.js` (localStorage `vk-theme`, se aplican en toda la app) con aviso y Deshacer.
+
+Claves (una pantalla, por ámbito): `cliente.ajustes.<firmaId>.*` y `bpo.ajustes.*` con `valores`
+(`sec|rótulo` → `{ valor, inicial, rotulo }`), `propuestas`, `sesiones`, `conexiones`, `roles`, `invitados`,
+`solicitudes` y `seccion`. Escribe también en la compartida `TICKETS`.
