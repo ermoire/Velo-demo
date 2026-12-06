@@ -148,6 +148,7 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
 | `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `DECISIONES_QA` | `qa.decisiones` | `claveGlobal(firmaId, idExcepción)` (`ORG-EJ-01/p-INS-003`) → `{ estado: 'jus'｜'fix'｜'esc'｜'open', motivo?, personaId, en }` | `/bpo/qa` (una a una o «Aceptar las N abiertas con justificación», `decidirVarias` en `QA.universo.ts`) | `/bpo/riesgos` (excepciones abiertas y aceptadas por cliente) |
 
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
@@ -197,3 +198,14 @@ pantalla**, así que cada uso debe migrarse:
 
 `avisarAccion(texto, { detalle })` con texto equivale a `accionHecha(texto, { detalle })`.
 Comprobación: `grep -rn avisarAccion src/pantallas/<lado>/<Pantalla>*` debe quedar vacío al terminar una pantalla.
+
+## 6. /bpo/qa y /bpo/riesgos (multi-cliente)
+
+- `/bpo/qa`: corregir y recalcular (→ «Corregida», nota en la pantalla), aceptar con justificación (≥ 10 caracteres),
+  escalar al Head, reabrir; y aceptar en lote todas las abiertas que muestra el filtro (pestaña, control y cliente) con
+  una justificación común, en un solo aviso con «Deshacer». Un ajuste aprobado en `/bpo/precios` (`DECISIONES_AJUSTE`)
+  deja la excepción de precio como «Corregida · ajuste aprobado en Precios», salvo que haya una decisión de QA posterior.
+- `/bpo/riesgos`: en cada insight, crear plan de acción (texto precargado con la recomendación + responsable),
+  asignar responsable, descartar con motivo (≥ 10 caracteres) y reabrir. Clave local `bpo.riesgos.gestion`
+  (`GESTION_RIESGOS` en `Riesgos.logica.ts`), por `claveGlobal(firmaId, idInsight)`. La línea «Excepciones de QA» y la
+  columna del bosque leen `DECISIONES_QA`.

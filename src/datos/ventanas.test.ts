@@ -8,7 +8,6 @@ const PANTALLAS = [
   'src/pantallas/bpo/Ajustes.tsx',
   'src/pantallas/cliente/Ajustes.tsx',
   'src/pantallas/bpo/Riesgos.datos.ts',
-  'src/pantallas/bpo/Riesgos.logica.ts',
   'src/pantallas/bpo/Gerencial.logica.ts',
   'src/pantallas/bpo/Flujo.logica.ts',
 ]
