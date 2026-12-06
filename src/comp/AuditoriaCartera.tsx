@@ -103,6 +103,8 @@ export default function AuditoriaCartera({
   /** Firma de la cartera (ORG-EJ-0X). Por omisión, la activa. Las decisiones se guardan con el id global «firma/posición». */
   firma?: string
   onCerrar: () => void
+  /** Firma de la cartera (los ids se repiten entre firmas): úsala con claveGlobal para claves de sesión. La pasa /bpo/carteras. */
+  firmaId?: string
 }) {
   const v = useMemo(() => vistaAuditoria(carteraId, ventana), [carteraId, ventana])
   const yo = lado === 'bpo' ? HEAD_ID : USUARIO_ID

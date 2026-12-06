@@ -3,7 +3,13 @@
 // detalle, la auditoría de cartera y la exportación. Las cifras salen de modeloCartola360() y de los selectores de
 // src/datos (Quillay y extra) a través de ./Carteras.logica.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import AuditoriaCartera from '@/comp/AuditoriaCartera'
+import BosqueBpo from '@/comp/BosqueBpo'
+import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
+import { abrirEnFirma, useFirmaBpo } from '@/comp/firma-bpo'
+import { definirMapa, useMapa } from '@/comp/sesion'
+import { useClienteBpo } from '@/datos/cliente-bpo'
 import { DATOS, rotuloCorte } from '@/datos/vistas'
 import { opcionesVentana } from '@/datos/vistas-cartola360'
 import { proporcion, sumar } from '@/datos/vistas-carteras-bpo'
@@ -44,6 +50,8 @@ import {
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 const sel: CSSProperties = { height: 40, borderRadius: 12, border: '1px solid var(--line-2)', background: 'var(--bg)', padding: '0 12px', font: 'inherit', color: 'var(--fg)' }
 const FAV0 = DATOS.carteras.slice(0, 3).map((c) => c.id)
+/** Favoritas del equipo BPO, por claveGlobal(firma, cartera): true la marca, false la quita (las 3 primeras vienen marcadas). */
+const FAVORITAS = definirMapa<boolean>('bpo.carteras.favoritas')
 
 function Apilada({ tramos, aria }: { tramos: ReturnType<typeof tramosEvolucion>; aria: string }) {
   return (
@@ -57,8 +65,45 @@ function Apilada({ tramos, aria }: { tramos: ReturnType<typeof tramosEvolucion>;
   )
 }
 
+// Multi-cliente: con «Todos los clientes» se ve el bosque (las 4 firmas y sus 72 familias); al elegir un cliente o una
+// familia se abre la vista de esa firma (alcance inicial en ?alcance=).
 export default function CarterasCuerpo() {
-  const [clave, setClave] = useState('organizacion')
+  const f = useFirmaBpo()
+  const [, setQs] = useSearchParams()
+  const [, elegir] = useClienteBpo()
+  if (f.cargando)
+    return (
+      <div className="pg ca-pg" role="status">
+        Abriendo el cliente elegido…
+      </div>
+    )
+  if (f.todas)
+    return (
+      <BosqueBpo
+        modo="familias"
+        pantalla="Carteras"
+        onFirma={(id) => {
+          if (id !== f.firmaId) return abrirEnFirma(id, '/bpo/carteras')
+          setQs({})
+          elegir(id)
+        }}
+        onFamilia={(x) => {
+          const alc = `familia:${x.familiaId}`
+          if (x.firmaId !== f.firmaId) return abrirEnFirma(x.firmaId, `/bpo/carteras?alcance=${alc}`)
+          setQs({ alcance: alc })
+          elegir(x.firmaId)
+        }}
+      />
+    )
+  return <Detalle firmaId={f.firmaId} firma={f.nombre} />
+}
+
+function Detalle({ firmaId, firma }: { firmaId: string; firma: string }) {
+  const [qs] = useSearchParams()
+  const [clave, setClave] = useState(() => {
+    const a = qs.get('alcance')
+    return a && DATOS.alcances[a] ? a : 'organizacion'
+  })
   const [ventana, setVentana] = useState('ytd')
   const [moneda, setMoneda] = useState('CLP')
   const [tab, setTab] = useState<Tab>('expo')
@@ -67,19 +112,17 @@ export default function CarterasCuerpo() {
   const [alcAbierto, setAlcAbierto] = useState(false)
   const [xp, setXp] = useState(false)
   const [det, setDet] = useState<{ t: 'cls'; k: ClaseRaiz } | { t: 'pos'; ins: string } | null>(null)
-  const [fav, setFav] = useState<ReadonlySet<string>>(() => new Set(FAV0))
-  const [toast, setToast] = useState<{ msg: string; prev: ReadonlySet<string> } | null>(null)
+  const favSesion = useMapa(FAVORITAS)
+  const fav = useMemo<ReadonlySet<string>>(
+    () => new Set(DATOS.carteras.map((c) => c.id).filter((id) => favSesion[`${firmaId}/${id}`] ?? FAV0.includes(id))),
+    [favSesion, firmaId],
+  )
   // Cartera abierta en la auditoría (posiciones por clase y linaje), en el período elegido.
   const [auditada, setAuditada] = useState<string | null>(null)
 
   const h = useMemo(() => cabecera(clave, ventana, moneda), [clave, ventana, moneda])
   const monedas = h ? h.m.alcance.monedas.map((x) => x.moneda) : ['CLP']
 
-  useEffect(() => {
-    if (!toast) return
-    const t = window.setTimeout(() => setToast(null), 6000)
-    return () => window.clearTimeout(t)
-  }, [toast])
   useEffect(() => {
     if (alcAbierto || xp || auditada || !det) return
     const t = (e: KeyboardEvent) => e.key === 'Escape' && setDet(null)
@@ -98,13 +141,9 @@ export default function CarterasCuerpo() {
   }, [alcAbierto, xp])
 
   const marcarFav = (id: string) => {
-    const prev = fav
-    const n = new Set(fav)
-    const era = n.has(id)
-    if (era) n.delete(id)
-    else n.add(id)
-    setFav(n)
-    setToast({ msg: `${cartera(id)?.nombre ?? id} ${era ? 'salió de tus favoritas' : 'quedó en tus favoritas'}`, prev })
+    const era = fav.has(id)
+    const nombre = cartera(id)?.nombre ?? id
+    FAVORITAS.hacer(`${firmaId}/${id}`, !era, era ? `${nombre} salió de tus favoritas` : `${nombre} quedó en tus favoritas`, { detalle: firma })
   }
   const auditar = (id: string) => {
     setDet(null)
@@ -138,6 +177,7 @@ export default function CarterasCuerpo() {
   const top = (
     <div className="ca-top">
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <SelectorClienteBpo className="ca-cli" />
         {pill}
         <select aria-label="Período" style={sel} value={ventana} onChange={(e) => setVentana(e.target.value)}>
           {opcionesVentana().map((v) => (
@@ -161,7 +201,7 @@ export default function CarterasCuerpo() {
           </button>
         ) : null}
         <button className="btn btn-secondary ca-b" type="button" onClick={() => setXp(true)}>
-          Exportar PDF
+          Exportar cartolas
         </button>
       </div>
     </div>
@@ -930,7 +970,7 @@ export default function CarterasCuerpo() {
         </ol>
         <div className="ca-foot">
           <button className="btn btn-secondary ca-b" type="button" onClick={() => setXp(true)}>
-            Exportar PDF
+            Exportar cartolas
           </button>
           <span className="mini">varenne prepara; la decisión es tuya.</span>
         </div>
@@ -950,24 +990,8 @@ export default function CarterasCuerpo() {
           onCerrar={() => setAlcAbierto(false)}
         />
       ) : null}
-      {xp ? <PanelExportar ids={r.carterasIds} fav={fav} periodo={m.ventanaRotulo} onCerrar={() => setXp(false)} /> : null}
-      {auditada ? <AuditoriaCartera carteraId={auditada} ventana={ventana} lado="bpo" onCerrar={() => setAuditada(null)} /> : null}
-      {toast ? (
-        <div className="toast">
-          <div className="snackbar">
-            {toast.msg}
-            <button
-              type="button"
-              onClick={() => {
-                setFav(toast.prev)
-                setToast(null)
-              }}
-            >
-              Deshacer
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {xp ? <PanelExportar ids={r.carterasIds} fav={fav} periodo={m.ventanaRotulo} ventana={ventana} firma={firma} onCerrar={() => setXp(false)} /> : null}
+      {auditada ? <AuditoriaCartera carteraId={auditada} ventana={ventana} lado="bpo" firma={firmaId} onCerrar={() => setAuditada(null)} /> : null}
     </div>
   )
 }
