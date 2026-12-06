@@ -1,6 +1,8 @@
 // Partes de la barra superior del cliente que antes eran texto fijo: búsqueda, pendientes y cuenta.
-// Los datos salen de src/datos/vistas-barra.ts (Quillay Patrimonial).
-import { gruposBusqueda, pendientesBarra, rotuloBusqueda, usuarioBarra } from '@/datos/vistas-barra'
+// Los datos salen de src/datos/vistas-barra.ts (firma activa). Las barras propias (Cubo, Cartola, Carteras, Ajustes,
+// CuboOps, Posiciones, Head) reutilizan estas piezas.
+import { gruposBusqueda, mensajesBarra, pendientesBarra, rotuloBusqueda, usuarioBarra } from '@/datos/vistas-barra'
+import { DATOS } from '@/varenne/lectura'
 import { DECISIONES_CIERRE, RESPUESTAS_PREGUNTAS, useMapa } from '@/comp/sesion'
 
 import { FIRMAS, elegirFirma, firmaActiva } from '@/datos/firma-seleccion'
@@ -55,6 +57,69 @@ export function ResultadosBusqueda() {
   )
 }
 
+/** Búsqueda «Clientes + Mensajes» (barras de Gerencia: Cubo, Ajustes), de la firma activa. */
+export function ResultadosClientesMensajes() {
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const m = mensajesBarra(respuestas)
+  return (
+    <>
+      <div className="gh">Clientes</div>
+      {DATOS.familias.slice(0, 5).map((f) => (
+        <a key={f.id} className="gr" href="/cliente/crm" data-k={`clientes ${f.nombre.toLowerCase()}`}>
+          <b>{f.nombre}</b>
+          <span>Ficha en CRM</span>
+        </a>
+      ))}
+      {m.canales.length > 0 && <div className="gh">Mensajes</div>}
+      {m.canales.slice(0, 3).map((c) => (
+        <a key={c.id} className="gr" href="/cliente/preguntas" data-k={`mensajes ${c.nombre.toLowerCase()}`}>
+          <b>{c.nombre}</b>
+          <span>{c.detalle}</span>
+        </a>
+      ))}
+      <div className="gnone" hidden>
+        Sin resultados. Prueba con un cliente o una pantalla.
+      </div>
+      <div className="gres-f">{rotuloBusqueda()}</div>
+    </>
+  )
+}
+
+/** Menú «Mensajes» de la barra: canales de la firma activa con preguntas sin responder. */
+export function MenuMensajes() {
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const m = mensajesBarra(respuestas)
+  const rotulo = m.cantidad === 0 ? 'Todo respondido' : `${m.cantidad} sin responder`
+  return (
+    <div className="gi gw">
+      <button className="gl" type="button" aria-haspopup="menu" aria-expanded="false" aria-label={`Mensajes, ${rotulo.toLowerCase()}`}>
+        <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 5.5h12v8H9.5L6 16v-2.5H4z" />
+        </svg>
+        {m.cantidad > 0 && <span className="gb">{m.cantidad}</span>}
+      </button>
+      <div className="gp gp-R gp-w" role="menu">
+        <span className="gp-h">
+          <b>Mensajes</b>
+          <em>{rotulo}</em>
+        </span>
+        <div className="gp-list">
+          {m.canales.map((c) => (
+            <span key={c.id} className="gp-s">
+              <b>{c.nombre}</b>
+              <span>{c.detalle}</span>
+            </span>
+          ))}
+        </div>
+        <a className="gp-cta" role="menuitem" href="/cliente/preguntas">
+          Abrir Mensajes
+        </a>
+        <span className="gp-ft">{m.pie}</span>
+      </div>
+    </div>
+  )
+}
+
 export function MenuPendientes() {
   const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
   const decisiones = useMapa(DECISIONES_CIERRE)
@@ -90,19 +155,21 @@ export function MenuPendientes() {
   )
 }
 
-export function MenuCuenta() {
+/** Menú de la cuenta. `rol` se agrega al nombre («… · Gerencia») y `descripcion` reemplaza la línea de alcance. */
+export function MenuCuenta({ rol, descripcion }: { rol?: string; descripcion?: string } = {}) {
   const u = usuarioBarra()
+  const titulo = rol ? `${u.nombre} · ${rol}` : u.nombre
   return (
     <div className="gi gav">
-      <button className="gl" type="button" aria-haspopup="menu" aria-expanded="false" aria-label={`${u.nombre} · menú de tu cuenta`}>
+      <button className="gl" type="button" aria-haspopup="menu" aria-expanded="false" aria-label={`${titulo} · menú de tu cuenta`}>
         <span className="gm">{u.iniciales}</span>
       </button>
       <div className="gp gp-R" role="menu">
         <div className="gp-top">
           <span className="gp-h">
-            <b>{u.nombre}</b>
+            <b>{titulo}</b>
           </span>
-          <span className="gp-d">{u.funcion}. Ves el cierre y los datos de toda la firma.</span>
+          <span className="gp-d">{descripcion ?? `${u.funcion}. Ves el cierre y los datos de toda la firma.`}</span>
         </div>
         <div className="gp-list">
           <a className="gp-s" role="menuitem" href="/cliente/ajustes">

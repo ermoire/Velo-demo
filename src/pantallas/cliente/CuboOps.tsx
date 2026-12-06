@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
+import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import Component from './CuboOps.logica'
 import { PERIODOS } from './CuboOps.datos'
 import {
@@ -138,92 +139,7 @@ export default function CuboOps(props: any) {
               </div>
               <div className="gres" role="listbox" aria-label="Resultados">
                 <PaletaPantallas />
-                <div className="gh">Clientes</div>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Beltrán</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Altamira</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Cifuentes</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Garcés</b>
-                  <span>Cartera</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="clientes">
-                  <b>Familia Donoso</b>
-                  <span>Cartera</span>
-                </a>
-                <div className="gh">Cuentas</div>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-009</b>
-                  <span>Familia Cifuentes · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-001</b>
-                  <span>Familia Altamira · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/main" data-k="cuentas">
-                  <b>CTA-013</b>
-                  <span>Familia Donoso · cierre de septiembre</span>
-                </a>
-                <a className="gr" href="/cliente/carteras" data-k="cuentas">
-                  <b>CTA-005-02</b>
-                  <span>Caja disponible</span>
-                </a>
-                <div className="gh">Activos</div>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Bono BCU-0300-01-28</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo privado infraestructura</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <a className="gr" href="/cliente/activos" data-k="activos">
-                  <b>Fondo Inmobiliario Rentas IV</b>
-                  <span>Ficha del activo</span>
-                </a>
-                <div className="gh">Movimientos</div>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Transferencias entre custodios</b>
-                  <span>Por clasificar</span>
-                </a>
-                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
-                  <b>Comisiones</b>
-                  <span>Por clasificar</span>
-                </a>
-                <div className="gh">Tickets</div>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
-                  <span>Familia Cifuentes · vence hoy 18:00</span>
-                </a>
-                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
-                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
-                  <span>Familia Donoso · vence mañana 18:00</span>
-                </a>
-                <div className="gh">Solicitudes</div>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0417 · Precio del Fondo privado infraestructura con atraso</b>
-                  <span>Dato · en curso</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0414 · Benchmark con IPSA total return</b>
-                  <span>Mejora · esperamos tu respuesta</span>
-                </a>
-                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
-                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
-                  <span>Consulta · esperamos tu respuesta</span>
-                </a>
-                <div className="gnone" hidden>
-                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
-                </div>
-                <div className="gres-f">Resultados · corte 30 nov 2026</div>
+                <ResultadosBusqueda />
               </div>
             </div>
             <div className="gi gmore">
@@ -277,88 +193,9 @@ export default function CuboOps(props: any) {
                   </svg>
                 </button>
               </div>
-              <div className="gi gw">
-                <button
-                  className="gl"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                  aria-label="Pendientes, 4 esperan tu respuesta"
-                >
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="6.5" />
-                    <path d="M10 6.5V10l2.2 1.6" />
-                  </svg>
-                  <span className="gb">4</span>
-                </button>
-                <div className="gp gp-R gp-w" role="menu">
-                  <span className="gp-h">
-                    <b>Pendientes</b>
-                    <em>4 esperan tu respuesta</em>
-                  </span>
-                  <div className="gp-list">
-                    <span className="gp-s">
-                      <b>Familia Cifuentes</b>
-                      <span>Pregunta de varenne · vence hoy 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>Familia Donoso</b>
-                      <span>Pregunta de varenne · vence mañana 18:00</span>
-                    </span>
-                    <span className="gp-s">
-                      <b>SUP-0414 · Benchmark IPSA</b>
-                      <span>varenne espera tu respuesta desde el 18 sep</span>
-                    </span>
-                  </div>
-                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
-                    Abrir Tickets
-                  </a>
-                  <span className="gp-ft">Datos al corte 30 nov 2026</span>
-                </div>
-              </div>
+              <MenuPendientes />
             </div>
-            <div className="gi gav">
-              <button
-                className="gl"
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-label="Carla Ibáñez · Operaciones · menú de tu cuenta"
-              >
-                <span className="gm">CI</span>
-              </button>
-              <div className="gp gp-R" role="menu">
-                <div className="gp-top">
-                  <span className="gp-h">
-                    <b>Carla Ibáñez · Operaciones</b>
-                  </span>
-                  <span className="gp-d">
-                    Ves el cierre y los datos de toda la firma.
-                  </span>
-                </div>
-                <div className="gp-list">
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Ajustes</b>
-                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
-                  </a>
-                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
-                    <b>Apariencia</b>
-                    <span>Tu color. Se aplica en todas las pantallas.</span>
-                  </a>
-                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
-                    <b>Atajos de teclado</b>
-                    <span>⌘K buscar · E expandir · ? ver todos</span>
-                  </button>
-                  <a className="gp-s" role="menuitem" href="#ayuda">
-                    <b>Ayuda</b>
-                    <span>Guías y contacto con el equipo de varenne.</span>
-                  </a>
-                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
-                    <b>Cerrar sesión</b>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <MenuCuenta rol="Operaciones" descripcion="Ves el cierre y los datos de toda la firma." />
           </div>
         </div>{' '}
         <div className="pg" style={{ gap: '20px' }}>

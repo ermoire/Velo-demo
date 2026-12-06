@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
+import { CambiarOrganizacion } from './BarraCliente'
 import EstadoAccion from '@/comp/EstadoAccion'
 import { CIERRES_PUBLICADOS, haceCuanto, idEnFirma, useAhora, useMapa } from '@/comp/sesion'
 import { firmaActiva } from '@/datos/firma-seleccion'
@@ -245,10 +246,11 @@ export default function Head() {
                       <b>Atajos de teclado</b>
                       <span>⌘K buscar · E expandir · ? ver todos</span>
                     </button>
-                    <a className="gp-s" role="menuitem" href="#ayuda">
+                    <a className="gp-s" role="menuitem" href="/cliente/clisolic">
                       <b>Ayuda</b>
                       <span>Guías y contacto con el equipo de varenne.</span>
                     </a>
+                    <CambiarOrganizacion />
                     <button
                       className="gp-s gp-out"
                       type="button"

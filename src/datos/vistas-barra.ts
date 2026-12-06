@@ -101,6 +101,29 @@ export function pendientesBarra(ses?: SesionCierre): PendientesBarra {
   }
 }
 
+export interface MensajesBarra {
+  cantidad: number
+  canales: { id: string; nombre: string; detalle: string }[]
+  pie: string
+}
+
+/** Canales de Mensajes con preguntas sin responder; descuenta las tarjetas respondidas en la sesión. */
+export function mensajesBarra(respondidas: Readonly<Record<string, unknown>> = {}): MensajesBarra {
+  const canales = datosMensajes.canales
+    .map((c) => {
+      const resueltas = c.mensajes.filter((m) => {
+        const codigo = (m as { tarjeta?: { codigo: string } }).tarjeta?.codigo
+        return codigo !== undefined && respondidas[codigo] !== undefined
+      }).length
+      return { id: c.id, nombre: c.nombre, n: Math.max(0, c.pendientes - resueltas) }
+    })
+    .filter((c) => c.n > 0)
+  return {
+    cantidad: canales.reduce((t, c) => t + c.n, 0),
+    canales: canales.map((c) => ({ id: c.id, nombre: c.nombre, detalle: `${c.n} sin responder` })),
+    pie: `Datos al corte ${fecha(DATOS.firma.corte)}`,
+  }
+}
 
 /** Números del menú lateral: cierres por revisar, tickets que esperan a la firma y canales sin responder. */
 /** Con `ses`, «por revisar» y «tickets» descuentan lo respondido o decidido en la sesión; los canales descuentan las
