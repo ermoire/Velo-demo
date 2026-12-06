@@ -4,8 +4,9 @@
 // Uso: node scripts/generar-referencias.mjs
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
+const Q = leerDatos()
 const CORTE = Q.firma.corte
 const CLASES = ['renta_fija', 'renta_variable', 'alternativos', 'caja', 'multiactivo', 'derivados', 'otros']
 
@@ -607,7 +608,7 @@ const salida = {
   fondosPrivados,
   banqueros,
 }
-fs.writeFileSync('src/datos/extra/referencias.json', JSON.stringify(salida) + '\n')
+escribirExtra('referencias', JSON.stringify(salida) + '\n')
 
 // Resumen para revisar a mano.
 const fueras = carteras.map((c) => `${c.id}:${salidaAlcances[`cartera:${c.id}`][c.monedaBase].fueraDeRango}`).join(' ')
