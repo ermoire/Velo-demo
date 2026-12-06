@@ -3,7 +3,6 @@
 // Quillay Patrimonial) y las métricas agregadas a pedido (posiciones y duración) de src/datos/extra/cuboops.json;
 // aquí solo se busca, se elige y se da formato (formato.ts). No se calcula.
 import { DCLogic } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
 import { numero, porcentaje, fecha } from '@/varenne/formato'
 import {
   CUBO,
@@ -192,6 +191,21 @@ class Component extends DCLogic {
     this.setState(
       Object.assign(n, { sr: c.filas[0].k, sc: con >= 0 ? c.cols[con].k : 'total', dr: false }),
     )
+  }
+  // Vuelve a armar un cubo guardado tal como estaba (dimensiones, moneda, modo, métricas y período).
+  abrirConfig(c) {
+    const okDim = (k, tipo) => DIMS.some((d) => d[0] === k && d[2] === tipo)
+    const rd = okDim(c.rd, 'r') ? c.rd : 'clase'
+    const cd = okDim(c.cd, 'c') ? c.cd : 'custodio'
+    const per = PERIODOS.some((p) => p.id === c.per) ? c.per : this.state.per
+    this.elegir({ cur: c.cur === 'USD' ? 'USD' : 'CLP', rd: rd, cd: cd })
+    this.setState({
+      mode: ['val', 'pct', 'var'].indexOf(c.mode) >= 0 ? c.mode : 'val',
+      extra: (c.extra || []).filter((k) => k === 'pos' || k === 'dur'),
+      per: per,
+      mn: false,
+      dtOpen: false,
+    })
   }
   setRd(k) {
     this.elegir({ rd: k })
@@ -447,16 +461,16 @@ class Component extends DCLogic {
         setVar: function () {
           self.setState({ mode: 'var' })
         },
-        // Guardar y convertir en reporte no hacen nada en el prototipo: solo avisan.
-        savedStr: 'false',
-        saveLbl: 'Guardar cubo',
-        repStr: 'false',
-        repLbl: 'Convertir en reporte',
-        doSave: function () {
-          avisarAccion()
-        },
-        doRep: function () {
-          avisarAccion()
+        // Guardar y convertir en reporte viven en la pantalla (CuboGuardados.tsx): aquí solo la configuración
+        // actual, el nombre que propone el .dc.html y cómo volver a abrir un cubo guardado.
+        cfg: { cur: cur, mode: mode, rd: s.rd, cd: s.cd, extra: ex.slice(), per: s.per },
+        cubeName:
+          s.rd === 'clase'
+            ? 'Renta fija por ' + cdL.toLowerCase()
+            : 'Renta fija por ' + rdL.toLowerCase() + ' y ' + cdL.toLowerCase(),
+        periodoNombre: P.nombre,
+        abrirCfg: function (c) {
+          self.abrirConfig(c)
         },
         dims: dims,
         rdLbl: rdL,
@@ -514,10 +528,6 @@ class Component extends DCLogic {
         fullCls: s.full ? 'full' : '',
         curCode: cur,
         rc: rc,
-        hasToast: false,
-        toast: '',
-        canUndo: false,
-        undo: function () {},
       },
       this.dtVals({
         label: P.nombre,
