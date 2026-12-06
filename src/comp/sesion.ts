@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import { firmaActiva } from '@/datos/firma-seleccion'
 
+import type { RegistroCambio } from '@/datos/estructura-edicion'
+
 // ───────────────────────── almacén ─────────────────────────
 
 /** Lo mínimo de `Storage` que usa el almacén (sessionStorage en el navegador; un Map en pruebas). */
@@ -749,3 +751,11 @@ export interface AsignacionCola {
 }
 /** Escribe /bpo/gerencial (Monitor); deberían leerla /bpo/main y /bpo/proceso. */
 export const ASIGNACIONES_COLA = definirMapa<AsignacionCola>('cola.asignaciones')
+
+/**
+ * Cambio de estructura propuesto por el cliente (participación, reparto de cuenta, libro, portafolio o perímetro;
+ * ADR-058 D4: cada uno es una versión nueva con vigencia y evidencia). Por claveGlobal(firma, id) → `ORG-EJ-01/EC-0001`.
+ * Escribe /cliente/posiciones (editar estructura) y /bpo/posiciones (aprobar o rechazar); los dos lo superponen a la
+ * estructura con estructuraConCambios (src/datos/estructura-edicion.ts).
+ */
+export const ESTRUCTURA_CAMBIOS = definirMapa<RegistroCambio>('estructura.cambios')

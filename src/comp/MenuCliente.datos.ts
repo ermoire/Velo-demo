@@ -66,6 +66,8 @@ export const ENTRADAS_MENU: EntradaMenu[] = [
   { id: 'precios', etiqueta: 'Precios', href: '/cliente/precios', hija: true },
   { id: 'activos', etiqueta: 'Activos', href: '/cliente/activos', hija: true },
   { id: 'movimientos', etiqueta: 'Movimientos', href: '/cliente/movimientos', hija: true },
+  // Cajón «Editar estructura» de Posiciones (participaciones, titulares, libros, perímetros); no es una pantalla aparte.
+  { id: 'estructura', etiqueta: 'Estructura', href: '/cliente/posiciones?panel=estructura', hija: true },
   {
     id: 'cierre',
     etiqueta: 'Cierre',
