@@ -424,3 +424,76 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+// ───────────────────────── Activos (/bpo/activos y /cliente/activos, cuerpo compartido) ─────────────────────────
+// El maestro de activos es de mercado (los ids de instrumento son los mismos en todas las firmas): estas claves van
+// por id de instrumento o de propuesta, sin firma.
+
+/** Valores de atributos de reporte puestos en la sesión sobre un activo (encima de los de activos-ficha.json). */
+export interface AtributosActivoSesion {
+  /** id de atributo («sector», «region», «liquidez», «esg» o uno creado en la sesión) → valor. */
+  valores: Readonly<Record<string, string>>
+  /** Quien los puso (nombre como se muestra: «Josefa Muñoz»). */
+  quien: string
+  en: number
+}
+/** Por id de instrumento. Escribe Activos › Atributos («Aplicar a N», un clic en la celda); lo leen la ficha y el Histórico. */
+export const ATRIBUTOS_ACTIVO = definirMapa<AtributosActivoSesion>('activos.atributos')
+
+/** Atributo de reporte creado en la sesión («Nuevo atributo»). */
+export interface AtributoDefinido {
+  name: string
+  tipo: 'lista' | 'texto' | 'si-no'
+  opciones: readonly string[]
+  quien: string
+  en: number
+}
+/** Por id de atributo creado. Escribe Activos › Atributos («Crear atributo», «Eliminar»). */
+export const ATRIBUTOS_DEFINIDOS = definirMapa<AtributoDefinido>('activos.atributos.definidos')
+
+/** Alta de activo o propuesta de cambio de condición creada en la sesión (borrador o por aprobar). */
+export interface AltaActivoSesion {
+  /** Campos del formulario de alta (o los del activo, si es un cambio). */
+  f: Readonly<Record<string, string>>
+  maker: string
+  /** Hora local «HH:MM» con que se muestra. */
+  at: string
+  st: 'b' | 'p'
+  hist: readonly { t: string; at: string }[]
+  /** Propuesta de cambio de una condición de un activo existente. */
+  chg?: {
+    instrumentoId: string
+    /** Rótulo de la condición en la ficha (fila de «Condiciones»). */
+    rotulo: string
+    ant: string
+    nue: string
+    vig: string
+    tipo: string
+    impacto: string
+    ev: string
+    mot: string
+  }
+  en: number
+}
+/** Por id («ALTA-28», «C-M01»). Escribe Activos (alta, «Proponer cambio» en Condiciones); lo lee «Altas y cambios». */
+export const ALTAS_ACTIVO = definirMapa<AltaActivoSesion>('activos.altas')
+
+/** Decisión sobre una alta o un cambio (cuatro ojos: quien propone no aprueba). */
+export interface DecisionAltaActivo {
+  estado: 'Aprobada' | 'Rechazada' | 'Publicada' | 'Retirada'
+  quien: string
+  motivo?: string
+  en: number
+}
+/** Por id de alta o cambio (los de activos-altas.json y los de la sesión). Escribe Activos › Altas y cambios. */
+export const DECISIONES_ALTA = definirMapa<DecisionAltaActivo>('activos.decisiones')
+
+/** Documento adjuntado a un activo en la sesión («Subir documento» en la ficha). */
+export interface DocumentoActivoSesion {
+  nombre: string
+  bytes: number
+  quien: string
+  en: number
+}
+/** Por id de instrumento: los documentos subidos en la sesión, del más nuevo al más antiguo. */
+export const DOCUMENTOS_ACTIVO = definirMapa<readonly DocumentoActivoSesion[]>('activos.documentos')

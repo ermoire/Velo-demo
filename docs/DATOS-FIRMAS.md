@@ -21,6 +21,7 @@ The total is 72 families or clients. The exact counts are in `src/datos/extra/fi
 | `src/datos/extra/firmas/catalogo.json`           | Catalog of the 4 firms                                           | `scripts/generar-firmas.mjs`                                       |
 | `src/datos/extra/firmas/ORG-EJ-0X/<nombre>.json` | Extras for each firm, with the same names and shape as Quillay's | `scripts/generar-*.mjs --firma` and `scripts/generar-manuales.mjs` |
 | `src/datos/extra/estructura.json`                | ADR-058 structure for the 4 firms                                | `scripts/generar-estructura.mjs`                                   |
+| `src/datos/extra/bpo/cubo.json`                  | `/bpo/cubo` with «Todos los clientes»: the 4 firms' RF cube, summed with decimal.js, with a `firma` dimension | `scripts/generar-cubo-bpo.mjs` (after generar-estructura) |
 
 ### Shared and per-firm data
 
@@ -54,6 +55,7 @@ node scripts/generar-<x>.mjs --firma ORG-EJ-02   # one generator for one firm
      - generar-manuales (not Quillay)
      - then referencias, precios-extra, activos-mercado, operacion, linaje, posiciones, ingesta, qa, equivalencias, operacion-cliente, riesgos-tendencias, cubo-metricas, cuboops, insights
   3. generar-estructura
+  4. generar-cubo-bpo (reads the 4 firms' cubo.json)
 
 **Adding a new generator:**
 
@@ -214,7 +216,7 @@ Cases built into the data (all checked in `estructura.test.ts`):
 | Module                                                                                                                                                                               | Quillay extras it imports                                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `src/datos/ingesta.ts`, `linaje.ts`, `operacion.ts`, `operacion-cliente.ts`, `precios-extra.ts`, `qa.ts`, `referencias.ts`, `ventanas.ts`, `vistas-barra.ts`, `vistas-posiciones.ts` | ingesta, linaje, operacion, operacion-cliente, precios-extra, qa, referencias, ventanas, preguntas, posiciones, activos-mercado |
-| `pantallas/bpo/Activos.*`, `Cubo.datos.ts`, `Equivalencias.datos.ts`, `Riesgos.*`                                                                                                    | activos-altas, activos-ficha, clisolic, activos-mercado, cubo, cubo-metricas, equivalencias, riesgos, riesgos-tendencias        |
+| `pantallas/bpo/Activos.alta.ts`, `Activos.ficha.ts`, `Activos.vistas.ts` (market master only: shared by every firm; positions, values and contribution already come per firm from `Activos.fuente.ts`), `Equivalencias.datos.ts`, `Riesgos.*` | activos-altas, activos-ficha, equivalencias, riesgos, riesgos-tendencias        |
 | `pantallas/cliente/CRM`, `Cartola.logica`, `CierreSLA`, `CliEstado`, `CliSolic`, `CuboOps`, `Insights.datos`, `Preguntas`, `Propuestas`                                              | crm, activos-ficha, cierresla, cliestado, clisolic, cubo, cuboops, insights, preguntas, propuestas                              |
 | `pantallas/cliente/Cubo.datos.ts`                                                                                                                                                    | Also imports `quillay.json` directly: it needs `datos` from `firma-activa`                                                      |
 

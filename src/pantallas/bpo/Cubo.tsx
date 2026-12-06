@@ -3,6 +3,11 @@
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import Component from './Cubo.logica'
+import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
+import { useClienteBpo } from '@/datos/cliente-bpo'
+import { firmaCatalogo } from '@/datos/firma-seleccion'
+import { useMapa } from '@/comp/sesion'
+import { CUBOS_GUARDADOS, REPORTES_CUBO } from './Cubo.sesion'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -13,11 +18,20 @@ import css from './Cubo.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Cubo(props: any) {
-  const dc_ = useDC(Component, props)
+  const [alcance, elegirAlcance] = useClienteBpo()
+  const guardados = useMapa(CUBOS_GUARDADOS)
+  const reportes = useMapa(REPORTES_CUBO)
+  const dc_ = useDC(Component, {
+    ...props,
+    alcance,
+    nombreAlcance: firmaCatalogo(alcance)?.nombre ?? '',
+    elegirAlcance,
+    guardados,
+    reportes,
+  })
   const {
     addOpts,
     canAdd,
-    canUndo,
     cdLbl,
     clientLbl,
     closeRecs,
@@ -28,6 +42,8 @@ export default function Cubo(props: any) {
     dims,
     doRep,
     doSave,
+    firmaSelLbl,
+    verFirma,
     dr,
     dtNote,
     dtOpen,
@@ -39,7 +55,6 @@ export default function Cubo(props: any) {
     footL,
     fullCls,
     gcls,
-    hasToast,
     headline,
     heads,
     m,
@@ -59,12 +74,10 @@ export default function Cubo(props: any) {
     setVal,
     setVar,
     subline,
-    toast,
     toggleClient,
     toggleCur,
     toggleFull,
     toggleMn,
-    undo,
     valTag,
     varBtn,
   } = dc_
@@ -593,6 +606,7 @@ export default function Cubo(props: any) {
               <h1 className="cb-h1">{headline}</h1> <div className="pg-meta">{subline}</div>
             </div>{' '}
             <div className="cb-acts" style={{ marginLeft: 'auto' }}>
+              <SelectorClienteBpo className="cb-cli" />{' '}
               <button
                 className="cb-pill"
                 type="button"
@@ -863,6 +877,11 @@ export default function Cubo(props: any) {
                 ))}
               </div>{' '}
               <div style={{ display: 'grid', gap: '8px' }}>
+                {firmaSelLbl ? (
+                  <button className="btn btn-secondary" type="button" style={{ width: '100%' }} onClick={verFirma}>
+                    {firmaSelLbl}
+                  </button>
+                ) : null}{' '}
                 {sd?.hasRecs ? (
                   <button
                     className="btn btn-secondary"
@@ -1018,18 +1037,6 @@ export default function Cubo(props: any) {
               </div>
             </aside>
           </>
-        ) : null}{' '}
-        {hasToast ? (
-          <div className="toast">
-            <div className="snackbar">
-              {toast}
-              {canUndo ? (
-                <button type="button" onClick={undo}>
-                  Deshacer
-                </button>
-              ) : null}
-            </div>
-          </div>
         ) : null}
       </div>
     </>

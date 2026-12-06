@@ -147,7 +147,15 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `RESPUESTAS_PREGUNTAS` | `preguntas.respuestas` | código de pregunta → `{ texto, personaId, en }` | `/cliente/clivalidar` | `/cliente/preguntas`, `/cliente/cliestado`, `/cliente/main` (pendientes), BPO `/bpo/proceso`, `/bpo/qa`, `/bpo/main` (pregunta respondida por la firma) |
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
-| `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne»), Activos («Pedir ticket»; `origen` `/bpo/activos` o `/cliente/activos`) | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `ATRIBUTOS_ACTIVO` | `activos.atributos` | id de instrumento → `{ valores: { [atributo]: valor }, quien, en }` | Activos › Atributos (los dos lados) | Activos › Histórico (ya) |
+| `ATRIBUTOS_DEFINIDOS` | `activos.atributos.definidos` | clave del atributo → `{ name, tipo, opciones, quien, en }` | Activos › «Nuevo atributo» | Activos › Atributos |
+| `ALTAS_ACTIVO` | `activos.altas` | `ALTA-xx` o `C-Mxx` → `{ f, maker, at, st: 'b'｜'p', hist, chg?, en }` (borrador, propuesta o cambio de condición) | Activos › Altas y cambios; ficha › Condiciones («Proponer cambio») | Activos (ficha: «Cambio por aprobar» o el valor nuevo) |
+| `DECISIONES_ALTA` | `activos.decisiones` | id de alta o cambio → `{ estado: 'Aprobada'｜'Rechazada'｜'Publicada'｜'Retirada', quien, motivo?, en }` | Activos › Altas y cambios (aprueba otra persona; rechazar pide motivo) | Activos, Monitor «por aprobar» |
+| `DOCUMENTOS_ACTIVO` | `activos.documentos` | id de instrumento → `[{ nombre, bytes, quien, en }]` | Activos › ficha › «Subir documento» | Activos (ficha) |
+
+Claves de una sola pantalla: `bpo.cubo.guardados` y `bpo.cubo.reportes` (`src/pantallas/bpo/Cubo.sesion.ts`, por
+`claveCubo(alcance, moneda, filas, columnas, periodo)`): «Guardar cubo» y «Convertir en reporte» en `/bpo/cubo`.
 
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos

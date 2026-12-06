@@ -1,7 +1,11 @@
 // @ts-nocheck
-// Mecánica de la pantalla (pestañas, filtros, panel). Las cifras salen de ./Activos.datos (Quillay Patrimonial).
+// Mecánica de la pantalla (pestañas, filtros, panel). Las cifras salen de ./Activos.datos, del alcance fijado en
+// ./Activos.fuente (firma activa en el cliente; firmas del selector «Cliente» en el BPO).
+// Lo que se hace en la sesión (atributos, altas y cambios, documentos, tickets) llega por props desde
+// ActivosCuerpo.tsx (mapas de @/comp/sesion leídos con useMapa) y se escribe con esos mapas: la clase no usa hooks.
 import { DCLogic } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
+import { nombrePersona } from '@/varenne/lectura'
+import { ANALISTA_ID, HEAD_ID } from '@/datos/vistas-bpo'
 import * as D from './Activos.datos'
 import { armarFicha } from './Activos.ficha'
 import { ESTADO_INICIAL_ALTA, armarAlta } from './Activos.alta'
@@ -10,12 +14,17 @@ import * as V from './Activos.vistas'
 class Component extends DCLogic {
   constructor(props) {
     super(props)
-    this.state = { tab: 'def', filter: 'todos', type: 'all', pur: null, pills: true, sel: null, full: false, dtab: 'res', cvw: 'int', chz: 'vto', cty: 'all', alta: ESTADO_INICIAL_ALTA, at: V.ESTADO_INICIAL_ATRIBUTOS, hx: V.ESTADO_INICIAL_HISTORICO, tk: V.ESTADO_INICIAL_TICKET }
+    this.state = { tab: 'def', filter: 'todos', type: 'all', pur: null, pills: true, sel: null, full: false, dtab: 'res', cvw: 'int', chz: 'vto', cty: 'all', chg: null, alta: ESTADO_INICIAL_ALTA, at: V.ESTADO_INICIAL_ATRIBUTOS, hx: V.ESTADO_INICIAL_HISTORICO, tk: V.ESTADO_INICIAL_TICKET }
   }
 
   renderVals() {
     const s = this.state
-    const aviso = () => avisarAccion()
+    const P = this.props
+    const ahora = P.ahora || Date.now()
+    // Quien edita: el rol elegido en «Ver como» (crea / aprueba).
+    const yo = nombrePersona(s.alta.rol === 'checker' ? HEAD_ID : ANALISTA_ID)
+    const sesAt = { valores: P.atributos || {}, definidos: P.definidos || {}, quien: yo, ahora }
+    const sesAltas = { altas: P.altas || {}, decisiones: P.decisiones || {}, ahora }
     const T = D.totales()
     const todas = D.activos()
     const def = s.tab === 'def'
@@ -52,7 +61,7 @@ class Component extends DCLogic {
       estCls: a.enCarteras === 0 ? 'c-pend' : 'c-ok',
       cls: a.enCarteras === 0 ? 'inact' : '',
       openStr: String(s.sel === a.id),
-      open: () => this.setState({ sel: a.id, full: false, dtab: 'res', tk: { ...this.state.tk, open: false } }),
+      open: () => this.setState({ sel: a.id, full: false, dtab: 'res', chg: null, tk: { ...this.state.tk, open: false } }),
     })
     const pick = (k) => () =>
       this.setState(k === 'todos' ? { filter: 'todos', type: 'all', sel: null } : { filter: s.filter === k ? 'todos' : k, sel: null })
@@ -82,11 +91,11 @@ class Component extends DCLogic {
       on: s.pur === p.k,
       pick: () => this.setState({ pur: s.pur === p.k ? null : p.k, filter: 'todos' }),
     }))
-    const fi = s.sel ? armarFicha(s.sel, s, { set: (p) => this.setState(p), aviso }) : null
+    const fi = s.sel ? armarFicha(s.sel, s, { set: (p) => this.setState(p), ses: sesAltas, docs: P.documentos || {}, yo }) : null
     const go = (t) => () => this.setState({ tab: t, sel: null, filter: 'todos' })
-    const atv = V.vistaAtributos(s.at, todas, (p) => this.setState({ at: { ...this.state.at, ...p } }), aviso)
-    const hxv = V.vistaHistorico(s.hx, todas, (p) => this.setState({ hx: { ...this.state.hx, ...p } }), aviso)
-    const tkv = V.vistaTicket(s.tk, s.at.chk, (p) => this.setState({ tk: { ...this.state.tk, ...p } }), aviso)
+    const atv = V.vistaAtributos(s.at, todas, (p) => this.setState({ at: { ...this.state.at, ...p } }), sesAt)
+    const hxv = V.vistaHistorico(s.hx, todas, (p) => this.setState({ hx: { ...this.state.hx, ...p } }), sesAt)
+    const tkv = V.vistaTicket(s.tk, s.at.chk, (p) => this.setState({ tk: { ...this.state.tk, ...p } }), P.lado === 'cliente' ? 'cliente' : 'bpo')
     const rowsTab = isMkt
       ? todas.filter(porFiltro).map((a) => ({ ...rows0(a), ...V.filaMercado(a.id) }))
       : isAttr
@@ -97,7 +106,7 @@ class Component extends DCLogic {
       tApr: isApr,
       goApr: go('apr'),
       alGuardar: () => this.setState({ tab: 'apr', sel: null }),
-      aviso,
+      ses: sesAltas,
     })
     const np = ma.list.filter((m) => m.stLbl === 'Por aprobar').length
     const nb = ma.list.filter((m) => m.stLbl === 'Borrador').length
@@ -144,9 +153,8 @@ class Component extends DCLogic {
       sel: fi ? { ...fi.sel, mkt: V.fichaMercado(s.sel) } : null,
       fullCls: s.full ? 'full' : '',
       toggleFull: () => this.setState({ full: !s.full }),
-      closeAll: () => this.setState({ sel: null, full: false, tk: cerrarTk }),
+      closeAll: () => this.setState({ sel: null, full: false, chg: null, tk: cerrarTk }),
       ma,
-      hasToast: false,
       openTk: () => {
         openTk()
         this.setState({ sel: null, full: false })

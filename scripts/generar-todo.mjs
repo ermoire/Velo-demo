@@ -42,3 +42,4 @@ for (const f of firmas) {
   for (const p of PASOS) correr(`generar-${p}`, args)
 }
 correr('generar-estructura')
+correr('generar-cubo-bpo') // las 4 firmas juntas (lee cubo de Quillay y linaje de cada firma)
