@@ -194,6 +194,15 @@ Cases built into the data (all checked in `estructura.test.ts`):
 7. **Composites.** By strategy and currency, for discretionary portfolios.
 8. **Canelo.** One person per client, holder at 100 %, no ownership.
 
+### «Cliente» selector of the BPO (`src/comp/SelectorClienteBpo.tsx`)
+
+- **One «Cliente» filter per screen.** `public/gn.js` does not draw its own «Cliente» chip (global filter bar, `NAMES.cli`) on a page that contains `.sel-cliente-bpo`. The chip filtered rows by Quillay family names only; the shared selector (session key `bpo.cliente`, `src/datos/cliente-bpo.ts`) is the only client filter of `/bpo/*`. The other chips (Portafolio, Custodio, Moneda, Fecha) are unchanged.
+- **Shared style.** `src/comp/SelectorClienteBpo.css` is the only CSS of the selector. The component mounts it itself (React 19 `<style href precedence>`, deduplicated). Screens do not carry a copy. Variants, with the `variante` prop:
+  - `linea` (default): «Cliente» label + the pill select of `velo.css`. Most screens.
+  - `caja`: label and borderless select inside a 40 px box. `BosqueBpo`, Carteras, Cartola 360 (where `.ct2 .ct-f label` turns it into a pill like the other filters).
+  - `apilado`: label above, full-width select. Posiciones (inside `EstructuraPosiciones`).
+- **Cartola 360 top bar.** Crumbs, the search results (Cartolas, Clientes, Archivos) and «Por aprobar» follow the chosen client: `src/pantallas/bpo/Cartola360.barra.datos.ts` (`barraCartola360(elegido)`) and `Cartola360.barra.tsx`. With «Todos los clientes» each result carries its firm name. A result of another firm opens the page in that firm (`abrirEnFirma`).
+
 ## Tests
 
 - `src/datos/firmas.test.ts`:

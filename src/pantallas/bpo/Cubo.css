@@ -2981,18 +2981,4 @@ body .as-qt[aria-pressed='true']::after {
   grid-template-columns: minmax(190px, 1.7fr) repeat(5, minmax(0, 1fr)) 156px repeat(4, minmax(0, 1fr));
   min-width: 1106px;
 }
-/* Selector «Cliente» (compartido con las pantallas BPO). */
-.sel-cliente-bpo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-}
-.sel-cliente-bpo-r {
-  font: 500 12px/1 var(--font-sans);
-  color: var(--fg-muted);
-}
-.sel-cliente-bpo select {
-  min-width: 0;
-  max-width: 240px;
-}
+

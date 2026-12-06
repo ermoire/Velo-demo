@@ -123,34 +123,7 @@ aside.dr {
     border-radius: 0;
   }
 }
-/* selector «Cliente» del BPO (compartido) y bosque por cliente */
-.sel-cliente-bpo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 6px 0 14px;
-  border-radius: var(--r-full);
-  border: 1px solid var(--line-2);
-  background: var(--bg);
-  font: 500 14px/1 var(--font-sans);
-  margin: 0;
-  max-width: 100%;
-}
-.sel-cliente-bpo-r {
-  color: var(--fg-muted);
-  font-weight: 400;
-}
-.sel-cliente-bpo select {
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: var(--fg);
-  cursor: pointer;
-  min-width: 0;
-  max-width: 220px;
-  height: 36px;
-}
+
 .eq-bosque {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -3939,32 +3939,7 @@ body .as-qt[aria-pressed='true']::after {
   margin-top: 8px;
   font-size: 14px;
 }
-/* Selector «Cliente» del BPO (src/comp/SelectorClienteBpo) con el aspecto de los filtros de la fila. */
-.sel-cliente-bpo {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-}
-.sel-cliente-bpo-r {
-  font: 500 13px/1 var(--font-sans);
-  color: var(--fg-muted);
-}
-.sel-cliente-bpo select {
-  height: 40px;
-  padding: 0 14px;
-  border-radius: var(--r-full);
-  border: 1px solid var(--line-2);
-  background: var(--bg);
-  font: 500 14px/1 var(--font-sans);
-  color: var(--fg);
-  cursor: pointer;
-  max-width: 100%;
-}
-.sel-cliente-bpo select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
+
 .cn-bosque {
   margin: 0 0 16px;
   flex-wrap: wrap;

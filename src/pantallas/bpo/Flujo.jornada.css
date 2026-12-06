@@ -23,23 +23,7 @@
   gap: 6px;
   min-width: 0;
 }
-.sel-cliente-bpo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: 400 14px/1 var(--font-sans);
-}
-.sel-cliente-bpo-r {
-  color: var(--fg-muted);
-}
-.sel-cliente-bpo select {
-  border: 0;
-  background: transparent;
-  font: 500 14px/1 var(--font-sans);
-  color: var(--fg);
-  padding: 4px 4px;
-  max-width: 220px;
-}
+
 .jr-card {
   background: var(--bg);
   border: 1px solid var(--line-1);

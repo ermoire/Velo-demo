@@ -1213,28 +1213,6 @@ a:hover {
   }
 }
 
-/* selector compartido «Cliente» (SelectorClienteBpo) */
-.sel-cliente-bpo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.sel-cliente-bpo-r {
-  font: 500 12px/1 var(--font-sans);
-  color: var(--fg-muted);
-}
-.sel-cliente-bpo select {
-  height: 32px;
-  max-width: 100%;
-  padding: 0 28px 0 12px;
-  border: 1px solid var(--line-1);
-  border-radius: var(--r-full, 999px);
-  background: var(--bg);
-  color: var(--fg);
-  font: 500 13px/1 var(--font-sans);
-}
-
 /* bosque de clientes: firmas → familias → cuentas-día */
 .md-bq {
   display: grid;

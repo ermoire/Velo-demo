@@ -1209,9 +1209,12 @@
   function porIn(t) { return POR.filter(function (p) { return t.indexOf(norm(p[0])) >= 0 || t.indexOf(norm(p[1])) >= 0; }); }
   /* ---- qué controles hay en esta pantalla: un filtro sin su control no se aplica ---- */
   var SHOWN = {};
+  /* el filtro «Cliente» de la barra no se dibuja donde la pantalla ya trae el selector de cliente del BPO
+     (src/comp/SelectorClienteBpo, elección en la sesión «bpo.cliente»): un solo filtro Cliente por pantalla */
+  function skipOf(h) { var s = (h.getAttribute('data-vk-fb-skip') || '').split(/[\s,]+/); if (D.querySelector('.sel-cliente-bpo')) s.push('cli'); return s; }
   function shownNow() {
     var o = {};
-    D.querySelectorAll('[data-vk-fb-host]').forEach(function (h) { var skip = (h.getAttribute('data-vk-fb-skip') || '').split(/[\s,]+/); ['cli', 'por', 'cus', 'ccy'].forEach(function (k) { if (skip.indexOf(k) < 0) o[k] = 1; }); });
+    D.querySelectorAll('[data-vk-fb-host]').forEach(function (h) { var skip = skipOf(h); ['cli', 'por', 'cus', 'ccy'].forEach(function (k) { if (skip.indexOf(k) < 0) o[k] = 1; }); });
     return o;
   }
   function on(k) { return SHOWN[k] && S[k].length; }
@@ -1288,7 +1291,7 @@
       '<div class="vk-fb-pf"><button type="button" class="btn btn-ghost tk-sm" data-vk-fb-clr="' + k + '">Quitar</button><button type="button" class="btn btn-accent tk-sm" data-vk-fb-ok="' + k + '">Aplicar</button></div></div>';
   }
   function html(h) {
-    var skip = (h.getAttribute('data-vk-fb-skip') || '').split(/[\s,]+/);
+    var skip = skipOf(h);
     return '<div class="vk-fb" role="group" aria-label="Filtros de la vista">' +
       chip('dt', dtLabel(), S.dt !== 'hoy', skip.indexOf('dt') >= 0) +
       chip('cli', lbl('cli'), S.cli.length, skip.indexOf('cli') >= 0) + chip('por', lbl('por'), S.por.length, skip.indexOf('por') >= 0) +
@@ -1300,7 +1303,7 @@
     if (side() !== SIDE) { SIDE = side(); load(); }
     SHOWN = shownNow();
     D.querySelectorAll('[data-vk-fb-host]').forEach(function (h) {
-      var want = JSON.stringify([S, OPEN, DRAFT, Q, SHOWN, h.getAttribute('data-vk-fb-skip')]);
+      var want = JSON.stringify([S, OPEN, DRAFT, Q, SHOWN, skipOf(h).join(' ')]);
       if (h.getAttribute('data-vk-fb-sig') === want && h.firstChild) return;
       h.setAttribute('data-vk-fb-sig', want); h.innerHTML = html(h);
     });

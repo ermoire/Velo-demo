@@ -557,9 +557,4 @@ svg text {
 .c360-v button:hover {
   background: var(--vk-hover);
 }
-.ct2 .ct-f .sel-cliente-bpo-r {
-  color: var(--fg-muted);
-}
-.ct2 .ct-f .sel-cliente-bpo select {
-  max-width: 200px;
-}
+
