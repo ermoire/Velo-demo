@@ -1,0 +1,123 @@
+{
+  "rotulo": "Indicadores de riesgo · cierres mensuales anteriores al corte",
+  "corte": "2026-11-30",
+  "puntos": [
+    {
+      "corte": "2026-02-28",
+      "archivos": {
+        "a": 39,
+        "total": 42
+      },
+      "cuentas": {
+        "a": 19,
+        "total": 21
+      },
+      "casosAbiertos": 15,
+      "esperanFirma": 4
+    },
+    {
+      "corte": "2026-03-31",
+      "archivos": {
+        "a": 43,
+        "total": 44
+      },
+      "cuentas": {
+        "a": 18,
+        "total": 22
+      },
+      "casosAbiertos": 14,
+      "esperanFirma": 1
+    },
+    {
+      "corte": "2026-04-30",
+      "archivos": {
+        "a": 41,
+        "total": 44
+      },
+      "cuentas": {
+        "a": 19,
+        "total": 22
+      },
+      "casosAbiertos": 14,
+      "esperanFirma": 4
+    },
+    {
+      "corte": "2026-05-31",
+      "archivos": {
+        "a": 46,
+        "total": 46
+      },
+      "cuentas": {
+        "a": 20,
+        "total": 23
+      },
+      "casosAbiertos": 14,
+      "esperanFirma": 2
+    },
+    {
+      "corte": "2026-06-30",
+      "archivos": {
+        "a": 46,
+        "total": 46
+      },
+      "cuentas": {
+        "a": 19,
+        "total": 23
+      },
+      "casosAbiertos": 9,
+      "esperanFirma": 5
+    },
+    {
+      "corte": "2026-07-31",
+      "archivos": {
+        "a": 47,
+        "total": 48
+      },
+      "cuentas": {
+        "a": 19,
+        "total": 24
+      },
+      "casosAbiertos": 16,
+      "esperanFirma": 2
+    },
+    {
+      "corte": "2026-08-31",
+      "archivos": {
+        "a": 45,
+        "total": 48
+      },
+      "cuentas": {
+        "a": 20,
+        "total": 24
+      },
+      "casosAbiertos": 9,
+      "esperanFirma": 2
+    },
+    {
+      "corte": "2026-09-30",
+      "archivos": {
+        "a": 49,
+        "total": 50
+      },
+      "cuentas": {
+        "a": 20,
+        "total": 25
+      },
+      "casosAbiertos": 9,
+      "esperanFirma": 4
+    },
+    {
+      "corte": "2026-10-31",
+      "archivos": {
+        "a": 50,
+        "total": 50
+      },
+      "cuentas": {
+        "a": 20,
+        "total": 25
+      },
+      "casosAbiertos": 12,
+      "esperanFirma": 3
+    }
+  ]
+}

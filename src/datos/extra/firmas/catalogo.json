@@ -1,0 +1,98 @@
+[
+ {
+  "id": "ORG-EJ-01",
+  "nombre": "Quillay Patrimonial",
+  "tipo": "family_office",
+  "descripcion": "Multi family office con familias de larga trayectoria",
+  "perimetro": {
+   "singular": "familia",
+   "plural": "familias"
+  },
+  "familias": 12,
+  "carteras": 30,
+  "cuentas": 42,
+  "posiciones": 310,
+  "custodios": [
+   "CUS-AND",
+   "CUS-PUE",
+   "CUS-ATL"
+  ],
+  "monedas": [
+   "CLP",
+   "USD"
+  ],
+  "archivo": "src/datos/quillay.json"
+ },
+ {
+  "id": "ORG-EJ-02",
+  "nombre": "Arrayán Family Office",
+  "tipo": "family_office",
+  "descripcion": "Multi family office con sociedades de inversión y fideicomisos",
+  "perimetro": {
+   "singular": "familia",
+   "plural": "familias"
+  },
+  "familias": 22,
+  "carteras": 27,
+  "cuentas": 42,
+  "posiciones": 208,
+  "custodios": [
+   "CUS-AND",
+   "CUS-MAU",
+   "CUS-ATL"
+  ],
+  "monedas": [
+   "CLP",
+   "USD"
+  ],
+  "archivo": "src/datos/extra/firmas/ORG-EJ-02.json"
+ },
+ {
+  "id": "ORG-EJ-03",
+  "nombre": "Canelo Wealth",
+  "tipo": "wealth_manager",
+  "descripcion": "Wealth manager: un cliente por relación, sin grafo de propiedad",
+  "perimetro": {
+   "singular": "cliente",
+   "plural": "clientes"
+  },
+  "familias": 20,
+  "carteras": 23,
+  "cuentas": 25,
+  "posiciones": 186,
+  "custodios": [
+   "CUS-PUE",
+   "CUS-BRI",
+   "CUS-ATL"
+  ],
+  "monedas": [
+   "CLP",
+   "USD"
+  ],
+  "archivo": "src/datos/extra/firmas/ORG-EJ-03.json"
+ },
+ {
+  "id": "ORG-EJ-04",
+  "nombre": "Peumo Capital",
+  "tipo": "family_office",
+  "descripcion": "Family office con mandatos discrecionales y asesoría",
+  "perimetro": {
+   "singular": "familia",
+   "plural": "familias"
+  },
+  "familias": 18,
+  "carteras": 23,
+  "cuentas": 35,
+  "posiciones": 188,
+  "custodios": [
+   "CUS-AND",
+   "CUS-PUE",
+   "CUS-ATL"
+  ],
+  "monedas": [
+   "CLP",
+   "USD"
+  ],
+  "archivo": "src/datos/extra/firmas/ORG-EJ-04.json"
+ }
+]

@@ -1,0 +1,745 @@
+{
+  "rotulo": "Dato propio de la pantalla",
+  "corte": "2026-11-30",
+  "nota": "Datos de mercado por activo al corte 2026-11-30. Valor: suma de las posiciones por moneda base y su total en CLP al dólar observado del corte (899.80); peso sobre el patrimonio de la firma en CLP. Variación de 12 meses y volatilidad anualizada de 3 años desde la serie mensual de precios. Rating interno, nota de riesgo (1 a 7) y duración son definición de la firma.",
+  "instrumentos": {
+    "INS-001": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "3568102001"
+        }
+      ],
+      "valorClp": "3568102001",
+      "pesoFirma": "5.58",
+      "var12": "1.72",
+      "vol3a": "1.2",
+      "rating": "AAA",
+      "escala": "soberano",
+      "riesgo": 2,
+      "duracion": "3.1"
+    },
+    "INS-002": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1462761547"
+        }
+      ],
+      "valorClp": "1462761547",
+      "pesoFirma": "2.29",
+      "var12": "0.58",
+      "vol3a": "2.1",
+      "rating": "AAA",
+      "escala": "soberano",
+      "riesgo": 3,
+      "duracion": "7.6"
+    },
+    "INS-003": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1821219833"
+        }
+      ],
+      "valorClp": "1821219833",
+      "pesoFirma": "2.85",
+      "var12": "3.82",
+      "vol3a": "1.6",
+      "rating": "AAA",
+      "escala": "soberano",
+      "riesgo": 2,
+      "duracion": "4.8"
+    },
+    "INS-004": {
+      "valores": [],
+      "valorClp": "0",
+      "pesoFirma": "0.00",
+      "var12": "1.80",
+      "vol3a": "1.0",
+      "rating": "AA+",
+      "escala": "emisor local",
+      "riesgo": 2,
+      "duracion": "1.5"
+    },
+    "INS-005": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "4348068757"
+        }
+      ],
+      "valorClp": "4348068757",
+      "pesoFirma": "6.80",
+      "var12": "5.08",
+      "vol3a": "0.1",
+      "rating": "N1+",
+      "escala": "corto plazo",
+      "riesgo": 1,
+      "duracion": "0.3"
+    },
+    "INS-006": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "549727752"
+        },
+        {
+          "moneda": "USD",
+          "valor": "1741707"
+        }
+      ],
+      "valorClp": "2116915882",
+      "pesoFirma": "3.31",
+      "var12": "2.37",
+      "vol3a": "2.5",
+      "rating": "BBB",
+      "escala": "emisor internacional",
+      "riesgo": 3,
+      "duracion": "4.2"
+    },
+    "INS-007": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "2599956103"
+        }
+      ],
+      "valorClp": "2599956103",
+      "pesoFirma": "4.07",
+      "var12": "5.59",
+      "vol3a": "0.6",
+      "rating": "AA+fm",
+      "escala": "cuotas de fondo",
+      "riesgo": 2,
+      "duracion": "1.8"
+    },
+    "INS-008": {
+      "valores": [
+        {
+          "moneda": "USD",
+          "valor": "282856"
+        }
+      ],
+      "valorClp": "254514171",
+      "pesoFirma": "0.40",
+      "var12": "1.90",
+      "vol3a": "1.1",
+      "rating": "AAfm",
+      "escala": "cuotas de fondo",
+      "riesgo": 3,
+      "duracion": "2.6"
+    },
+    "INS-009": {
+      "valores": [
+        {
+          "moneda": "USD",
+          "valor": "922723"
+        }
+      ],
+      "valorClp": "830266569",
+      "pesoFirma": "1.30",
+      "var12": "-0.82",
+      "vol3a": "2.9",
+      "rating": "No aplica",
+      "escala": "cartera del fondo",
+      "riesgo": 3,
+      "duracion": "6.4"
+    },
+    "INS-010": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "346904263"
+        }
+      ],
+      "valorClp": "346904263",
+      "pesoFirma": "0.54",
+      "var12": "0.21",
+      "vol3a": "1.0",
+      "rating": "AAA",
+      "escala": "soberano",
+      "riesgo": 2,
+      "duracion": "1.2"
+    },
+    "INS-011": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1809256979"
+        }
+      ],
+      "valorClp": "1809256979",
+      "pesoFirma": "2.83",
+      "var12": "-8.83",
+      "vol3a": "13.4",
+      "rating": "Primera clase nivel 1",
+      "escala": "acciones",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-012": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "2128870136"
+        }
+      ],
+      "valorClp": "2128870136",
+      "pesoFirma": "3.33",
+      "var12": "10.50",
+      "vol3a": "13.4",
+      "rating": "Primera clase nivel 2",
+      "escala": "acciones",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-013": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "3419873788"
+        }
+      ],
+      "valorClp": "3419873788",
+      "pesoFirma": "5.35",
+      "var12": "-4.17",
+      "vol3a": "12.9",
+      "rating": "Primera clase nivel 1",
+      "escala": "acciones",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-014": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "586314768"
+        }
+      ],
+      "valorClp": "586314768",
+      "pesoFirma": "0.92",
+      "var12": "16.59",
+      "vol3a": "18.4",
+      "rating": "Primera clase nivel 1",
+      "escala": "acciones",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-015": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "147540407"
+        }
+      ],
+      "valorClp": "147540407",
+      "pesoFirma": "0.23",
+      "var12": "35.74",
+      "vol3a": "17.0",
+      "rating": "Primera clase nivel 2",
+      "escala": "acciones",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-016": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1561972045"
+        }
+      ],
+      "valorClp": "1561972045",
+      "pesoFirma": "2.44",
+      "var12": "-19.63",
+      "vol3a": "12.9",
+      "rating": "Primera clase nivel 2",
+      "escala": "acciones",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-017": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "592599903"
+        }
+      ],
+      "valorClp": "592599903",
+      "pesoFirma": "0.93",
+      "var12": "0.91",
+      "vol3a": "11.9",
+      "rating": "Primera clase nivel 3",
+      "escala": "acciones",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-018": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "90698970"
+        },
+        {
+          "moneda": "USD",
+          "valor": "847257"
+        }
+      ],
+      "valorClp": "853060585",
+      "pesoFirma": "1.34",
+      "var12": "-14.07",
+      "vol3a": "12.5",
+      "rating": "No aplica",
+      "escala": "cartera del fondo",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-019": {
+      "valores": [
+        {
+          "moneda": "USD",
+          "valor": "1565759"
+        }
+      ],
+      "valorClp": "1408869669",
+      "pesoFirma": "2.20",
+      "var12": "11.65",
+      "vol3a": "10.4",
+      "rating": "No aplica",
+      "escala": "cartera del fondo",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-020": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "54119088"
+        }
+      ],
+      "valorClp": "54119088",
+      "pesoFirma": "0.08",
+      "var12": "-10.42",
+      "vol3a": "13.5",
+      "rating": "No aplica",
+      "escala": "cartera del fondo",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-021": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1913222016"
+        },
+        {
+          "moneda": "USD",
+          "valor": "1059979"
+        }
+      ],
+      "valorClp": "2866990931",
+      "pesoFirma": "4.49",
+      "var12": "20.09",
+      "vol3a": "17.1",
+      "rating": "No aplica",
+      "escala": "cartera del fondo",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-022": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "157835330"
+        }
+      ],
+      "valorClp": "157835330",
+      "pesoFirma": "0.25",
+      "var12": "-17.94",
+      "vol3a": "13.7",
+      "rating": "No aplica",
+      "escala": "cuotas de fondo",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-023": {
+      "valores": [
+        {
+          "moneda": "USD",
+          "valor": "262462"
+        }
+      ],
+      "valorClp": "236163128",
+      "pesoFirma": "0.37",
+      "var12": "11.98",
+      "vol3a": "10.9",
+      "rating": "No aplica",
+      "escala": "cuotas de fondo",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-024": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "2219039031"
+        }
+      ],
+      "valorClp": "2219039031",
+      "pesoFirma": "3.47",
+      "var12": "8.41",
+      "vol3a": "0.5",
+      "rating": "Primera clase nivel 3",
+      "escala": "cuotas de fondo",
+      "riesgo": 5,
+      "duracion": "2.4"
+    },
+    "INS-025": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "919835360"
+        }
+      ],
+      "valorClp": "919835360",
+      "pesoFirma": "1.44",
+      "var12": "1.17",
+      "vol3a": "0.8",
+      "rating": "Primera clase nivel 3",
+      "escala": "cuotas de fondo",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-026": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "317904415"
+        },
+        {
+          "moneda": "USD",
+          "valor": "200711"
+        }
+      ],
+      "valorClp": "498503957",
+      "pesoFirma": "0.78",
+      "var12": "9.55",
+      "vol3a": "3.3",
+      "rating": "No aplica",
+      "escala": "evaluación interna",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-027": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "399392355"
+        },
+        {
+          "moneda": "USD",
+          "valor": "633104"
+        }
+      ],
+      "valorClp": "969058902",
+      "pesoFirma": "1.52",
+      "var12": "2.01",
+      "vol3a": "1.5",
+      "rating": "No aplica",
+      "escala": "evaluación interna",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-028": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "3732827766"
+        }
+      ],
+      "valorClp": "3732827766",
+      "pesoFirma": "5.84",
+      "var12": "0.00",
+      "vol3a": "0.0",
+      "rating": "No aplica",
+      "escala": "custodio",
+      "riesgo": 1,
+      "duracion": null
+    },
+    "INS-029": {
+      "valores": [
+        {
+          "moneda": "USD",
+          "valor": "1297482"
+        }
+      ],
+      "valorClp": "1167474538",
+      "pesoFirma": "1.83",
+      "var12": "0.00",
+      "vol3a": "0.0",
+      "rating": "No aplica",
+      "escala": "custodio",
+      "riesgo": 1,
+      "duracion": null
+    },
+    "INS-030": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "815576250"
+        }
+      ],
+      "valorClp": "815576250",
+      "pesoFirma": "1.28",
+      "var12": "4.46",
+      "vol3a": "0.1",
+      "rating": "AAfm",
+      "escala": "cuotas de fondo",
+      "riesgo": 1,
+      "duracion": "0.1"
+    },
+    "INS-031": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "117667932"
+        },
+        {
+          "moneda": "USD",
+          "valor": "360023"
+        }
+      ],
+      "valorClp": "441616636",
+      "pesoFirma": "0.69",
+      "var12": "4.11",
+      "vol3a": "0.1",
+      "rating": "AAfm",
+      "escala": "cuotas de fondo",
+      "riesgo": 1,
+      "duracion": "0.1"
+    },
+    "INS-032": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1699174286"
+        }
+      ],
+      "valorClp": "1699174286",
+      "pesoFirma": "2.66",
+      "var12": "0.05",
+      "vol3a": "5.8",
+      "rating": "No aplica",
+      "escala": "cuotas de fondo",
+      "riesgo": 4,
+      "duracion": "2.2"
+    },
+    "INS-033": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "494472104"
+        },
+        {
+          "moneda": "USD",
+          "valor": "2207294"
+        }
+      ],
+      "valorClp": "2480595569",
+      "pesoFirma": "3.88",
+      "var12": "-4.16",
+      "vol3a": "5.4",
+      "rating": "No aplica",
+      "escala": "cuotas de fondo",
+      "riesgo": 4,
+      "duracion": "3.0"
+    },
+    "INS-034": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "2281298608"
+        }
+      ],
+      "valorClp": "2281298608",
+      "pesoFirma": "3.57",
+      "var12": "6.62",
+      "vol3a": "2.9",
+      "rating": "No aplica",
+      "escala": "cuotas de fondo",
+      "riesgo": 3,
+      "duracion": "1.9"
+    },
+    "INS-035": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "-160800000"
+        }
+      ],
+      "valorClp": "-160800000",
+      "pesoFirma": "-0.25",
+      "var12": null,
+      "vol3a": null,
+      "rating": "No aplica",
+      "escala": "contraparte",
+      "riesgo": 5,
+      "duracion": "0.2"
+    },
+    "INS-036": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1468841232"
+        }
+      ],
+      "valorClp": "1468841232",
+      "pesoFirma": "2.30",
+      "var12": "3.60",
+      "vol3a": "4.0",
+      "rating": "AA",
+      "escala": "emisor local",
+      "riesgo": 3,
+      "duracion": "2.0"
+    },
+    "INS-037": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "247926130"
+        },
+        {
+          "moneda": "USD",
+          "valor": "310290"
+        }
+      ],
+      "valorClp": "527124937",
+      "pesoFirma": "0.82",
+      "var12": "-1.48",
+      "vol3a": "8.3",
+      "rating": "No aplica",
+      "escala": "cartera del fondo",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-038": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1102225535"
+        },
+        {
+          "moneda": "USD",
+          "valor": "362499"
+        }
+      ],
+      "valorClp": "1428402162",
+      "pesoFirma": "2.24",
+      "var12": "-9.67",
+      "vol3a": "8.6",
+      "rating": "No aplica",
+      "escala": "cartera del fondo",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-039": {
+      "valores": [],
+      "valorClp": "0",
+      "pesoFirma": "0.00",
+      "var12": "4.36",
+      "vol3a": "0.3",
+      "rating": "AA+fm",
+      "escala": "cuotas de fondo",
+      "riesgo": 2,
+      "duracion": "0.5"
+    },
+    "INS-040": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "1098021504"
+        },
+        {
+          "moneda": "USD",
+          "valor": "558404"
+        }
+      ],
+      "valorClp": "1600473270",
+      "pesoFirma": "2.50",
+      "var12": "8.57",
+      "vol3a": "2.3",
+      "rating": "No aplica",
+      "escala": "evaluación interna",
+      "riesgo": 6,
+      "duracion": null
+    },
+    "INS-041": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "2694653526"
+        }
+      ],
+      "valorClp": "2694653526",
+      "pesoFirma": "4.22",
+      "var12": "3.96",
+      "vol3a": "1.5",
+      "rating": "AA",
+      "escala": "emisor local",
+      "riesgo": 2,
+      "duracion": "2.6"
+    },
+    "INS-042": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "208243585"
+        }
+      ],
+      "valorClp": "208243585",
+      "pesoFirma": "0.33",
+      "var12": "8.37",
+      "vol3a": "0.8",
+      "rating": "BBB+fi",
+      "escala": "cuotas de fondo",
+      "riesgo": 5,
+      "duracion": null
+    },
+    "INS-043": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "201661952"
+        },
+        {
+          "moneda": "USD",
+          "valor": "5361892"
+        }
+      ],
+      "valorClp": "5026292050",
+      "pesoFirma": "7.87",
+      "var12": "-1.05",
+      "vol3a": "2.7",
+      "rating": "No aplica",
+      "escala": "cartera del fondo",
+      "riesgo": 2,
+      "duracion": "6.1"
+    },
+    "INS-044": {
+      "valores": [
+        {
+          "moneda": "CLP",
+          "valor": "707766344"
+        }
+      ],
+      "valorClp": "707766344",
+      "pesoFirma": "1.11",
+      "var12": "-16.86",
+      "vol3a": "13.6",
+      "rating": "Primera clase nivel 2",
+      "escala": "acciones",
+      "riesgo": 6,
+      "duracion": null
+    }
+  }
+}

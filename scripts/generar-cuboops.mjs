@@ -5,12 +5,13 @@
 // Determinista y con Decimal: la pantalla solo lee. Uso: node scripts/generar-cuboops.mjs
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
 const leer = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
-const Q = leer('src/datos/quillay.json')
-const L = leer('src/datos/extra/linaje.json')
-const C = leer('src/datos/extra/cubo.json')
-const SALIDA = 'src/datos/extra/cuboops.json'
+const Q = leerDatos()
+const L = leerExtra('linaje')
+const C = leerExtra('cubo')
+const SALIDA = rutaExtra('cuboops')
 const previo = fs.existsSync(SALIDA) ? leer(SALIDA) : {}
 
 const cuenta = Object.fromEntries(Q.cuentas.map((c) => [c.id, c]))
