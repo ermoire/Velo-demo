@@ -5,8 +5,8 @@ import { DATOS } from '@/varenne/lectura'
 import { FECHA_ENTREGA, ventanaDe } from './ventanas'
 
 const PANTALLAS = [
-  'src/pantallas/bpo/Ajustes.tsx',
-  'src/pantallas/cliente/Ajustes.tsx',
+  'src/pantallas/bpo/Ajustes.datos.ts',
+  'src/pantallas/cliente/Ajustes.datos.ts',
   'src/pantallas/bpo/Riesgos.datos.ts',
   'src/pantallas/bpo/Riesgos.logica.ts',
   'src/pantallas/bpo/Gerencial.logica.ts',
