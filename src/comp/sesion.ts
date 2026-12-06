@@ -553,3 +553,72 @@ export interface EtapaProspecto {
 }
 /** Por id de prospecto. Escribe /cliente/crm («Mover a…»); lo puede leer /cliente/propuestas. */
 export const ETAPAS_PROSPECTO = definirMapa<EtapaProspecto>('crm.etapas')
+
+// ───────────── Cartola, Carteras y Head (cliente) · auditoría de cartera (cliente y BPO) ─────────────
+// Los ids de los datos son locales a cada firma (F01, C01, P-10 se repiten; docs/DATOS-FIRMAS.md) y la sesión
+// sobrevive al cambio de firma: estas claves guardan cada entidad con el id global «ORG-EJ-02/C01» (el mismo formato
+// que `claveGlobal` de src/datos/firmas.ts) y cada pantalla lee solo las de su firma con `deFirma`.
+
+/** Id de una entidad dentro de una firma: «ORG-EJ-02/C01». */
+export const idEnFirma = (firmaId: string, id: string): string => `${firmaId}/${id}`
+
+/** Las entradas de una firma, con su id local («C01»). */
+export function deFirma<V>(mapa: Readonly<Record<string, V>>, firmaId: string): Record<string, V> {
+  const p = `${firmaId}/`
+  const out: Record<string, V> = {}
+  for (const [k, v] of Object.entries(mapa)) if (k.startsWith(p)) out[k.slice(p.length)] = v
+  return out
+}
+
+/** Ids locales de una lista de ids globales que son de esa firma (p. ej. las favoritas). */
+export const idsDeFirma = (ids: readonly string[], firmaId: string): string[] =>
+  ids.filter((k) => k.startsWith(`${firmaId}/`)).map((k) => k.slice(firmaId.length + 1))
+
+/** Envío de una cartola a la familia desde /cliente/cartola («Enviar al cliente»). */
+export interface EnvioCartola {
+  /** Alcance enviado («cartera:C01», «familia:F01») y su nombre visible. */
+  alcance: string
+  nombre: string
+  /** Familia que la recibe y correo al que se envió (lo escribe la persona en el formulario). */
+  familia: string
+  correo: string
+  /** Período y moneda de la vista enviada (etiquetas visibles). */
+  periodo: string
+  moneda: string
+  mensaje?: string
+  /** Formatos adjuntos: «PDF», «Excel». */
+  formatos: readonly string[]
+  personaId: string
+  en: number
+}
+/** Por alcance en la firma («ORG-EJ-01/cartera:C01»). Escribe /cliente/cartola; lo pueden leer CRM y Head («cartola enviada»). */
+export const ENVIOS_CARTOLA = definirMapa<EnvioCartola>('cartola.envios')
+
+/** Publicación de un cierre: lo aprueba quien firma en la firma. */
+export interface PublicacionCierre {
+  /** Corrida publicada («VAL-20261130-1») y mes visible («noviembre»). */
+  corrida: string
+  mes: string
+  personaId: string
+  en: number
+}
+/** Por corrida en la firma («ORG-EJ-01/VAL-20261130-1»). Escribe /cliente/head («Aprobar y publicar»); lo leen Head y Cartola. */
+export const CIERRES_PUBLICADOS = definirMapa<PublicacionCierre>('cierres.publicados')
+
+/** Clave de las carteras marcadas con estrella (`string[]` de ids globales «ORG-EJ-01/C05»; `idsDeFirma` las filtra). Escribe /cliente/carteras; lee /cliente/cartola. */
+export const CLAVE_CARTERAS_FAVORITAS = 'carteras.favoritas'
+
+/** Decisión sobre una señal de varenne en la auditoría de una cartera. */
+export interface DecisionSenal {
+  tipo: 'justificada' | 'excepcion'
+  /** Justificación o motivo, tal como se escribió (mínimo 10 caracteres). */
+  texto: string
+  /** Texto de la señal al decidir (para el historial y la evidencia). */
+  senal: string
+  carteraId: string
+  personaId: string
+  lado: 'cliente' | 'bpo'
+  en: number
+}
+/** Por id de posición en la firma («ORG-EJ-01/POS-0001»). Escribe la auditoría (src/comp/AuditoriaCartera.tsx) en /cliente/carteras y /bpo/carteras; la ven las dos. */
+export const DECISIONES_SENAL = definirMapa<DecisionSenal>('auditoria.senales')

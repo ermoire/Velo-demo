@@ -951,7 +951,7 @@ export default function CarterasCuerpo() {
         />
       ) : null}
       {xp ? <PanelExportar ids={r.carterasIds} fav={fav} periodo={m.ventanaRotulo} onCerrar={() => setXp(false)} /> : null}
-      {auditada ? <AuditoriaCartera carteraId={auditada} ventana={ventana} onCerrar={() => setAuditada(null)} /> : null}
+      {auditada ? <AuditoriaCartera carteraId={auditada} ventana={ventana} lado="bpo" onCerrar={() => setAuditada(null)} /> : null}
       {toast ? (
         <div className="toast">
           <div className="snackbar">

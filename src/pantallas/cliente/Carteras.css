@@ -5462,3 +5462,21 @@ html body .au .au-sum {
     gap: 10px 20px;
   }
 }
+
+/* Hoja de impresión («Exportar PDF»): la cartola del alcance, sin barra, botones, paneles laterales ni avisos. */
+@media print {
+  html body .ca-pg .ca-topr,
+  html body .ca-pg .ca-foot .btn,
+  html body .ca-pg .ca-tabs,
+  html body .ca-pg .pm-tb,
+  html body .asd,
+  html body .asd-v,
+  html body .dv,
+  html body .vk-tt,
+  html body [data-sonner-toaster] {
+    display: none !important;
+  }
+  html body .ca-pg .card {
+    box-shadow: none !important;
+  }
+}

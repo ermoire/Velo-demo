@@ -1831,3 +1831,66 @@ svg text {
   max-width: 100%;
   text-overflow: ellipsis;
 }
+
+/* Acciones en sesión: envío registrado bajo el título y botón para quitar la vista guardada elegida. */
+.ct2 .ct-env {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font: 400 13px/1.4 var(--font-sans);
+  color: var(--fg-muted);
+  min-width: 0;
+}
+.ct2 .ct-env span:last-child {
+  overflow-wrap: anywhere;
+}
+.ct2 .ct-f .ct-vq {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  flex: none;
+}
+.ct2 .ct-f .ct-vq:hover {
+  background: var(--p-n-100);
+  color: var(--fg);
+}
+.ct2 .ct-f .ct-vq svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.ct2 .ph-acts .btn:disabled {
+  opacity: 1;
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+/* Hoja de impresión (Exportar › PDF): solo el contenido de la cartola, sin barra, filtros, navegación ni avisos. */
+@media print {
+  html body .ph-acts,
+  html body .ct2 .ct-f,
+  html body .ct2 .ct-nav,
+  html body .vk-tt,
+  html body [data-sonner-toaster],
+  html body .ct2 .x-card .btn {
+    display: none !important;
+  }
+  html body .ct2 .x-card {
+    box-shadow: none !important;
+  }
+  html body .ct2 .page-head {
+    margin-bottom: 8px;
+  }
+}

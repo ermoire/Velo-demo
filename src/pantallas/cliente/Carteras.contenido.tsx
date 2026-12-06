@@ -2,8 +2,10 @@
 // Pestañas Resumen, Rentabilidad, Exposición y Posiciones; panel de alcance; mapa de política con filtros, favoritas,
 // agrupación por familia, orden y pantalla completa; panel de detalle por clase o instrumento; auditoría de cartera.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { avisarAccion } from '@/comp/Aviso'
 import AuditoriaCartera from '@/comp/AuditoriaCartera'
+import { exportarPDF } from '@/comp/exportar'
+import { CLAVE_CARTERAS_FAVORITAS, idEnFirma, idsDeFirma, useSesion } from '@/comp/sesion'
+import { firmaActiva } from '@/datos/firma-seleccion'
 import {
   SEL_CARTERAS,
   TONO_TINTA,
@@ -89,9 +91,9 @@ export default function CarterasContenido() {
   const [tabDrawer, setTabDrawer] = useState<TabAlcance>('rapido')
   const [q, setQ] = useState('')
   const [borrador, setBorrador] = useState<string>(SEL_CARTERAS.scope)
-  // favoritas (preferencia de la sesión), con aviso y deshacer
-  const [fav, setFav] = useState<ReadonlySet<string>>(new Set())
-  const [toast, setToast] = useState<{ t: string; deshacer: ReadonlySet<string> | null } | null>(null)
+  // favoritas: quedan en la sesión (las lee también el selector de alcance de la Cartola), con aviso y Deshacer
+  const favoritas = useSesion<string[]>(CLAVE_CARTERAS_FAVORITAS, [])
+  const fav = useMemo<ReadonlySet<string>>(() => new Set(idsDeFirma(favoritas.valor, firmaActiva())), [favoritas.valor])
   // auditoría y panel de detalle
   const [auditada, setAuditada] = useState<string | null>(null)
   const [detalle, setDetalle] = useState<Detalle | null>(null)
@@ -122,12 +124,6 @@ export default function CarterasContenido() {
   }
 
   useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 6000)
-    return () => clearTimeout(t)
-  }, [toast])
-
-  useEffect(() => {
     const alTecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (drawer) cerrarAlcance()
@@ -146,14 +142,14 @@ export default function CarterasContenido() {
   })
 
   const marcarFav = (id: string, nombre: string) => {
-    const antes = fav
-    const nuevo = new Set(fav)
-    const era = nuevo.has(id)
-    if (era) nuevo.delete(id)
-    else nuevo.add(id)
-    setFav(nuevo)
-    setToast({ t: era ? `${nombre} salió de tus favoritas` : `${nombre} quedó en tus favoritas`, deshacer: antes })
+    const era = fav.has(id)
+    const g = idEnFirma(firmaActiva(), id)
+    favoritas.hacer((antes) => (era ? antes.filter((x) => x !== g) : [...antes, g]), era ? `${nombre} salió de tus favoritas` : `${nombre} quedó en tus favoritas`, {
+      detalle: era ? undefined : 'Aparece arriba al elegir el alcance, aquí y en la Cartola.',
+      entidad: id,
+    })
   }
+  const pdf = () => exportarPDF(`Carteras ${v.pill.nombre}${v.pill.sub ? ` ${v.pill.sub}` : ''}`, `${v.pill.nombre} · elige «Guardar como PDF» en el diálogo de impresión`)
 
   // listas del panel de alcance, filtradas por la búsqueda
   const nq = sinTildes(q.trim())
@@ -513,7 +509,7 @@ export default function CarterasContenido() {
             </button>
           </div>{' '}
           <div className="ca-topr">
-            <button className="btn btn-secondary ca-b" type="button" onClick={avisarAccion}>
+            <button className="btn btn-secondary ca-b" type="button" onClick={pdf}>
               Exportar PDF
             </button>
           </div>
@@ -753,7 +749,7 @@ export default function CarterasContenido() {
             </li>
           </ol>{' '}
           <div className="ca-foot">
-            <button className="btn btn-secondary ca-b" type="button" onClick={avisarAccion}>
+            <button className="btn btn-secondary ca-b" type="button" onClick={pdf}>
               Exportar PDF
             </button>
             <span className="mini">varenne prepara; la decisión es tuya.</span>
@@ -1008,28 +1004,6 @@ export default function CarterasContenido() {
             </div>
           </aside>
         </>
-      ) : null}
-      {toast ? (
-        <div className="toast">
-          <div className="snackbar">
-            {toast.t}
-            {toast.deshacer ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setFav(toast.deshacer ?? new Set())
-                  setToast(null)
-                }}
-              >
-                Deshacer
-              </button>
-            ) : (
-              <button type="button" onClick={() => setToast(null)}>
-                Cerrar
-              </button>
-            )}
-          </div>
-        </div>
       ) : null}
     </>
   )

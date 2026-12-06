@@ -290,3 +290,29 @@ custodios de todas). Lógica pura en `src/comp/ajustes.logica.ts` (probada en `a
 Claves (una pantalla, por ámbito): `cliente.ajustes.<firmaId>.*` y `bpo.ajustes.*` con `valores`
 (`sec|rótulo` → `{ valor, inicial, rotulo }`), `propuestas`, `sesiones`, `conexiones`, `roles`, `invitados`,
 `solicitudes` y `seccion`. Escribe también en la compartida `TICKETS`.
+
+## 10. Cartola, Carteras, Head y auditoría de cartera
+
+Claves nuevas en `src/comp/sesion.ts`. Los ids de los datos son locales a cada firma (docs/DATOS-FIRMAS.md) y la
+sesión sobrevive al cambio de firma, así que estas claves guardan cada entidad con id global `idEnFirma(firma, id)`
+(«ORG-EJ-02/C01», el formato de `claveGlobal`) y cada pantalla lee solo lo suyo con `deFirma(mapa, firma)` /
+`idsDeFirma(lista, firma)`.
+
+| Constante | Clave | Valor por id | Escribe | Lee |
+| --- | --- | --- | --- | --- |
+| `ENVIOS_CARTOLA` | `cartola.envios` | `firma/alcance` → `{ alcance, nombre, familia, correo, periodo, moneda, mensaje?, formatos, personaId, en }` | `/cliente/cartola` («Enviar al cliente») | Cartola («Enviada a Familia X · ahora», «Reenviar»); CRM y Head podrían leerlo |
+| `CIERRES_PUBLICADOS` | `cierres.publicados` | `firma/corrida` → `{ corrida, mes, personaId, en }` | `/cliente/head` («Aprobar y publicar») | Head (panel «Publicado», contador de la barra), Cartola (meta «cierre publicado por ti») |
+| `CLAVE_CARTERAS_FAVORITAS` | `carteras.favoritas` | `string[]` de `firma/cartera` | `/cliente/carteras` (estrella) | Carteras (orden y filtro «Favoritas» del mapa), Cartola (grupo «Tus favoritas» del selector Alcance) |
+| `DECISIONES_SENAL` | `auditoria.senales` | `firma/posición` → `{ tipo: 'justificada'｜'excepcion', texto, senal, carteraId, personaId, lado, en }` | `src/comp/AuditoriaCartera.tsx` | la misma auditoría en `/cliente/carteras` y `/bpo/carteras` (fila, grupo, resumen, linaje del proceso, evidencia) |
+
+De una sola pantalla: `cliente.cartola.vistas` (`VISTAS_CARTOLA`, vistas guardadas, `firma/V-n` → `{ nombre, sel, en }`)
+y `cliente.cartola.sel` (filtros vigentes de la Cartola, sin aviso) en `src/pantallas/cliente/Cartola.acciones.ts`.
+
+- `AuditoriaCartera` recibe `lado` (`'cliente'` por omisión, `'bpo'` en /bpo/carteras: decide quién es «Tú»,
+  `USUARIO_ID` o `HEAD_ID`) y `firma` (por omisión la activa; solo cambia el espacio de ids de las decisiones: la
+  vista sigue leyendo los datos de la firma activa). Lógica pura y pruebas: `AuditoriaCartera.logica.ts`.
+- Formularios: `src/comp/DialogoAccion.tsx` (`<dialog>` modal con validación antes de `onEnviar`; trae su CSS).
+- Exportar: `exportarLibro(nombre, hojas)` (.xlsx de varias hojas, p. ej. la evidencia de auditoría) y
+  `exportarPDF(nombre)` (diálogo de impresión con el título como nombre de archivo; cada pantalla trae su
+  `@media print` que oculta barra, filtros, botones, paneles y avisos) en `src/comp/exportar.ts`. Cartola y Head
+  exportan Excel y PDF con el menú «Exportar» de la barra (`data-vk-pgx`, gn.js).
