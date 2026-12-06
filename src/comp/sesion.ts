@@ -424,3 +424,22 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+/** Lo que el equipo BPO hizo en la sesión sobre la cartola de una cuenta-día (slide de cartola). */
+export interface EstadoCartola {
+  /** Justificaciones aprobadas y precios liberados, por código de ítem o id de instrumento. */
+  ap?: Readonly<Record<string, { personaId: string; en: number }>>
+  /** Justificaciones devueltas con su comentario. */
+  dev?: Readonly<Record<string, { personaId: string; motivo: string; en: number }>>
+  /** Justificaciones agregadas a mano: explican lo que quedaba sin explicar (`monto`, decimal en texto). */
+  add?: readonly { id: string; tipo: string; descripcion: string; evidencia: string; monto: string; personaId: string; en: number }[]
+  /** Escalamiento al supervisor. */
+  esc?: { prioridad: string; que: string; pide: string; personaId: string; en: number }
+  /** Liberación de la cartola. */
+  rel?: { personaId: string; en: number }
+  /** Responsable reasignado por el Head del BPO (id de `personas`). */
+  resp?: { personaId: string; en: number }
+}
+/** Por claveGlobal(firmaId, id de cuenta-día) («ORG-EJ-02/CD-CTA-003-20261130»). Escribe la slide de cartola (/bpo/cartola
+ *  y la misma slide dentro de Mi día, Proceso y Monitor); lee también la lista de casos del corte. */
+export const CARTOLAS_BPO = definirMapa<EstadoCartola>('bpo.cartolas')

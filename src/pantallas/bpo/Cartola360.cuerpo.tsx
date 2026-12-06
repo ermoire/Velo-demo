@@ -1,6 +1,15 @@
 // Cuerpo de la Cartola 360 (BPO): título, filtros y los bloques. Todo sale de modeloCartola360().
+// Multi-cliente: con «Todos los clientes» se ve el bosque (las 4 firmas y sus 72 familias); al elegir un cliente o una
+// familia se abre su cartola (alcance en ?alcance=). «Guardar vista» y «Enviar a revisión» quedan en la sesión.
 import { useState } from 'react'
-import { avisarAccion } from '@/comp/Aviso'
+import { useSearchParams } from 'react-router-dom'
+import BosqueBpo from '@/comp/BosqueBpo'
+import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
+import { abrirEnFirma, useFirmaBpo } from '@/comp/firma-bpo'
+import { definirMapa, haceCuanto, useAhora, useMapa } from '@/comp/sesion'
+import { useClienteBpo } from '@/datos/cliente-bpo'
+import { ANALISTA_ID, HEAD_ID } from '@/datos/vistas-bpo'
+import { nombrePersona } from '@/varenne/lectura'
 import { SIN_DATO } from '@/datos/vistas'
 import { modeloCartola360, opcionesAlcance, opcionesVentana, resumenDe } from '@/datos/vistas-cartola360'
 import type { Kpi } from '@/datos/vistas-cartola360'
@@ -75,15 +84,92 @@ function Tabla({ cols, nombre, children }: { cols: string; nombre: string; child
   )
 }
 
+/** Vista guardada en la sesión (alcance, período y moneda), por firma. */
+interface VistaGuardada {
+  nombre: string
+  clave: string
+  ventana: string
+  moneda: string
+  en: number
+}
+const VISTAS_360 = definirMapa<VistaGuardada>('bpo.cartola360.vistas')
+/** Cartola enviada a revisión del Head del BPO, por firma, alcance y período. */
+interface EnRevision {
+  personaId: string
+  revisorId: string
+  en: number
+}
+const REVISION_360 = definirMapa<EnRevision>('bpo.cartola360.revision')
+
+const ALCANCE_INICIAL = 'cartera:C01'
+
 export default function Cartola360Cuerpo() {
-  const [clave, setClave] = useState('cartera:C01')
+  const f = useFirmaBpo()
+  const [, setQs] = useSearchParams()
+  const [, elegir] = useClienteBpo()
+  if (f.cargando)
+    return (
+      <div className="pg ct2" role="status">
+        Abriendo el cliente elegido…
+      </div>
+    )
+  if (f.todas)
+    return (
+      <BosqueBpo
+        modo="familias"
+        pantalla="Cartola 360"
+        onFirma={(id) => {
+          if (id !== f.firmaId) return abrirEnFirma(id, '/bpo/cartola360?alcance=organizacion')
+          elegir(id)
+          setQs({ alcance: 'organizacion' })
+        }}
+        onFamilia={(x) => {
+          const alc = `familia:${x.familiaId}`
+          if (x.firmaId !== f.firmaId) return abrirEnFirma(x.firmaId, `/bpo/cartola360?alcance=${alc}`)
+          elegir(x.firmaId)
+          setQs({ alcance: alc })
+        }}
+      />
+    )
+  return <Detalle firmaId={f.firmaId} />
+}
+
+function Detalle({ firmaId }: { firmaId: string }) {
+  const [qs, setQs] = useSearchParams()
+  const pedido = qs.get('alcance')
+  const clave = pedido && DATOS.alcances[pedido] ? pedido : ALCANCE_INICIAL
+  const setClave = (c: string) => setQs((q) => (q.set('alcance', c), q), { replace: true })
   const [ventana, setVentana] = useState(DATOS.ventanas[0]?.id ?? '2026-11')
   const [moneda, setMoneda] = useState('CLP')
+  const vistas = useMapa(VISTAS_360)
+  const revision = useMapa(REVISION_360)
+  const ahora = useAhora()
   const m = modeloCartola360(clave, ventana, moneda)
   const opciones = opcionesAlcance()
   if (!m) return <div className="pg ct2">{SIN_DATO}</div>
   const monedas = [...new Set(m.alcance.monedas.map((x) => x.moneda))]
   const monSel = resumenDe(m.alcance, moneda)?.moneda ?? monedas[0] ?? 'CLP'
+  const rotVentana = opcionesVentana().find((v) => v.id === ventana)?.rotulo ?? ventana
+  const claveVista = `${firmaId}/${clave}|${ventana}|${monSel}`
+  const guardada = vistas[claveVista]
+  const misVistas = Object.entries(vistas)
+    .filter(([k]) => k.startsWith(`${firmaId}/`))
+    .sort((a, b) => a[1].en - b[1].en)
+  const claveRev = `${firmaId}/${clave}|${ventana}`
+  const enRev = revision[claveRev]
+  const guardar = () =>
+    VISTAS_360.hacer(claveVista, { nombre: `${m.alcance.nombre} · ${rotVentana} · ${etiquetaMoneda(monSel)}`, clave, ventana, moneda: monSel, en: Date.now() }, 'Vista guardada', {
+      detalle: `${m.alcance.nombre} · ${rotVentana} · ${etiquetaMoneda(monSel)}`,
+    })
+  const aplicar = (v: VistaGuardada) => {
+    setClave(v.clave)
+    setVentana(v.ventana)
+    setMoneda(v.moneda)
+  }
+  const enviar = () =>
+    REVISION_360.hacer(claveRev, { personaId: ANALISTA_ID, revisorId: HEAD_ID, en: Date.now() }, `Cartola enviada a revisión · ${m.alcance.nombre}`, {
+      detalle: `La revisa ${nombrePersona(HEAD_ID)} (Head del BPO) antes de liberarla · ${rotVentana}`,
+    })
 
   return (
     <div className="pg ct2">
@@ -93,18 +179,33 @@ export default function Cartola360Cuerpo() {
           <div className="pg-meta">{m.meta}</div>
         </div>
         <div className="ph-acts">
-          <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
-            Guardar vista
+          <button className="btn btn-secondary" type="button" onClick={guardar} disabled={!!guardada} title={guardada ? 'Esta combinación ya está en tus vistas' : undefined}>
+            {guardada ? `Vista guardada · ${haceCuanto(guardada.en, ahora)}` : 'Guardar vista'}
           </button>
           <button className="btn btn-secondary" type="button" data-vk-pgx="1">
             Exportar
           </button>
-          <button className="btn btn-accent" type="button" onClick={avisarAccion}>
-            Enviar a revisión
+          <button className="btn btn-accent" type="button" onClick={enviar} disabled={!!enRev}>
+            {enRev ? `En revisión · ${haceCuanto(enRev.en, ahora)}` : 'Enviar a revisión'}
           </button>
         </div>
       </div>
+      {enRev ? (
+        <div className="c360-nota" role="status">
+          <span>
+            <b>Enviada a revisión</b> de {nombrePersona(enRev.revisorId)} (Head del BPO) · {haceCuanto(enRev.en, ahora)}. La cartola de {m.alcance.nombre} ({rotVentana}) espera su segunda firma.
+          </span>
+          <button
+            className="btn btn-secondary tk-sm"
+            type="button"
+            onClick={() => REVISION_360.hacer(claveRev, undefined, `Revisión retirada · ${m.alcance.nombre}`, { detalle: 'Vuelve a quedar en tus manos' })}
+          >
+            Retirar de revisión
+          </button>
+        </div>
+      ) : null}
       <div className="ct-f">
+        <SelectorClienteBpo />
         <label>
           Alcance
           <select aria-label="Alcance" value={clave} onChange={(e) => setClave(e.target.value)}>
@@ -146,6 +247,21 @@ export default function Cartola360Cuerpo() {
           </select>
         </label>
       </div>
+      {misVistas.length ? (
+        <div className="c360-vistas" aria-label="Tus vistas guardadas">
+          <span>Tus vistas</span>
+          {misVistas.map(([k, v]) => (
+            <span key={k} className={`c360-v ${k === claveVista ? 'on' : ''}`}>
+              <button type="button" onClick={() => aplicar(v)} aria-pressed={k === claveVista}>
+                {v.nombre}
+              </button>
+              <button type="button" aria-label={`Quitar la vista ${v.nombre}`} onClick={() => VISTAS_360.hacer(k, undefined, 'Vista quitada', { detalle: v.nombre })}>
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
       <nav className="ct-nav" aria-label="Secciones de la cartola">
         {SECCIONES.map(([l, id]) => (
           <button key={id} type="button" onClick={irA(id)}>

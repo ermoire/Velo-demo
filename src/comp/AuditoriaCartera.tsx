@@ -72,6 +72,8 @@ export default function AuditoriaCartera({
   carteraId: string
   ventana?: string
   onCerrar: () => void
+  /** Firma de la cartera (los ids se repiten entre firmas): úsala con claveGlobal para claves de sesión. La pasa /bpo/carteras. */
+  firmaId?: string
 }) {
   const v = useMemo(() => vistaAuditoria(carteraId, ventana), [carteraId, ventana])
   const [sel, setSel] = useState<string | null>(null)

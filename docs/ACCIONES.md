@@ -148,6 +148,7 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
 | `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `CARTOLAS_BPO` | `bpo.cartolas` | `claveGlobal(firma, cuenta-día)` → `EstadoCartola` (`ap`, `dev`, `add`, `esc`, `rel`, `resp`) | Slide de cartola (`/bpo/cartola` y la misma slide en Mi día, Proceso y Monitor) | Lista de casos de `/bpo/cartola`; Mi día y Monitor (liberadas, escaladas) |
 
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
@@ -197,3 +198,18 @@ pantalla**, así que cada uso debe migrarse:
 
 `avisarAccion(texto, { detalle })` con texto equivale a `accionHecha(texto, { detalle })`.
 Comprobación: `grep -rn avisarAccion src/pantallas/<lado>/<Pantalla>*` debe quedar vacío al terminar una pantalla.
+
+## 6. Carteras y cartolas del BPO (multi-cliente)
+
+`/bpo/carteras`, `/bpo/cartola360` y `/bpo/cartola` llevan el selector «Cliente» (`SelectorClienteBpo`). Con «Todos los
+clientes» muestran el bosque (`src/comp/BosqueBpo.tsx` sobre `src/datos/bosque-bpo.ts`: las 4 firmas con totales y las 72
+familias, o los casos de cartola, agrupados por cliente); al elegir un cliente, una familia o un caso se baja a su
+detalle. El detalle lee la firma activa: `useFirmaBpo()` / `abrirEnFirma(firmaId, ruta)` (`src/comp/firma-bpo.ts`)
+alinean la firma activa con el selector y recargan en esa firma cuando hace falta.
+
+| Pantalla | Acción | Clave |
+| --- | --- | --- |
+| Slide de cartola | Aprobar / devolver (motivo obligatorio) una justificación, liberar precios, agregar justificación (descripción obligatoria), escalar (pedido obligatorio), reasignar (Head), liberar la cartola y retirar la liberación; «Descargar original» baja el CSV del archivo | `CARTOLAS_BPO` (compartida) |
+| Carteras | Favoritas (estrella del panel de alcance); «Exportar cartolas» descarga un .xlsx (resumen + una hoja de posiciones por cartera) | `bpo.carteras.favoritas` (`claveGlobal(firma, cartera)` → boolean) |
+| Cartola 360 | «Guardar vista» (alcance, período y moneda; se reaplica o se quita desde «Tus vistas»), «Enviar a revisión» del Head y «Retirar de revisión» | `bpo.cartola360.vistas`, `bpo.cartola360.revision` |
+| Las tres, con «Todos los clientes» | «Exportar a Excel» del bosque (lo visible, con la búsqueda) | — |

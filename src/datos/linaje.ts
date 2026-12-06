@@ -2,7 +2,11 @@
 // scripts/generar-linaje.mjs a partir de Quillay (archivos, filas, reglas y procesos que llevan una fila del archivo
 // del custodio a la cifra del cierre; peso promedio, rentabilidad y contribución por ventana; renta fija y eventos).
 // Aquí solo se busca: ninguna función suma, pondera ni convierte importes.
-import datos from '@/datos/extra/linaje.json'
+import type LINAJE_JSON from '@/datos/extra/linaje.json'
+import { extraActiva } from '@/datos/firma-activa'
+
+// Extra de la firma activa (docs/DATOS-FIRMAS.md).
+const datos = await extraActiva<typeof LINAJE_JSON>('linaje')
 
 /** [peso promedio, rentabilidad, contribución, efecto precio, efecto ingresos, efecto moneda, ingresos, precio inicial]. */
 export type RentPosicion = readonly [string, string, string, string, string, string, string, string]

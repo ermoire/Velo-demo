@@ -1,7 +1,8 @@
 // Paneles de «Carteras» (BPO), fieles a Carteras.dc.html: selector de alcance (hoja lateral con borrador y resumen),
-// filtros del mapa de política, exportar cartolas en PDF y el cajón de detalle (clase o posición).
+// filtros del mapa de política, exportar cartolas (Excel) y el cajón de detalle (clase o posición).
 import { useMemo, useState } from 'react'
-import { avisarAccion } from '@/comp/Aviso'
+import { accionHecha } from '@/comp/sesion'
+import { descargarCartolas } from './Carteras.datos'
 import { DATOS } from '@/datos/vistas'
 import { alcancePorClave, cartera, compararDecimal, nombreCustodio, perfilDe } from '@/varenne/lectura'
 import { millones, plural } from '@/varenne/formato'
@@ -544,13 +545,27 @@ export function PanelFiltros({
 
 type ModoXp = 'uno' | 'lote' | 'all'
 
-export function PanelExportar({ ids, fav, periodo, onCerrar }: { ids: readonly string[]; fav: ReadonlySet<string>; periodo: string; onCerrar: () => void }) {
+export function PanelExportar({
+  ids,
+  fav,
+  periodo,
+  ventana,
+  firma,
+  onCerrar,
+}: {
+  ids: readonly string[]
+  fav: ReadonlySet<string>
+  periodo: string
+  ventana: string
+  firma: string
+  onCerrar: () => void
+}) {
   const todas = DATOS.carteras.map((c) => c.id)
   const [modo, setModo] = useState<ModoXp>(ids.length === 1 ? 'uno' : 'lote')
   const [uno, setUno] = useState(ids[0] ?? todas[0]!)
   const [selIds, setSelIds] = useState<string[]>([...ids])
   const [q, setQ] = useState('')
-  const [zip, setZip] = useState(true)
+  const [hojas, setHojas] = useState(true)
   const elegidas = modo === 'uno' ? [uno] : modo === 'all' ? todas : todas.filter((x) => selIds.includes(x))
   const lbl = (id: string) => `${cartera(id)?.nombre ?? id} · ${cartera(id)?.codigo ?? ''}`
   const rapidas: [string, string[]][] = [
@@ -566,15 +581,20 @@ export function PanelExportar({ ids, fav, periodo, onCerrar }: { ids: readonly s
   const multi = modo !== 'uno' && elegidas.length > 1
   const resumen = elegidas.length
     ? elegidas.length === 1
-      ? `Se genera 1 PDF: ${lbl(elegidas[0]!)}.`
-      : `Se generan ${elegidas.length} cartolas${zip ? ', un PDF por cartera en un .zip' : ' en un solo PDF, una tras otra'}.`
+      ? `Se exporta 1 cartola: ${lbl(elegidas[0]!)}, con su resumen y sus posiciones.`
+      : `Se exportan ${elegidas.length} cartolas en un libro Excel${hojas ? ': un resumen y una hoja con las posiciones de cada cartera' : ', una fila por cartera'}.`
     : 'Elige al menos una cartera.'
+  const exportar = () => {
+    const { archivo, n } = descargarCartolas(elegidas, ventana, periodo, firma, !multi || hojas)
+    accionHecha(n === 1 ? 'Cartola descargada' : `${n} cartolas descargadas`, { detalle: `${archivo} · ${periodo}` })
+    onCerrar()
+  }
   return (
     <>
       <div className="xp-v" onClick={onCerrar} />
-      <div className="xp" role="dialog" aria-modal="true" aria-label="Exportar cartolas en PDF">
+      <div className="xp" role="dialog" aria-modal="true" aria-label="Exportar cartolas">
         <div className="xp-h">
-          <h3>Exportar cartolas en PDF</h3>
+          <h3>Exportar cartolas</h3>
           <span>{periodo} · cada cartera en su moneda base</span>
           <button className="icon-btn xp-x" type="button" aria-label="Cerrar" onClick={onCerrar}>
             <X />
@@ -649,12 +669,12 @@ export function PanelExportar({ ids, fav, periodo, onCerrar }: { ids: readonly s
               <span className="xp-lb">Entrega</span>
               <div className="xp-r" role="radiogroup" aria-label="Entrega">
                 <label>
-                  <input type="radio" name="xp-out" checked={zip} onChange={() => setZip(true)} />
-                  Un PDF por cartera (.zip)
+                  <input type="radio" name="xp-out" checked={hojas} onChange={() => setHojas(true)} />
+                  Una hoja por cartera, con sus posiciones
                 </label>
                 <label>
-                  <input type="radio" name="xp-out" checked={!zip} onChange={() => setZip(false)} />
-                  Un solo PDF combinado
+                  <input type="radio" name="xp-out" checked={!hojas} onChange={() => setHojas(false)} />
+                  Solo el resumen, una fila por cartera
                 </label>
               </div>
             </div>
@@ -662,13 +682,13 @@ export function PanelExportar({ ids, fav, periodo, onCerrar }: { ids: readonly s
           <div className="xp-sum">{resumen}</div>
         </div>
         <div className="xp-f">
-          <span className="mini">{modo === 'all' || elegidas.length > 5 ? 'Los lotes grandes se preparan en segundo plano y quedan en Descargas.' : 'Cada PDF lleva su huella y la corrida de origen.'}</span>
+          <span className="mini">El libro lleva el corte y la corrida de origen en la hoja «Contexto».</span>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn btn-ghost" type="button" onClick={onCerrar}>
               Cancelar
             </button>
-            <button className="btn btn-accent" type="button" disabled={elegidas.length === 0} onClick={avisarAccion}>
-              {elegidas.length > 1 ? `Exportar ${elegidas.length} cartolas` : 'Exportar PDF'}
+            <button className="btn btn-accent" type="button" disabled={elegidas.length === 0} onClick={exportar}>
+              {elegidas.length > 1 ? `Exportar ${elegidas.length} cartolas` : 'Exportar cartola'}
             </button>
           </div>
         </div>
