@@ -6,9 +6,10 @@
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
-const VENTANAS = JSON.parse(fs.readFileSync('src/datos/extra/ventanas.json', 'utf8'))
+const Q = leerDatos()
+const VENTANAS = leerExtra('ventanas')
 const CORTE = Q.firma.corte
 
 // ───────── azar sembrado (mulberry32) ─────────
@@ -112,11 +113,14 @@ const mercado = {
 const historialOk = ['CUADRA_SIN_TOQUE', 'CUADRA_SIN_TOQUE', 'CUADRA_SIN_TOQUE', 'CUADRA_SIN_TOQUE', 'CUADRA_CON_TOQUE']
 const AJUSTES = ['Redondeo de la comisión de administración', 'Cargo de custodia registrado al día siguiente', 'Diferencia de tipo de cambio en un abono', 'Interés de la cuenta corriente sin registrar']
 // Diferencias preliminares de las cuentas aún sin evaluar (cartola − libro): se explican con la cola de Quillay.
+// En Quillay: el abono es MOV-00072 en CTA-015 y la cartola faltante es la de CTA-005 (Puerto Valores).
+const movSinClasificar = Q.movimientos.find((m) => m.estado === 'sin_clasificar')
+const cuentaFaltante = Q.cola.find((i) => i.tipo === 'file_missing')?.cuentaId
 const PRELIMINAR = {
-  // Abono «ABONO VARIOS REF 4471» (MOV-00072) en la cartola y no en el libro.
-  'CD-CTA-015-20261130': Q.movimientos.find((m) => m.id === 'MOV-00072').monto,
-  // Sin la cartola de movimientos de Puerto Valores, el libro no recoge los cargos de noviembre.
-  'CD-CTA-005-20261130': '-3120500',
+  // Abono «ABONO VARIOS REF 4471» en la cartola y no en el libro.
+  ...(movSinClasificar ? { [`CD-${movSinClasificar.cuentaId}-20261130`]: movSinClasificar.monto } : {}),
+  // Sin la cartola de movimientos del custodio, el libro no recoge los cargos de noviembre.
+  ...(cuentaFaltante ? { [`CD-${cuentaFaltante}-20261130`]: '-3120500' } : {}),
 }
 const responsables = ['P-01', 'P-03']
 const cuentasDia = {}
@@ -268,7 +272,7 @@ const PREFIJOS = [
   ['DIVIDENDO', 'dividendo', 'Dividendo en efectivo', 'force_credit', true, false, 'No aplica'],
 ]
 const SIGLA = { aporte: 'APO', retiro: 'RET', comision: 'COM', compra: 'CPA', venta: 'VTA', cupon: 'CUP', dividendo: 'DIV' }
-const COD = { 'CUS-AND': 'AND', 'CUS-PUE': 'PUE', 'CUS-ATL': 'ATL' }
+const COD = { 'CUS-AND': 'AND', 'CUS-PUE': 'PUE', 'CUS-ATL': 'ATL', 'CUS-MAU': 'MAU', 'CUS-BRI': 'BRI' }
 const reglas = []
 for (const cu of Q.custodios) {
   for (const [pref, tipo, canon, signo, instrumento, precio, comision] of PREFIJOS) {
@@ -348,7 +352,8 @@ const resumenProximos = ['CLP', 'USD'].map((moneda) => {
 
 // ───────── ingesta: duración de cada paso y formato de archivo por custodio ─────────
 const duracionControles = { recepcion: '4 s', 'QC-01': '2 s', 'QC-02': '7 s', 'QC-03': '3 s', 'QC-04': '5 s', 'QC-08': '1 s' }
-const formatoArchivo = { 'CUS-AND': 'CSV · separado por punto y coma', 'CUS-PUE': 'CSV · separado por comas', 'CUS-ATL': 'CSV · separado por comas' }
+const FORMATO_ARCHIVO = { 'CUS-AND': 'CSV · separado por punto y coma', 'CUS-PUE': 'CSV · separado por comas', 'CUS-ATL': 'CSV · separado por comas', 'CUS-MAU': 'CSV · separado por punto y coma', 'CUS-BRI': 'XLSX · una hoja por cuenta' }
+const formatoArchivo = Object.fromEntries(Q.custodios.map((c) => [c.id, FORMATO_ARCHIVO[c.id]]))
 
 const out = {
   corte: CORTE,
@@ -369,5 +374,5 @@ const out = {
   formatoArchivo,
   proximos30: { desde: '2026-12-01', hasta: '2026-12-30', eventos: proximos, resumen: resumenProximos },
 }
-fs.writeFileSync('src/datos/extra/operacion.json', JSON.stringify(out, null, 1) + '\n')
+escribirExtra('operacion', JSON.stringify(out, null, 1) + '\n')
 console.log(`operacion.json: ${Object.keys(cuentasDia).length} cuentas-día, ${reglas.length} reglas, ${grandes.length} movimientos grandes, liberadas ${serie.at(-1).liberadas} de ${total}`)

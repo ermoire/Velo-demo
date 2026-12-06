@@ -1,0 +1,366 @@
+{
+  "rotulo": "Referencia interna de la pantalla",
+  "corte": "2026-11-30",
+  "hoy": "2026-11-30 10:42",
+  "fuente": "Mesa de soporte de varenne. Familias F01–F18 y personas P-01…P-03 de Peumo Capital.",
+  "familias": [
+    "Todas las familias",
+    "Familia Amunátegui",
+    "Familia Bezanilla",
+    "Familia Cruzat",
+    "Familia Domínguez",
+    "Familia Echenique",
+    "Familia Fontaine"
+  ],
+  "objetivos": {
+    "Crítico": [
+      "1 h",
+      "4 h"
+    ],
+    "Material": [
+      "4 h",
+      "1 día"
+    ],
+    "Menor": [
+      "1 día",
+      "3 días"
+    ],
+    "Informativo": [
+      "1 día",
+      "5 días"
+    ]
+  },
+  "solicitudes": [
+    {
+      "id": "SUP-0417",
+      "title": "El precio del Fondo privado capital de crecimiento II llega con 3 días de atraso",
+      "fam": "Familia Fontaine",
+      "typ": "Dato",
+      "sev": "Crítico",
+      "st": 1,
+      "asg": "Josefa Muñoz",
+      "created": "2026-11-30 08:58",
+      "need": "El último precio recibido es del 25 nov y la política lo arrastra en Lira · Herencia. ¿Es atraso del administrador o de la carga?",
+      "met": null,
+      "link": "Problema PRB-0003 · precios con atraso",
+      "acts": [
+        {
+          "ts": "2026-11-30 08:58",
+          "who": "Tú",
+          "kind": "c",
+          "txt": "creaste la solicitud",
+          "body": "El último precio recibido es del 25 nov y la política lo arrastra en Lira · Herencia. ¿Es atraso del administrador o de la carga?",
+          "cuando": "hoy · 08:58"
+        },
+        {
+          "ts": "2026-11-30 09:06",
+          "who": "Josefa Muñoz",
+          "kind": "s",
+          "st": 1,
+          "txt": "tomó tu solicitud",
+          "cuando": "hoy · 09:06"
+        },
+        {
+          "ts": "2026-11-30 09:12",
+          "who": "Josefa Muñoz",
+          "kind": "m",
+          "txt": "te escribió",
+          "body": "El fondo publica su valor cuota una vez por semana. Estamos revisando si el administrador ya envió el de esta semana. Te avisamos antes de las 11:30.",
+          "cuando": "hoy · 09:12"
+        }
+      ],
+      "plazo": {
+        "sq": "wait",
+        "txt": "Quedan 50 min",
+        "sub": "Horas hábiles · resolución",
+        "bar": true,
+        "pct": 79,
+        "bcls": "wait"
+      },
+      "creadaCuando": "hoy · 08:58",
+      "restanteMin": 50
+    },
+    {
+      "id": "SUP-0415",
+      "title": "Agregar el atributo ESG a todos los fondos mutuos",
+      "fam": "Todas las familias",
+      "typ": "Mejora",
+      "sev": "Menor",
+      "st": 1,
+      "asg": "Valentina Soto",
+      "created": "2026-11-27 17:48",
+      "need": "Quiero un atributo «ESG» en la ficha de todos los fondos mutuos para poder filtrarlos en Carteras y en el Cubo.",
+      "met": null,
+      "link": "Cambio · pull request #214",
+      "acts": [
+        {
+          "ts": "2026-11-27 17:48",
+          "who": "Tú",
+          "kind": "c",
+          "txt": "creaste la solicitud",
+          "body": "Quiero un atributo «ESG» en la ficha de todos los fondos mutuos para poder filtrarlos en Carteras y en el Cubo.",
+          "cuando": "27 nov · 17:48"
+        },
+        {
+          "ts": "2026-11-30 09:40",
+          "who": "Valentina Soto",
+          "kind": "s",
+          "st": 1,
+          "txt": "tomó tu solicitud",
+          "cuando": "hoy · 09:40"
+        }
+      ],
+      "plazo": {
+        "sq": "ok",
+        "txt": "Quedan 2 días 1 h",
+        "sub": "Horas hábiles · resolución",
+        "bar": true,
+        "pct": 27,
+        "bcls": ""
+      },
+      "creadaCuando": "27 nov · 17:48",
+      "restanteMin": 1190
+    },
+    {
+      "id": "SUP-0414",
+      "title": "El benchmark del perfil Moderado debe usar el IPSA total return",
+      "fam": "Familia Bezanilla",
+      "typ": "Mejora",
+      "sev": "Menor",
+      "st": 2,
+      "asg": "Josefa Muñoz",
+      "created": "2026-11-26 10:02",
+      "need": "El benchmark hoy usa el IPSA de precio. Quiero el IPSA total return, con dividendos reinvertidos.",
+      "met": null,
+      "link": null,
+      "acts": [
+        {
+          "ts": "2026-11-26 10:02",
+          "who": "Tú",
+          "kind": "c",
+          "txt": "creaste la solicitud",
+          "body": "El benchmark hoy usa el IPSA de precio. Quiero el IPSA total return, con dividendos reinvertidos.",
+          "cuando": "26 nov · 10:02"
+        },
+        {
+          "ts": "2026-11-26 10:20",
+          "who": "Josefa Muñoz",
+          "kind": "s",
+          "st": 1,
+          "txt": "tomó tu solicitud",
+          "cuando": "26 nov · 10:20"
+        },
+        {
+          "ts": "2026-11-27 09:12",
+          "who": "Josefa Muñoz",
+          "kind": "s",
+          "st": 2,
+          "txt": "espera tu respuesta · el plazo queda en pausa",
+          "cuando": "27 nov · 09:12"
+        },
+        {
+          "ts": "2026-11-27 09:14",
+          "who": "Josefa Muñoz",
+          "kind": "m",
+          "txt": "te escribió",
+          "body": "¿Desde qué fecha cambiamos el benchmark? Recalcular toda la historia cambia la rentabilidad ya informada.",
+          "cuando": "27 nov · 09:14"
+        }
+      ],
+      "plazo": {
+        "sq": "wait",
+        "txt": "En pausa",
+        "sub": "Vuelve a correr cuando respondas",
+        "bar": true,
+        "pct": 44,
+        "bcls": "pend"
+      },
+      "creadaCuando": "26 nov · 10:02",
+      "restanteMin": 900
+    },
+    {
+      "id": "SUP-0412",
+      "title": "Aclarar la base de días de los bonos chilenos de tasa fija",
+      "fam": "Todas las familias",
+      "typ": "Consulta",
+      "sev": "Material",
+      "st": 2,
+      "asg": "Josefa Muñoz",
+      "created": "2026-11-27 11:05",
+      "need": "Necesito saber qué base de días usa hoy la valorización de los bonos chilenos de tasa fija.",
+      "met": null,
+      "link": null,
+      "acts": [
+        {
+          "ts": "2026-11-27 11:05",
+          "who": "Tú",
+          "kind": "c",
+          "txt": "creaste la solicitud",
+          "body": "Necesito saber qué base de días usa hoy la valorización de los bonos chilenos de tasa fija.",
+          "cuando": "27 nov · 11:05"
+        },
+        {
+          "ts": "2026-11-27 11:30",
+          "who": "Josefa Muñoz",
+          "kind": "s",
+          "st": 1,
+          "txt": "tomó tu solicitud",
+          "cuando": "27 nov · 11:30"
+        },
+        {
+          "ts": "2026-11-27 15:02",
+          "who": "Josefa Muñoz",
+          "kind": "s",
+          "st": 2,
+          "txt": "espera tu respuesta · el plazo queda en pausa",
+          "cuando": "27 nov · 15:02"
+        },
+        {
+          "ts": "2026-11-27 15:04",
+          "who": "Josefa Muñoz",
+          "kind": "m",
+          "txt": "te escribió",
+          "body": "Los 14 bonos usan ACT/360. ¿Hay alguno con otra base que debamos respetar?",
+          "cuando": "27 nov · 15:04"
+        }
+      ],
+      "plazo": {
+        "sq": "wait",
+        "txt": "En pausa",
+        "sub": "Vuelve a correr cuando respondas",
+        "bar": true,
+        "pct": 44,
+        "bcls": "pend"
+      },
+      "creadaCuando": "27 nov · 11:05",
+      "restanteMin": 300
+    },
+    {
+      "id": "SUP-0409",
+      "title": "Clasificar las transferencias entre custodios del 23 al 25 nov",
+      "fam": "Todas las familias",
+      "typ": "Dato",
+      "sev": "Material",
+      "st": 3,
+      "asg": "Josefa Muñoz",
+      "created": "2026-11-27 16:10",
+      "need": "Hay 9 transferencias entre custodios sin clasificar. Quiero que queden como «Transferencia» y no como aportes o retiros.",
+      "met": null,
+      "link": null,
+      "acts": [
+        {
+          "ts": "2026-11-27 16:10",
+          "who": "Tú",
+          "kind": "c",
+          "txt": "creaste la solicitud",
+          "body": "Hay 9 transferencias entre custodios sin clasificar. Quiero que queden como «Transferencia» y no como aportes o retiros.",
+          "cuando": "27 nov · 16:10"
+        },
+        {
+          "ts": "2026-11-27 16:40",
+          "who": "Josefa Muñoz",
+          "kind": "s",
+          "st": 1,
+          "txt": "tomó tu solicitud",
+          "cuando": "27 nov · 16:40"
+        },
+        {
+          "ts": "2026-11-30 09:12",
+          "who": "Josefa Muñoz",
+          "kind": "s",
+          "st": 3,
+          "txt": "la está verificando",
+          "cuando": "hoy · 09:12"
+        }
+      ],
+      "plazo": {
+        "sq": "wait",
+        "txt": "Quedan 1 h 10 min",
+        "sub": "Horas hábiles · resolución",
+        "bar": true,
+        "pct": 87,
+        "bcls": "wait"
+      },
+      "creadaCuando": "27 nov · 16:10",
+      "restanteMin": 70
+    },
+    {
+      "id": "SUP-0405",
+      "title": "Mostrar la caja como porcentaje en la cartola consolidada",
+      "fam": "Todas las familias",
+      "typ": "Mejora",
+      "sev": "Informativo",
+      "st": 4,
+      "asg": "Josefa Muñoz",
+      "created": "2026-11-02 15:20",
+      "need": "Quiero ver cuánto pesa la caja en cada cuenta, junto a las posiciones.",
+      "met": true,
+      "link": null,
+      "acts": [
+        {
+          "ts": "2026-11-02 15:20",
+          "who": "Tú",
+          "kind": "c",
+          "txt": "creaste la solicitud",
+          "body": "Quiero ver cuánto pesa la caja en cada cuenta, junto a las posiciones.",
+          "cuando": "2 nov · 15:20"
+        },
+        {
+          "ts": "2026-11-06 11:30",
+          "who": "Josefa Muñoz",
+          "kind": "s",
+          "st": 4,
+          "txt": "la resolvió",
+          "cuando": "6 nov · 11:30"
+        }
+      ],
+      "plazo": {
+        "sq": "ok",
+        "txt": "Cumplido",
+        "sub": "Resuelta dentro del plazo",
+        "bar": false
+      },
+      "creadaCuando": "2 nov · 15:20",
+      "restanteMin": null
+    },
+    {
+      "id": "SUP-0402",
+      "title": "Avisar por correo cuando varenne cierre el mes",
+      "fam": "Todas las familias",
+      "typ": "Mejora",
+      "sev": "Informativo",
+      "st": 4,
+      "asg": "Valentina Soto",
+      "created": "2026-10-28 09:10",
+      "need": "Quiero recibir un correo cuando termine el cierre de cada mes.",
+      "met": true,
+      "link": null,
+      "acts": [
+        {
+          "ts": "2026-10-28 09:10",
+          "who": "Tú",
+          "kind": "c",
+          "txt": "creaste la solicitud",
+          "body": "Quiero recibir un correo cuando termine el cierre de cada mes.",
+          "cuando": "28 oct · 09:10"
+        },
+        {
+          "ts": "2026-11-02 16:40",
+          "who": "Valentina Soto",
+          "kind": "s",
+          "st": 4,
+          "txt": "la resolvió",
+          "cuando": "2 nov · 16:40"
+        }
+      ],
+      "plazo": {
+        "sq": "ok",
+        "txt": "Cumplido",
+        "sub": "Resuelta dentro del plazo",
+        "bar": false
+      },
+      "creadaCuando": "28 oct · 09:10",
+      "restanteMin": null
+    }
+  ]
+}

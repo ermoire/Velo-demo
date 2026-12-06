@@ -1,0 +1,136 @@
+{
+  "rotulo": "Referencia interna de la pantalla",
+  "firma": "Canelo Wealth",
+  "hoy": "2026-11-30",
+  "moneda": "CLP",
+  "etapas": [
+    {
+      "id": "primer",
+      "nombre": "Primer contacto",
+      "prospectos": [
+        {
+          "nombre": "Familia Sandoval Pino",
+          "nota": "referida por Matías Olavarría",
+          "origen": "referida",
+          "monto": "900000000",
+          "banqueroId": "P-11"
+        },
+        {
+          "nombre": "Sociedad Agrícola Quilpué",
+          "nota": "evento de octubre",
+          "origen": "evento",
+          "monto": "450000000",
+          "banqueroId": "P-12"
+        },
+        {
+          "nombre": "Familia Ossa Reyes",
+          "nota": "sitio web",
+          "origen": "web",
+          "monto": "300000000",
+          "banqueroId": null
+        }
+      ]
+    },
+    {
+      "id": "diagnostico",
+      "nombre": "Diagnóstico",
+      "prospectos": [
+        {
+          "nombre": "Fundación Educacional Lonquén",
+          "nota": "espera estados financieros",
+          "origen": "evento",
+          "monto": "1200000000",
+          "banqueroId": "P-12"
+        },
+        {
+          "nombre": "Familia Barrientos",
+          "nota": "perfil de riesgo pendiente",
+          "origen": "referida",
+          "monto": "650000000",
+          "banqueroId": "P-10"
+        }
+      ]
+    },
+    {
+      "id": "propuesta",
+      "nombre": "Propuesta enviada",
+      "prospectos": [
+        {
+          "nombre": "Familia Zúñiga",
+          "nota": "enviada el 24 nov",
+          "origen": "referida",
+          "monto": "800000000",
+          "banqueroId": "P-11"
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Cierre",
+      "prospectos": [
+        {
+          "nombre": "Inversiones Pellín",
+          "nota": "contrato en revisión legal",
+          "origen": "evento",
+          "monto": "2100000000",
+          "banqueroId": "P-10"
+        }
+      ]
+    }
+  ],
+  "resumen": {
+    "prospectosActivos": "7",
+    "referidos": "3",
+    "patrimonioEnConversacion": "6400000000",
+    "reunionesSemana": "2",
+    "revisionesTrimestrales": "1",
+    "seguimientosVencidos": "2",
+    "vencidoMasAntiguoDias": "5",
+    "enCierre": {
+      "nombre": "Inversiones Pellín",
+      "monto": "2100000000"
+    }
+  },
+  "actividades": [
+    {
+      "fecha": "2026-11-25",
+      "con": "Vicente Morales",
+      "familiaId": "F09",
+      "para": "confirmar la nueva cuenta en dólares (borrador de pregunta INC-20261203-0016)",
+      "banqueroId": "P-12",
+      "vencida": true
+    },
+    {
+      "fecha": "2026-11-27",
+      "con": "Constanza Reyes",
+      "familiaId": "F02",
+      "para": "llamar por el abono del 27-11 y la solicitud INC-20261202-0011",
+      "banqueroId": "P-11",
+      "vencida": true
+    },
+    {
+      "fecha": "2026-12-03",
+      "con": "Matías Olavarría",
+      "familiaId": "F01",
+      "para": "revisión trimestral · llevar la cartola de noviembre",
+      "banqueroId": "P-10",
+      "vencida": false
+    },
+    {
+      "fecha": "2026-12-04",
+      "con": "Sebastián Vial",
+      "familiaId": "F11",
+      "para": "decidir el destino de un aporte",
+      "banqueroId": "P-11",
+      "vencida": false
+    },
+    {
+      "fecha": "2026-12-09",
+      "con": "Familia Zúñiga",
+      "familiaId": null,
+      "para": "presentación de la propuesta",
+      "banqueroId": "P-11",
+      "vencida": false
+    }
+  ]
+}

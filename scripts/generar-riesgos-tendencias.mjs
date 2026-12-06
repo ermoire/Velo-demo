@@ -4,8 +4,9 @@
 // Uso: node scripts/generar-riesgos-tendencias.mjs
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
+const Q = leerDatos()
 const CORTE = Q.firma.corte
 const CUENTAS = Q.cuentas.length
 const ARCH_POR_CUENTA = new Decimal(Q.entregas.length).div(CUENTAS).toNumber()
@@ -48,5 +49,5 @@ const salida = {
   corte: CORTE,
   puntos,
 }
-fs.writeFileSync('src/datos/extra/riesgos-tendencias.json', JSON.stringify(salida, null, 2) + '\n')
+escribirExtra('riesgos-tendencias', JSON.stringify(salida, null, 2) + '\n')
 console.log(`riesgos-tendencias.json: ${puntos.length} cierres, del ${cierres[0]} al ${cierres[cierres.length - 1]}`)
