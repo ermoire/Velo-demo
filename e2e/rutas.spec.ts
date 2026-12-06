@@ -15,7 +15,7 @@ test('hay 40 rutas (22 cliente + 18 BPO)', () => {
 
 test('la portada abre el login de cliente y de equipo en una ventana nueva', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Varenne instancia de demo' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Entrar a varenne' })).toBeVisible()
   for (const [boton, login, portal] of [
     ['Cliente', /\/cliente\/login$/, /\/cliente\/insights$/],
     ['Equipo', /\/bpo\/login$/, /\/bpo\/main$/],
