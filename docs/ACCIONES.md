@@ -173,6 +173,10 @@ indexadas por ids de la firma.
 | `DECISIONES_MOVIMIENTO` | `movimientos.decisiones` | `claveGlobal(firmaId, movId)` → `{ accion: 'registrado'｜'por_liquidar'｜'pregunta', tipo?, destino?, texto?, personaId, en }` | `/bpo/movimientos` | `/cliente/movimientos` (con `claveGlobal(firmaActiva(), id)`), `/bpo/proceso` |
 | `SEGUIMIENTOS_MOVIMIENTO` | `movimientos.seguimientos` | `claveGlobal(firmaId, movId) + ':recordatorio'｜':aviso'` → `{ tipo, personaId, en }` | `/bpo/movimientos` | — |
 
+| `RESOLUCIONES_CASO` | `cola.resoluciones` | `claveGlobal(firmaId, código)` → `{ modo: 'justificado'｜'tarea'｜'escalado', destino?, clase, causa, texto, evidencia, personaId, en }` | `/bpo/proceso` (panel del caso) | `/bpo/main` (bosque, pendientes), `/bpo/conciliacion`, `/bpo/qa`, `/bpo/equivalencias` |
+| `SOLICITUDES_FAMILIA` | `cola.solicitudes` | `claveGlobal(firmaId, código)` → `{ texto, personaId, en }` | `/bpo/proceso` («Solicitar a la familia», «Enviar a la familia») | `/cliente/cliestado`, `/cliente/clivalidar` |
+| `ENVIOS_VALORIZACION` | `cierre.valorizacion` | id de firma → `{ cartolas: ids de cuenta-día, personaId, en }` | `/bpo/proceso` (paso «Pase a valorización») | `/bpo/main` y bosque de `/bpo/proceso` (ya), Monitor |
+
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
 (cliente: `USUARIO_ID` de `@/datos/vistas-barra`; BPO: `HEAD_ID`/`ANALISTA_ID` de `@/datos/vistas-bpo`), y cada
@@ -337,3 +341,30 @@ Todo id de la sesión es `claveGlobal(firmaId, id)`.
 | | Nueva equivalencia (evidencia obligatoria, sin duplicar llave) · Proponer corrección (versión nueva) · Aprobar / Rechazar / Retirar una manual | `bpo.equivalencias.manuales` (`EQ_MANUALES`) | regla «Por aprobar» en el repositorio, pestaña «Por aprobar» recuenta |
 | | Aprobar / Rechazar con motivo una regla «por aprobar» del repositorio | `bpo.equivalencias.reglas` (`EQ_REGLAS`) | la regla pasa a Vigente o Rechazada, con quién y cuándo |
 | | «Ver como» (propone / aprueba) | `bpo.equivalencias.rol` | estado de vista; cuatro ojos: quien propone no aprueba |
+
+## 12. BPO multi-cliente · Mi día y Proceso del día
+
+Las dos pantallas respetan el selector compartido «Cliente» (`SelectorClienteBpo`, en la cabecera):
+
+- **Todos los clientes**: primero el bosque. Mi día muestra las 4 firmas (avance del cierre, cuentas-día liberadas,
+  cartolas recibidas, casos abiertos, patrimonio en MM CLP, total) y los widgets suman las firmas visibles; Proceso
+  muestra los tres pasos por firma (completitud, casuísticas, pase a valorización) con el total.
+- **Un cliente**: Mi día baja a sus familias y, al abrir una, a cada cuenta-día con sus casos (`Main.bosque.tsx`,
+  selectores en `Main.firmas.ts`, con `datosDe`, sin recargar). Proceso trabaja el proceso completo de esa firma: si
+  no es la firma activa, la activa con `elegirFirma` (una recarga, porque `lectura.ts` lee una firma por carga).
+- Lo hecho en la sesión se superpone en ambas (`estadoEfectivo`, `src/datos/cola-sesion.ts`): justificar un caso en
+  Proceso lo saca de «por resolver», puede hacer pasar su cartola a valorización y libera la cuenta-día en el bosque
+  de Mi día; el pendiente correspondiente aparece hecho («Justificado en Proceso del día · ahora»).
+
+Acciones (todas con «Deshacer», en el aviso y en la pantalla):
+
+| Pantalla | Acción | Clave |
+| --- | --- | --- |
+| `/bpo/proceso` | Justificar (exige descripción), crear tarea interna, escalar a la familia / supervisor / ambos | `RESOLUCIONES_CASO` |
+| `/bpo/proceso` | «Solicitar a la familia» (paso 1) y «Enviar a la familia» (panel del mensaje) | `SOLICITUDES_FAMILIA` |
+| `/bpo/proceso` | «Enviar N cartolas a valorización» (paso 4); la tabla marca «Enviada a valorización» | `ENVIOS_VALORIZACION` |
+| `/bpo/proceso` | «Ver original» abre la cartola de la cuenta-día del caso | — |
+| `/bpo/main` | Marcar pendiente hecho / reabrir | `bpo.midia.hechos` (mapa) |
+| `/bpo/main` | Agregar y quitar pendiente propio; agregar evento a la agenda | `bpo.midia.propios`, `bpo.midia.agenda` |
+| `/bpo/main` | «Volver a lo predeterminado» (widgets) | preferencia local, con Deshacer |
+| `/bpo/main` y `/bpo/proceso` | «Exportar» del bosque (Excel / CSV de lo visible) | — |
