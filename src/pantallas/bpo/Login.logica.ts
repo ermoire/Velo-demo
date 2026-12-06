@@ -59,8 +59,8 @@ class Component extends DCLogic {
       verify: function () {
         if (s.code.length !== 6)
           return self.setState({ err: 'El código tiene 6 dígitos. Revisa el que te llegó.' })
-        // Sin sesión real que abrir: el código válido entra directo a Mi día.
-        window.location.assign(import.meta.env.BASE_URL + 'bpo/main')
+        // Como el HTML: confirma la sesión y deja «Continuar» hacia Mi día.
+        self.setState({ step: 'done', err: '' })
       },
       back: function () {
         self.setState({ step: 'cred', code: '', err: '' })

@@ -82,5 +82,6 @@ export const embudo = (): ColumnaEmbudo[] =>
 export const actividades = (): FilaActividad[] =>
   datos.actividades.map((a) => ({ fecha: fechaCorta(a.fecha), con: a.con, para: a.para, banquero: banquero(a.banqueroId), vencida: a.vencida }))
 
-export const rotuloHoy = (): string => `Referencia interna del CRM · al ${fecha(datos.hoy)}`
+// Mismo corte y formato que el filtro de fecha de la barra («Hoy · 30 nov 2026»).
+export const rotuloHoy = (): string => `Referencia interna del CRM · al ${fechaCorta(datos.hoy)} ${datos.hoy.slice(0, 4)}`
 export { SIN_DATO }

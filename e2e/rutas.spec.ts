@@ -30,6 +30,11 @@ test('la portada abre el login de cliente y de equipo en una ventana nueva', asy
     await ventana.locator('#pw').press('Enter')
     await ventana.locator('#code').fill('123456')
     await ventana.getByRole('button', { name: 'Verificar y entrar' }).click()
+    if (boton === 'Equipo') {
+      // Como el HTML: «Sesión iniciada, …» y «Continuar» lleva a Mi día.
+      await expect(ventana.getByRole('heading', { name: /^Sesión iniciada, / })).toBeVisible()
+      await ventana.getByRole('link', { name: 'Continuar', exact: true }).click()
+    }
     await expect(ventana).toHaveURL(portal)
     await ventana.close()
   }
