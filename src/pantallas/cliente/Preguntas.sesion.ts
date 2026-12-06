@@ -81,4 +81,5 @@ export function nombreCanalInterno(escrito: string): string {
 }
 
 /** Mensaje de un canal interno de los datos (sin tarjeta). */
-export type MensajeInterno = { dia: string } | Pick<MensajeTexto, 'quien' | 'iniciales' | 'tinte' | 'hora' | 'texto'>
+export type MensajeInterno =
+  { dia: string } | Pick<MensajeTexto, 'quien' | 'iniciales' | 'tinte' | 'hora' | 'texto'>

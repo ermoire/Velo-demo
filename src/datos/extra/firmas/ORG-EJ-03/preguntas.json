@@ -32,14 +32,14 @@
         },
         {
           "quien": "Sofía Reyes",
-          "iniciales": "SB",
+          "iniciales": "SR",
           "tinte": "sage",
           "hora": "11:42",
           "texto": "¿Ese abono lo hicimos nosotros? Creo que fue una transferencia de Raimundo, pero no tengo el comprobante."
         },
         {
           "quien": "Florencia Arce",
-          "iniciales": "TH",
+          "iniciales": "FA",
           "tinte": "acento",
           "hora": "12:05",
           "texto": "Gracias, Sofía. Lo dejo como pregunta formal para que quede registrado y puedan adjuntar el comprobante."
@@ -109,7 +109,7 @@
         },
         {
           "quien": "Ignacio Vergara",
-          "iniciales": "CI",
+          "iniciales": "IV",
           "tinte": "acento",
           "hora": "16:20",
           "texto": "Andrés, revisamos si el dividendo de Minera Cumbre se reinvirtió. Les cuento apenas lo confirmemos con el custodio."
@@ -141,14 +141,14 @@
         },
         {
           "quien": "Valeria Olavarría",
-          "iniciales": "VA",
+          "iniciales": "VO",
           "tinte": "slate",
           "hora": "19:12",
           "texto": "Recibido, gracias. ¿Pueden agregar a la nueva tesorera en los envíos?"
         },
         {
           "quien": "Ignacio Vergara",
-          "iniciales": "CI",
+          "iniciales": "IV",
           "tinte": "acento",
           "hora": "19:30",
           "texto": "Quedó agregada. Les llegará desde la cartola de diciembre."
@@ -170,14 +170,14 @@
         },
         {
           "quien": "Camilo Espinoza",
-          "iniciales": "CG",
+          "iniciales": "CE",
           "tinte": "ochre",
           "hora": "08:50",
           "texto": "Queremos pasar parte de la cartera a otro custodio. ¿Qué necesitan de nuestra parte?"
         },
         {
           "quien": "Ignacio Vergara",
-          "iniciales": "CI",
+          "iniciales": "IV",
           "tinte": "acento",
           "hora": "09:02",
           "texto": "Les envío la lista de documentos. Queda registrado como consulta resuelta.",
@@ -185,7 +185,7 @@
         },
         {
           "quien": "Camilo Espinoza",
-          "iniciales": "CG",
+          "iniciales": "CE",
           "tinte": "ochre",
           "hora": "09:05",
           "texto": "Perfecto, gracias."
@@ -218,11 +218,57 @@
   "internos": [
     {
       "nombre": "ops-cierres",
-      "ultimo": "Josefa: cuadrada la cuenta CTA-004"
+      "ultimo": "Josefa: cuadrada la cuenta CTA-004",
+      "meta": "Canal interno · tu equipo y el equipo de cierres de varenne",
+      "mensajes": [
+        {
+          "dia": "28 nov"
+        },
+        {
+          "quien": "Ignacio Vergara",
+          "iniciales": "IV",
+          "tinte": "acento",
+          "hora": "17:20",
+          "texto": "¿Cómo va el cuadre de la cuenta CTA-004? La familia preguntó por su cartola."
+        },
+        {
+          "dia": "29 nov"
+        },
+        {
+          "quien": "Josefa Muñoz",
+          "iniciales": "JM",
+          "tinte": "petrol",
+          "hora": "09:15",
+          "texto": "Cuadrada la cuenta CTA-004. La diferencia era un cargo de custodia que llegó tarde en la cartola del custodio."
+        }
+      ]
     },
     {
       "nombre": "varenne-soporte",
-      "ultimo": "Martín: precio de fondo privado cargado"
+      "ultimo": "Martín: precio de fondo privado cargado",
+      "meta": "Canal interno · tu equipo y soporte de varenne",
+      "mensajes": [
+        {
+          "dia": "27 nov"
+        },
+        {
+          "quien": "Ignacio Vergara",
+          "iniciales": "IV",
+          "tinte": "acento",
+          "hora": "10:05",
+          "texto": "Uno de los fondos privados sigue sin precio de noviembre. ¿Lo pueden revisar antes del cierre?"
+        },
+        {
+          "dia": "28 nov"
+        },
+        {
+          "quien": "Martín Rivas",
+          "iniciales": "MR",
+          "tinte": "slate",
+          "hora": "15:40",
+          "texto": "Precio de fondo privado cargado. Quedó con la fecha del aviso del administrador."
+        }
+      ]
     }
   ],
   "automatizaciones": [

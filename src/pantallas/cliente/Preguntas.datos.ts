@@ -1,7 +1,11 @@
 // Datos de Mensajes (canales por familia y automatizaciones). Propios de la pantalla y coherentes con
 // Quillay Patrimonial: familias F01–F12, personas P-xx y los ítems de la cola. Ninguna cifra se calcula.
-import datos from '@/datos/extra/preguntas.json'
+import type PREGUNTAS from '@/datos/extra/preguntas.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { nombreFamilia } from '@/varenne/lectura'
+
+// Extra de la firma activa (Quillay: src/datos/extra/preguntas.json; las demás: extra/firmas/<ID>/preguntas.json).
+const datos = await extraActiva<typeof PREGUNTAS>('preguntas')
 
 export interface MensajeDia {
   dia: string

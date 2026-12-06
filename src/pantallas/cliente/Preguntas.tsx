@@ -23,7 +23,14 @@ export default function Preguntas(props: any) {
   const nuevos = useMapa(CANALES_NUEVOS)
   const autosSesion = useMapa(AUTOMATIZACIONES_SESION)
   const ahora = useAhora()
-  const dc_ = useDC(Component, { ...props, respuestas, enviados, nuevos, autos: autosSesion, ahora })
+  const dc_ = useDC(Component, {
+    ...props,
+    respuestas,
+    enviados,
+    nuevos,
+    autos: autosSesion,
+    ahora,
+  })
   const {
     abrirNuevo,
     adj,
@@ -287,20 +294,20 @@ export default function Preguntas(props: any) {
                   </div>
                   {ch?.esFamilia ? (
                     <>
-                  <a
-                    className="btn btn-ghost"
-                    href="/cliente/cartola"
-                    style={{ height: '32px', padding: '0 10px' }}
-                  >
-                    Cartola
-                  </a>
-                  <a
-                    className="btn btn-ghost"
-                    href="/cliente/main"
-                    style={{ height: '32px', padding: '0 10px' }}
-                  >
-                    Caso en Hoy
-                  </a>
+                      <a
+                        className="btn btn-ghost"
+                        href="/cliente/cartola"
+                        style={{ height: '32px', padding: '0 10px' }}
+                      >
+                        Cartola
+                      </a>
+                      <a
+                        className="btn btn-ghost"
+                        href="/cliente/main"
+                        style={{ height: '32px', padding: '0 10px' }}
+                      >
+                        Caso en Hoy
+                      </a>
                     </>
                   ) : null}
                 </div>{' '}
@@ -458,7 +465,12 @@ export default function Preguntas(props: any) {
                       </div>
                     ) : null}
                     <div className="bar">
-                      <button className="icon-btn" type="button" aria-label="Adjuntar" onClick={adjuntar}>
+                      <button
+                        className="icon-btn"
+                        type="button"
+                        aria-label="Adjuntar"
+                        onClick={adjuntar}
+                      >
                         <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                           <path d="M13.5 8.5l-5 5a2.1 2.1 0 0 1-3-3l6-6a3.5 3.5 0 0 1 5 5l-6.5 6.5" />
                         </svg>

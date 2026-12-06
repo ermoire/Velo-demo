@@ -78,6 +78,9 @@ for (const nombre of Object.keys(formato)) salida[nombre] = trasplantar(leerExtr
 
 // preguntas: iniciales de quien usa la pantalla
 salida.preguntas.usuario = { personaId: 'P-10', iniciales: iniciales(F.personas.find((p) => p.id === 'P-10').nombre) }
+// …y las de cada persona que escribe en un canal (familias e internos), que el trasplante no cambia.
+for (const c of [...salida.preguntas.canales, ...salida.preguntas.internos])
+  for (const m of c.mensajes ?? []) if (m.quien && m.quien !== 'varenne') m.iniciales = iniciales(m.quien)
 
 // cierresla: alcances con los conteos de la firma (las familias que no están en la plantilla no tienen meses).
 {

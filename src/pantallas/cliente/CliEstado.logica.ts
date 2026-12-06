@@ -10,9 +10,13 @@ import { preguntasFirma } from '@/datos/vistas-cliente-extra'
 import { itemOperacion, venceRespuesta } from '@/datos/operacion'
 import { DATOS } from '@/varenne/lectura'
 import { fecha } from '@/varenne/formato'
-import estado from '@/datos/extra/cliestado.json'
+import type CLIESTADO from '@/datos/extra/cliestado.json'
+import { extraActiva } from '@/datos/firma-activa'
 import { OBJETIVOS, SOLICITUDES } from './CliSolic.datos'
 import { solicitudesConSesion } from './CliSolic.sesion'
+
+// Extra de la firma activa (cumplimiento por prioridad, meta y equipo).
+const estado = await extraActiva<typeof CLIESTADO>('cliestado')
 
 class Component extends DCLogic {
   cliTickets() {

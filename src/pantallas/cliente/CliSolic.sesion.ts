@@ -77,7 +77,11 @@ export function solicitudDeTicket(t: TicketSesion, ahora: number): Solicitud {
 }
 
 /** Aplica, en orden, los pasos que el cliente dio en la sesión sobre una solicitud. */
-export function aplicarSeguimiento(t: Solicitud, seg: SeguimientoSolicitud | undefined, ahora: number): Solicitud {
+export function aplicarSeguimiento(
+  t: Solicitud,
+  seg: SeguimientoSolicitud | undefined,
+  ahora: number,
+): Solicitud {
   if (!seg || !seg.pasos.length) return t
   let r = t
   for (const p of seg.pasos) {
@@ -103,11 +107,24 @@ export function aplicarSeguimiento(t: Solicitud, seg: SeguimientoSolicitud | und
         acts: [
           ...r.acts,
           { ts, cuando, who: 'Tú', kind: 'm', txt: 'respondiste', body: p.texto ?? '' },
-          { ts, cuando, who: 'varenne', kind: 's', st: 1, txt: 'retomó tu solicitud · el plazo vuelve a correr' },
+          {
+            ts,
+            cuando,
+            who: 'varenne',
+            kind: 's',
+            st: 1,
+            txt: 'retomó tu solicitud · el plazo vuelve a correr',
+          },
         ],
       }
     } else {
-      r = { ...r, acts: [...r.acts, { ts, cuando, who: 'Tú', kind: 'm', txt: 'escribiste', body: p.texto ?? '' }] }
+      r = {
+        ...r,
+        acts: [
+          ...r.acts,
+          { ts, cuando, who: 'Tú', kind: 'm', txt: 'escribiste', body: p.texto ?? '' },
+        ],
+      }
     }
   }
   return r

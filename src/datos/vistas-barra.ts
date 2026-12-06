@@ -4,7 +4,11 @@ import { DATOS, colaPara, nombreFamilia, nombreCartera, persona, pendientesDeLaF
 import { fecha } from '@/varenne/formato'
 import type { ItemCola } from '@/varenne/tipos'
 import { porRevisar } from '@/datos/vistas-main'
-import datosMensajes from '@/datos/extra/preguntas.json'
+import type PREGUNTAS from '@/datos/extra/preguntas.json'
+import { extraActiva } from '@/datos/firma-activa'
+
+// Canales de Mensajes de la firma activa (contador del menú).
+const datosMensajes = await extraActiva<typeof PREGUNTAS>('preguntas')
 
 /** Quien tiene la sesión de ejemplo: la banquera administradora de la firma (P-10). */
 export const USUARIO_ID = 'P-10'

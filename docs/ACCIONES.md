@@ -147,7 +147,19 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `RESPUESTAS_PREGUNTAS` | `preguntas.respuestas` | código de pregunta → `{ texto, personaId, en }` | `/cliente/clivalidar` | `/cliente/preguntas`, `/cliente/cliestado`, `/cliente/main` (pendientes), BPO `/bpo/proceso`, `/bpo/qa`, `/bpo/main` (pregunta respondida por la firma) |
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
-| `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en, familia?, tipo? }` | Precios («Abrir ticket» / «Pedir ticket a varenne»), `/cliente/clisolic` («Nueva solicitud», con `familia` y `tipo`) | `/cliente/clisolic` y `/cliente/cliestado` (ya: las de `lado: 'cliente'`), `/bpo/proceso`, barra «Tickets» |
+| `SEGUIMIENTO_SOLICITUDES` | `solicitudes.seguimiento` | id de solicitud (`SUP-0414`, `T-0419`) → `{ pasos: [{ tipo: 'respuesta'｜'mensaje'｜'reabrir', texto?, en }] }` | `/cliente/clisolic` (responder, escribir, reabrir; Deshacer quita solo el último paso) | `/cliente/cliestado` (ya), `/bpo/proceso` |
+
+### Mensajes, Mis solicitudes y Estado del servicio (cliente)
+
+- `/cliente/preguntas` (Mensajes): las tarjetas de pregunta del canal escriben `RESPUESTAS_PREGUNTAS` («Confirmar…» responde
+  «Sí, confirmo»; «Aclarar» abre un cuadro de respuesta; «Revisar» y «Adjuntar…» abren el selector de archivos y responden
+  «Adjunto: <archivo>»). Lo respondido aquí se ve respondido en `/cliente/clivalidar`, en `/cliente/cliestado` y en el
+  contador del menú (y al revés). Claves propias (`Preguntas.sesion.ts`): `cliente.mensajes.enviados` (canal → mensajes
+  enviados), `cliente.mensajes.canales` (canales internos nuevos), `cliente.mensajes.automatizaciones` (interruptores).
+  Los canales internos (`ops-cierres`, `varenne-soporte` y los nuevos) tienen su propio hilo.
+- `/cliente/clisolic`: origen + sesión en `CliSolic.sesion.ts` (`solicitudesConSesion`), que usa también `/cliente/cliestado`.
+- Menú del cliente: `contadoresMenu(respondidas)` resta las preguntas respondidas en la sesión (tickets y canales).
 
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
