@@ -1,8 +1,10 @@
 // @ts-nocheck
 // Origen: CliValidar.dc.html. Las preguntas salen de la cola de Quillay (colaPara('firma') vía vistas-cliente-extra);
-// la lógica de filtros y orden es la heredada.
+// la lógica de filtros y orden es la heredada. Las respuestas enviadas en la sesión viven en RESPUESTAS_PREGUNTAS
+// (src/comp/sesion.ts, clave compartida «preguntas.respuestas»): llegan por props.respuestas y se superponen a la cola.
 import { DCLogic } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
+import { RESPUESTAS_PREGUNTAS, haceCuanto } from '@/comp/sesion'
+import { USUARIO_ID } from '@/datos/vistas-barra'
 import { preguntasFirma } from '@/datos/vistas-cliente-extra'
 import { CORTE } from '@/datos/vistas'
 import { venceRespuesta } from '@/datos/operacion'
@@ -26,9 +28,6 @@ class Component extends DCLogic {
       choice: '',
       errTxt: false,
       errChoice: false,
-      toast: '',
-      canUndo: false,
-      last: null,
     }
   }
   cliVals() {
@@ -85,6 +84,23 @@ class Component extends DCLogic {
       return Object.assign({}, v, { si: v.st - 1 })
     })
   }
+  // Cola de origen + respuestas enviadas en esta sesión (pasan a «Respondida · varenne la revisa»).
+  conSesion() {
+    const resp = this.props.respuestas || {},
+      ahora = this.props.ahora
+    return this.state.vs.map(function (v) {
+      const r = resp[v.id]
+      if (!r || v.si !== 0) return v
+      return Object.assign({}, v, {
+        st: 2,
+        si: 1,
+        reply: r.texto,
+        acts: v.acts.concat([
+          { ts: r.en, cuando: haceCuanto(r.en, ahora), who: 'Tú', kind: 'm', txt: 'respondiste', body: r.texto },
+        ]),
+      })
+    })
+  }
   norm(x) {
     return (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   }
@@ -117,31 +133,15 @@ class Component extends DCLogic {
       limSub: ls.sub,
     }
   }
-  toastObj(msg, undo) {
-    const self = this
-    if (this._tt) clearTimeout(this._tt)
-    this._tt = setTimeout(function () {
-      self.setState({ toast: '', canUndo: false })
-    }, 7000)
-    return { toast: msg, canUndo: !!undo }
-  }
-  undo() {
-    const s = this.state
-    if (this._tt) clearTimeout(this._tt)
-    if (!s.last) {
-      this.setState({ toast: '', canUndo: false })
-      return
-    }
-    this.setState({ vs: s.last, last: null, toast: '', canUndo: false })
-  }
   closeDr() {
     this.setState({ dr: false, full: false, txt: '', choice: '', errTxt: false, errChoice: false })
   }
   renderVals() {
     const s = this.state,
       self = this,
-      ST = this.ST()
-    const base = s.vs.filter(function (v) {
+      ST = this.ST(),
+      vs = this.conSesion()
+    const base = vs.filter(function (v) {
       return self.passOther(v)
     })
     const counts = ST.map(function (x, i) {
@@ -225,7 +225,7 @@ class Component extends DCLogic {
     )
     const hasF = !!s.q || s.fSt >= 0 || s.fTyp !== 'todos'
     const V = s.dr
-        ? s.vs.filter(function (v) {
+        ? vs.filter(function (v) {
             return v.id === s.sel
           })[0]
         : null,
@@ -313,7 +313,7 @@ class Component extends DCLogic {
         'Mostrando ' +
         sorted.length +
         ' de ' +
-        s.vs.length +
+        vs.length +
         ' preguntas · cola de ' +
         'Quillay Patrimonial, corte ' +
         fecha(CORTE),
@@ -362,13 +362,14 @@ class Component extends DCLogic {
           self.setState({ errTxt: true })
           return
         }
-        avisarAccion()
-      },
-      hasToast: !!s.toast,
-      toast: s.toast,
-      canUndo: s.canUndo,
-      undo: function () {
-        self.undo()
+        const full = isC ? s.choice + (body ? '. ' + body : '') : body
+        RESPUESTAS_PREGUNTAS.hacer(
+          T.id,
+          { texto: full, personaId: USUARIO_ID, en: Date.now() },
+          'Respuesta enviada a varenne · ' + T.id,
+          { detalle: 'Un analista la revisa antes de cerrar.', textoDeshecho: 'Respuesta retirada · ' + T.id + ' vuelve a esperar tu respuesta' },
+        )
+        self.setState({ txt: '', choice: '', errTxt: false, errChoice: false })
       },
     }
   }

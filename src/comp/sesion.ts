@@ -1,0 +1,424 @@
+// Acciones en sesión: lo que la persona aprueba, responde, envía o guarda cambia la pantalla y queda guardado
+// en sessionStorage mientras dure la pestaña. Al navegar a otra pantalla el cambio sigue ahí, y otra pantalla
+// que lea la misma clave lo ve (p. ej. una pregunta respondida en el cliente se ve respondida en el BPO).
+// Cada acción muestra un aviso en pasado con «Deshacer». Guía y claves compartidas: docs/ACCIONES.md.
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { toast } from 'sonner'
+
+// ───────────────────────── almacén ─────────────────────────
+
+/** Lo mínimo de `Storage` que usa el almacén (sessionStorage en el navegador; un Map en pruebas). */
+export interface Almacen {
+  getItem(clave: string): string | null
+  setItem(clave: string, valor: string): void
+  removeItem(clave: string): void
+}
+
+const PREFIJO = 'varenne:'
+
+function almacenEnMemoria(): Almacen {
+  const m = new Map<string, string>()
+  return {
+    getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => void m.set(k, v),
+    removeItem: (k) => void m.delete(k),
+  }
+}
+
+function almacenPorDefecto(): Almacen {
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) return window.sessionStorage
+  } catch {
+    // sessionStorage bloqueado (modo privado estricto): la sesión vive en memoria.
+  }
+  return almacenEnMemoria()
+}
+
+let almacen: Almacen = almacenPorDefecto()
+const cache = new Map<string, unknown>()
+const oyentes = new Map<string, Set<() => void>>()
+
+/** Cambia el almacén (pruebas). Sin argumento usa uno nuevo en memoria. Limpia la caché. */
+export function usarAlmacen(a: Almacen = almacenEnMemoria()): void {
+  almacen = a
+  cache.clear()
+  deshacedores.clear()
+}
+
+function avisar(clave: string): void {
+  oyentes.get(clave)?.forEach((fn) => fn())
+}
+
+/** Valor guardado en la sesión para `clave`, o `undefined` si nadie lo cambió. Identidad estable entre lecturas. */
+export function leerSesion<T>(clave: string): T | undefined {
+  if (cache.has(clave)) return cache.get(clave) as T | undefined
+  let valor: T | undefined
+  try {
+    const crudo = almacen.getItem(PREFIJO + clave)
+    valor = crudo === null ? undefined : (JSON.parse(crudo) as T)
+  } catch {
+    valor = undefined
+  }
+  cache.set(clave, valor)
+  return valor
+}
+
+/** Guarda `valor` (debe ser JSON). `undefined` borra la clave: la pantalla vuelve a sus datos de origen. */
+export function escribirSesion<T>(clave: string, valor: T | undefined): void {
+  try {
+    if (valor === undefined) almacen.removeItem(PREFIJO + clave)
+    else almacen.setItem(PREFIJO + clave, JSON.stringify(valor))
+  } catch {
+    // Sin espacio o sin almacén: el cambio queda solo en memoria.
+  }
+  cache.set(clave, valor)
+  avisar(clave)
+}
+
+/** Llama a `fn` cada vez que cambia `clave`. Devuelve la función para dejar de escuchar. */
+export function suscribirSesion(clave: string, fn: () => void): () => void {
+  let s = oyentes.get(clave)
+  if (!s) oyentes.set(clave, (s = new Set()))
+  s.add(fn)
+  return () => {
+    s.delete(fn)
+  }
+}
+
+// ───────────────────────── registro de acciones ─────────────────────────
+
+/** Una acción hecha en la sesión. `en` es la hora real (ms) en que se hizo. */
+export interface Hecho {
+  id: string
+  texto: string
+  /** Clave del almacén que cambió (si la hay) y entidad dentro de ella (p. ej. el código de la pregunta). */
+  clave?: string
+  entidad?: string
+  en: number
+}
+
+const CLAVE_REGISTRO = '_registro'
+const MAX_REGISTRO = 200
+const SIN_HECHOS: readonly Hecho[] = []
+// Las funciones para deshacer no se pueden guardar en sessionStorage: viven en memoria mientras la pestaña esté abierta.
+const deshacedores = new Map<string, () => void>()
+let secuencia = 0
+
+/** Todas las acciones de la sesión, la más reciente primero. */
+export function registroSesion(): readonly Hecho[] {
+  return leerSesion<Hecho[]>(CLAVE_REGISTRO) ?? SIN_HECHOS
+}
+
+/** La última acción sobre `clave` (y `entidad`, si se da) que sigue vigente (no deshecha). */
+export function ultimoHecho(clave: string, entidad?: string): Hecho | undefined {
+  return registroSesion().find(
+    (h) => h.clave === clave && (entidad === undefined || h.entidad === entidad),
+  )
+}
+
+/** Cómo se muestra el aviso. Por omisión, un toast de sonner; las pruebas lo cambian. */
+export interface Mostrador {
+  (texto: string, opciones: { detalle?: string; deshacer?: () => void }): void
+}
+
+const mostrarConSonner: Mostrador = (texto, { detalle, deshacer }) => {
+  toast(texto, {
+    description: detalle,
+    duration: deshacer ? 7000 : 3600,
+    action: deshacer ? { label: 'Deshacer', onClick: deshacer } : undefined,
+  })
+}
+let mostrar: Mostrador = mostrarConSonner
+
+/** Cambia cómo se muestran los avisos (pruebas). Sin argumento vuelve a sonner. */
+export function usarMostrador(m: Mostrador = mostrarConSonner): void {
+  mostrar = m
+}
+
+export interface Accion {
+  /** Lo que pasó, en pasado y concreto: «Precio aprobado», «Respuesta enviada a la familia Arancibia». */
+  texto: string
+  /** Una línea más de contexto bajo el texto (opcional): «Un analista la revisa antes de cerrar». */
+  detalle?: string
+  /** Hace el cambio. Debe escribir en el almacén (no solo en estado local) para que sobreviva a la navegación. */
+  aplicar: () => void
+  /** Revierte exactamente lo que hizo `aplicar`. Sin ella el aviso no ofrece «Deshacer». */
+  deshacer?: () => void
+  /** Para el historial: qué clave y qué entidad cambió (lo lee <EstadoAccion> y `ultimoHecho`). */
+  clave?: string
+  entidad?: string
+  /** Texto del aviso al deshacer. Por omisión «Deshecho: <texto en minúscula>». */
+  textoDeshecho?: string
+}
+
+/** Aplica la acción, la anota en el registro y muestra el aviso con «Deshacer». */
+export function hacer(a: Accion): Hecho {
+  a.aplicar()
+  const h: Hecho = {
+    id: `${Date.now().toString(36)}-${(++secuencia).toString(36)}`,
+    texto: a.texto,
+    en: Date.now(),
+    ...(a.clave !== undefined ? { clave: a.clave } : {}),
+    ...(a.entidad !== undefined ? { entidad: a.entidad } : {}),
+  }
+  escribirSesion(CLAVE_REGISTRO, [h, ...registroSesion()].slice(0, MAX_REGISTRO))
+  const fn = a.deshacer
+  if (fn) {
+    deshacedores.set(h.id, () => {
+      fn()
+      mostrar(a.textoDeshecho ?? `Deshecho: ${minusculaInicial(a.texto)}`, {})
+    })
+  }
+  mostrar(a.texto, { detalle: a.detalle, deshacer: fn ? () => deshacerHecho(h.id) : undefined })
+  return h
+}
+
+/** Deshace una acción por su id (una sola vez). Devuelve `false` si ya no se puede. */
+export function deshacerHecho(id: string): boolean {
+  const fn = deshacedores.get(id)
+  if (!fn) return false
+  deshacedores.delete(id)
+  escribirSesion(
+    CLAVE_REGISTRO,
+    registroSesion().filter((h) => h.id !== id),
+  )
+  fn()
+  return true
+}
+
+/** Aviso sin cambio de datos (p. ej. «Enlace copiado», «Excel descargado»). No ofrece «Deshacer». */
+export function accionHecha(texto: string, opciones: { detalle?: string } = {}): void {
+  mostrar(texto, { detalle: opciones.detalle })
+}
+
+function minusculaInicial(s: string): string {
+  return s.charAt(0).toLowerCase() + s.slice(1)
+}
+
+/** Borra todo lo guardado en la sesión por estas funciones (no toca otras claves de sessionStorage). */
+export function limpiarSesion(claves: readonly string[]): void {
+  for (const c of [...claves, CLAVE_REGISTRO]) escribirSesion(c, undefined)
+  deshacedores.clear()
+}
+
+// ───────────────────────── valores y mapas por clave ─────────────────────────
+
+/**
+ * Cambia el valor completo de `clave` como acción: aviso con «Deshacer», que devuelve el valor anterior.
+ * Para colecciones por entidad usa `mapa.hacer` (deshace solo esa entidad).
+ */
+export function cambiarSesion<T>(
+  clave: string,
+  inicial: T,
+  siguiente: T | ((antes: T) => T),
+  texto: string,
+  opciones: Pick<Accion, 'detalle' | 'entidad' | 'textoDeshecho'> = {},
+): Hecho {
+  const antes = leerSesion<T>(clave)
+  const nuevo =
+    typeof siguiente === 'function'
+      ? (siguiente as (a: T) => T)(antes === undefined ? inicial : antes)
+      : siguiente
+  return hacer({
+    ...opciones,
+    texto,
+    clave,
+    aplicar: () => escribirSesion(clave, nuevo),
+    deshacer: () => escribirSesion(clave, antes),
+  })
+}
+
+/** Colección de la sesión indexada por id de entidad (código de pregunta, id de instrumento…). */
+export interface MapaSesion<V> {
+  readonly clave: string
+  /** Todas las entradas cambiadas en la sesión. */
+  todos(): Readonly<Record<string, V>>
+  /** La entrada de `id`, o `undefined` si sigue como en los datos de origen. */
+  get(id: string): V | undefined
+  /** Cambia una entrada sin aviso (estado que debe persistir pero no es una acción). `undefined` la borra. */
+  poner(id: string, valor: V | undefined): void
+  /** Cambia una entrada como acción: aviso en pasado y «Deshacer» que restaura solo esa entrada. */
+  hacer(
+    id: string,
+    valor: V | undefined,
+    texto: string,
+    opciones?: Pick<Accion, 'detalle' | 'textoDeshecho'>,
+  ): Hecho
+}
+
+const VACIO: Readonly<Record<string, never>> = Object.freeze({})
+
+/** Declara una colección compartida. Declárala una sola vez (en este archivo si la leen varias pantallas). */
+export function definirMapa<V>(clave: string): MapaSesion<V> {
+  const todos = (): Readonly<Record<string, V>> => leerSesion<Record<string, V>>(clave) ?? VACIO
+  const poner = (id: string, valor: V | undefined) => {
+    const sig: Record<string, V> = { ...todos() }
+    if (valor === undefined) delete sig[id]
+    else sig[id] = valor
+    escribirSesion(clave, Object.keys(sig).length ? sig : undefined)
+  }
+  return {
+    clave,
+    todos,
+    get: (id) => todos()[id],
+    poner,
+    hacer(id, valor, texto, opciones = {}) {
+      const antes = todos()[id]
+      return hacer({
+        ...opciones,
+        texto,
+        clave,
+        entidad: id,
+        aplicar: () => poner(id, valor),
+        deshacer: () => poner(id, antes),
+      })
+    },
+  }
+}
+
+// ───────────────────────── hooks ─────────────────────────
+
+/**
+ * Valor de la sesión para `clave` con su setter y su historial. Se vuelve a pintar cuando cualquier pantalla
+ * o acción lo cambia. `inicial` es lo que hay si nadie lo cambió (no se guarda).
+ *
+ *   const { valor, set, hacer, ultimo } = useSesion('cubo.guardado', false)
+ *   hacer(true, 'Cubo guardado')          // aviso + Deshacer
+ */
+export function useSesion<T>(clave: string, inicial: T) {
+  const guardado = useSyncExternalStore(
+    (fn) => suscribirSesion(clave, fn),
+    () => leerSesion<T>(clave),
+    () => undefined,
+  )
+  const valor = guardado === undefined ? inicial : guardado
+  const set = useCallback(
+    (v: T | ((antes: T) => T)) => {
+      const antes = leerSesion<T>(clave)
+      const base = antes === undefined ? inicial : antes
+      escribirSesion(clave, typeof v === 'function' ? (v as (a: T) => T)(base) : v)
+    },
+    // `inicial` suele ser un literal: no debe recrear el setter en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clave],
+  )
+  const historial = useHistorial(clave)
+  return {
+    valor,
+    set,
+    /** Cambia el valor como acción (aviso en pasado + Deshacer). */
+    hacer: (
+      siguiente: T | ((antes: T) => T),
+      texto: string,
+      opciones?: Pick<Accion, 'detalle' | 'entidad' | 'textoDeshecho'>,
+    ) => cambiarSesion(clave, inicial, siguiente, texto, opciones),
+    /** Acciones vigentes sobre esta clave, la más reciente primero. */
+    historial,
+    ultimo: historial[0],
+  }
+}
+
+/** Entradas vigentes de un mapa compartido; se vuelve a pintar cuando cambian. */
+export function useMapa<V>(mapa: MapaSesion<V>): Readonly<Record<string, V>> {
+  const v = useSyncExternalStore(
+    (fn) => suscribirSesion(mapa.clave, fn),
+    () => leerSesion<Record<string, V>>(mapa.clave),
+    () => undefined,
+  )
+  return v ?? VACIO
+}
+
+/** Acciones vigentes (no deshechas) sobre `clave` (o todas si no se da), la más reciente primero. */
+export function useHistorial(clave?: string, entidad?: string): readonly Hecho[] {
+  const todos = useSyncExternalStore(
+    (fn) => suscribirSesion(CLAVE_REGISTRO, fn),
+    registroSesion,
+    () => SIN_HECHOS,
+  )
+  if (clave === undefined) return todos
+  return todos.filter((h) => h.clave === clave && (entidad === undefined || h.entidad === entidad))
+}
+
+// ───────────────────────── hora relativa ─────────────────────────
+
+/** «ahora», «hace 2 min», «hace 3 h»; pasado un día, la fecha y hora es-CL («06-12-2026 14:05»). */
+export function haceCuanto(en: number, ahora: number = Date.now()): string {
+  const s = Math.max(0, Math.round((ahora - en) / 1000))
+  if (s < 45) return 'ahora'
+  const min = Math.round(s / 60)
+  if (min < 60) return `hace ${min} min`
+  const h = Math.floor(min / 60)
+  if (h < 24) return `hace ${h} h`
+  const d = new Date(en)
+  const dos = (n: number) => String(n).padStart(2, '0')
+  return `${dos(d.getDate())}-${dos(d.getMonth() + 1)}-${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())}`
+}
+
+/** Hora actual que se renueva cada `cadaMs` (para que «ahora» pase a «hace 1 min» sin recargar). */
+export function useAhora(cadaMs = 30_000): number {
+  const [ahora, setAhora] = useState(() => Date.now())
+  useEffect(() => {
+    const t = window.setInterval(() => setAhora(Date.now()), cadaMs)
+    return () => window.clearInterval(t)
+  }, [cadaMs])
+  return ahora
+}
+
+// ───────────────────────── claves compartidas ─────────────────────────
+// Toda clave que lean dos pantallas o más se declara aquí, con su tipo, y se lista en docs/ACCIONES.md.
+// Las claves de una sola pantalla pueden vivir en esa pantalla con el prefijo de su ruta («cliente.cubo.…»).
+
+/** Respuesta de la firma a una pregunta de la cola de validación. */
+export interface RespuestaPregunta {
+  /** Texto tal como se envió («Sí, confirmo. Detalle…»). */
+  texto: string
+  /** Persona que respondió (id de `personas`, p. ej. la administradora de la firma). Cada lado la muestra a su modo («Tú» en el cliente). */
+  personaId: string
+  en: number
+}
+/** Por código de pregunta (p. ej. «Q-1042»). Escribe /cliente/clivalidar; leen las vistas de preguntas del cliente y del BPO. */
+export const RESPUESTAS_PREGUNTAS = definirMapa<RespuestaPregunta>('preguntas.respuestas')
+
+/** Decisión del Head del BPO sobre un ajuste de precio propuesto (cuatro ojos). */
+export interface DecisionAjuste {
+  estado: 'Aprobado' | 'Rechazado'
+  /** Quien decide (id de `personas`; el Head del BPO). */
+  personaId: string
+  motivo?: string
+  en: number
+}
+/** Por id de instrumento. Escribe /bpo/precios; lo ven /cliente/precios y /bpo/precios (cuerpo compartido), QA y Activos. */
+export const DECISIONES_AJUSTE = definirMapa<DecisionAjuste>('precios.ajustes')
+
+/** Pedido de precio al proveedor de un instrumento. */
+export interface PedidoPrecio {
+  proveedor: string
+  /** Quien lo pidió (id de `personas`: el equipo BPO o la administradora de la firma). */
+  personaId: string
+  en: number
+}
+/** Por id de instrumento. Escribe Precios (los dos lados); lo pueden leer QA y Activos. */
+export const PEDIDOS_PRECIO = definirMapa<PedidoPrecio>('precios.pedidos')
+
+/** Ticket o solicitud abierta desde una pantalla. */
+export interface TicketSesion {
+  numero: string
+  titulo: string
+  /** Ruta desde la que se abrió («/bpo/precios»). */
+  origen: string
+  /** Entidades a las que se refiere (ids de instrumento, códigos de movimiento…). */
+  referencias: readonly string[]
+  lado: 'cliente' | 'bpo'
+  en: number
+}
+/** Por número de ticket. Escriben las pantallas con «Abrir ticket» / «Pedir ticket a varenne»; leen CliSolic y Proceso. */
+export const TICKETS = definirMapa<TicketSesion>('tickets')
+
+/** Número del próximo ticket de la sesión («T-0419», «T-0420», …). */
+export function siguienteTicket(): string {
+  const usados = Object.keys(TICKETS.todos())
+    .map((k) => Number(k.replace(/\D/g, '')))
+    .filter((n) => Number.isFinite(n))
+  const n = usados.length ? Math.max(...usados) + 1 : 419
+  return `T-${String(n).padStart(4, '0')}`
+}

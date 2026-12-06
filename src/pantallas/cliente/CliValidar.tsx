@@ -1,6 +1,7 @@
 // Origen: CliValidar.dc.html (O7 · Ops · Tickets)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CliValidar.logica.ts
 import { useDC } from '@/comp/dc'
+import { RESPUESTAS_PREGUNTAS, useAhora, useMapa } from '@/comp/sesion'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
@@ -15,9 +16,11 @@ import css from './CliValidar.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CliValidar(props: any) {
-  const dc_ = useDC(Component, props)
+  // Respuestas de la sesión (clave compartida) y reloj para «ahora / hace 2 min».
+  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
+  const ahora = useAhora()
+  const dc_ = useDC(Component, { ...props, respuestas, ahora })
   const {
-    canUndo,
     choices,
     clearF,
     closeDr,
@@ -29,7 +32,6 @@ export default function CliValidar(props: any) {
     hasDr,
     hasF,
     hasRows,
-    hasToast,
     heads,
     infoTxt,
     noRes,
@@ -41,13 +43,11 @@ export default function CliValidar(props: any) {
     sel,
     send,
     tiles,
-    toast,
     toggleFull,
     txt,
     txtLabel,
     txtPh,
     typOpts,
-    undo,
   } = dc_
   return (
     <>
@@ -514,18 +514,6 @@ export default function CliValidar(props: any) {
             </aside>
           </>
         ) : null}{' '}
-        {hasToast ? (
-          <div className="toast">
-            <div className="snackbar">
-              {toast}
-              {canUndo ? (
-                <button type="button" onClick={undo}>
-                  Deshacer
-                </button>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
       </div>
     </>
   )

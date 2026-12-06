@@ -1,11 +1,29 @@
 // Cuerpo de la pantalla de Precios, compartido por /cliente/precios y /bpo/precios. Cada ruta pone su propio «chrome»
 // (barra superior, menú, migas) y monta este cuerpo. Motor sobre precios, seriesPrecio, tiposDeCambio e instrumentos de
-// Quillay Patrimonial (src/datos/vistas-precios.ts). La pantalla no calcula; las acciones avisan.
+// Quillay Patrimonial (src/datos/vistas-precios.ts). La pantalla no calcula.
+// Acciones de sesión (src/comp/sesion.ts, ver docs/ACCIONES.md): aprobar o rechazar el ajuste propuesto (solo el
+// BPO, cuatro ojos), pedir precio al proveedor y abrir ticket quedan en claves compartidas, así que el cliente ve lo
+// que decidió el BPO y al revés. «Exportar» descarga un .xlsx con lo que se ve (src/comp/exportar.ts).
 // Estilos en ./PreciosCuerpo.css: cada pantalla los suma a su hoja (después de la suya) para que se vean igual en los dos lados.
 import { Fragment, useEffect, useState } from 'react'
-import { avisarAccion } from '@/comp/Aviso'
+import EstadoAccion from '@/comp/EstadoAccion'
+import { exportarXLSX, hojaContexto, type Columna } from '@/comp/exportar'
+import {
+  DECISIONES_AJUSTE,
+  type DecisionAjuste,
+  PEDIDOS_PRECIO,
+  TICKETS,
+  haceCuanto,
+  siguienteTicket,
+  useAhora,
+  useMapa,
+} from '@/comp/sesion'
+import { USUARIO_ID } from '@/datos/vistas-barra'
+import { HEAD_ID } from '@/datos/vistas-bpo'
+import { nombrePersona } from '@/varenne/lectura'
 import {
   COLUMNAS,
+  FILAS as FILAS_TODAS,
   FECHA_MAX,
   FECHA_MIN,
   INSTRUMENTOS_HISTORICO,
@@ -26,7 +44,9 @@ import {
   titular,
   type ClaveHistorico,
   type FiltroEstado,
+  type FilaPrecio,
   type FiltrosHistorico,
+  type RegistroHistorico,
   type Serie,
   type VistaPrecios,
 } from '@/datos/vistas-precios'
@@ -54,6 +74,24 @@ const FILTROS_INICIALES: FiltrosHistorico = {
 /** Lado de la app donde se monta: decide a qué ruta van los enlaces internos (p. ej. la ficha del activo). */
 export type LadoPrecios = 'cliente' | 'bpo'
 
+// Columnas del .xlsx de instrumentos: lo que muestran las tablas «Mis precios» e «Insights», como se ve.
+const COLS_FILAS: readonly Columna<FilaPrecio>[] = [
+  { titulo: 'Instrumento', valor: (f) => f.nombre },
+  { titulo: 'Identificadores', valor: (f) => f.ids },
+  { titulo: 'Clase', valor: (f) => f.claseRotulo },
+  { titulo: 'Fuente', valor: (f) => f.fuente },
+  { titulo: 'Precio', valor: (f) => f.precio },
+  { titulo: 'Moneda', valor: (f) => f.moneda },
+  { titulo: 'Precio al', valor: (f) => f.fechaPrecio },
+  { titulo: 'Desfase', valor: (f) => f.edad },
+  { titulo: 'Máx. / arrastre', valor: (f) => f.politica },
+  { titulo: 'Tolerancia', valor: (f) => f.tolerancia },
+  { titulo: 'Var. mes', valor: (f) => f.variacion },
+  { titulo: 'Estado', valor: (f) => f.estado },
+  { titulo: 'Ajuste propuesto', valor: (f) => f.ajusteTipo },
+  { titulo: 'Carteras', valor: (f) => f.carteras },
+]
+
 export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
   const rutaActivos = `${import.meta.env.BASE_URL}${lado}/activos`
   const textoTicket = lado === 'bpo' ? 'Abrir ticket' : 'Pedir ticket a varenne'
@@ -70,7 +108,51 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
   const [tam, setTam] = useState<number>(50)
   const [pagina, setPagina] = useState(1)
 
+  const yo = lado === 'bpo' ? HEAD_ID : USUARIO_ID
+  const ahora = useAhora()
+  const decisiones = useMapa(DECISIONES_AJUSTE)
+  const pedidos = useMapa(PEDIDOS_PRECIO)
+  const tickets = useMapa(TICKETS)
+  const [rechazando, setRechazando] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  // Estado del ajuste propuesto con la decisión de la sesión encima («aprobado · hace 2 min»).
+  const estadoAjuste = (f: FilaPrecio) => {
+    const d = decisiones[f.id]
+    return d && f.ajusteEstado ? `${d.estado.toLowerCase()} · ${haceCuanto(d.en, ahora)}` : f.ajusteEstado
+  }
+  const contexto = (alcance: string) =>
+    hojaContexto([
+      ['Pantalla', 'Precios'],
+      ['Alcance', alcance],
+      ['Datos', meta()],
+    ])
+  const exportaFilas = (nombre: string, xs: readonly FilaPrecio[], alcance: string) =>
+    exportarXLSX(
+      nombre,
+      COLS_FILAS,
+      xs.map((f) => ({
+        ...f,
+        ajusteTipo: f.ajusteEstado ? `${f.ajusteTipo} · ${estadoAjuste(f)}` : f.ajusteTipo,
+      })),
+      [contexto(alcance)],
+    )
+  const abrirTicket = (ids: readonly string[], titulo: string) => {
+    const numero = siguienteTicket()
+    TICKETS.hacer(
+      numero,
+      { numero, titulo, origen: `/${lado}/precios`, referencias: ids, lado, en: Date.now() },
+      lado === 'bpo' ? `Ticket ${numero} abierto` : `Ticket ${numero} pedido a varenne`,
+      { detalle: titulo },
+    )
+  }
+  const ticketDe = (id: string) =>
+    Object.values(tickets)
+      .filter((t) => t.referencias.includes(id))
+      .sort((a, b) => b.en - a.en)[0]
+
   const cierraTodo = () => {
+    setRechazando(false)
+    setMotivo('')
     setAbierto(null)
     setComparando(false)
     setAmpliado(false)
@@ -104,6 +186,8 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
     cierraTodo()
   }
   const det = abierto ? detalle(abierto) : null
+  const pedido = det ? pedidos[det.fila.id] : undefined
+  const ticket = det ? ticketDe(det.fila.id) : undefined
   const cmp = comparando ? comparar(marcadas) : null
 
   // histórico
@@ -422,7 +506,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                       <span className="n">{r.tolerancia}</span>
                       <span>
                         {r.ajusteTipo}
-                        <span className="sub">{r.ajusteEstado}</span>
+                        <span className="sub">{estadoAjuste(r)}</span>
                       </span>
                       <span className="n">{r.fuentes}</span>{' '}
                       <span>
@@ -458,7 +542,31 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                     Quitar filtros
                   </button>
                 ) : null}
-                <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  disabled={total === 0}
+                  onClick={() =>
+                    exportarXLSX(
+                      tituloHist,
+                      cols.map(
+                        (c): Columna<RegistroHistorico> => ({
+                          titulo: c.label,
+                          valor: (r) => {
+                            const x = celdaHistorico(r, c.k)
+                            return x.s ? `${x.t} · ${x.s}` : x.t
+                          },
+                        }),
+                      ),
+                      registros,
+                      [
+                        contexto(
+                          `${numero(String(total))} ${total === 1 ? unidad[0] : unidad[1]}, ${rotuloOrden}, con los filtros aplicados (todas las páginas)`,
+                        ),
+                      ],
+                    )
+                  }
+                >
                   Exportar
                 </button>
               </div>
@@ -723,10 +831,29 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
           >
             Comparar
           </button>{' '}
-          <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+          <button
+            className="btn btn-secondary"
+            type="button"
+            onClick={() =>
+              exportaFilas(
+                'Precios seleccionados',
+                FILAS_TODAS.filter((f) => marcadas.includes(f.id)),
+                `${nMarcadas} ${nMarcadas === 1 ? 'instrumento seleccionado' : 'instrumentos seleccionados'}`,
+              )
+            }
+          >
             Exportar
           </button>{' '}
-          <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+          <button
+            className="btn btn-secondary"
+            type="button"
+            onClick={() =>
+              abrirTicket(
+                marcadas,
+                `Revisar el precio de ${nMarcadas} ${nMarcadas === 1 ? 'instrumento' : 'instrumentos'}`,
+              )
+            }
+          >
             {textoTicket}
           </button>{' '}
           <button className="btn btn-ghost" type="button" onClick={() => setMarcadas([])}>
@@ -774,13 +901,52 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                 <a className="btn btn-secondary" href={rutaActivos}>
                   Abrir la ficha del activo
                 </a>
-                <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                  Pedir precio al proveedor
-                </button>
-                <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
-                  {textoTicket}
-                </button>
+                {pedido ? null : (
+                  <button
+                    className="btn btn-ghost"
+                    type="button"
+                    onClick={() =>
+                      PEDIDOS_PRECIO.hacer(
+                        det.fila.id,
+                        { proveedor: det.fila.fuente, personaId: yo, en: Date.now() },
+                        `Precio pedido a ${det.fila.fuente}`,
+                        { detalle: det.fila.nombre },
+                      )
+                    }
+                  >
+                    Pedir precio al proveedor
+                  </button>
+                )}
+                {ticket ? null : (
+                  <button
+                    className="btn btn-ghost"
+                    type="button"
+                    onClick={() =>
+                      abrirTicket([det.fila.id], `Revisar el precio de ${det.fila.nombre}`)
+                    }
+                  >
+                    {textoTicket}
+                  </button>
+                )}
               </div>
+              {pedido || ticket ? (
+                <div className="pr-hechos">
+                  {pedido ? (
+                    <EstadoAccion
+                      texto={`Precio pedido a ${pedido.proveedor}`}
+                      en={pedido.en}
+                      tono="c-wait"
+                    />
+                  ) : null}
+                  {ticket ? (
+                    <EstadoAccion
+                      texto={`Ticket ${ticket.numero} ${lado === 'bpo' ? 'abierto' : 'pedido a varenne'}`}
+                      en={ticket.en}
+                      tono="c-wait"
+                    />
+                  ) : null}
+                </div>
+              ) : null}
             </div>{' '}
             <div className="dr-body">
               <div style={{ display: 'grid', gap: '8px' }}>
@@ -855,7 +1021,41 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                     }}
                   >
                     {det.nota}
-                  </p>
+                  </p>{' '}
+                  {det.fila.ajusteEstado ? (
+                    <BloqueAjuste
+                      fila={det.fila}
+                      decision={decisiones[det.fila.id]}
+                      puedeDecidir={lado === 'bpo'}
+                      rechazando={rechazando}
+                      motivo={motivo}
+                      ahora={ahora}
+                      alRechazar={() => setRechazando(true)}
+                      alMotivo={setMotivo}
+                      alDecidir={(estado) => {
+                        DECISIONES_AJUSTE.hacer(
+                          det.fila.id,
+                          {
+                            estado,
+                            personaId: HEAD_ID,
+                            en: Date.now(),
+                            ...(estado === 'Rechazado' ? { motivo: motivo.trim() } : {}),
+                          },
+                          estado === 'Aprobado'
+                            ? `Ajuste aprobado · ${det.fila.nombre}`
+                            : `Ajuste rechazado · ${det.fila.nombre}`,
+                          {
+                            detalle:
+                              estado === 'Aprobado'
+                                ? 'Queda en el linaje del precio, con quién lo propuso y quién lo aprobó.'
+                                : 'El precio vigente no cambió.',
+                          },
+                        )
+                        setRechazando(false)
+                        setMotivo('')
+                      }}
+                    />
+                  ) : null}
                 </div>{' '}
                 <div style={{ display: 'grid', gap: '10px', alignContent: 'start' }}>
                   <span className="eyebrow" style={{ fontSize: '12px' }}>
@@ -1002,10 +1202,41 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                 clic en una fila resalta su línea.
               </p>{' '}
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={() =>
+                    exportarXLSX(
+                      'Comparar precios',
+                      [
+                        { titulo: 'Instrumento', valor: (l) => l.nombre },
+                        { titulo: 'Identificadores', valor: (l) => l.ids },
+                        { titulo: 'Primer cierre', valor: (l) => l.primero },
+                        { titulo: 'Último cierre', valor: (l) => l.ultimo },
+                        { titulo: 'Var. mes', valor: (l) => l.variacion },
+                        { titulo: 'Desfase', valor: (l) => l.edad },
+                      ],
+                      cmp.lineas,
+                      [
+                        contexto(
+                          `Comparación de ${cmp.lineas.length} instrumentos, ${cmp.x0} a ${cmp.x1}`,
+                        ),
+                      ],
+                    )
+                  }
+                >
                   Exportar estos {cmp.lineas.length}
                 </button>
-                <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={() =>
+                    abrirTicket(
+                      cmp.lineas.map((l) => l.id),
+                      `Revisar el precio de ${cmp.lineas.length} instrumentos comparados`,
+                    )
+                  }
+                >
                   {textoTicket}
                 </button>
               </div>
@@ -1014,5 +1245,94 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
         </>
       ) : null}
     </>
+  )
+}
+
+/** Ajuste propuesto en el panel: la decisión de la sesión o, en el BPO, los botones de cuatro ojos. */
+function BloqueAjuste({
+  fila,
+  decision,
+  puedeDecidir,
+  rechazando,
+  motivo,
+  ahora,
+  alRechazar,
+  alMotivo,
+  alDecidir,
+}: {
+  fila: FilaPrecio
+  decision: DecisionAjuste | undefined
+  puedeDecidir: boolean
+  rechazando: boolean
+  motivo: string
+  ahora: number
+  alRechazar: () => void
+  alMotivo: (m: string) => void
+  alDecidir: (estado: DecisionAjuste['estado']) => void
+}) {
+  if (decision) {
+    return (
+      <div className="pr-ajuste">
+        <EstadoAccion
+          texto={decision.estado === 'Aprobado' ? 'Ajuste aprobado' : 'Ajuste rechazado'}
+          en={decision.en}
+          tono={decision.estado === 'Aprobado' ? 'c-ok' : 'c-err'}
+        />
+        <span className="mini">
+          {decision.estado === 'Aprobado'
+            ? `${fila.ajusteTipo} aprobada por ${nombrePersona(decision.personaId)}, Head del BPO, ${haceCuanto(decision.en, ahora)}. Queda en el linaje del precio.`
+            : `Rechazado por ${nombrePersona(decision.personaId)}, Head del BPO, ${haceCuanto(decision.en, ahora)}. Motivo: ${decision.motivo ?? ''}. El precio vigente no cambió.`}
+        </span>
+      </div>
+    )
+  }
+  if (!puedeDecidir) {
+    return (
+      <div className="pr-ajuste">
+        <span className="mini">
+          El ajuste espera la aprobación del Head del BPO: quien propone no aprueba.
+        </span>
+      </div>
+    )
+  }
+  const motivoOk = motivo.trim().length >= 10
+  return (
+    <div className="pr-ajuste">
+      <span className="mini">Quien propone no aprueba: lo decide el Head del BPO.</span>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <button className="btn btn-accent" type="button" onClick={() => alDecidir('Aprobado')}>
+          Aprobar como Head del BPO
+        </button>
+        {rechazando ? null : (
+          <button className="btn btn-secondary" type="button" onClick={alRechazar}>
+            Rechazar con motivo
+          </button>
+        )}
+      </div>
+      {rechazando ? (
+        <div style={{ display: 'grid', gap: '8px' }}>
+          <label className="mini" htmlFor="pr-motivo">
+            Motivo del rechazo (mínimo 10 caracteres)
+          </label>
+          <textarea
+            id="pr-motivo"
+            className="input"
+            rows={2}
+            value={motivo}
+            onChange={(e) => alMotivo(e.target.value)}
+          />
+          <div>
+            <button
+              className="btn btn-secondary"
+              type="button"
+              disabled={!motivoOk}
+              onClick={() => alDecidir('Rechazado')}
+            >
+              Rechazar el ajuste
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
   )
 }

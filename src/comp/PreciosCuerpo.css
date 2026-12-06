@@ -911,3 +911,9 @@
     min-width: 560px;
   }
 }
+
+/* Acciones de la sesión en el panel: pastillas «Precio pedido · ahora» y bloque del ajuste propuesto. */
+.pr-hechos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pr-ajuste{display:grid;gap:10px;padding:12px 14px;border-radius:var(--r-sm);background:var(--surface-2);justify-items:start}
+.pr-ajuste .mini{color:var(--fg-body)}
+.pr-ajuste textarea{width:100%;min-width:0;resize:vertical}
