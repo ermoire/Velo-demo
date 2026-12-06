@@ -424,3 +424,28 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+// ── Cola del equipo BPO (multi-firma: la clave es claveGlobal(firmaId, código), p. ej. «ORG-EJ-02/INC-0412») ──
+
+/** Decisión del Head del BPO sobre un ítem que esperaba su aprobación. */
+export interface DecisionCola {
+  /** Aprobada: el ítem se resuelve con la propuesta. Devuelta: vuelve al analista con la instrucción. */
+  estado: 'Aprobada' | 'Devuelta'
+  instruccion?: string
+  /** Quien decide (id de `personas`; el Head del BPO). */
+  personaId: string
+  en: number
+}
+/** Escribe /bpo/gerencial (Monitor); deberían leerla /bpo/main, /bpo/proceso y /bpo/qa (cola del equipo). */
+export const DECISIONES_COLA = definirMapa<DecisionCola>('cola.decisiones')
+
+/** Responsable de un ítem de la cola cambiado en la sesión («Tomar el caso», «Reasignar»). */
+export interface AsignacionCola {
+  /** Nuevo responsable (id de `personas` del equipo BPO). */
+  personaId: string
+  /** Quien lo asignó. */
+  porId: string
+  en: number
+}
+/** Escribe /bpo/gerencial (Monitor); deberían leerla /bpo/main y /bpo/proceso. */
+export const ASIGNACIONES_COLA = definirMapa<AsignacionCola>('cola.asignaciones')

@@ -3,7 +3,7 @@ import { DATOS } from '@/varenne/lectura'
 import { conteoCuadre, cuadra } from './vistas-bpo'
 import { titular } from '@/pantallas/bpo/Conciliacion.datos'
 import { CONCILIADAS, POR_CONCILIAR } from '@/pantallas/bpo/Main.datos'
-import { indicadores } from '@/pantallas/bpo/Gerencial.datos'
+import { indicadores, vista } from '@/pantallas/bpo/Gerencial.datos'
 
 describe('conteo de cuentas que cuadran (una sola definición para las pantallas BPO)', () => {
   const k = conteoCuadre()
@@ -28,7 +28,7 @@ describe('conteo de cuentas que cuadran (una sola definición para las pantallas
     expect(titular().sum).toMatch(/^Se conciliaron 37 de 42 cuentas: .* no puede cerrarse: falta un archivo procesado\. 4 cuentas no pueden cerrarse/)
     expect(CONCILIADAS).toBe(k.cuadran)
     expect(POR_CONCILIAR).toBe(k.porRevisar)
-    const ind = indicadores()
+    const ind = indicadores(vista(['ORG-EJ-01']))
     expect(ind.find((i) => i.id === 'd0')?.v).toBe('37')
     expect(ind.find((i) => i.id === 'blk')?.v).toBe('5')
   })

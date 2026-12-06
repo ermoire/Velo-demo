@@ -1,32 +1,14 @@
-// Resultado de la conciliación por posición (Quillay Patrimonial). Solo lee, compara y da formato.
-// Lado varenne: posición, precio y tipo de cambio de Quillay. Lado custodio: cantidades de la cartola (QC-02 pasa en
+// Resultado de la conciliación por posición, multi-cliente (las firmas visibles del BPO). Solo lee, compara y da formato.
+// Lado varenne: posición, precio y tipo de cambio de cada firma. Lado custodio: cantidades de la cartola (QC-02 pasa en
 // todas las cartolas de saldos, así que coinciden con el libro), precio según la cartola del custodio
-// (src/datos/extra/precios-extra.json) y, en la caja, el saldo del libro más la diferencia del cuadre de caja
-// (src/datos/extra/operacion.json). Solo cuentas que cuadran: lo que impide cerrar vive en el control del proceso
-// y nunca como fila de resultado.
-import { DATOS } from '@/varenne/lectura'
+// (precios-extra de la firma) y, en la caja, el saldo del libro más la diferencia del cuadre de caja (operacion de la
+// firma). Solo cuentas que cuadran: lo que impide cerrar vive en el control del proceso y nunca como fila de resultado.
+// Ids de salida: claves globales firma/id (los ids locales se repiten entre firmas).
 import { Decimal, type DecimalValue } from '@/varenne/decimal'
 import { etiquetaMoneda, fecha, fechaHora, numero } from '@/varenne/formato'
 import type { CuentaDia, Posicion } from '@/varenne/tipos'
-import {
-  ETIQUETA_VEREDICTO,
-  cuadra,
-  nombreCartera,
-  nombreCustodio,
-  referenciaCuenta,
-  toleranciaTexto,
-} from '@/datos/vistas-bpo'
-import {
-  cajaDe,
-  causaAjuste,
-  diferenciaConEstado,
-  historialCuentaDia,
-  liquidacionDe,
-  responsableCuentaDia,
-  sinExplicarTexto,
-} from '@/datos/operacion'
-import { DIAS, extraDe } from '@/datos/precios-extra'
-import { artefactoDe } from '@/datos/linaje'
+import { ETIQUETA_VEREDICTO, cuadra } from '@/datos/vistas-bpo'
+import { ctxDeClave, type CtxBpo } from '@/datos/bpo-contexto'
 
 /** Catálogo de presentación (JUS-xxx): no sustituye a los identificadores técnicos. */
 export const GLOSAS: Record<string, string> = {
@@ -63,6 +45,8 @@ const GLOSA_AJUSTE: Record<string, string> = {
 export type ResLinea = 'C' | 'J'
 export interface LineaCon {
   id: string
+  firmaId: string
+  cuentaId: string
   res: ResLinea
   cdId: string
   cliId: string
@@ -90,6 +74,7 @@ export interface LineaCon {
 }
 
 interface Base {
+  x: CtxBpo
   p: Posicion
   cd: CuentaDia
   esCaja: boolean
@@ -109,17 +94,15 @@ interface Base {
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 const cero = (s: string) => /^[+−-]?0(,0+)?$/.test(s)
 const conSigno = (x: DecimalValue, dp: number) => numero(x.toFixed(dp), dp, true)
-const nombreFamilia = (id: string) => DATOS.familias.find((f) => f.id === id)?.nombre ?? id
-const instr = (id: string) => DATOS.instrumentos.find((i) => i.id === id)
 
-function base(p: Posicion, cd: CuentaDia): Base {
-  const ins = instr(p.instrumentoId)
+function base(x: CtxBpo, p: Posicion, cd: CuentaDia): Base {
+  const ins = x.instrumento(p.instrumentoId)
   const esCaja = ins?.tipo === 'caja'
   const dq = esCaja ? (p.monedaInstrumento === 'CLP' ? 0 : 2) : (ins?.decimalesCantidad ?? 0)
   const qV = new Decimal(p.cantidad)
-  const caja = cajaDe(cd.id)
+  const caja = x.cajaDe(cd.id)
   const qC = esCaja ? qV.plus(caja?.diferencia ?? '0') : qV
-  const cart = esCaja ? undefined : extraDe(p.instrumentoId)?.precio.cartola
+  const cart = esCaja ? undefined : x.extraPrecio(p.instrumentoId)?.precio.cartola
   const pV = new Decimal(p.precio)
   const pC = cart ? new Decimal(cart.precio) : pV
   const ajuste = esCaja ? caja?.ajuste : null
@@ -131,6 +114,7 @@ function base(p: Posicion, cd: CuentaDia): Base {
       ? 'JUS-001'
       : ''
   return {
+    x,
     p,
     cd,
     esCaja,
@@ -148,15 +132,15 @@ function base(p: Posicion, cd: CuentaDia): Base {
   }
 }
 
-const bases = (): Base[] =>
-  DATOS.cuentasDia
+const bases = (x: CtxBpo): Base[] =>
+  x.d.cuentasDia
     .filter((c) => cuadra(c.veredicto))
     .flatMap((cd) =>
-      DATOS.posiciones.filter((p) => p.cuentaId === cd.cuentaId).map((p) => base(p, cd)),
+      x.d.posiciones.filter((p) => p.cuentaId === cd.cuentaId).map((p) => base(x, p, cd)),
     )
 
-function nombreActivo(p: Posicion): { asset: string; name: string } {
-  const ins = instr(p.instrumentoId)
+function nombreActivo(x: CtxBpo, p: Posicion): { asset: string; name: string } {
+  const ins = x.instrumento(p.instrumentoId)
   if (ins?.tipo === 'caja')
     return { asset: `CAJA ${etiquetaMoneda(p.monedaInstrumento)}`, name: ins.nombre }
   return {
@@ -173,25 +157,28 @@ function glosaDe(b: Base): { t: string; d: string } {
         : `Varenne utiliza el precio del ${ddmm(b.fV)} y el custodio informa el del ${ddmm(b.fC)}.`
     return { t: GLOSAS[b.code], d }
   }
-  if (b.code) return { t: GLOSAS[b.code], d: `${causaAjuste(b.cd) ?? ''}.` }
+  if (b.code) return { t: GLOSAS[b.code], d: `${b.x.causaAjuste(b.cd) ?? ''}.` }
   if (!new Decimal(b.mC).minus(b.mV).isZero())
-    return { t: `Dentro de tolerancia (±${toleranciaTexto(b.cd)} por cuenta)`, d: '' }
+    return { t: `Dentro de tolerancia (±${b.x.toleranciaTexto(b.cd)} por cuenta)`, d: '' }
   return { t: 'Sin diferencias', d: '' }
 }
 
-function linea(b: Base): LineaCon {
-  const { asset, name } = nombreActivo(b.p)
+function linea(b: Base, varias = false): LineaCon {
+  const x = b.x
+  const { asset, name } = nombreActivo(x, b.p)
   const g = glosaDe(b)
   const j = b.code !== ''
   return {
-    id: b.p.id,
+    id: x.clave(b.p.id),
+    firmaId: x.firmaId,
+    cuentaId: b.p.cuentaId,
     res: j ? 'J' : 'C',
-    cdId: b.cd.id,
-    cliId: b.cd.familiaId,
+    cdId: x.clave(b.cd.id),
+    cliId: x.clave(b.cd.familiaId),
     cusId: b.p.custodioId,
-    cli: nombreFamilia(b.cd.familiaId),
-    cus: nombreCustodio(b.p.custodioId),
-    port: `${nombreCartera(b.p.carteraId)} · ${referenciaCuenta(b.p.cuentaId)}`,
+    cli: `${x.nombreFamilia(b.cd.familiaId)}${varias ? ` · ${x.firma.corto}` : ''}`,
+    cus: x.nombreCustodio(b.p.custodioId),
+    port: `${x.nombreCartera(b.p.carteraId)} · ${x.referenciaCuenta(b.p.cuentaId)}`,
     asset,
     name,
     ccy: b.ccy,
@@ -218,24 +205,33 @@ function linea(b: Base): LineaCon {
   }
 }
 
-let cache: LineaCon[] | null = null
-/** Todas las posiciones de las cuentas que cuadran; primero las justificadas. */
-export function lineas(): LineaCon[] {
-  if (!cache) {
-    const ls = bases().map(linea)
-    cache = [...ls.filter((l) => l.res === 'J'), ...ls.filter((l) => l.res === 'C')]
-  }
-  return cache
+const cache = new Map<string, LineaCon[]>()
+/** Todas las posiciones de las cuentas que cuadran en las firmas dadas; primero las justificadas. */
+export function lineas(xs: readonly CtxBpo[]): LineaCon[] {
+  const varias = xs.length > 1
+  const ls = xs.flatMap((x) => {
+    const k = `${x.firmaId}|${varias ? 1 : 0}`
+    let c = cache.get(k)
+    if (!c) {
+      c = bases(x).map((b) => linea(b, varias))
+      cache.set(k, c)
+    }
+    return c
+  })
+  return [...ls.filter((l) => l.res === 'J'), ...ls.filter((l) => l.res === 'C')]
 }
 
 /** Totales de las posiciones conciliadas (de un custodio o de todos). */
-export function conteoLineas(cusId: string | null = null): {
+export function conteoLineas(
+  xs: readonly CtxBpo[],
+  cusId: string | null = null,
+): {
   n: number
   c: number
   j: number
   cuentas: number
 } {
-  const ls = lineas().filter((l) => cusId === null || l.cusId === cusId)
+  const ls = lineas(xs).filter((l) => cusId === null || l.cusId === cusId)
   return {
     n: ls.length,
     c: ls.filter((l) => l.res === 'C').length,
@@ -285,11 +281,11 @@ export interface DetalleLinea {
 const neg = (s: string) => (s.startsWith('−') ? 'neg' : '')
 
 /** Archivos del custodio de la cuenta: cartolas de saldos y de movimientos del período. */
-export function archivosDe(cuentaId: string): DetalleLinea['files'] {
-  return DATOS.entregas
+export function archivosDe(x: CtxBpo, cuentaId: string): DetalleLinea['files'] {
+  return x.d.entregas
     .filter((e) => e.cuentaId === cuentaId && e.archivo)
     .map((e) => {
-      const art = artefactoDe(e.id)
+      const art = x.artefactoDe(e.id)
       return {
         n: `${e.archivo?.nombre ?? ''}${art ? ` · ${art}` : ''}`,
         v: `v${e.archivo?.version ?? 1}`,
@@ -299,18 +295,23 @@ export function archivosDe(cuentaId: string): DetalleLinea['files'] {
     })
 }
 
-export function detalleLinea(id: string): DetalleLinea | null {
-  const p = DATOS.posiciones.find((x) => x.id === id)
+/** Detalle de una posición por clave global («ORG-EJ-02/POS-…»). */
+export function detalleLinea(clave: string): DetalleLinea | null {
+  const k = ctxDeClave(clave)
+  if (!k) return null
+  const x = k.ctx
+  const DATOS = x.d
+  const p = DATOS.posiciones.find((y) => y.id === k.id)
   const cd = p ? DATOS.cuentasDia.find((c) => c.cuentaId === p.cuentaId) : undefined
   if (!p || !cd || !cuadra(cd.veredicto)) return null
-  const b = base(p, cd)
+  const b = base(x, p, cd)
   const l = linea(b)
   const j = l.res === 'J'
   const corte = DATOS.firma.corte
-  const cartola = b.esCaja ? undefined : extraDe(p.instrumentoId)?.precio.cartola
-  const pr = DATOS.precios.find((x) => x.instrumentoId === p.instrumentoId)
+  const cartola = b.esCaja ? undefined : x.extraPrecio(p.instrumentoId)?.precio.cartola
+  const pr = DATOS.precios.find((y) => y.instrumentoId === p.instrumentoId)
   const fx = p.fxRateId ? DATOS.tiposDeCambio.find((t) => t.id === p.fxRateId) : undefined
-  const cusNom = nombreCustodio(p.custodioId)
+  const cusNom = x.nombreCustodio(p.custodioId)
   const fuenteV = pr?.fuente ?? 'Cartola del custodio'
   const cmpRow = (k: string, c: string, v: string, d: string) => ({ k, c, v, d, cls: neg(d) })
   const cmp = [
@@ -329,7 +330,7 @@ export function detalleLinea(id: string): DetalleLinea | null {
   }
   if (fx)
     cmp.push(cmpRow(`Tipo de cambio ${fx.par}`, numero(fx.valor, 2), numero(fx.valor, 2), 'igual'))
-  const caja = cajaDe(cd.id)
+  const caja = x.cajaDe(cd.id)
   const lead = j
     ? 'Justificado: la diferencia tiene una causa con evidencia. No se hizo ningún ajuste y la diferencia sigue visible. Delta = custodio − varenne.'
     : !cero(l.dm)
@@ -361,12 +362,12 @@ export function detalleLinea(id: string): DetalleLinea | null {
     evid = [
       { k: 'Saldo del custodio', v: `${l.qC} ${l.ccy}` },
       { k: 'Saldo de varenne', v: `${l.qV} ${l.ccy}` },
-      { k: 'Diferencia de caja', v: diferenciaConEstado(cd) },
-      { k: 'Causa registrada', v: causaAjuste(cd) ?? '' },
-      { k: 'Queda sin explicar', v: sinExplicarTexto(cd) },
-      { k: 'Responsable', v: responsableCuentaDia(cd) },
+      { k: 'Diferencia de caja', v: x.diferenciaConEstado(cd) },
+      { k: 'Causa registrada', v: x.causaAjuste(cd) ?? '' },
+      { k: 'Queda sin explicar', v: x.sinExplicarTexto(cd) },
+      { k: 'Responsable', v: x.responsableCuentaDia(cd) },
     ]
-    expl = `La diferencia de ${l.dm} ${l.ccy} en la caja se explica por: ${(causaAjuste(cd) ?? '').toLowerCase()}.`
+    expl = `La diferencia de ${l.dm} ${l.ccy} en la caja se explica por: ${(x.causaAjuste(cd) ?? '').toLowerCase()}.`
     note =
       'La causa queda registrada con su evidencia; el saldo del libro no se modifica para que coincida.'
   } else {
@@ -379,7 +380,7 @@ export function detalleLinea(id: string): DetalleLinea | null {
           ? 'Igual en ambos lados'
           : `Diferencia de ${l.dm} ${l.ccy} dentro de la tolerancia`,
       },
-      { k: 'Tolerancia aplicada', v: `±${toleranciaTexto(cd)} por cuenta · contrato del custodio` },
+      { k: 'Tolerancia aplicada', v: `±${x.toleranciaTexto(cd)} por cuenta · contrato del custodio` },
     ]
   }
   const movs = DATOS.movimientos
@@ -397,7 +398,7 @@ export function detalleLinea(id: string): DetalleLinea | null {
         ? numero(m.cantidad, 0, true)
         : `${numero(m.monto, m.moneda === 'CLP' ? 0 : 2, true)} ${m.moneda}`,
       ref: m.id,
-      e: `liquida ${fecha(liquidacionDe(m.id, m.fecha))}`,
+      e: `liquida ${fecha(x.liquidacionDe(m.id, m.fecha))}`,
     }))
   const px: DetalleLinea['px'] = []
   if (!b.esCaja && b.code) {
@@ -426,13 +427,13 @@ export function detalleLinea(id: string): DetalleLinea | null {
       src: fx.fuente,
     })
   }
-  const files = archivosDe(p.cuentaId)
+  const files = archivosDe(x, p.cuentaId)
   // historial: la caja por cierre (cuadre de caja); el resto por día hábil (estado del precio en el mes)
   let hist: DetalleLinea['hist']
   let histSub: string
   if (b.esCaja) {
     histSub = 'mismo activo y cuenta, últimos 5 cierres'
-    hist = historialCuentaDia(cd).map((h) => ({
+    hist = x.historialCuentaDia(cd).map((h) => ({
       d: ddmm(h.corte),
       cls: h.veredicto === 'CUADRA_SIN_TOQUE' ? '' : cuadra(h.veredicto) ? 'j' : 'n',
       cur: '',
@@ -440,7 +441,8 @@ export function detalleLinea(id: string): DetalleLinea | null {
     }))
   } else {
     histSub = 'mismo activo y cuenta, últimos 5 días hábiles'
-    const est = extraDe(p.instrumentoId)?.precio.diario.estados ?? ''
+    const est = x.extraPrecio(p.instrumentoId)?.precio.diario.estados ?? ''
+    const DIAS = x.diasPrecio
     hist = DIAS.slice(-6, -1).map((d) => {
       const s = est[DIAS.indexOf(d)] === 's'
       return {
@@ -483,7 +485,7 @@ export function detalleLinea(id: string): DetalleLinea | null {
       { k: 'Snapshot', v: DATOS.snapshot.id },
       { k: 'Fecha de posición', v: fecha(corte) },
       { k: 'Generada', v: fechaHora(DATOS.snapshot.generadoEn) },
-      { k: 'Tolerancia', v: `±${toleranciaTexto(cd)} por cuenta · sale del contrato del custodio` },
+      { k: 'Tolerancia', v: `±${x.toleranciaTexto(cd)} por cuenta · sale del contrato del custodio` },
       { k: 'Estado del dato', v: 'Conciliado · todavía no aprobado ni publicado' },
     ],
     movSub: movs.length
