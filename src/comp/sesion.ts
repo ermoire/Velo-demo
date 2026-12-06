@@ -2,6 +2,11 @@
 // en sessionStorage mientras dure la pestaña. Al navegar a otra pantalla el cambio sigue ahí, y otra pantalla
 // que lea la misma clave lo ve (p. ej. una pregunta respondida en el cliente se ve respondida en el BPO).
 // Cada acción muestra un aviso en pasado con «Deshacer». Guía y claves compartidas: docs/ACCIONES.md.
+//
+// Regla de firma (docs/ACCIONES.md § «Sesión por firma»): todo lo guardado se separa por la firma activa
+// («varenne:<clave>@ORG-EJ-02»), así lo hecho en Quillay no aparece en Arrayán (F01, CTA-001… se repiten entre
+// firmas). Las únicas excepciones son las claves globales: las del BPO (prefijo «bpo.» o `definirMapa(…, { global:
+// true })`), que guardan cada entidad por claveGlobal(firmaId, id), y las del mercado (ids de instrumento).
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import { firmaActiva } from '@/datos/firma-seleccion'
@@ -38,6 +43,7 @@ function almacenPorDefecto(): Almacen {
 }
 
 let almacen: Almacen = almacenPorDefecto()
+// La caché va por clave del almacén (ya con la firma), los oyentes por clave lógica.
 const cache = new Map<string, unknown>()
 const oyentes = new Map<string, Set<() => void>>()
 
@@ -48,33 +54,51 @@ export function usarAlmacen(a: Almacen = almacenEnMemoria()): void {
   deshacedores.clear()
 }
 
+// ───────────────────────── alcance: firma activa o global ─────────────────────────
+
+const GLOBALES = new Set<string>()
+
+/** Marca `clave` como global (no se separa por firma). Úsalo solo para claves del BPO o del mercado. */
+export function marcarGlobal(clave: string): void {
+  GLOBALES.add(clave)
+}
+
+/** ¿`clave` es global? Lo son las del BPO («bpo.…») y las marcadas con `marcarGlobal` / `definirMapa(…, { global })`. */
+export const esGlobal = (clave: string): boolean => clave.startsWith('bpo.') || GLOBALES.has(clave)
+
+/** Clave real en el almacén: «<clave>@<firma activa>» salvo que sea global. */
+export const claveAlmacen = (clave: string): string =>
+  esGlobal(clave) ? clave : `${clave}@${firmaActiva()}`
+
 function avisar(clave: string): void {
   oyentes.get(clave)?.forEach((fn) => fn())
 }
 
 /** Valor guardado en la sesión para `clave`, o `undefined` si nadie lo cambió. Identidad estable entre lecturas. */
 export function leerSesion<T>(clave: string): T | undefined {
-  if (cache.has(clave)) return cache.get(clave) as T | undefined
+  const k = claveAlmacen(clave)
+  if (cache.has(k)) return cache.get(k) as T | undefined
   let valor: T | undefined
   try {
-    const crudo = almacen.getItem(PREFIJO + clave)
+    const crudo = almacen.getItem(PREFIJO + k)
     valor = crudo === null ? undefined : (JSON.parse(crudo) as T)
   } catch {
     valor = undefined
   }
-  cache.set(clave, valor)
+  cache.set(k, valor)
   return valor
 }
 
 /** Guarda `valor` (debe ser JSON). `undefined` borra la clave: la pantalla vuelve a sus datos de origen. */
 export function escribirSesion<T>(clave: string, valor: T | undefined): void {
+  const k = claveAlmacen(clave)
   try {
-    if (valor === undefined) almacen.removeItem(PREFIJO + clave)
-    else almacen.setItem(PREFIJO + clave, JSON.stringify(valor))
+    if (valor === undefined) almacen.removeItem(PREFIJO + k)
+    else almacen.setItem(PREFIJO + k, JSON.stringify(valor))
   } catch {
     // Sin espacio o sin almacén: el cambio queda solo en memoria.
   }
-  cache.set(clave, valor)
+  cache.set(k, valor)
   avisar(clave)
 }
 
@@ -100,7 +124,11 @@ export interface Hecho {
   en: number
 }
 
+// Dos registros: el de la firma activa (acciones sobre claves por firma) y el global del BPO (sobre claves globales).
 const CLAVE_REGISTRO = '_registro'
+const CLAVE_REGISTRO_GLOBAL = 'bpo._registro'
+const registroDe = (clave: string | undefined): string =>
+  clave !== undefined && esGlobal(clave) ? CLAVE_REGISTRO_GLOBAL : CLAVE_REGISTRO
 const MAX_REGISTRO = 200
 const SIN_HECHOS: readonly Hecho[] = []
 // Las funciones para deshacer no se pueden guardar en sessionStorage: viven en memoria mientras la pestaña esté abierta.
@@ -108,8 +136,17 @@ const deshacedores = new Map<string, () => void>()
 let secuencia = 0
 
 /** Todas las acciones de la sesión, la más reciente primero. */
+let unido:
+  { local: readonly Hecho[]; global: readonly Hecho[]; todos: readonly Hecho[] } | undefined
 export function registroSesion(): readonly Hecho[] {
-  return leerSesion<Hecho[]>(CLAVE_REGISTRO) ?? SIN_HECHOS
+  const local = leerSesion<Hecho[]>(CLAVE_REGISTRO) ?? SIN_HECHOS
+  const global = leerSesion<Hecho[]>(CLAVE_REGISTRO_GLOBAL) ?? SIN_HECHOS
+  if (!global.length) return local
+  if (!local.length) return global
+  // Identidad estable mientras no cambien (useSyncExternalStore la compara).
+  if (unido?.local !== local || unido.global !== global)
+    unido = { local, global, todos: [...local, ...global].sort((a, b) => b.en - a.en) }
+  return unido.todos
 }
 
 /** La última acción sobre `clave` (y `entidad`, si se da) que sigue vigente (no deshecha). */
@@ -164,7 +201,8 @@ export function hacer(a: Accion): Hecho {
     ...(a.clave !== undefined ? { clave: a.clave } : {}),
     ...(a.entidad !== undefined ? { entidad: a.entidad } : {}),
   }
-  escribirSesion(CLAVE_REGISTRO, [h, ...registroSesion()].slice(0, MAX_REGISTRO))
+  const reg = registroDe(a.clave)
+  escribirSesion(reg, [h, ...(leerSesion<Hecho[]>(reg) ?? SIN_HECHOS)].slice(0, MAX_REGISTRO))
   const fn = a.deshacer
   if (fn) {
     deshacedores.set(h.id, () => {
@@ -181,10 +219,14 @@ export function deshacerHecho(id: string): boolean {
   const fn = deshacedores.get(id)
   if (!fn) return false
   deshacedores.delete(id)
-  escribirSesion(
-    CLAVE_REGISTRO,
-    registroSesion().filter((h) => h.id !== id),
-  )
+  for (const reg of [CLAVE_REGISTRO, CLAVE_REGISTRO_GLOBAL]) {
+    const lista = leerSesion<Hecho[]>(reg) ?? SIN_HECHOS
+    if (lista.some((h) => h.id === id))
+      escribirSesion(
+        reg,
+        lista.filter((h) => h.id !== id),
+      )
+  }
   fn()
   return true
 }
@@ -200,7 +242,7 @@ function minusculaInicial(s: string): string {
 
 /** Borra todo lo guardado en la sesión por estas funciones (no toca otras claves de sessionStorage). */
 export function limpiarSesion(claves: readonly string[]): void {
-  for (const c of [...claves, CLAVE_REGISTRO]) escribirSesion(c, undefined)
+  for (const c of [...claves, CLAVE_REGISTRO, CLAVE_REGISTRO_GLOBAL]) escribirSesion(c, undefined)
   deshacedores.clear()
 }
 
@@ -251,8 +293,13 @@ export interface MapaSesion<V> {
 
 const VACIO: Readonly<Record<string, never>> = Object.freeze({})
 
-/** Declara una colección compartida. Declárala una sola vez (en este archivo si la leen varias pantallas). */
-export function definirMapa<V>(clave: string): MapaSesion<V> {
+/**
+ * Declara una colección compartida. Declárala una sola vez (en este archivo si la leen varias pantallas).
+ * Se guarda por firma activa; `{ global: true }` solo para mapas del BPO con claves claveGlobal(firmaId, id) o del
+ * mercado (ids de instrumento). Las claves «bpo.…» ya son globales.
+ */
+export function definirMapa<V>(clave: string, opciones: { global?: boolean } = {}): MapaSesion<V> {
+  if (opciones.global) marcarGlobal(clave)
   const todos = (): Readonly<Record<string, V>> => leerSesion<Record<string, V>>(clave) ?? VACIO
   const poner = (id: string, valor: V | undefined) => {
     const sig: Record<string, V> = { ...todos() }
@@ -333,7 +380,14 @@ export function useMapa<V>(mapa: MapaSesion<V>): Readonly<Record<string, V>> {
 /** Acciones vigentes (no deshechas) sobre `clave` (o todas si no se da), la más reciente primero. */
 export function useHistorial(clave?: string, entidad?: string): readonly Hecho[] {
   const todos = useSyncExternalStore(
-    (fn) => suscribirSesion(CLAVE_REGISTRO, fn),
+    (fn) => {
+      const a = suscribirSesion(CLAVE_REGISTRO, fn)
+      const b = suscribirSesion(CLAVE_REGISTRO_GLOBAL, fn)
+      return () => {
+        a()
+        b()
+      }
+    },
     registroSesion,
     () => SIN_HECHOS,
   )
@@ -390,7 +444,7 @@ export interface DecisionAjuste {
   en: number
 }
 /** Por id de instrumento. Escribe /bpo/precios; lo ven /cliente/precios y /bpo/precios (cuerpo compartido), QA y Activos. */
-export const DECISIONES_AJUSTE = definirMapa<DecisionAjuste>('precios.ajustes')
+export const DECISIONES_AJUSTE = definirMapa<DecisionAjuste>('precios.ajustes', { global: true })
 
 /** Pedido de precio al proveedor de un instrumento. */
 export interface PedidoPrecio {
@@ -400,7 +454,7 @@ export interface PedidoPrecio {
   en: number
 }
 /** Por id de instrumento. Escribe Precios (los dos lados); lo pueden leer QA y Activos. */
-export const PEDIDOS_PRECIO = definirMapa<PedidoPrecio>('precios.pedidos')
+export const PEDIDOS_PRECIO = definirMapa<PedidoPrecio>('precios.pedidos', { global: true })
 
 /** Ticket o solicitud abierta desde una pantalla. */
 export interface TicketSesion {
@@ -450,11 +504,8 @@ export interface DecisionCierre {
 export const DECISIONES_CIERRE = definirMapa<DecisionCierre>('cierre.decisiones')
 
 // ───────────────────────── cubo y movimientos (cliente) ─────────────────────────
-// Los ids (CTA-001, MOV-…) son locales a cada firma (docs/DATOS-FIRMAS.md): estas claves llevan la firma activa
-// («movimientos.gestion@ORG-EJ-02»), para que lo hecho con una firma no aparezca al cambiar a otra.
-
-/** Clave de sesión propia de la firma activa: `porFirma('cubo.guardados')` → «cubo.guardados@ORG-EJ-01». */
-export const porFirma = (clave: string): string => `${clave}@${firmaActiva()}`
+// Los ids (CTA-001, MOV-…) son locales a cada firma (docs/DATOS-FIRMAS.md): como toda clave no global, se guardan
+// por firma activa («varenne:movimientos.gestion@ORG-EJ-02»).
 
 /** Cómo quedó armado un cubo: lo mínimo para volver a abrirlo igual. */
 export interface ConfigCubo {
@@ -480,9 +531,9 @@ export interface CuboGuardado {
   en: number
 }
 /** Por id («CB-001»…). Escriben /cliente/cubo y /cliente/cuboops (mismos datos de renta fija); los dos los listan. */
-export const CUBOS_GUARDADOS = definirMapa<CuboGuardado>(porFirma('cubo.guardados'))
+export const CUBOS_GUARDADOS = definirMapa<CuboGuardado>('cubo.guardados')
 /** Por id («RP-001»…). «Convertir en reporte» en los dos cubos; debería leerlo Reporting (/cliente/cartola). */
-export const REPORTES_CUBO = definirMapa<CuboGuardado>(porFirma('cubo.reportes'))
+export const REPORTES_CUBO = definirMapa<CuboGuardado>('cubo.reportes')
 
 /** Siguiente id libre de un mapa con ids «XX-001»: `siguienteId(CUBOS_GUARDADOS, 'CB')` → «CB-001», «CB-002»… */
 export function siguienteId(mapa: Pick<MapaSesion<unknown>, 'todos'>, prefijo: string): string {
@@ -511,7 +562,7 @@ export interface GestionMovimiento {
   en: number
 }
 /** Por id de movimiento. Escribe /cliente/movimientos; deberían leerlo /bpo/movimientos, /bpo/qa y el cierre. */
-export const GESTION_MOVIMIENTOS = definirMapa<GestionMovimiento>(porFirma('movimientos.gestion'))
+export const GESTION_MOVIMIENTOS = definirMapa<GestionMovimiento>('movimientos.gestion')
 
 /** Un paso del cliente sobre una solicitud ya abierta: responder a varenne, escribirle o reabrirla. */
 export interface PasoSolicitud {
@@ -557,9 +608,10 @@ export interface EtapaProspecto {
 export const ETAPAS_PROSPECTO = definirMapa<EtapaProspecto>('crm.etapas')
 
 // ───────────── Cartola, Carteras y Head (cliente) · auditoría de cartera (cliente y BPO) ─────────────
-// Los ids de los datos son locales a cada firma (F01, C01, P-10 se repiten; docs/DATOS-FIRMAS.md) y la sesión
-// sobrevive al cambio de firma: estas claves guardan cada entidad con el id global «ORG-EJ-02/C01» (el mismo formato
-// que `claveGlobal` de src/datos/firmas.ts) y cada pantalla lee solo las de su firma con `deFirma`.
+// Estas claves guardan cada entidad con el id «ORG-EJ-02/C01» (el mismo formato que `claveGlobal` de
+// src/datos/firmas.ts) y cada pantalla lee solo las de su firma con `deFirma`. Desde que el almacén separa por firma
+// activa, en las claves del cliente el prefijo es redundante (se mantiene por compatibilidad); en las globales
+// (auditoria.senales, que escribe también el BPO con otra firma) sigue siendo lo que las separa.
 
 /** Id de una entidad dentro de una firma: «ORG-EJ-02/C01». */
 export const idEnFirma = (firmaId: string, id: string): string => `${firmaId}/${id}`
@@ -623,7 +675,7 @@ export interface DecisionSenal {
   en: number
 }
 /** Por id de posición en la firma («ORG-EJ-01/POS-0001»). Escribe la auditoría (src/comp/AuditoriaCartera.tsx) en /cliente/carteras y /bpo/carteras; la ven las dos. */
-export const DECISIONES_SENAL = definirMapa<DecisionSenal>('auditoria.senales')
+export const DECISIONES_SENAL = definirMapa<DecisionSenal>('auditoria.senales', { global: true })
 
 /** Decisión del equipo BPO sobre un movimiento (registrarlo con un tipo, marcarlo por liquidar o preguntar qué es). */
 export interface DecisionMovimiento {
@@ -641,7 +693,9 @@ export interface DecisionMovimiento {
  * Por clave global de movimiento, `claveGlobal(firmaId, movId)` («ORG-EJ-02/MOV-0123»): los ids se repiten entre firmas.
  * Escribe /bpo/movimientos; lo puede leer /cliente/movimientos con `claveGlobal(firmaActiva(), id)`.
  */
-export const DECISIONES_MOVIMIENTO = definirMapa<DecisionMovimiento>('movimientos.decisiones')
+export const DECISIONES_MOVIMIENTO = definirMapa<DecisionMovimiento>('movimientos.decisiones', {
+  global: true,
+})
 
 /** Seguimiento pedido sobre un movimiento: recordatorio a la firma o aviso si la caja no llega. */
 export interface SeguimientoMovimiento {
@@ -650,7 +704,10 @@ export interface SeguimientoMovimiento {
   en: number
 }
 /** Por `claveGlobal(firmaId, movId)` + «:recordatorio» o «:aviso». Escribe /bpo/movimientos. */
-export const SEGUIMIENTOS_MOVIMIENTO = definirMapa<SeguimientoMovimiento>('movimientos.seguimientos')
+export const SEGUIMIENTOS_MOVIMIENTO = definirMapa<SeguimientoMovimiento>(
+  'movimientos.seguimientos',
+  { global: true },
+)
 
 // ───────────────────────── cola del cierre (BPO multi-cliente) ─────────────────────────
 // Las claves van por claveGlobal(firmaId, id) («ORG-EJ-02/INC-…»): los códigos se repiten entre las firmas del BPO.
@@ -671,7 +728,7 @@ export interface ResolucionCaso {
   en: number
 }
 /** Por claveGlobal(firmaId, código de la cola). Escribe /bpo/proceso; leen /bpo/main (pendientes y bosque de clientes). */
-export const RESOLUCIONES_CASO = definirMapa<ResolucionCaso>('cola.resoluciones')
+export const RESOLUCIONES_CASO = definirMapa<ResolucionCaso>('cola.resoluciones', { global: true })
 
 /** Solicitud publicada a la familia (o cliente) en su vista de cierre. */
 export interface SolicitudFamilia {
@@ -680,7 +737,9 @@ export interface SolicitudFamilia {
   en: number
 }
 /** Por claveGlobal(firmaId, código de la cola). Escribe /bpo/proceso («Solicitar a la familia», «Enviar a la familia»). */
-export const SOLICITUDES_FAMILIA = definirMapa<SolicitudFamilia>('cola.solicitudes')
+export const SOLICITUDES_FAMILIA = definirMapa<SolicitudFamilia>('cola.solicitudes', {
+  global: true,
+})
 
 /** Envío de las cartolas listas de una firma a valorización. */
 export interface EnvioValorizacion {
@@ -690,7 +749,9 @@ export interface EnvioValorizacion {
   en: number
 }
 /** Por id de firma. Escribe /bpo/proceso (paso 4); lo muestra /bpo/main en el bosque de clientes. */
-export const ENVIOS_VALORIZACION = definirMapa<EnvioValorizacion>('cierre.valorizacion')
+export const ENVIOS_VALORIZACION = definirMapa<EnvioValorizacion>('cierre.valorizacion', {
+  global: true,
+})
 
 /** Lo que el equipo BPO hizo en la sesión sobre la cartola de una cuenta-día (slide de cartola). */
 export interface EstadoCartola {
@@ -699,7 +760,15 @@ export interface EstadoCartola {
   /** Justificaciones devueltas con su comentario. */
   dev?: Readonly<Record<string, { personaId: string; motivo: string; en: number }>>
   /** Justificaciones agregadas a mano: explican lo que quedaba sin explicar (`monto`, decimal en texto). */
-  add?: readonly { id: string; tipo: string; descripcion: string; evidencia: string; monto: string; personaId: string; en: number }[]
+  add?: readonly {
+    id: string
+    tipo: string
+    descripcion: string
+    evidencia: string
+    monto: string
+    personaId: string
+    en: number
+  }[]
   /** Escalamiento al supervisor. */
   esc?: { prioridad: string; que: string; pide: string; personaId: string; en: number }
   /** Liberación de la cartola. */
@@ -725,7 +794,7 @@ export interface DecisionQA {
  * Por clave global de la excepción (`claveGlobal(firmaId, id)` → «ORG-EJ-01/p-INS-003»). Escribe /bpo/qa (una o
  * varias a la vez); lee /bpo/riesgos (excepciones abiertas y aceptadas por cliente).
  */
-export const DECISIONES_QA = definirMapa<DecisionQA>('qa.decisiones')
+export const DECISIONES_QA = definirMapa<DecisionQA>('qa.decisiones', { global: true })
 
 // ── Cola del equipo BPO (multi-firma: la clave es claveGlobal(firmaId, código), p. ej. «ORG-EJ-02/INC-0412») ──
 
@@ -739,7 +808,7 @@ export interface DecisionCola {
   en: number
 }
 /** Escribe /bpo/gerencial (Monitor); deberían leerla /bpo/main, /bpo/proceso y /bpo/qa (cola del equipo). */
-export const DECISIONES_COLA = definirMapa<DecisionCola>('cola.decisiones')
+export const DECISIONES_COLA = definirMapa<DecisionCola>('cola.decisiones', { global: true })
 
 /** Responsable de un ítem de la cola cambiado en la sesión («Tomar el caso», «Reasignar»). */
 export interface AsignacionCola {
@@ -750,7 +819,7 @@ export interface AsignacionCola {
   en: number
 }
 /** Escribe /bpo/gerencial (Monitor); deberían leerla /bpo/main y /bpo/proceso. */
-export const ASIGNACIONES_COLA = definirMapa<AsignacionCola>('cola.asignaciones')
+export const ASIGNACIONES_COLA = definirMapa<AsignacionCola>('cola.asignaciones', { global: true })
 
 /**
  * Cambio de estructura propuesto por el cliente (participación, reparto de cuenta, libro, portafolio o perímetro;
@@ -758,7 +827,9 @@ export const ASIGNACIONES_COLA = definirMapa<AsignacionCola>('cola.asignaciones'
  * Escribe /cliente/posiciones (editar estructura) y /bpo/posiciones (aprobar o rechazar); los dos lo superponen a la
  * estructura con estructuraConCambios (src/datos/estructura-edicion.ts).
  */
-export const ESTRUCTURA_CAMBIOS = definirMapa<RegistroCambio>('estructura.cambios')
+export const ESTRUCTURA_CAMBIOS = definirMapa<RegistroCambio>('estructura.cambios', {
+  global: true,
+})
 
 // ───────────────────────── Activos (/bpo/activos y /cliente/activos, cuerpo compartido) ─────────────────────────
 // El maestro de activos es de mercado (los ids de instrumento son los mismos en todas las firmas): estas claves van
@@ -773,7 +844,9 @@ export interface AtributosActivoSesion {
   en: number
 }
 /** Por id de instrumento. Escribe Activos › Atributos («Aplicar a N», un clic en la celda); lo leen la ficha y el Histórico. */
-export const ATRIBUTOS_ACTIVO = definirMapa<AtributosActivoSesion>('activos.atributos')
+export const ATRIBUTOS_ACTIVO = definirMapa<AtributosActivoSesion>('activos.atributos', {
+  global: true,
+})
 
 /** Atributo de reporte creado en la sesión («Nuevo atributo»). */
 export interface AtributoDefinido {
@@ -784,7 +857,9 @@ export interface AtributoDefinido {
   en: number
 }
 /** Por id de atributo creado. Escribe Activos › Atributos («Crear atributo», «Eliminar»). */
-export const ATRIBUTOS_DEFINIDOS = definirMapa<AtributoDefinido>('activos.atributos.definidos')
+export const ATRIBUTOS_DEFINIDOS = definirMapa<AtributoDefinido>('activos.atributos.definidos', {
+  global: true,
+})
 
 /** Alta de activo o propuesta de cambio de condición creada en la sesión (borrador o por aprobar). */
 export interface AltaActivoSesion {
@@ -811,7 +886,7 @@ export interface AltaActivoSesion {
   en: number
 }
 /** Por id («ALTA-28», «C-M01»). Escribe Activos (alta, «Proponer cambio» en Condiciones); lo lee «Altas y cambios». */
-export const ALTAS_ACTIVO = definirMapa<AltaActivoSesion>('activos.altas')
+export const ALTAS_ACTIVO = definirMapa<AltaActivoSesion>('activos.altas', { global: true })
 
 /** Decisión sobre una alta o un cambio (cuatro ojos: quien propone no aprueba). */
 export interface DecisionAltaActivo {
@@ -821,7 +896,9 @@ export interface DecisionAltaActivo {
   en: number
 }
 /** Por id de alta o cambio (los de activos-altas.json y los de la sesión). Escribe Activos › Altas y cambios. */
-export const DECISIONES_ALTA = definirMapa<DecisionAltaActivo>('activos.decisiones')
+export const DECISIONES_ALTA = definirMapa<DecisionAltaActivo>('activos.decisiones', {
+  global: true,
+})
 
 /** Documento adjuntado a un activo en la sesión («Subir documento» en la ficha). */
 export interface DocumentoActivoSesion {
@@ -831,4 +908,7 @@ export interface DocumentoActivoSesion {
   en: number
 }
 /** Por id de instrumento: los documentos subidos en la sesión, del más nuevo al más antiguo. */
-export const DOCUMENTOS_ACTIVO = definirMapa<readonly DocumentoActivoSesion[]>('activos.documentos')
+export const DOCUMENTOS_ACTIVO = definirMapa<readonly DocumentoActivoSesion[]>(
+  'activos.documentos',
+  { global: true },
+)

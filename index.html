@@ -5,6 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Varenne</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      /* Transición entre documentos: las pantallas la piden en su CSS (@view-transition), pero ese CSS llega con el
+         JS, después de que el navegador decide. Al volver atrás (history.back) a una página que se carga entera, la
+         página nueva aún no la pedía y Chrome abortaba con «InvalidStateError: Transition was aborted because of
+         invalid state». Pedirla aquí, desde el primer byte, deja las dos páginas de acuerdo. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <script>
+      // Si aun así una transición se aborta (p. ej. firma-bpo.ts la apaga antes de recargar), sus promesas se
+      // capturan: abortarla es inofensivo y no debe ensuciar la consola.
+      ;(function () {
+        function calmar(e) {
+          var vt = e && e.viewTransition
+          if (!vt) return
+          ;[vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) {
+            if (p && p.catch) p.catch(function () {})
+          })
+        }
+        window.addEventListener('pagereveal', calmar)
+        window.addEventListener('pageswap', calmar)
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
