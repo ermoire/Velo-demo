@@ -13,7 +13,7 @@ import {
   exportarRegistros,
   exportarVistaCubo,
   useCubos,
-} from './CuboGuardados'
+} from './Cubo.guardados'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -23,7 +23,7 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CuboOps(props: any) {
   const dc_ = useDC(Component, props)
-  // Guardar cubo / convertir en reporte: claves compartidas con el otro cubo (CuboGuardados.tsx).
+  // Guardar cubo / convertir en reporte: claves compartidas con el otro cubo (Cubo.guardados.tsx).
   const cubos = useCubos('/cliente/cuboops', dc_.cfg, dc_.cubeName, dc_.periodoNombre)
   const nombrePeriodo = (id: string) => PERIODOS.find((p) => p.id === id)?.nombre ?? id
   const {
@@ -516,7 +516,7 @@ export default function CuboOps(props: any) {
             origen="/cliente/cuboops"
             abrir={abrirCfg}
             nombrePeriodo={nombrePeriodo}
-            exportar={() => exportarVistaCubo(dc_, 'Operación › Cubo')}
+            exportar={() => exportarVistaCubo(dc_, 'Cubo de operación')}
           />{' '}
           <div className="cb-wrap">
             <div className="vk-w" data-vk-w="cb-og" data-vk-cur={curCode}>
@@ -780,7 +780,7 @@ export default function CuboOps(props: any) {
                   className="btn btn-secondary"
                   type="button"
                   style={{ justifySelf: 'start' }}
-                  onClick={() => exportarRegistros(rc, 'Operación › Cubo')}
+                  onClick={() => exportarRegistros(rc, 'Cubo de operación')}
                 >
                   Exportar registros a Excel
                 </button>{' '}

@@ -1,4 +1,4 @@
-/* Cubos guardados y diálogo «Guardar cubo» (CuboGuardados.tsx), comunes a Cubo y CuboOps. */
+/* Cubos guardados y diálogo «Guardar cubo» (Cubo.guardados.tsx), comunes a Cubo y CuboOps. */
 .cbg {
   display: grid;
   gap: 10px;

@@ -12,7 +12,7 @@ import {
 } from '@/comp/sesion'
 import { DATOS } from '@/varenne/lectura'
 import { MES_INICIAL, TODAS, TODOS, detalleMov, vistaHistorico, vistaLista, PARAMS_HIST } from '@/datos/vistas-movimientos'
-import { describirConfig, errorNombre, filasVistaCubo, mismaConfig } from './CuboGuardados'
+import { describirConfig, errorNombre, filasVistaCubo, mismaConfig } from './Cubo.guardados'
 import {
   ajustarCon,
   conteosSesion,

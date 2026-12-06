@@ -461,7 +461,7 @@ class Component extends DCLogic {
         setVar: function () {
           self.setState({ mode: 'var' })
         },
-        // Guardar y convertir en reporte viven en la pantalla (CuboGuardados.tsx): aquí solo la configuración
+        // Guardar y convertir en reporte viven en la pantalla (Cubo.guardados.tsx): aquí solo la configuración
         // actual, el nombre que propone el .dc.html y cómo volver a abrir un cubo guardado.
         cfg: { cur: cur, mode: mode, rd: s.rd, cd: s.cd, extra: ex.slice(), per: s.per },
         cubeName:

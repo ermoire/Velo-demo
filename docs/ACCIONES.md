@@ -148,6 +148,13 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
 | `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `CUBOS_GUARDADOS` | `cubo.guardados@<firma>` | `CB-001`… (`siguienteId(CUBOS_GUARDADOS, 'CB')`) → `{ nombre, config: ConfigCubo, origen, personaId, en }` | `/cliente/cubo`, `/cliente/cuboops` («Guardar cubo», renombrar, borrar) | los dos cubos (ya) |
+| `REPORTES_CUBO` | `cubo.reportes@<firma>` | `RP-001`… → mismo tipo que un cubo guardado | los dos cubos («Convertir en reporte», descartar) | Reporting (`/cliente/cartola`) |
+| `GESTION_MOVIMIENTOS` | `movimientos.gestion@<firma>` | id de movimiento → `{ estado?: 'done'｜'pend'｜'q', tipo?, pregunta?, justificacion?, revisado?, recordado?, aviso?, personaId, en }` | `/cliente/movimientos` | `/bpo/movimientos`, `/bpo/qa`, cierre (`/cliente/main`) |
+
+Las tres últimas llevan la firma activa en la clave (`porFirma('cubo.guardados')` → `cubo.guardados@ORG-EJ-02`): los ids
+son locales a cada firma (docs/DATOS-FIRMAS.md) y lo hecho con una no debe aparecer en otra. Úsalo para claves nuevas
+indexadas por ids de la firma.
 
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
@@ -197,3 +204,19 @@ pantalla**, así que cada uso debe migrarse:
 
 `avisarAccion(texto, { detalle })` con texto equivale a `accionHecha(texto, { detalle })`.
 Comprobación: `grep -rn avisarAccion src/pantallas/<lado>/<Pantalla>*` debe quedar vacío al terminar una pantalla.
+
+## 6. Cubo y Movimientos (cliente)
+
+- **Cubo** (`/cliente/cubo`, `/cliente/cuboops`, `src/pantallas/cliente/Cubo.guardados.tsx`): «Guardar cubo» abre un
+  diálogo con el nombre que propone el `.dc.html` (valida vacío, largo y repetido); el cubo queda en «Cubos guardados»
+  con Abrir (rearma dimensiones, moneda, modo, métricas y período: `abrirConfig` en la lógica), Renombrar y Borrar, todo
+  con Deshacer. El botón pasa a «Cubo guardado» cuando la vista actual ya está guardada. «Convertir en reporte» crea un
+  borrador `RP-00x` («Reporte en borrador»), listado con «Abrir en Reporting», «Ver el cubo» y «Descartar». Los dos cubos
+  comparten la lista. «Exportar este cubo a Excel» y «Exportar registros a Excel» descargan .xlsx con lo visible.
+- **Movimientos** (`Movimientos.sesion.ts`): Registrar (clasificar con el tipo elegido → «Cuadrado»), Preguntar al
+  cliente / al custodio (formulario con validación → «En pregunta»), Marcar por liquidar, Recordar, Avisarme si no llega,
+  Marcar revisado y Justificar (en toda ficha). Las vistas de `vistas-movimientos.ts` aceptan un `ajuste` opcional
+  (`vistaLista(f, ajuste)`, `detalleMov(id, ajuste)`, `vistaHistorico(p, ajuste)`) y la pantalla pasa
+  `ajustarCon(gestiones)`: fichas, lista, detalle, histórico y sus filtros cuentan con el estado nuevo. Los montos y el
+  flujo de caja no cambian (lo registrado entra con la corrida siguiente; la pantalla lo dice). «Exportar» de la lista
+  descarga un CSV con lo filtrado.

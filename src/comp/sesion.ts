@@ -4,6 +4,7 @@
 // Cada acción muestra un aviso en pasado con «Deshacer». Guía y claves compartidas: docs/ACCIONES.md.
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
+import { firmaActiva } from '@/datos/firma-seleccion'
 
 // ───────────────────────── almacén ─────────────────────────
 
@@ -426,6 +427,11 @@ export function siguienteTicket(): string {
 }
 
 // ───────────────────────── cubo y movimientos (cliente) ─────────────────────────
+// Los ids (CTA-001, MOV-…) son locales a cada firma (docs/DATOS-FIRMAS.md): estas claves llevan la firma activa
+// («movimientos.gestion@ORG-EJ-02»), para que lo hecho con una firma no aparezca al cambiar a otra.
+
+/** Clave de sesión propia de la firma activa: `porFirma('cubo.guardados')` → «cubo.guardados@ORG-EJ-01». */
+export const porFirma = (clave: string): string => `${clave}@${firmaActiva()}`
 
 /** Cómo quedó armado un cubo: lo mínimo para volver a abrirlo igual. */
 export interface ConfigCubo {
@@ -451,9 +457,9 @@ export interface CuboGuardado {
   en: number
 }
 /** Por id («CB-001»…). Escriben /cliente/cubo y /cliente/cuboops (mismos datos de renta fija); los dos los listan. */
-export const CUBOS_GUARDADOS = definirMapa<CuboGuardado>('cubo.guardados')
+export const CUBOS_GUARDADOS = definirMapa<CuboGuardado>(porFirma('cubo.guardados'))
 /** Por id («RP-001»…). «Convertir en reporte» en los dos cubos; debería leerlo Reporting (/cliente/cartola). */
-export const REPORTES_CUBO = definirMapa<CuboGuardado>('cubo.reportes')
+export const REPORTES_CUBO = definirMapa<CuboGuardado>(porFirma('cubo.reportes'))
 
 /** Siguiente id libre de un mapa con ids «XX-001»: `siguienteId(CUBOS_GUARDADOS, 'CB')` → «CB-001», «CB-002»… */
 export function siguienteId(mapa: Pick<MapaSesion<unknown>, 'todos'>, prefijo: string): string {
@@ -482,4 +488,4 @@ export interface GestionMovimiento {
   en: number
 }
 /** Por id de movimiento. Escribe /cliente/movimientos; deberían leerlo /bpo/movimientos, /bpo/qa y el cierre. */
-export const GESTION_MOVIMIENTOS = definirMapa<GestionMovimiento>('movimientos.gestion')
+export const GESTION_MOVIMIENTOS = definirMapa<GestionMovimiento>(porFirma('movimientos.gestion'))

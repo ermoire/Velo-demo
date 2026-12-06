@@ -14,7 +14,7 @@ import {
 } from '@/comp/sesion'
 import { USUARIO_ID } from '@/datos/vistas-barra'
 import { exportarXLSX, hojaContexto, type Columna } from '@/comp/exportar'
-import css from './CuboGuardados.css?inline'
+import css from './Cubo.guardados.css?inline'
 
 export const cssCuboGuardados = css
 
