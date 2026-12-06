@@ -148,6 +148,7 @@ En `sessionStorage` quedan como `varenne:<clave>`.
 | `DECISIONES_AJUSTE` | `precios.ajustes` | id de instrumento → `{ estado: 'Aprobado'｜'Rechazado', personaId, motivo?, en }` | `/bpo/precios` | `/cliente/precios` (ya), `/bpo/qa`, Activos (ficha), Monitor «por aprobar» |
 | `PEDIDOS_PRECIO` | `precios.pedidos` | id de instrumento → `{ proveedor, personaId, en }` | Precios (los dos lados) | QA de precios, Activos |
 | `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne») | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `ESTRUCTURA_CAMBIOS` | `estructura.cambios` | `claveCambio(firma, id)` (`ORG-EJ-01/EC-0001`) → `RegistroCambio` `{ id, firmaId, cambio, resumen, personaId, en, estado: 'propuesto'｜'aprobado'｜'rechazado', revision? }` | `/cliente/posiciones` (cajón «Editar estructura»; «Retirar») · `/bpo/posiciones` (aprobar / rechazar con motivo) | las dos Posiciones (superponen con `estructuraConCambios`); podrían leerlo Cartola 360 y Carteras |
 
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
@@ -197,3 +198,22 @@ pantalla**, así que cada uso debe migrarse:
 
 `avisarAccion(texto, { detalle })` con texto equivale a `accionHecha(texto, { detalle })`.
 Comprobación: `grep -rn avisarAccion src/pantallas/<lado>/<Pantalla>*` debe quedar vacío al terminar una pantalla.
+
+## 6. Estructura (Posiciones por estructura, ADR-058 · ADR-025)
+
+`src/datos/estructura-edicion.ts` (lógica pura, probada en `estructura-edicion.test.ts`):
+
+- `validarCambio(e, d, cambio) → Problema[]` — `{ campo, texto }` para mostrar junto al campo. Participación 0 < % ≤ 100,
+  dueños ≤ 100 por ventana, sin ciclos, una persona no tiene dueños; reparto de cuenta ≤ 100 (menos es válido: el
+  faltante se ve junto al total y abre un ítem de cola del cliente, `colaTitularidad`); un libro en una sola cuenta;
+  cero o un portafolio por intervalo y de la misma relación; nombre único de perímetro. La nueva versión empieza después
+  de la vigente y no antes del corte (no se edita el pasado).
+- `aplicarCambio(e, cambio, id)` — cierra la versión vigente en `desde` (`validTo = desde`) y abre otra (`OWN-002.v2`,
+  `BK-CTA-001-2.v2`, `RS-EC-0003`…). No toca la estructura de entrada.
+- `efectoCambio(e, d, cambio)` — cifras antes → después (familia consolidada, portafolio, libro o perímetro) para la
+  vista previa; `deltaEfectivo`, `resumenCambio`.
+- `estructuraConCambios(e, d, registros)` — base + cambios en orden; el cliente aplica los no rechazados, el BPO los
+  aprobados. Un cambio que ya no valida (dependía de otro deshecho) se omite y se avisa.
+
+Tipos de `cambio`: `participacion_alta | participacion_cambio | participacion_cierre | reparto | libro_nuevo |
+libro_portafolio | perimetro`. El menú cliente tiene «Datos › Estructura» → `/cliente/posiciones?panel=estructura`.

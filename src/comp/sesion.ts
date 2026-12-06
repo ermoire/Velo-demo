@@ -4,6 +4,7 @@
 // Cada acción muestra un aviso en pasado con «Deshacer». Guía y claves compartidas: docs/ACCIONES.md.
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
+import type { RegistroCambio } from '@/datos/estructura-edicion'
 
 // ───────────────────────── almacén ─────────────────────────
 
@@ -424,3 +425,11 @@ export function siguienteTicket(): string {
   const n = usados.length ? Math.max(...usados) + 1 : 419
   return `T-${String(n).padStart(4, '0')}`
 }
+
+/**
+ * Cambio de estructura propuesto por el cliente (participación, reparto de cuenta, libro, portafolio o perímetro;
+ * ADR-058 D4: cada uno es una versión nueva con vigencia y evidencia). Por claveGlobal(firma, id) → `ORG-EJ-01/EC-0001`.
+ * Escribe /cliente/posiciones (editar estructura) y /bpo/posiciones (aprobar o rechazar); los dos lo superponen a la
+ * estructura con estructuraConCambios (src/datos/estructura-edicion.ts).
+ */
+export const ESTRUCTURA_CAMBIOS = definirMapa<RegistroCambio>('estructura.cambios')

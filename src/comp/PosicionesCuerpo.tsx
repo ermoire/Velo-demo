@@ -2,9 +2,9 @@
 // custodio), migas por alcance, cifras de cabecera, vistas Al corte y Por mes, agrupación, juegos de columnas, buscador y
 // filas (instrumento en un custodio) que se abren por familia, cartera o lote de compra según el alcance. Las cifras salen de src/datos/vistas-posiciones.ts; cada pantalla pone su propio «chrome» y
 // monta ./PosicionesCuerpo.css después de sus hojas.
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { DCLogic, useDC } from '@/comp/dc'
-import { avisarAccion } from '@/comp/Aviso'
+import { exportarXLSX, hojaContexto, type Columna } from '@/comp/exportar'
 import { ESTADO_INICIAL, construirPosiciones, type EstadoPosiciones } from '@/datos/vistas-posiciones'
 
 export type Lado = 'cliente' | 'bpo'
@@ -18,12 +18,36 @@ const RUTAS: Record<Lado, { cartola: string; movimientos: string; precios: strin
 class Logica extends DCLogic {
   state: EstadoPosiciones = { ...ESTADO_INICIAL }
   renderVals() {
-    // «Exportar a Excel» no está disponible: avisa y no simula éxito.
-    return { ...construirPosiciones(this.state, (p) => this.setState(p)), exportXls: avisarAccion }
+    const v = construirPosiciones(this.state, (p) => this.setState(p))
+    return { ...v, exportXls: () => exportarPosiciones(v) }
   }
 }
 
-export default function PosicionesCuerpo({ lado }: { lado: Lado }) {
+/** «Exportar a Excel»: las filas visibles (filtros, agrupación y columnas elegidas), con el total y el contexto. */
+function exportarPosiciones(v: ReturnType<typeof construirPosiciones>) {
+  type Fila = { grupo: string; nombre: string; sub: string; c: { v: string }[] }
+  const filas: Fila[] = (v.groups ?? []).flatMap((g) => (g.rows ?? []).map((r) => ({ grupo: g.show ? String(g.name ?? '') : '', nombre: String(r.name ?? ''), sub: String(r.sub ?? ''), c: (r.c ?? []).map((x) => ({ v: String(x?.v ?? '') })) })))
+  const cols: Columna<Fila>[] = [
+    { titulo: 'Grupo', valor: (f) => f.grupo },
+    { titulo: 'Instrumento', valor: (f) => f.nombre },
+    { titulo: 'Detalle', valor: (f) => f.sub },
+    ...(v.head ?? []).map((h, i): Columna<Fila> => ({ titulo: [h?.l, h?.s].filter(Boolean).join(' · '), valor: (f) => f.c[i]?.v ?? '' })),
+  ]
+  const total: Fila = { grupo: 'Total de la selección', nombre: String(v.totSub ?? ''), sub: '', c: (v.tot ?? []).map((x) => ({ v: String(x?.v ?? '') })) }
+  exportarXLSX(`Posiciones ${v.here ?? ''}`.trim(), cols, [...filas, total], [hojaContexto([['Alcance', String(v.here ?? '')], ['Corte', String(v.corte ?? '')], ['Vista', String(v.tblTitle ?? '')]])])
+}
+
+export interface PropsPosicionesCuerpo {
+  lado: Lado
+  /** Bloque «Estructura» (EstructuraPosiciones) que va antes de la tabla por instrumento: primero el bosque. */
+  estructura?: ReactNode
+  /** Si se da, reemplaza los filtros y la tabla por instrumento (BPO con otra firma elegida que la activa). */
+  instrumentos?: ReactNode
+  /** Título y subtítulo de la página si no son los de la firma activa (BPO con otra firma elegida). */
+  titulo?: { h1: string; meta: string }
+}
+
+export default function PosicionesCuerpo({ lado, estructura, instrumentos, titulo }: PropsPosicionesCuerpo) {
   const ir = RUTAS[lado]
   const {
     corte,
@@ -58,9 +82,12 @@ export default function PosicionesCuerpo({ lado }: { lado: Lado }) {
     <>
       <div className="page-head" style={{ alignItems: 'center' }}>
         <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-          <h1>{headline}</h1> <div className="pg-meta">{meta}</div>
+          <h1>{titulo?.h1 ?? headline}</h1> <div className="pg-meta">{titulo?.meta ?? meta}</div>
         </div>
       </div>{' '}
+      {estructura}
+      {instrumentos ?? (
+      <>
       <div className="vx-fb" role="toolbar" aria-label="Filtros">
         {(fb ?? []).map((f, i146) => (
           <div key={i146} className="vx-f">
@@ -356,6 +383,8 @@ export default function PosicionesCuerpo({ lado }: { lado: Lado }) {
         Resultado total: variación de precio más dividendos e intereses del período. Rentabilidad: TWR de la posición en el
         período; la contribución es su aporte en puntos a la rentabilidad del alcance.
       </p>
+      </>
+      )}
     </>
   )
 }

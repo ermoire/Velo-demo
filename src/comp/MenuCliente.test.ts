@@ -30,7 +30,8 @@ describe('menú único del cliente', () => {
   })
 
   it('cada entrada apunta a una ruta cliente existente', () => {
-    for (const e of ENTRADAS_MENU) expect(rutas.has(e.href), e.href).toBe(true)
+    // «Estructura» abre el cajón de Posiciones (?panel=estructura): la ruta es la de Posiciones.
+    for (const e of ENTRADAS_MENU) expect(rutas.has(e.href.split('?')[0] ?? ''), e.href).toBe(true)
     for (const p of PIE_MENU)
       if (p.href.startsWith('/')) expect(rutas.has(p.href), p.href).toBe(true)
   })
@@ -50,6 +51,7 @@ describe('menú único del cliente', () => {
       'Precios',
       'Activos',
       'Movimientos',
+      'Estructura',
       'Cierre',
       'Operación en vivo',
       'Calidad y SLA',
@@ -64,7 +66,7 @@ describe('menú único del cliente', () => {
   })
 
   it('cada pantalla del menú queda activa en su ruta, y las migas siguen la sección', () => {
-    for (const e of ENTRADAS_MENU.filter((x) => !x.seccion))
+    for (const e of ENTRADAS_MENU.filter((x) => !x.seccion && !x.href.includes('?')))
       expect(entradaActiva(e.href)?.id).toBe(e.id)
     expect(entradaActiva('/cliente/cliestado')?.id).toBe('clisolic')
     expect(entradaActiva('/cliente/ajustes')).toBeUndefined()

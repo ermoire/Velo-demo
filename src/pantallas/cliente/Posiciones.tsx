@@ -8,9 +8,17 @@ import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import css from './Posiciones.css?inline'
 import cssCuerpo from '@/comp/PosicionesCuerpo.css?inline'
+import cssEstructura from '@/comp/EstructuraPosiciones.css?inline'
+import EstructuraPosiciones, { type FirmaEstructura } from '@/comp/EstructuraPosiciones'
+import datos, { FIRMA_ACTIVA } from '@/datos/firma-activa'
+import { estructuraDeFirma } from '@/datos/estructura-archivo'
+import { firmaCatalogo } from '@/datos/firma-seleccion'
+import { USUARIO_ID } from '@/datos/vistas-barra'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
-const cssPantalla = css + cssCuerpo
+const cssPantalla = css + cssCuerpo + cssEstructura
+// La firma activa con su estructura ADR-058 (el cliente solo ve la suya).
+const FIRMA: FirmaEstructura[] = [{ id: FIRMA_ACTIVA, nombre: firmaCatalogo(FIRMA_ACTIVA)?.nombre ?? datos.firma.nombre, datos, estructura: estructuraDeFirma(FIRMA_ACTIVA) }]
 
 export default function Posiciones() {
   return (
@@ -295,7 +303,7 @@ export default function Posiciones() {
           </div>
         </div>{' '}
         <div className="pg">
-          <PosicionesCuerpo lado="cliente" />
+          <PosicionesCuerpo lado="cliente" estructura={<EstructuraPosiciones lado="cliente" firmas={FIRMA} elegida={FIRMA_ACTIVA} personaId={USUARIO_ID} />} />
         </div>
       </div>
     </>
