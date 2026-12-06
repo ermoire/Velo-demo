@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import Decimal from 'decimal.js'
+import { TICKETS, usarAlmacen, usarMostrador } from '@/comp/sesion'
 import { DATOS } from '@/varenne/lectura'
 import Component from './Activos.logica'
 import {
@@ -148,28 +149,21 @@ describe('Activos · indicadores de Mercado y pedido de ticket', () => {
       expect(suma.gt(10)).toBe(true)
     }
   })
-  it('el ticket exige contar qué se necesita y cuenta el alcance', () => {
+  it('el ticket exige contar qué se necesita, cuenta el alcance y queda en la sesión', () => {
+    usarAlmacen()
+    usarMostrador(() => {})
     const cambios: Partial<EstadoTicket>[] = []
-    let avisos = 0
-    const v = vistaTicket(
-      ESTADO_INICIAL_TICKET,
-      {},
-      (p) => cambios.push(p),
-      () => avisos++,
-    )
+    const v = vistaTicket(ESTADO_INICIAL_TICKET, {}, (p) => cambios.push(p))
     v.tkSend()
     expect(cambios.at(-1)).toEqual({ err: true })
-    expect(avisos).toBe(0)
+    expect(Object.keys(TICKETS.todos())).toHaveLength(0)
     const bonos = DATOS.instrumentos.filter((i) => i.tipo === 'bono' && i.mercado === 'Mercado M1')
     expect(v.tkN).toBe(String(bonos.length))
-    const w = vistaTicket(
-      { ...ESTADO_INICIAL_TICKET, body: 'x' },
-      {},
-      () => {},
-      () => avisos++,
-    )
+    const w = vistaTicket({ ...ESTADO_INICIAL_TICKET, body: 'x' }, {}, () => {}, 'cliente')
+    expect(w.tkId).toMatch(/^T-\d{4}$/)
     w.tkSend()
-    expect(avisos).toBe(1)
-    expect(w.tkId).toMatch(/^SUP-\d{4}$/)
+    expect(TICKETS.get(w.tkId)).toMatchObject({ lado: 'cliente', origen: '/cliente/activos' })
+    expect(TICKETS.get(w.tkId)!.referencias).toHaveLength(bonos.length)
   })
+
 })

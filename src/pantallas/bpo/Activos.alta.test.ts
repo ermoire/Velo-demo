@@ -1,6 +1,32 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DATOS } from '@/varenne/lectura'
-import { DEFAULTS, ESTADO_INICIAL_ALTA, PROPUESTOS, armarAlta, digitoIsin, duplicado, errores, faltantes, validarIsin, type Borrador, type EstadoAlta } from './Activos.alta'
+import { ALTAS_ACTIVO, DECISIONES_ALTA, deshacerHecho, registroSesion, usarAlmacen, usarMostrador } from '@/comp/sesion'
+import {
+  DEFAULTS,
+  ESTADO_INICIAL_ALTA,
+  PROPUESTOS,
+  armarAlta,
+  cambiosDe,
+  digitoIsin,
+  duplicado,
+  errores,
+  faltantes,
+  itemsAlta,
+  siguienteId,
+  validarIsin,
+  type Borrador,
+  type EstadoAlta,
+  type SesionAltas,
+} from './Activos.alta'
+
+let avisos: string[] = []
+beforeEach(() => {
+  usarAlmacen()
+  avisos = []
+  usarMostrador((t) => void avisos.push(t))
+})
+const ses = (): SesionAltas => ({ altas: ALTAS_ACTIVO.todos(), decisiones: DECISIONES_ALTA.todos(), ahora: Date.now() })
+const cxDe = () => ({ tApr: true, goApr: () => {}, alGuardar: () => {}, ses: ses() })
 
 const f = (x: Record<string, string>) => ({ ...DEFAULTS, ...x })
 
@@ -62,26 +88,68 @@ describe('faltantes', () => {
 })
 
 describe('armarAlta', () => {
-  it('guardar borrador lo deja en la lista de la sesión y enviar no simula éxito', () => {
+  it('guardar borrador lo deja en la sesión, enviar lo pasa a «Por aprobar» y Deshacer lo revierte', () => {
     let st: EstadoAlta = { ...ESTADO_INICIAL_ALTA, open: 'new', f: { name: 'Bono Nuevo', nemo: 'BNUEVO-30' } }
     const set = (p: Partial<EstadoAlta>) => {
       st = { ...st, ...p }
     }
-    let avisos = 0
-    const cx = { tApr: false, goApr: () => {}, alGuardar: () => {}, aviso: () => avisos++ }
-    const ma = armarAlta(st, set, cx)
+    const ma = armarAlta(st, set, cxDe())
     expect(ma.title).toBe('Nuevo activo')
     ma.acts.find((a) => a.lbl === 'Guardar borrador')!.go()
     expect(st.open).toBeNull()
-    const ma2 = armarAlta(st, set, cx)
+    expect(avisos.at(-1)).toMatch(/ALTA-\d+ guardado como borrador/)
+    const ma2 = armarAlta(st, set, cxDe())
     expect(ma2.list).toHaveLength(PROPUESTOS.length + 1)
     expect(ma2.list[0]!.name).toBe('Bono Nuevo')
-    expect(ma2.nPend).toBe(String(PROPUESTOS.length + 1))
-    ma2.list[0]!.open()
-    const ma3 = armarAlta(st, set, cx)
-    ma3.acts.find((a) => a.lbl === 'Enviar a aprobación')!.go()
-    expect(avisos).toBe(1)
-    expect(armarAlta(st, set, cx).list[0]!.stLbl).toBe('Borrador')
+    expect(ma2.list[0]!.stLbl).toBe('Borrador')
+    // Deshacer quita el borrador de la sesión.
+    expect(deshacerHecho(registroSesion()[0]!.id)).toBe(true)
+    expect(armarAlta(st, set, cxDe()).list).toHaveLength(PROPUESTOS.length)
+  })
+  it('rechazar exige motivo; quien propuso no puede aprobar; aprobar y deshacer', () => {
+    const alta = PROPUESTOS.find((b) => !b.chg && b.maker !== 'Josefa Muñoz')!
+    let st: EstadoAlta = { ...ESTADO_INICIAL_ALTA, rol: 'checker', open: alta.id }
+    const set = (p: Partial<EstadoAlta>) => {
+      st = { ...st, ...p }
+    }
+    armarAlta(st, set, cxDe()).acts.find((a) => a.lbl === 'Rechazar')!.go()
+    expect(st.err).toMatch(/motivo/)
+    expect(DECISIONES_ALTA.get(alta.id)).toBeUndefined()
+    st = { ...st, motivo: 'Falta el prospecto' }
+    armarAlta(st, set, cxDe()).acts.find((a) => a.lbl === 'Rechazar')!.go()
+    expect(DECISIONES_ALTA.get(alta.id)).toMatchObject({ estado: 'Rechazada', motivo: 'Falta el prospecto' })
+    expect(armarAlta(st, set, cxDe()).list[PROPUESTOS.indexOf(alta)]!.stLbl).toBe('Rechazado')
+    deshacerHecho(registroSesion()[0]!.id)
+    expect(DECISIONES_ALTA.get(alta.id)).toBeUndefined()
+    st = { ...ESTADO_INICIAL_ALTA, rol: 'checker', open: alta.id }
+    armarAlta(st, set, cxDe()).acts.find((a) => a.lbl === 'Aprobar alta')!.go()
+    expect(DECISIONES_ALTA.get(alta.id)?.estado).toBe('Aprobada')
+    const propio = PROPUESTOS.find((b) => b.maker === 'Josefa Muñoz' && b.st === 'p')!
+    const maker = armarAlta({ ...ESTADO_INICIAL_ALTA, open: propio.id }, () => {}, cxDe())
+    expect(maker.acts.find((a) => a.lbl === 'Aprobar')!.off).toBe(true)
+  })
+})
+
+describe('sesión de altas', () => {
+  it('itemsAlta: lo de la sesión primero, decisiones encima y lo retirado fuera', () => {
+    const p = PROPUESTOS[0]!
+    const s: SesionAltas = {
+      altas: { 'ALTA-90': { f: { name: 'X' }, maker: 'Josefa Muñoz', at: '10:00', st: 'b', hist: [], en: 1 } },
+      decisiones: { [p.id]: { estado: 'Retirada', quien: 'Josefa Muñoz', en: 2 } },
+      ahora: 3,
+    }
+    const xs = itemsAlta(s)
+    expect(xs[0]!.id).toBe('ALTA-90')
+    expect(xs.some((b) => b.id === p.id)).toBe(false)
+    expect(siguienteId('ALTA-', s)).not.toBe('ALTA-90')
+    expect(siguienteId('C-M', s)).toMatch(/^C-M\d{2}$/)
+  })
+  it('cambiosDe: un cambio propuesto en la sesión queda sin aprobar hasta la decisión', () => {
+    const chg = { instrumentoId: 'INS-001', rotulo: 'Tasa', ant: '1', nue: '2', vig: '2026-12-01', tipo: 'Condición', impacto: '', ev: 'p. 4', mot: '' }
+    const s: SesionAltas = { altas: { 'C-M50': { f: {}, maker: 'Josefa Muñoz', at: '10:00', st: 'p', hist: [], chg, en: 1 } }, decisiones: {}, ahora: 2 }
+    expect(cambiosDe(s, 'INS-001').find((c) => c.id === 'C-M50')).toMatchObject({ nue: '2', aprobado: false })
+    const s2: SesionAltas = { ...s, decisiones: { 'C-M50': { estado: 'Aprobada', quien: 'Martín Rivas', en: 3 } } }
+    expect(cambiosDe(s2, 'INS-001').find((c) => c.id === 'C-M50')!.aprobado).toBe(true)
   })
 })
 
@@ -94,16 +162,5 @@ describe('altas y cambios propuestos (activos-altas.json)', () => {
       } else expect(errores({ ...DEFAULTS, ...b.f }, { borradores: PROPUESTOS, propio: b.id })).toEqual({})
       expect(b.maker).not.toMatch(/Sin asignar/)
     }
-  })
-  it('aprobar, rechazar y publicar avisan; quien propuso no puede aprobar', () => {
-    let avisos = 0
-    const cx = { tApr: true, goApr: () => {}, alGuardar: () => {}, aviso: () => avisos++ }
-    const alta = PROPUESTOS.find((b) => !b.chg)!
-    const head = armarAlta({ ...ESTADO_INICIAL_ALTA, rol: 'checker', open: alta.id }, () => {}, cx)
-    for (const l of ['Aprobar alta', 'Rechazar', 'Publicar']) head.acts.find((a) => a.lbl === l)!.go()
-    expect(avisos).toBe(3)
-    const propio = PROPUESTOS.find((b) => b.maker === 'Josefa Muñoz')!
-    const maker = armarAlta({ ...ESTADO_INICIAL_ALTA, open: propio.id }, () => {}, cx)
-    expect(maker.acts.find((a) => a.lbl === 'Aprobar')!.off).toBe(true)
   })
 })

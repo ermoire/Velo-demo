@@ -183,6 +183,16 @@ indexadas por ids de la firma.
 
 | `ESTRUCTURA_CAMBIOS` | `estructura.cambios` | `claveCambio(firma, id)` (`ORG-EJ-01/EC-0001`) → `RegistroCambio` `{ id, firmaId, cambio, resumen, personaId, en, estado: 'propuesto'｜'aprobado'｜'rechazado', revision? }` | `/cliente/posiciones` (cajón «Editar estructura»; «Retirar») · `/bpo/posiciones` (aprobar / rechazar con motivo) | las dos Posiciones (superponen con `estructuraConCambios`); podrían leerlo Cartola 360 y Carteras |
 
+| `TICKETS` | `tickets` | número (`siguienteTicket()` → `T-0419`…) → `{ numero, titulo, detalle?, urgente?, origen, referencias, lado, en }` | Precios («Abrir ticket» / «Pedir ticket a varenne»), Activos («Pedir ticket»; `origen` `/bpo/activos` o `/cliente/activos`) | `/cliente/clisolic`, `/bpo/proceso`, barra «Tickets» |
+| `ATRIBUTOS_ACTIVO` | `activos.atributos` | id de instrumento → `{ valores: { [atributo]: valor }, quien, en }` | Activos › Atributos (los dos lados) | Activos › Histórico (ya) |
+| `ATRIBUTOS_DEFINIDOS` | `activos.atributos.definidos` | clave del atributo → `{ name, tipo, opciones, quien, en }` | Activos › «Nuevo atributo» | Activos › Atributos |
+| `ALTAS_ACTIVO` | `activos.altas` | `ALTA-xx` o `C-Mxx` → `{ f, maker, at, st: 'b'｜'p', hist, chg?, en }` (borrador, propuesta o cambio de condición) | Activos › Altas y cambios; ficha › Condiciones («Proponer cambio») | Activos (ficha: «Cambio por aprobar» o el valor nuevo) |
+| `DECISIONES_ALTA` | `activos.decisiones` | id de alta o cambio → `{ estado: 'Aprobada'｜'Rechazada'｜'Publicada'｜'Retirada', quien, motivo?, en }` | Activos › Altas y cambios (aprueba otra persona; rechazar pide motivo) | Activos, Monitor «por aprobar» |
+| `DOCUMENTOS_ACTIVO` | `activos.documentos` | id de instrumento → `[{ nombre, bytes, quien, en }]` | Activos › ficha › «Subir documento» | Activos (ficha) |
+
+Claves de una sola pantalla: `bpo.cubo.guardados` y `bpo.cubo.reportes` (`src/pantallas/bpo/Cubo.sesion.ts`, por
+`claveCubo(alcance, moneda, filas, columnas, periodo)`): «Guardar cubo» y «Convertir en reporte» en `/bpo/cubo`.
+
 Quien agregue una clave compartida nueva: `definirMapa<Tipo>('dominio.cosa')` en `sesion.ts`, una fila en esta tabla
 y una prueba si la lógica de superponer no es trivial. Personas: `personaId` es un id de `personas` en los datos
 (cliente: `USUARIO_ID` de `@/datos/vistas-barra`; BPO: `HEAD_ID`/`ANALISTA_ID` de `@/datos/vistas-bpo`), y cada

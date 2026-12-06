@@ -1,11 +1,16 @@
-// Lecturas tipadas del cubo de renta fija (src/datos/extra/cubo.json). Dato de ejemplo propio de la pantalla,
-// derivado por script de las posiciones de Quillay Patrimonial: la pantalla solo busca, ordena y da formato.
-import datos from '@/datos/extra/cubo.json'
-import metricas from '@/datos/extra/cubo-metricas.json'
+// Lecturas tipadas del cubo de renta fija del equipo BPO. Según el cliente elegido (selector «Cliente»):
+//  · «Todos los clientes»: src/datos/extra/bpo/cubo.json (scripts/generar-cubo-bpo.mjs), las 4 firmas juntas con la
+//    dimensión «Cliente» (firma) en filas o columnas y claves globales «firma/id».
+//  · una firma: su cubo.json y cubo-metricas.json (extras de la firma).
+// La pantalla solo busca, ordena y da formato: todas las cifras vienen calculadas por los generadores (decimal.js).
+import universoJson from '@/datos/extra/bpo/cubo.json'
+import { cargarExtra, extraEnCache } from '@/datos/firmas-carga'
+import { FIRMAS } from '@/datos/firma-seleccion'
+import { TODAS } from '@/datos/cliente-bpo'
 
 export type Moneda = 'CLP' | 'USD'
-export type DimFila = 'clase' | 'cliente' | 'cuenta' | 'instrumento'
-export type DimCol = 'custodio' | 'moneda' | 'perfil' | 'concil'
+export type DimFila = 'clase' | 'firma' | 'cliente' | 'cuenta' | 'instrumento'
+export type DimCol = 'firma' | 'custodio' | 'moneda' | 'perfil' | 'concil'
 
 export interface Periodo {
   id: string
@@ -47,6 +52,11 @@ export interface CuboRenta {
   vars: Record<string, TablaVar>
   detalle: Record<string, (Detalle | null)[][]>
 }
+interface MetricasCorte {
+  n: number
+  dur: string | null
+  filas: Partial<Record<DimFila, (string | null)[]>>
+}
 interface DatosCubo {
   rotulo: string
   corte: string
@@ -62,23 +72,71 @@ interface DatosCubo {
     }
   >
   posiciones: Record<Moneda, Record<string, { i: string; c: string; v: Record<string, string> }>>
+  metricas?: Record<Moneda, Record<string, MetricasCorte>>
 }
 
-export const CUBO = datos as unknown as DatosCubo
-export const PERIODOS = CUBO.periodos
-export const periodo = (id: string): Periodo => PERIODOS.find((p) => p.id === id) ?? (PERIODOS[0] as Periodo)
-export const cuboDe = (cur: Moneda, rd: DimFila, cd: DimCol): CuboRenta =>
-  CUBO.monedas[cur].cubos[`${rd}|${cd}`] as CuboRenta
-export const resumenCorte = (cur: Moneda, corte: string) => CUBO.monedas[cur].porCorte[corte]
-export const posicionCubo = (cur: Moneda, id: string) => CUBO.posiciones[cur][id]
-export const UNIDAD = (cur: Moneda): string => CUBO.monedas[cur].unidad
-
-// Métricas agregables («Agregar métrica»): src/datos/extra/cubo-metricas.json (scripts/generar-cubo-metricas.mjs).
-interface MetricasCorte {
-  n: number
-  dur: string | null
-  filas: Record<DimFila, (string | null)[]>
+/** Fuente del cubo para un alcance (todas las firmas o una). La pantalla lee siempre a través de esto. */
+export interface FuenteCubo {
+  alcance: string
+  universo: boolean
+  corte: string
+  runId: string
+  periodos: Periodo[]
+  periodo: (id: string) => Periodo
+  /** Dimensiones de filas y columnas que el alcance ofrece («firma» solo con todos los clientes). */
+  filasDisponibles: DimFila[]
+  colsDisponibles: DimCol[]
+  tiene: (rd: DimFila, cd: DimCol) => boolean
+  cuboDe: (cur: Moneda, rd: DimFila, cd: DimCol) => CuboRenta
+  resumenCorte: (cur: Moneda, corte: string) => { rfPct: string | null; custodioTop: { nombre: string; pct: string | null } }
+  posicionCubo: (cur: Moneda, id: string) => { i: string; c: string; v: Record<string, string> }
+  unidad: (cur: Moneda) => string
+  metricas: (cur: Moneda, corte: string) => MetricasCorte
 }
-const METRICAS = metricas as unknown as { monedas: Record<Moneda, Record<string, MetricasCorte>> }
-export const metricasCubo = (cur: Moneda, corte: string): MetricasCorte =>
-  METRICAS.monedas[cur][corte] as MetricasCorte
+
+const fuente = (alcance: string, datos: DatosCubo, metricas: Record<Moneda, Record<string, MetricasCorte>>): FuenteCubo => {
+  const universo = alcance === TODAS
+  const filasDisponibles: DimFila[] = universo ? ['clase', 'firma', 'cliente', 'cuenta', 'instrumento'] : ['clase', 'cliente', 'cuenta', 'instrumento']
+  const colsDisponibles: DimCol[] = universo ? ['firma', 'custodio', 'moneda', 'perfil', 'concil'] : ['custodio', 'moneda', 'perfil', 'concil']
+  const tiene = (rd: DimFila, cd: DimCol) => !!datos.monedas.CLP.cubos[`${rd}|${cd}`]
+  return {
+    alcance,
+    universo,
+    corte: datos.corte,
+    runId: datos.runId,
+    periodos: datos.periodos,
+    periodo: (id) => datos.periodos.find((p) => p.id === id) ?? (datos.periodos[0] as Periodo),
+    filasDisponibles,
+    colsDisponibles,
+    tiene,
+    cuboDe: (cur, rd, cd) => datos.monedas[cur].cubos[`${rd}|${cd}`] as CuboRenta,
+    resumenCorte: (cur, corte) => datos.monedas[cur].porCorte[corte] ?? { rfPct: null, custodioTop: { nombre: '', pct: null } },
+    posicionCubo: (cur, id) => datos.posiciones[cur][id] ?? { i: id, c: '', v: {} },
+    unidad: (cur) => datos.monedas[cur].unidad,
+    metricas: (cur, corte) => metricas[cur][corte] as MetricasCorte,
+  }
+}
+
+const UNIVERSO = universoJson as unknown as DatosCubo
+
+// Cubo y métricas de cada firma: se cargan una vez (un chunk por archivo) y se leen síncronos.
+await Promise.all(FIRMAS.flatMap((f) => [cargarExtra(f.id, 'cubo'), cargarExtra(f.id, 'cubo-metricas')]))
+
+const cache = new Map<string, FuenteCubo>()
+
+/** Fuente del cubo para el cliente elegido en el selector BPO («todas» o un id de firma). */
+export function fuenteCubo(alcance: string): FuenteCubo {
+  const clave = FIRMAS.some((f) => f.id === alcance) ? alcance : TODAS
+  const enCache = cache.get(clave)
+  if (enCache) return enCache
+  let f: FuenteCubo
+  if (clave === TODAS) {
+    f = fuente(TODAS, UNIVERSO, UNIVERSO.metricas as Record<Moneda, Record<string, MetricasCorte>>)
+  } else {
+    const datos = extraEnCache<DatosCubo>(clave, 'cubo') as DatosCubo
+    const m = extraEnCache<{ monedas: Record<Moneda, Record<string, MetricasCorte>> }>(clave, 'cubo-metricas')
+    f = fuente(clave, datos, (m as { monedas: Record<Moneda, Record<string, MetricasCorte>> }).monedas)
+  }
+  cache.set(clave, f)
+  return f
+}

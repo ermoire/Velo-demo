@@ -4,8 +4,13 @@
 // Acciones de sesión (src/comp/sesion.ts, ver docs/ACCIONES.md): aprobar o rechazar el ajuste propuesto (solo el
 // BPO, cuatro ojos), pedir precio al proveedor y abrir ticket quedan en claves compartidas, así que el cliente ve lo
 // que decidió el BPO y al revés. «Exportar» descarga un .xlsx con lo que se ve (src/comp/exportar.ts).
+// En el BPO, el selector «Cliente» abre «Carteras» por firma (./PreciosCarteras): los precios son de mercado, iguales
+// para todos; las carteras que tienen cada instrumento son de cada cliente.
 // Estilos en ./PreciosCuerpo.css: cada pantalla los suma a su hoja (después de la suya) para que se vean igual en los dos lados.
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, use, useEffect, useState } from 'react'
+import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
+import { SIN_CARTERAS, carterasPorInstrumento, prepararCarteras } from '@/comp/PreciosCarteras'
+import { firmasVisibles as firmasDelSelector, useClienteBpo } from '@/datos/cliente-bpo'
 import EstadoAccion from '@/comp/EstadoAccion'
 import { exportarXLSX, hojaContexto, type Columna } from '@/comp/exportar'
 import {
@@ -143,6 +148,12 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
   const [pagina, setPagina] = useState(1)
 
   const yo = lado === 'bpo' ? HEAD_ID : USUARIO_ID
+  // «Carteras» por cliente (solo BPO): carga las firmas del selector la primera vez (la ruta muestra su Suspense).
+  const [clienteBpo] = useClienteBpo()
+  const firmasCart = lado === 'bpo' ? firmasDelSelector(clienteBpo) : []
+  use(prepararCarteras(firmasCart))
+  const cartBpo = firmasCart.length ? carterasPorInstrumento(firmasCart) : null
+  const carterasDe = (id: string) => (cartBpo ? (cartBpo.get(id) ?? SIN_CARTERAS) : null)
   const ahora = useAhora()
   const decisiones = useMapa(DECISIONES_AJUSTE)
   const pedidos = useMapa(PEDIDOS_PRECIO)
@@ -152,7 +163,9 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
   // Estado del ajuste propuesto con la decisión de la sesión encima («aprobado · hace 2 min»).
   const estadoAjuste = (f: FilaPrecio) => {
     const d = decisiones[f.id]
-    return d && f.ajusteEstado ? `${d.estado.toLowerCase()} · ${haceCuanto(d.en, ahora)}` : f.ajusteEstado
+    return d && f.ajusteEstado
+      ? `${d.estado.toLowerCase()} · ${haceCuanto(d.en, ahora)}`
+      : f.ajusteEstado
   }
   const contexto = (alcance: string) =>
     hojaContexto([
@@ -166,6 +179,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
       COLS_FILAS,
       xs.map((f) => ({
         ...f,
+        carteras: carterasDe(f.id)?.total ?? f.carteras,
         ajusteTipo: f.ajusteEstado ? `${f.ajusteTipo} · ${estadoAjuste(f)}` : f.ajusteTipo,
       })),
       [contexto(alcance)],
@@ -180,7 +194,9 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
           ? FILAS_TODAS.filter((f) => f.grupo === 'stale').map((f) => f.id)
           : t.alcance === 'clase'
             ? FILAS_TODAS.filter(
-                (f) => f.clase === (FILAS_TODAS.find((x) => t.ids.includes(x.id))?.clase ?? 'alternativos'),
+                (f) =>
+                  f.clase ===
+                  (FILAS_TODAS.find((x) => t.ids.includes(x.id))?.clase ?? 'alternativos'),
               ).map((f) => f.id)
             : []
     const titulo = t.titulo.trim() || 'Pedido sobre precios'
@@ -362,6 +378,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
             <div className="pg-meta">{meta()}</div>
           </div>{' '}
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {lado === 'bpo' ? <SelectorClienteBpo /> : null}{' '}
             <div className="seg" role="group" aria-label="Vista">
               <button
                 type="button"
@@ -545,7 +562,12 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                         {r.estado}
                       </span>
                     </span>
-                    <span className="n">{r.carteras}</span>
+                    <span className="n" title={carterasDe(r.id)?.porCliente || undefined}>
+                      {carterasDe(r.id)?.total ?? r.carteras}
+                      {carterasDe(r.id)?.enClientes ? (
+                        <span className="sub pr-cli">{carterasDe(r.id)!.enClientes}</span>
+                      ) : null}
+                    </span>
                   </div>
                 )
               })}{' '}
@@ -676,15 +698,13 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                   onClick={() =>
                     exportarXLSX(
                       tituloHist,
-                      cols.map(
-                        (c): Columna<RegistroHistorico> => ({
-                          titulo: c.label,
-                          valor: (r) => {
-                            const x = celdaHistorico(r, c.k)
-                            return x.s ? `${x.t} · ${x.s}` : x.t
-                          },
-                        }),
-                      ),
+                      cols.map((c): Columna<RegistroHistorico> => ({
+                        titulo: c.label,
+                        valor: (r) => {
+                          const x = celdaHistorico(r, c.k)
+                          return x.s ? `${x.t} · ${x.s}` : x.t
+                        },
+                      })),
                       registros,
                       [
                         contexto(
@@ -1067,11 +1087,7 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
               {pedido || ticketDet ? (
                 <div className="pr-hechos">
                   {pedido ? (
-                    <EstadoAccion
-                      texto="Precio pedido al proveedor"
-                      en={pedido.en}
-                      tono="c-wait"
-                    />
+                    <EstadoAccion texto="Precio pedido al proveedor" en={pedido.en} tono="c-wait" />
                   ) : null}
                   {ticketDet ? (
                     <EstadoAccion
@@ -1277,10 +1293,15 @@ export default function PreciosCuerpo({ lado }: { lado: LadoPrecios }) {
                     ))}
                   </div>{' '}
                   <span className="eyebrow" style={{ fontSize: '12px' }}>
-                    Carteras que lo tienen ({det.carteras.length})
+                    Carteras que lo tienen (
+                    {(carterasDe(det.fila.id)?.nombres ?? det.carteras).length}
+                    {carterasDe(det.fila.id)?.porCliente
+                      ? ` · ${carterasDe(det.fila.id)!.porCliente}`
+                      : ''}
+                    )
                   </span>
                   <div className="pr-chips">
-                    {det.carteras.map((c) => (
+                    {(carterasDe(det.fila.id)?.nombres ?? det.carteras).map((c) => (
                       <span key={c} className="tag">
                         {c}
                       </span>

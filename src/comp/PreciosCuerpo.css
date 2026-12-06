@@ -939,3 +939,22 @@
 .pr-ajuste{display:grid;gap:10px;padding:12px 14px;border-radius:var(--r-sm);background:var(--surface-2);justify-items:start}
 .pr-ajuste .mini{color:var(--fg-body)}
 .pr-ajuste textarea{width:100%;min-width:0;resize:vertical}
+
+/* Selector «Cliente» (solo /bpo/precios). */
+.sel-cliente-bpo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.sel-cliente-bpo-r {
+  font: 500 12px/1 var(--font-sans);
+  color: var(--fg-muted);
+}
+.sel-cliente-bpo select {
+  min-width: 0;
+  max-width: 240px;
+}
+.pr-r .sub.pr-cli {
+  white-space: nowrap;
+}
