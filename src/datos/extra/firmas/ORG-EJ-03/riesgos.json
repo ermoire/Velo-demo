@@ -1,0 +1,735 @@
+{
+  "rotulo": "Dato propio de la pantalla",
+  "corte": "2026-11-30",
+  "nota": "Las incidencias citan Canelo al corte 30-11-2026. La grilla de cumplimiento D+0 por día es dato propio: Canelo no trae el cierre diario.",
+  "incidencias": [
+    {
+      "id": "i1",
+      "lvl": "alto",
+      "chip": "chip-err",
+      "sev": "Riesgo alto",
+      "area": "Recepción",
+      "owner": "Valentina Soto",
+      "since": "02-12",
+      "t": "Brisa International Custody no envió la cartola de movimientos de noviembre de Constanza Reyes y entregó 2 saldos con retraso.",
+      "e": "La cuenta •••• 5676 (PRT-4128 · Diego Sepúlveda · Reserva dólar) sigue sin movimientos: el caso INC-20261202-0009 está abierto y se pidió la cartola a la firma (INC-20261202-0013). Puerto Valores entregó con retraso los saldos de Joaquín Espinoza. Atlas Global Custody entregó sus 34 archivos a tiempo.",
+      "m": "4 de 84 archivos fuera de plazo · 3 familias · fuente: entregas del corte 30-11-2026",
+      "bars": [
+        {
+          "d": "Brisa International Custody",
+          "v": "3",
+          "w": "100%",
+          "c": "w"
+        },
+        {
+          "d": "Puerto Valores",
+          "v": "1",
+          "w": "33%",
+          "c": ""
+        },
+        {
+          "d": "Atlas Global Custody",
+          "v": "0",
+          "w": "0%",
+          "c": ""
+        }
+      ],
+      "chartLbl": "Archivos fuera de plazo por custodio",
+      "src": "Archivos del corte 30-11-2026, recibidos el 01 y el 02-12-2026",
+      "ba": [
+        {
+          "k": "Fuera de plazo",
+          "v": "4 de 84"
+        },
+        {
+          "k": "Sin recibir",
+          "v": "1"
+        },
+        {
+          "k": "Atlas a tiempo",
+          "v": "34 de 34"
+        }
+      ],
+      "rec": "Pedir a Brisa International Custody la cartola de movimientos de la cuenta •••• 5676 y revisar con Brisa International Custody y Puerto Valores la entrega dentro de la ventana.",
+      "recs": [
+        {
+          "r": "Movimientos Brisa International Custody •••• 5676",
+          "c": "Constanza Reyes",
+          "f": "30-11-2026",
+          "d": "no recibido · caso INC-20261202-0009"
+        },
+        {
+          "r": "Saldos Brisa International Custody •••• 5676",
+          "c": "Constanza Reyes",
+          "f": "02-12-2026",
+          "d": "recibido 07:38 · con retraso"
+        },
+        {
+          "r": "Saldos Puerto Valores •••• 3137",
+          "c": "Joaquín Espinoza",
+          "f": "02-12-2026",
+          "d": "recibido 08:24 · con retraso"
+        },
+        {
+          "r": "Saldos Brisa International Custody •••• 7109",
+          "c": "Diego Sepúlveda",
+          "f": "02-12-2026",
+          "d": "recibido 08:38 · con retraso"
+        }
+      ]
+    },
+    {
+      "id": "i2",
+      "lvl": "alto",
+      "chip": "chip-err",
+      "sev": "Riesgo alto",
+      "area": "Conciliación",
+      "owner": "Martín Rivas",
+      "since": "01-12",
+      "t": "5 de 42 cuentas no se pueden dar por cuadradas: 2 no cuadran y 3 aún no se evalúan.",
+      "e": "No cuadran Puerto Valores •••• 9271 de Sepúlveda (+384.000 CLP, espera la aprobación del Head del BPO) y Atlas Global Custody •••• 6757 de Olavarría (−96,30 USD, sin responsable). Sin evaluar: Olavarría •••• 7838, Reyes •••• 5676 (falta la cartola de movimientos) y Urrutia •••• 3866 (abono sin clasificar). Ninguna se completa con cero.",
+      "m": "5 cuentas · 4 familias · fuente: conciliación del corte 30-11-2026",
+      "bars": [
+        {
+          "d": "Cuadran",
+          "v": "37",
+          "w": "100%",
+          "c": ""
+        },
+        {
+          "d": "No cuadran",
+          "v": "2",
+          "w": "5%",
+          "c": "w"
+        },
+        {
+          "d": "Sin evaluar",
+          "v": "3",
+          "w": "8%",
+          "c": "w"
+        }
+      ],
+      "chartLbl": "Cuentas por resultado del cuadre",
+      "src": "Cuentas del corte 30-11-2026",
+      "ba": [
+        {
+          "k": "Cuadran",
+          "v": "37 de 42"
+        },
+        {
+          "k": "Con ajuste",
+          "v": "4"
+        },
+        {
+          "k": "Por revisar",
+          "v": "5"
+        }
+      ],
+      "rec": "Resolver primero las 3 cuentas sin evaluar: dos dependen de la firma (cartola y abono) y una del caso de caja de Olavarría.",
+      "recs": [
+        {
+          "r": "Atlas Global Custody •••• 7838",
+          "c": "Matías Olavarría",
+          "f": "30-11-2026",
+          "d": "sin evaluar · −1.840,55 USD · INC-20261201-0001"
+        },
+        {
+          "r": "Atlas Global Custody •••• 6757",
+          "c": "Matías Olavarría",
+          "f": "30-11-2026",
+          "d": "no cuadra · −96,30 USD · INC-20261203-0003"
+        },
+        {
+          "r": "Puerto Valores •••• 9271",
+          "c": "Diego Sepúlveda",
+          "f": "30-11-2026",
+          "d": "no cuadra · +384.000 CLP · INC-20261202-0002"
+        },
+        {
+          "r": "Brisa International Custody •••• 5676",
+          "c": "Constanza Reyes",
+          "f": "30-11-2026",
+          "d": "sin evaluar · falta la cartola de movimientos"
+        },
+        {
+          "r": "Brisa International Custody •••• 3866",
+          "c": "Josefina Urrutia",
+          "f": "30-11-2026",
+          "d": "sin evaluar · abono sin clasificar"
+        }
+      ]
+    },
+    {
+      "id": "i3",
+      "lvl": "medio",
+      "chip": "chip-warn",
+      "sev": "Riesgo medio",
+      "area": "Equipo",
+      "owner": "Martín Rivas",
+      "since": "01-12",
+      "t": "Josefa Muñoz tiene 5 de los 14 casos abiertos, y 4 casos siguen sin responsable.",
+      "e": "Valentina Soto tiene 4 y Martín Rivas 1. De los 5 de Josefa, 3 esperan respuesta de la firma, 1 espera la aprobación del Head del BPO y 1 está en investigación.",
+      "m": "14 casos abiertos · fuente: cola de casos al corte 30-11-2026",
+      "bars": [
+        {
+          "d": "Josefa Muñoz",
+          "v": "5",
+          "w": "100%",
+          "c": "w"
+        },
+        {
+          "d": "Valentina Soto",
+          "v": "4",
+          "w": "80%",
+          "c": ""
+        },
+        {
+          "d": "Sin asignar",
+          "v": "4",
+          "w": "80%",
+          "c": "w"
+        },
+        {
+          "d": "Martín Rivas",
+          "v": "1",
+          "w": "20%",
+          "c": ""
+        }
+      ],
+      "chartLbl": "Casos abiertos por persona",
+      "src": "Casos abiertos de la cola (sin resueltos ni borradores)",
+      "ba": [
+        {
+          "k": "Casos abiertos",
+          "v": "14"
+        },
+        {
+          "k": "De Josefa",
+          "v": "5"
+        },
+        {
+          "k": "Sin asignar",
+          "v": "4"
+        }
+      ],
+      "rec": "Asignar los 4 casos sin responsable a Valentina Soto o Martín Rivas antes de sumar casos a Josefa.",
+      "recs": [
+        {
+          "r": "INC-20261201-0001 · caja no cuadra",
+          "c": "Matías Olavarría",
+          "f": "01-12-2026",
+          "d": "en investigación"
+        },
+        {
+          "r": "INC-20261201-0008 · Forestal Lenga",
+          "c": "Matías Olavarría",
+          "f": "01-12-2026",
+          "d": "espera la aprobación del Head del BPO"
+        },
+        {
+          "r": "INC-20261201-0004 · ABONO VARIOS REF 4471",
+          "c": "Josefina Urrutia",
+          "f": "01-12-2026",
+          "d": "espera al cliente"
+        },
+        {
+          "r": "INC-20261201-0012 · pregunta por el abono",
+          "c": "Josefina Urrutia",
+          "f": "01-12-2026",
+          "d": "espera al cliente"
+        },
+        {
+          "r": "INC-20261202-0011 · pregunta por un aporte",
+          "c": "Constanza Reyes",
+          "f": "02-12-2026",
+          "d": "espera al cliente"
+        }
+      ]
+    },
+    {
+      "id": "i4",
+      "lvl": "medio",
+      "chip": "chip-warn",
+      "sev": "Riesgo medio",
+      "area": "Equivalencias",
+      "owner": "Sin asignar",
+      "since": "01-12",
+      "t": "La glosa «DIV ETF DIVID GLOB» de Atlas Global Custody calza con dos reglas y el caso no tiene responsable.",
+      "e": "El caso INC-20261201-0005 (Matías Olavarría, •••• 7838, ETF dividendos globales) está abierto desde el 01-12-2026. Mientras no se elija la regla, el movimiento no se clasifica. El otro caso de equivalencias, «ABONO VARIOS REF 4471» de Brisa International Custody, espera al cliente.",
+      "m": "2 casos de equivalencias abiertos · fuente: cola de casos al corte 30-11-2026",
+      "bars": [
+        {
+          "d": "Calza con dos reglas",
+          "v": "1",
+          "w": "100%",
+          "c": "w"
+        },
+        {
+          "d": "Sin regla",
+          "v": "1",
+          "w": "100%",
+          "c": ""
+        }
+      ],
+      "chartLbl": "Casos de equivalencias abiertos por tipo",
+      "src": "Casos de equivalencias de la cola",
+      "ba": [
+        {
+          "k": "Casos abiertos",
+          "v": "2"
+        },
+        {
+          "k": "Sin responsable",
+          "v": "1"
+        },
+        {
+          "k": "Esperan al cliente",
+          "v": "1"
+        }
+      ],
+      "rec": "Asignar el caso, elegir una regla para la glosa en Atlas Global Custody y reutilizarla en las demás cuentas.",
+      "recs": [
+        {
+          "r": "INC-20261201-0005 · DIV ETF DIVID GLOB",
+          "c": "Matías Olavarría",
+          "f": "01-12-2026",
+          "d": "abierto · sin asignar · Atlas Global Custody"
+        },
+        {
+          "r": "INC-20261201-0004 · ABONO VARIOS REF 4471",
+          "c": "Josefina Urrutia",
+          "f": "01-12-2026",
+          "d": "espera al cliente · Brisa International Custody"
+        }
+      ]
+    },
+    {
+      "id": "i5",
+      "lvl": "medio",
+      "chip": "chip-warn",
+      "sev": "Riesgo medio",
+      "area": "Precios",
+      "owner": "Valentina Soto",
+      "since": "01-12",
+      "t": "4 de 40 precios del corte tienen una observación; el más antiguo es del 30-09-2026.",
+      "e": "Fondo de inversión rentas inmobiliarias usa un último valor de hace 42 días y supera el arrastre de la política. Fondo privado capital de crecimiento II arrastra el valor del 25-11. Forestal Lenga salta +18,6 % y espera la aprobación del Head del BPO. La nota estructurada no tiene una segunda fuente.",
+      "m": "4 instrumentos · fuente: precios del corte 30-11-2026",
+      "bars": [
+        {
+          "d": "Desfasado",
+          "v": "1",
+          "w": "100%",
+          "c": "w"
+        },
+        {
+          "d": "Arrastrado",
+          "v": "1",
+          "w": "100%",
+          "c": ""
+        },
+        {
+          "d": "Incoherente",
+          "v": "1",
+          "w": "100%",
+          "c": "w"
+        },
+        {
+          "d": "Sin segunda fuente",
+          "v": "1",
+          "w": "100%",
+          "c": ""
+        }
+      ],
+      "chartLbl": "Precios con observación por categoría",
+      "src": "Precios del corte 30-11-2026 · política POL-05 v3",
+      "ba": [
+        {
+          "k": "Con observación",
+          "v": "4 de 40"
+        },
+        {
+          "k": "Más antiguo",
+          "v": "42 días"
+        },
+        {
+          "k": "Casos abiertos",
+          "v": "3"
+        }
+      ],
+      "rec": "Pedir el valor de noviembre del fondo de rentas inmobiliarias y decidir el salto de Forestal Lenga antes de valorizar.",
+      "recs": [
+        {
+          "r": "Fondo de inversión rentas inmobiliarias",
+          "c": "Constanza Reyes",
+          "f": "30-09-2026",
+          "d": "desfasado · INC-20261201-0006"
+        },
+        {
+          "r": "Fondo privado capital de crecimiento II",
+          "c": "Catalina Bravo",
+          "f": "25-11-2026",
+          "d": "arrastrado · INC-20261201-0007"
+        },
+        {
+          "r": "Forestal Lenga",
+          "c": "Matías Olavarría",
+          "f": "30-11-2026",
+          "d": "incoherente · INC-20261201-0008"
+        },
+        {
+          "r": "Nota estructurada capital protegido",
+          "c": "Precios comunes",
+          "f": "30-11-2026",
+          "d": "sin segunda fuente"
+        }
+      ]
+    },
+    {
+      "id": "i6",
+      "lvl": "bajo",
+      "chip": "",
+      "sev": "Riesgo bajo",
+      "area": "Estado del dato",
+      "owner": "Sin asignar",
+      "since": "02-12",
+      "t": "Una cuenta cuadra pero su dato sigue provisional: 37 cuadran y 36 tienen dato definitivo.",
+      "e": "Brisa International Custody •••• 3514 (Constanza Reyes · Previsional) cuadra con la cartola, pero su valorización usa un último valor disponible (INC-20261202-0010). Se cuenta como cuadrada, no como definitiva.",
+      "m": "1 cuenta · fuente: conciliación del corte 30-11-2026",
+      "bars": [
+        {
+          "d": "Cuadran",
+          "v": "37",
+          "w": "100%",
+          "c": ""
+        },
+        {
+          "d": "Dato definitivo",
+          "v": "36",
+          "w": "97%",
+          "c": ""
+        }
+      ],
+      "chartLbl": "Cuentas que cuadran y cuentas con dato definitivo",
+      "src": "Cuentas del corte 30-11-2026",
+      "ba": [
+        {
+          "k": "Cuadran",
+          "v": "37"
+        },
+        {
+          "k": "Definitivas",
+          "v": "36"
+        },
+        {
+          "k": "Provisional que cuadra",
+          "v": "1"
+        }
+      ],
+      "rec": "Asignar el caso de valorización; la cuenta pasa a definitiva cuando el precio retenido se libere.",
+      "recs": [
+        {
+          "r": "Brisa International Custody •••• 3514",
+          "c": "Constanza Reyes",
+          "f": "30-11-2026",
+          "d": "cuadra · provisional · INC-20261202-0010"
+        }
+      ]
+    }
+  ],
+  "dias": [
+    "17",
+    "18",
+    "19",
+    "20",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "30"
+  ],
+  "grilla": [
+    {
+      "n": "Matías Olavarría",
+      "s": "1 sin procesar",
+      "lbl": "Matías Olavarría: 1 sin procesar",
+      "d": [
+        {
+          "c": "ok",
+          "t": "17 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "18 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "19 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "20 nov · Mismo día"
+        },
+        {
+          "c": "ok2",
+          "t": "23 nov · Procesado"
+        },
+        {
+          "c": "ok",
+          "t": "24 nov · Mismo día"
+        },
+        {
+          "c": "err",
+          "t": "25 nov · Sin procesar"
+        },
+        {
+          "c": "ok",
+          "t": "26 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "27 nov · Mismo día"
+        },
+        {
+          "c": "proc",
+          "t": "30 nov · En proceso"
+        }
+      ]
+    },
+    {
+      "n": "Trinidad Lagos",
+      "s": "3 sin procesar",
+      "lbl": "Trinidad Lagos: 3 sin procesar",
+      "d": [
+        {
+          "c": "ok",
+          "t": "17 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "18 nov · Mismo día"
+        },
+        {
+          "c": "ok2",
+          "t": "19 nov · Procesado"
+        },
+        {
+          "c": "ok",
+          "t": "20 nov · Mismo día"
+        },
+        {
+          "c": "err",
+          "t": "23 nov · Sin procesar"
+        },
+        {
+          "c": "ok",
+          "t": "24 nov · Mismo día"
+        },
+        {
+          "c": "err",
+          "t": "25 nov · Sin procesar"
+        },
+        {
+          "c": "err",
+          "t": "26 nov · Sin procesar"
+        },
+        {
+          "c": "ok",
+          "t": "27 nov · Mismo día"
+        },
+        {
+          "c": "proc",
+          "t": "30 nov · En proceso"
+        }
+      ]
+    },
+    {
+      "n": "Constanza Reyes",
+      "s": "2 procesados fuera del día",
+      "lbl": "Constanza Reyes: 2 procesados fuera del día",
+      "d": [
+        {
+          "c": "ok",
+          "t": "17 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "18 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "19 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "20 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "23 nov · Mismo día"
+        },
+        {
+          "c": "ok2",
+          "t": "24 nov · Procesado"
+        },
+        {
+          "c": "ok",
+          "t": "25 nov · Mismo día"
+        },
+        {
+          "c": "ok2",
+          "t": "26 nov · Procesado"
+        },
+        {
+          "c": "ok",
+          "t": "27 nov · Mismo día"
+        },
+        {
+          "c": "proc",
+          "t": "30 nov · En proceso"
+        }
+      ]
+    },
+    {
+      "n": "Diego Sepúlveda",
+      "s": "al día",
+      "lbl": "Diego Sepúlveda: al día",
+      "d": [
+        {
+          "c": "ok",
+          "t": "17 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "18 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "19 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "20 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "23 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "24 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "25 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "26 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "27 nov · Mismo día"
+        },
+        {
+          "c": "proc",
+          "t": "30 nov · En proceso"
+        }
+      ]
+    },
+    {
+      "n": "Josefina Urrutia",
+      "s": "1 procesado fuera del día",
+      "lbl": "Josefina Urrutia: 1 procesado fuera del día",
+      "d": [
+        {
+          "c": "ok",
+          "t": "17 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "18 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "19 nov · Mismo día"
+        },
+        {
+          "c": "ok2",
+          "t": "20 nov · Procesado"
+        },
+        {
+          "c": "ok",
+          "t": "23 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "24 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "25 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "26 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "27 nov · Mismo día"
+        },
+        {
+          "c": "proc",
+          "t": "30 nov · En proceso"
+        }
+      ]
+    },
+    {
+      "n": "Felipe Contreras",
+      "s": "al día",
+      "lbl": "Felipe Contreras: al día",
+      "d": [
+        {
+          "c": "ok",
+          "t": "17 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "18 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "19 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "20 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "23 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "24 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "25 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "26 nov · Mismo día"
+        },
+        {
+          "c": "ok",
+          "t": "27 nov · Mismo día"
+        },
+        {
+          "c": "proc",
+          "t": "30 nov · En proceso"
+        }
+      ]
+    }
+  ]
+}

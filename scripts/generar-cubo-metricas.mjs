@@ -5,10 +5,11 @@
 // Uso: node scripts/generar-cubo-metricas.mjs
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
-const L = JSON.parse(fs.readFileSync('src/datos/extra/linaje.json', 'utf8'))
-const C = JSON.parse(fs.readFileSync('src/datos/extra/cubo.json', 'utf8'))
+const Q = leerDatos()
+const L = leerExtra('linaje')
+const C = leerExtra('cubo')
 const D = (x) => new Decimal(x)
 const fix = (x, dp) => D(x).toDecimalPlaces(dp, Decimal.ROUND_HALF_UP).toFixed(dp)
 
@@ -66,6 +67,6 @@ for (const cur of Object.keys(C.monedas)) {
   salida.monedas[cur] = porCorte
 }
 
-fs.writeFileSync('src/datos/extra/cubo-metricas.json', JSON.stringify(salida) + '\n')
+escribirExtra('cubo-metricas', JSON.stringify(salida) + '\n')
 for (const cur of Object.keys(salida.monedas))
   console.log(cur, JSON.stringify(salida.monedas[cur][C.corte]))

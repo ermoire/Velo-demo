@@ -11,8 +11,9 @@
 // Uso: node scripts/generar-posiciones.mjs
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
+const Q = leerDatos()
 const CORTE = Q.firma.corte
 const PERIODO = Q.firma.periodo
 
@@ -171,6 +172,6 @@ const salida = {
   instrumentos,
   posiciones,
 }
-fs.writeFileSync('src/datos/extra/posiciones.json', JSON.stringify(salida) + '\n')
+escribirExtra('posiciones', JSON.stringify(salida) + '\n')
 const p0 = Q.posiciones[0].id
 console.log(p0, JSON.stringify(posiciones[p0].ventanas), JSON.stringify(posiciones[p0].lotes))

@@ -6,10 +6,11 @@
 // Uso: node scripts/generar-qa.mjs (después de generar-referencias y generar-linaje)
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
-const REF = JSON.parse(fs.readFileSync('src/datos/extra/referencias.json', 'utf8'))
-const LIN = JSON.parse(fs.readFileSync('src/datos/extra/linaje.json', 'utf8'))
+const Q = leerDatos()
+const REF = leerExtra('referencias')
+const LIN = leerExtra('linaje')
 const CORTE = Q.firma.corte
 const PERIODO = Q.firma.periodo
 const D = (x) => new Decimal(x)
@@ -160,7 +161,7 @@ const out = {
   rollforward: { revisados: Q.posiciones.length, anterior, excepciones: rollforward },
   concentracion: { revisados: pares.size, excepciones: concentracion },
 }
-fs.writeFileSync('src/datos/extra/qa.json', JSON.stringify(out, null, 1) + '\n')
+escribirExtra('qa', JSON.stringify(out, null, 1) + '\n')
 console.log(
   `qa.json: ${rentabilidades.length} carteras · fuera ${rentabilidades.filter((r) => r.fuera.length).length} · rollforward ${rollforward.length} · concentración ${concentracion.length} de ${pares.size}`,
 )

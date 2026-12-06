@@ -6,9 +6,10 @@
 // Uso: node scripts/generar-operacion-cliente.mjs
 import fs from 'node:fs'
 import Decimal from 'decimal.js'
+import { leerDatos, leerExtra, escribirExtra, rutaExtra } from './lib/firma.mjs'
 
-const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
-const SLA = JSON.parse(fs.readFileSync('src/datos/extra/cierresla.json', 'utf8'))
+const Q = leerDatos()
+const SLA = leerExtra('cierresla')
 const CORTE = Q.firma.corte
 
 let semilla = 20261205
@@ -69,5 +70,5 @@ const salida = {
   diferencias,
   diarios,
 }
-fs.writeFileSync('src/datos/extra/operacion-cliente.json', `${JSON.stringify(salida, null, 1)}\n`)
+escribirExtra('operacion-cliente', `${JSON.stringify(salida, null, 1)}\n`)
 console.log('operacion-cliente.json', respuesta.map((r) => r.dias).join(' '), diferencias.map((d) => d.carteras).join(' '))
