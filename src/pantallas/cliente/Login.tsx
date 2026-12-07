@@ -1,12 +1,10 @@
 // Origen: Login.dc.html (Acceso · portal de clientes)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Login.logica.ts
-import { useState } from 'react'
 import { useDC } from '@/comp/dc'
-import { FIRMAS, elegirFirma, firmaActiva } from '@/datos/firma-seleccion'
+import { avisarAccion } from '@/comp/Aviso'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { useAtributoHtml } from '@/comp/useAtributoHtml'
 import Component from './Login.logica'
-import { estadoCierre } from './Login.datos'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -14,25 +12,8 @@ import css from './Login.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
-// Los enlaces del pie no tienen página propia: abren una nota breve bajo el pie (otro clic la cierra).
-const PIE: Record<string, string> = {
-  Privacidad:
-    'Tus datos se usan solo para operar tu portal y preparar tus cartolas. Puedes pedir una copia o corregirlos con tu banquero.',
-  Términos:
-    'El acceso es personal. Las cifras del portal son las del último cierre publicado; las del período en curso pueden cambiar hasta el cierre.',
-  Ayuda:
-    '¿No puedes entrar? Usa «¿Olvidaste tu contraseña?». Si tu invitación venció, tu banquero te envía una nueva.',
-}
-
 export default function Login(props: any) {
   const dc_ = useDC(Component, props)
-  const [pie, setPie] = useState<string | null>(null)
-  // Organización a la que entras: queda como firma activa (sin recargar); el portal la abre al entrar.
-  const [org, setOrg] = useState(firmaActiva)
-  const cambiarOrg = (id: string) => {
-    setOrg(id)
-    elegirFirma(id, { recargar: false })
-  }
   useAtributoHtml('data-vk-force-theme', 'grafito')
   const {
     back,
@@ -44,22 +25,13 @@ export default function Login(props: any) {
     isCode,
     isCred,
     isDone,
-    isReset,
-    isResetSent,
-    forgot,
-    sendReset,
-    resend,
-    reenvioMsg,
-    puedeReenviar,
     maskEmail,
     onCode,
     onEmail,
     onPw,
     pw,
-    pwType,
     showLabel,
     showStr,
-    sso,
     submit,
     toggleShow,
     verify,
@@ -80,18 +52,6 @@ export default function Login(props: any) {
                   <p>Tu patrimonio, tus carteras y tus cartolas, al día.</p>
                 </div>
                 <div className="lg-f">
-                  <label htmlFor="org">Organización</label>
-                  <div className="lg-i">
-                    <select id="org" className="lg-sel" value={org} onChange={(e) => cambiarOrg(e.target.value)}>
-                      {FIRMAS.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <div className="lg-f">
                   <label htmlFor="em">Correo</label>
                   <div className="lg-i">
                     <input
@@ -110,7 +70,7 @@ export default function Login(props: any) {
                   <div className="lg-i">
                     <input
                       id="pw"
-                      type={pwType}
+                      type="password"
                       value={pw}
                       onChange={onPw}
                       placeholder="Tu contraseña"
@@ -152,7 +112,7 @@ export default function Login(props: any) {
                     <input type="checkbox" defaultChecked />
                     <span>Recordarme en este equipo</span>
                   </label>
-                  <button className="lg-lnk" type="button" onClick={forgot}>
+                  <button className="lg-lnk" type="button" onClick={avisarAccion}>
                     ¿Olvidaste tu contraseña?
                   </button>
                 </div>
@@ -162,7 +122,7 @@ export default function Login(props: any) {
                 <div className="lg-or">
                   <span>o</span>
                 </div>
-                <button className="btn btn-secondary lg-b" type="button" onClick={sso}>
+                <button className="btn btn-secondary lg-b" type="button" onClick={avisarAccion}>
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                     <path
                       fill="#4285F4"
@@ -183,7 +143,7 @@ export default function Login(props: any) {
                   </svg>
                   Continuar con Google
                 </button>
-                <button className="btn btn-secondary lg-b" type="button" onClick={sso}>
+                <button className="btn btn-secondary lg-b" type="button" onClick={avisarAccion}>
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                     <path fill="#F25022" d="M2 2h7.500v7.500H2z" />
                     <path fill="#7FBA00" d="M10.500 2H18v7.500h-7.500z" />
@@ -234,73 +194,13 @@ export default function Login(props: any) {
                   <button className="lg-lnk" type="button" onClick={back}>
                     ‹ Volver
                   </button>
-                  {puedeReenviar ? (
-                    <span className="mini">
-                      {'¿No llegó? Revisa spam o '}
-                      <button className="lg-lnk" type="button" onClick={resend}>
-                        reenvía el código
-                      </button>
-                    </span>
-                  ) : null}
+                  <span className="mini">
+                    {'¿No llegó? Revisa spam o '}
+                    <button className="lg-lnk" type="button" onClick={avisarAccion}>
+                      reenvía el código
+                    </button>
+                  </span>
                 </div>
-                {reenvioMsg ? (
-                  <p className="mini lg-fn" role="status">
-                    {reenvioMsg}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-            {isReset ? (
-              <form className="lg-step" onSubmit={sendReset} noValidate>
-                <div className="lg-h">
-                  <h1>Recupera tu acceso</h1>
-                  <p>Escribe tu correo y te enviamos un enlace para crear una contraseña nueva.</p>
-                </div>
-                <div className="lg-f">
-                  <label htmlFor="em-r">Correo</label>
-                  <div className="lg-i">
-                    <input
-                      id="em-r"
-                      type="email"
-                      value={email}
-                      onChange={onEmail}
-                      placeholder="nombre@familia.cl"
-                      autoComplete="username"
-                      spellCheck="false"
-                    />
-                  </div>
-                </div>
-                {hasErr ? (
-                  <div className="lg-err" role="alert">
-                    <i className="x-dot" style={{ background: 'var(--p-st-err)' }} />
-                    <span>{err}</span>
-                  </div>
-                ) : null}
-                <button className="btn btn-primary lg-b" type="submit">
-                  Enviar enlace
-                </button>
-                <button className="lg-lnk" type="button" onClick={back}>
-                  ‹ Volver a entrar
-                </button>
-              </form>
-            ) : null}
-            {isResetSent ? (
-              <div className="lg-step" role="status">
-                <div className="lg-h">
-                  <h1>Revisa tu correo</h1>
-                  <p>
-                    {'Si '}
-                    <b>{maskEmail}</b>
-                    {' tiene acceso al portal, te llega un enlace para crear una contraseña nueva. Vence en 30 minutos.'}
-                  </p>
-                </div>
-                <p className="mini lg-fn">¿No llegó en 5 minutos? Revisa spam o pide otro enlace.</p>
-                <button className="btn btn-primary lg-b" type="button" onClick={back}>
-                  Volver a entrar
-                </button>
-                <button className="lg-lnk" type="button" onClick={forgot}>
-                  Pedir otro enlace
-                </button>
               </div>
             ) : null}
             {isDone ? (
@@ -312,7 +212,7 @@ export default function Login(props: any) {
                   </h1>
                   <p>Entrando a tu portal con el último cierre publicado.</p>
                 </div>
-                <a className="btn btn-primary lg-b" href={import.meta.env.BASE_URL + 'cliente/insights'}>
+                <a className="btn btn-primary lg-b" href="/cliente/insights">
                   Continuar
                 </a>
                 <button className="lg-lnk" type="button" onClick={back}>
@@ -322,25 +222,10 @@ export default function Login(props: any) {
             ) : null}
             <footer className="lg-ft">
               <span>© 2026 varenne</span>
-              {Object.keys(PIE).map((k) => (
-                <a
-                  key={k}
-                  href={'#' + k.toLowerCase()}
-                  aria-expanded={pie === k}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    setPie(pie === k ? null : k)
-                  }}
-                >
-                  {k}
-                </a>
-              ))}
+              <a href="#">Privacidad</a>
+              <a href="#">Términos</a>
+              <a href="#">Ayuda</a>
             </footer>
-            {pie ? (
-              <p className="mini lg-fn" role="note">
-                {PIE[pie]}
-              </p>
-            ) : null}
           </main>
           <aside
             className="lg-ph"
@@ -357,7 +242,7 @@ export default function Login(props: any) {
               </p>
               <div className="lg-st">
                 <i className="x-dot" style={{ background: 'var(--p-n-0)' }} />
-                {estadoCierre()}
+                Cierre de agosto publicado el 10 sep · septiembre en curso
               </div>
             </div>
           </aside>

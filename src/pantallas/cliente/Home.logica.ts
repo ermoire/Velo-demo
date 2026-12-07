@@ -1,12 +1,7 @@
 // @ts-nocheck
-// Origen: Home.dc.html · lógica heredada (clase Component). Las respuestas no son las del HTML: las arma Ask varenne
-// (src/datos/asistente.ts) con los mismos selectores que las pantallas, sobre el corte de Quillay.
+// Origen: Home.dc.html · lógica heredada tal cual (clase Component). Fase 2 la reemplaza por lecturas de src/varenne.
 import { DCLogic } from '@/comp/dc'
-import { PREGUNTAS, responder } from '@/datos/asistente'
-
-const SUGERIDAS = PREGUNTAS.cliente
-/** «Head › Inicio (elige CLP o USD)» → «Head › Inicio» para el botón «Abrir en …». */
-const destino = (etiqueta) => etiqueta.replace(/\s*\(.*\)\s*$/, '')
+import { avisarAccion } from '@/comp/Aviso'
 
 class Component extends DCLogic {
   constructor(props) {
@@ -71,64 +66,6 @@ class Component extends DCLogic {
       }
     })
   }
-  startMic() {
-    // Transcripción en vivo de una de las preguntas sugeridas (no hay reconocimiento de voz en el navegador).
-    const words = SUGERIDAS[this.micN++ % SUGERIDAS.length].texto.split(' ')
-    this.clearT()
-    this.live = true
-    this.trText = ''
-    this.setState({ listening: true, tr: '', draft: '' })
-    let i = 0
-    const step = () => {
-      if (!this.live) return
-      i++
-      this.trText = words.slice(0, i).join(' ')
-      this.setState({ tr: this.trText })
-      if (i < words.length) this.later(step, 220 + Math.random() * 170)
-      else this.later(() => this.finishMic(), 1000)
-    }
-    this.later(step, 900)
-  }
-  finishMic() {
-    const t = (this.trText || '').trim()
-    this.live = false
-    this.clearT()
-    this.trText = ''
-    this.setState({ listening: false, tr: '' })
-    if (t) this.ask(t)
-  }
-  cancelMic() {
-    this.live = false
-    this.clearT()
-    this.trText = ''
-    this.setState({ listening: false, tr: '' })
-  }
-  reply(q) {
-    const r = responder('cliente', q)
-    const vista = r.bloques && r.bloques.length ? r : null
-    return {
-      text: r.lineas.join('\n'),
-      corte: r.corte,
-      view: vista,
-      href: r.enlace ? r.enlace.ruta : '/cliente/cubo',
-      where: r.enlace ? destino(r.enlace.etiqueta) : 'Cubo',
-      sugerir: !r.enlace,
-    }
-  }
-  ask(q) {
-    const msgs = this.state.msgs.concat([{ who: 'Tú', text: q, cls: 'me' }])
-    this.setState({ chatting: true, draft: '', msgs: msgs, thinking: true })
-    this.later(() => {
-      const r = this.reply(q)
-      const m = { who: 'varenne', text: r.text, corte: r.corte, cls: '', view: r.view, href: r.href, where: r.where, sugerir: r.sugerir }
-      this.setState({
-        msgs: this.state.msgs.concat([m]),
-        thinking: false,
-        dock: !!r.view || this.state.dock,
-        sideView: r.view || this.state.sideView,
-      })
-    }, 900)
-  }
   renderVals() {
     const s = this.state
     const self = this
@@ -152,11 +89,12 @@ class Component extends DCLogic {
       }),
       trShow: s.tr,
       trHint: s.tr ? '' : 'Te escucho…',
+      // Ask varenne no responde en el prototipo: las acciones muestran el aviso.
       startMic: function () {
-        self.startMic()
+        avisarAccion()
       },
       stopMic: function () {
-        self.finishMic()
+        avisarAccion()
       },
       cancelMic: function () {
         self.cancelMic()
@@ -174,22 +112,18 @@ class Component extends DCLogic {
       toggleDock: function () {
         self.setState({ dock: !s.dock })
       },
-      sideView: s.sideView,
+      sideCartola: s.sideView === 'cartola',
+      sideCierres: s.sideView === 'cierres',
+      sidePrecios: s.sideView === 'precios',
+      sideAlt: s.sideView === 'alt',
+      sideLlamados: s.sideView === 'llamados',
       sideNone: !s.sideView,
-      sugeridas: SUGERIDAS.map(function (p) {
-        return { texto: p.texto, preguntar: function () { self.ask(p.texto) } }
-      }),
-      limpiar: function () {
-        self.cancelMic()
-        self.clearT()
-      },
       onDraft: function (e) {
         self.setState({ draft: e.target.value })
       },
       send: function (e) {
         e.preventDefault()
-        const q = (self.state.draft || '').trim()
-        if (q) self.ask(q)
+        avisarAccion()
       },
       reset: function () {
         self.cancelMic()

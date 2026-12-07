@@ -3,19 +3,14 @@
 import { useState } from 'react'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
-import { CambiarOrganizacion } from './BarraCliente'
-import EstadoAccion from '@/comp/EstadoAccion'
-import { CIERRES_PUBLICADOS, haceCuanto, idEnFirma, useAhora, useMapa } from '@/comp/sesion'
-import { firmaActiva } from '@/datos/firma-seleccion'
-import { USUARIO_ID } from '@/datos/vistas-barra'
-import { CORTE } from '@/datos/vistas'
+import { avisarAccion } from '@/comp/Aviso'
+import { CORTE, SIN_DATO } from '@/datos/vistas'
 import {
   MONEDAS,
   aprobacionCierre,
   clientesAMirar,
   composicion,
   familiasBuscador,
-  fraseClientesAMirar,
   graficoPatrimonio,
   operacion,
   rotuloPie,
@@ -23,7 +18,6 @@ import {
   tablaClientes,
   tablaRentabilidad,
   titular,
-  type CifraMM,
   type Moneda,
 } from '@/datos/vistas-head'
 import { anchoBarra, fecha } from '@/varenne/formato'
@@ -35,16 +29,6 @@ import css from './Head.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 const ROTULO_MUTED = { font: '400 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)' } as const
 const SUBTITULO_GRUPO = { font: '500 12px/1.33 var(--font-sans)', color: 'var(--fg-muted)', marginBottom: '6px' } as const
-const ROJO = { color: 'var(--err)' } as const
-
-/** Celda numérica en MM: lleva la cifra exacta en millones (data-m) para el interruptor MM de la barra. */
-function CeldaMM({ c, negativo = false }: { c: CifraMM; negativo?: boolean }) {
-  return (
-    <span role="cell" className="n" data-m={c.m || undefined} style={negativo ? ROJO : undefined}>
-      {c.texto}
-    </span>
-  )
-}
 
 export default function Head() {
   const [moneda, setMoneda] = useState<Moneda>(MONEDAS[0] ?? 'CLP')
@@ -53,28 +37,13 @@ export default function Head() {
   const familias = familiasBuscador()
   const tit = titular()
   const aprobacion = aprobacionCierre()
-  // «Aprobar y publicar» queda en la sesión (con Deshacer): el panel pasa a «Publicado» y el contador de la barra baja.
-  const publicaciones = useMapa(CIERRES_PUBLICADOS)
-  const ahora = useAhora()
-  const clavePub = aprobacion ? idEnFirma(firmaActiva(), aprobacion.corrida) : ''
-  const publicado = aprobacion ? publicaciones[clavePub] : undefined
-  const porAprobar = aprobacion && !publicado ? 1 : 0
-  const publicar = () => {
-    if (!aprobacion) return
-    CIERRES_PUBLICADOS.hacer(
-      clavePub,
-      { corrida: aprobacion.corrida, mes: aprobacion.mes, personaId: USUARIO_ID, en: Date.now() },
-      `Cierre de ${aprobacion.mes} publicado`,
-      { detalle: `${aprobacion.cifras} · las familias lo ven en su cartola`, textoDeshecho: `Publicación del cierre de ${aprobacion.mes} anulada` },
-    )
-  }
   const grafico = graficoPatrimonio(moneda)
   const rent = tablaRentabilidad(moneda)
   const comp = composicion(moneda)
   const clientes = tablaClientes(moneda)
   const aMirar = clientesAMirar()
   const op = operacion()
-  const signoClase = (negativo: boolean) => (negativo ? ROJO : undefined)
+  const signoClase = (negativo: boolean) => (negativo ? { color: 'var(--err)' } : undefined)
   return (
     <>
       <EstilosPantalla hojas={hojas} css={css} />
@@ -92,6 +61,10 @@ export default function Head() {
                   className="gdp gask-b"
                   href="/cliente/home"
                   aria-label="Ask varenne: pregúntale a varenne"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    avisarAccion()
+                  }}
                 >
                   <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h0A1.5 1.5 0 0 1 4 11.5z" />
@@ -188,24 +161,24 @@ export default function Head() {
                     type="button"
                     aria-haspopup="menu"
                     aria-expanded="false"
-                    aria-label={porAprobar ? 'Aprobaciones, 1 por aprobar' : 'Aprobaciones, ninguna por aprobar'}
+                    aria-label={aprobacion ? 'Aprobaciones, 1 por aprobar' : 'Aprobaciones, ninguna por aprobar'}
                   >
                     <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                       <circle cx="10" cy="10" r="6.5" />
                       <path d="M7.2 10l2 2 3.6-4" />
                     </svg>
-                    {porAprobar ? <span className="gb">1</span> : null}
+                    {aprobacion && <span className="gb">1</span>}
                   </button>
                   <div className="gp gp-R gp-w" role="menu">
                     <span className="gp-h">
                       <b>Aprobaciones</b>
-                      <em>{porAprobar ? '1 por aprobar' : 'Ninguna por aprobar'}</em>
+                      <em>{aprobacion ? '1 por aprobar' : 'Ninguna por aprobar'}</em>
                     </span>
                     <div className="gp-list">
                       {aprobacion && (
                         <span className="gp-s">
                           <b>{aprobacion.menuTitulo}</b>
-                          <span>{publicado ? `Publicado por ti ${haceCuanto(publicado.en, ahora)}` : aprobacion.menuDetalle}</span>
+                          <span>{aprobacion.menuDetalle}</span>
                         </span>
                       )}
                     </div>
@@ -246,11 +219,10 @@ export default function Head() {
                       <b>Atajos de teclado</b>
                       <span>⌘K buscar · E expandir · ? ver todos</span>
                     </button>
-                    <a className="gp-s" role="menuitem" href="/cliente/clisolic">
+                    <a className="gp-s" role="menuitem" href="#ayuda">
                       <b>Ayuda</b>
                       <span>Guías y contacto con el equipo de varenne.</span>
                     </a>
-                    <CambiarOrganizacion />
                     <button
                       className="gp-s gp-out"
                       type="button"
@@ -264,10 +236,10 @@ export default function Head() {
               </div>
             </div>
           </div>{' '}
-          <div className="content" style={{ gap: '20px' }} data-vk-cur={moneda}>
+          <div className="content" style={{ gap: '20px' }} data-vk-nounit="1">
             <div className="page-head" style={{ alignItems: 'center' }}>
               <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-                <h1 style={{ margin: '0', font: '400 24px/1.33 var(--font-sans)', letterSpacing: '-0.24px' }}>{`${tit.titulo} ${fraseClientesAMirar(aMirar.length)}`}</h1>{' '}
+                <h1 style={{ margin: '0', font: '400 24px/1.33 var(--font-sans)', letterSpacing: '-0.24px' }}>{tit.titulo}</h1>{' '}
                 <div style={ROTULO_MUTED}>{tit.subtitulo}</div>
               </div>{' '}
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -308,28 +280,20 @@ export default function Head() {
                   background: 'var(--surface-1)',
                   border: '0',
                 }}
-                aria-label={publicado ? 'Cierre publicado' : 'Esperan tu firma'}
+                aria-label="Esperan tu firma"
               >
-                {publicado ? <EstadoAccion texto="Publicado" en={publicado.en} tono="c-ok" /> : <span className="chip c-wait">Espera tu firma</span>}{' '}
+                <span className="chip c-wait">Espera tu firma</span>{' '}
                 <div style={{ display: 'grid', gap: '2px', minWidth: '0' }}>
-                  <span style={{ font: '500 14px/1.3 var(--font-sans)' }}>
-                    {publicado ? `Cierre de ${aprobacion.mes} publicado · ${aprobacion.cifras}` : aprobacion.titulo}
-                  </span>{' '}
-                  <span style={ROTULO_MUTED}>
-                    {publicado
-                      ? `Lo aprobaste y publicaste ${haceCuanto(publicado.en, ahora)} · corrida ${aprobacion.corrida} · las familias lo ven en su cartola`
-                      : aprobacion.detalle}
-                  </span>
+                  <span style={{ font: '500 14px/1.3 var(--font-sans)' }}>{aprobacion.titulo}</span>{' '}
+                  <span style={ROTULO_MUTED}>{aprobacion.detalle}</span>
                 </div>{' '}
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <a className="btn btn-secondary" href="/cliente/cartola">
                     Ver el cierre
                   </a>
-                  {publicado ? null : (
-                    <button className="btn btn-accent" type="button" onClick={publicar}>
-                      Aprobar y publicar
-                    </button>
-                  )}
+                  <button className="btn btn-accent" type="button" onClick={avisarAccion}>
+                    Aprobar y publicar
+                  </button>
                 </div>
               </section>
             )}{' '}
@@ -343,7 +307,7 @@ export default function Head() {
               }}
             >
               <div style={{ display: 'grid', gap: '20px' }}>
-                <section className="panel" style={{ padding: '20px', display: 'grid', gap: '12px' }} aria-labelledby="t-aum" data-vk-nounit="1">
+                <section className="panel" style={{ padding: '20px', display: 'grid', gap: '12px' }} aria-labelledby="t-aum">
                   {grafico ? (
                     <>
                       <div className="hd">
@@ -392,11 +356,11 @@ export default function Head() {
                       <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', ...ROTULO_MUTED }}>
                         <span>
                           <span className="pc-dot" style={{ background: 'var(--p-d-1)' }} />
-                          Aportes netos (captación)
+                          Aportes netos
                         </span>
                         <span>
                           <span className="pc-dot" style={{ background: 'var(--chart-gray-2)' }} />
-                          Efecto de mercado (resultado)
+                          Resultado del mes
                         </span>
                         <span>
                           <span className="pc-dot err" />
@@ -407,7 +371,7 @@ export default function Head() {
                     </>
                   ) : (
                     <div className="hd">
-                      <h2 id="t-aum">Todavía no hay un cierre que mostrar en {moneda}</h2>
+                      <h2 id="t-aum">Patrimonio por mes en {moneda}: {SIN_DATO}</h2>
                     </div>
                   )}
                 </section>{' '}
@@ -417,12 +381,12 @@ export default function Head() {
                       <h2 id="t-rent">{rent.titulo}</h2>
                       <span>{rent.cuenta}</span>
                     </div>{' '}
-                    <div className="tbl-scroll" style={{ '--tbl-h': '400px' }}>
+                    <div className="tbl-scroll" style={{ '--tbl-h': '320px' }}>
                       <div className="vk-w" data-vk-w="ux-head-1" key={`rent-${moneda}`}>
                         <div className="vk-tt" data-vk-for="ux-head-1" />
                         <div
-                          className="vxt vxt-rent"
-                          style={{ '--n': '5' }}
+                          className="vxt"
+                          style={{ '--n': '4', minWidth: '420px' }}
                           data-vk="ux-head-1"
                           data-vk-name={rent.titulo}
                           data-vk-h=".vxt-h"
@@ -431,55 +395,27 @@ export default function Head() {
                           aria-label={rent.titulo}
                         >
                           <div className="vxt-r vxt-h" role="row">
-                            <span role="columnheader">Cartera y perfil</span>
+                            <span role="columnheader">Cartera</span>
+                            <span role="columnheader">Perfil</span>
                             <span role="columnheader" className="n">
                               {rent.columnaMes}
                             </span>
                             <span role="columnheader" className="n">
-                              Referencia
-                            </span>
-                            <span role="columnheader" className="n">
-                              Brecha, pts
-                            </span>
-                            <span role="columnheader" className="n">
-                              {rent.encabezadoPatrimonio}
+                              TWR 12 m
                             </span>
                           </div>
                           {rent.filas.map((f) => (
                             <div className="vxt-r" role="row" key={f.id}>
-                              <span role="cell" style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
-                                <span>{f.cartera}</span>
-                                <span className="sub" style={ROTULO_MUTED}>
-                                  {f.perfil}
-                                </span>
-                              </span>
+                              <span role="cell">{f.cartera}</span>
+                              <span role="cell">{f.perfil}</span>
                               <span role="cell" className="n" style={signoClase(f.twrMesNegativo)} title={f.nota ?? undefined}>
                                 {f.twrMes}
                               </span>
                               <span role="cell" className="n">
-                                {f.referencia}
+                                {f.twr12}
                               </span>
-                              <span role="cell" className="n" style={signoClase(f.brechaNegativa)}>
-                                {f.brecha}
-                              </span>
-                              <CeldaMM c={f.patrimonio} />
                             </div>
                           ))}
-                          {rent.total && (
-                            <div className="vxt-r vxt-t" role="row">
-                              <span role="cell">Consolidado</span>
-                              <span role="cell" className="n" style={signoClase(rent.total.twrMesNegativo)}>
-                                {rent.total.twrMes}
-                              </span>
-                              <span role="cell" className="n">
-                                {rent.total.referencia}
-                              </span>
-                              <span role="cell" className="n" style={signoClase(rent.total.brechaNegativa)}>
-                                {rent.total.brecha}
-                              </span>
-                              <CeldaMM c={rent.total.patrimonio} />
-                            </div>
-                          )}
                         </div>
                       </div>
                     </div>{' '}
@@ -487,7 +423,7 @@ export default function Head() {
                   </section>{' '}
                   <section className="panel" style={{ padding: '20px', display: 'grid', gap: '12px', minWidth: 0 }} aria-labelledby="t-comp">
                     <div className="hd">
-                      <h2 id="t-comp">{comp ? comp.titulo : `Todavía no hay un cierre que mostrar en ${moneda}`}</h2>
+                      <h2 id="t-comp">{comp ? comp.titulo : `Composición del patrimonio en ${moneda}: ${SIN_DATO}`}</h2>
                     </div>{' '}
                     {comp && (
                       <div style={{ display: 'grid', gap: '14px' }}>
@@ -542,10 +478,10 @@ export default function Head() {
                             Peso
                           </span>
                           <span role="columnheader" className="n">
-                            {clientes.encabezadoResultado}
+                            Resultado nov
                           </span>
                           <span role="columnheader" className="n">
-                            {clientes.encabezadoAportes}
+                            Aportes netos nov
                           </span>
                           <span role="columnheader">Cierre nov</span>
                         </div>
@@ -553,12 +489,18 @@ export default function Head() {
                           <div className="vxt-r" role="row" key={f.id}>
                             <span role="cell">{f.nombre}</span>
                             <span role="cell">{f.perfiles}</span>
-                            <CeldaMM c={f.patrimonio} />
+                            <span role="cell" className="n">
+                              {f.patrimonio}
+                            </span>
                             <span role="cell" className="n">
                               {f.peso}
                             </span>
-                            <CeldaMM c={f.resultado} negativo={f.resultadoNegativo} />
-                            <CeldaMM c={f.aportes} negativo={f.aportesNegativo} />
+                            <span role="cell" className="n" style={signoClase(f.resultadoNegativo)}>
+                              {f.resultado}
+                            </span>
+                            <span role="cell" className="n" style={signoClase(f.aportesNegativo)}>
+                              {f.aportes}
+                            </span>
                             <span role="cell">
                               <span className={`chip ${f.cierre.clase}`.trim()}>{f.cierre.texto}</span>
                             </span>
@@ -568,12 +510,18 @@ export default function Head() {
                           <div className="vxt-r vxt-t" role="row">
                             <span role="cell">{`Total en ${moneda}`}</span>
                             <span role="cell" />
-                            <CeldaMM c={clientes.total.patrimonio} />
+                            <span role="cell" className="n">
+                              {clientes.total.patrimonio}
+                            </span>
                             <span role="cell" className="n">
                               {clientes.total.peso}
                             </span>
-                            <CeldaMM c={clientes.total.resultado} />
-                            <CeldaMM c={clientes.total.aportes} />
+                            <span role="cell" className="n">
+                              {clientes.total.resultado}
+                            </span>
+                            <span role="cell" className="n">
+                              {clientes.total.aportes}
+                            </span>
                             <span role="cell" />
                           </div>
                         )}

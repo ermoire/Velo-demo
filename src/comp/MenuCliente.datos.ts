@@ -16,33 +16,23 @@ export interface EntradaMenu {
   seccion?: boolean
   /** Fila dentro de la sección anterior (sangrada). */
   hija?: boolean
-  /** Grupo que encabeza las migas («Gerencial › CRM»); las hijas lo toman de su sección. */
-  grupo?: Grupo
-  /** Rótulo de la fila en las migas, si difiere de la etiqueta (como en el HTML original). */
-  miga?: string
 }
 
-type Grupo = 'Gerencial' | 'Operación'
-const G: Grupo = 'Gerencial'
-const O: Grupo = 'Operación'
-
 export const ENTRADAS_MENU: EntradaMenu[] = [
-  { id: 'insights', etiqueta: 'Insights', href: '/cliente/insights', grupo: G },
-  { id: 'home', etiqueta: 'Ask varenne', href: '/cliente/home', grupo: G },
-  { id: 'crm', etiqueta: 'CRM', href: '/cliente/crm', detalle: 'en construcción', grupo: G },
+  { id: 'insights', etiqueta: 'Insights', href: '/cliente/insights' },
+  { id: 'home', etiqueta: 'Ask varenne', href: '/cliente/home' },
+  { id: 'crm', etiqueta: 'CRM', href: '/cliente/crm', detalle: 'en construcción' },
   {
     id: 'propuestas',
     etiqueta: 'Propuestas',
     href: '/cliente/propuestas',
     detalle: 'en construcción',
-    grupo: G,
   },
   {
     id: 'preguntas',
     etiqueta: 'Mensajes',
     href: '/cliente/preguntas',
     contador: { clave: 'mensajes', texto: ' sin responder' },
-    grupo: G,
   },
   {
     id: 'cartolas',
@@ -50,7 +40,6 @@ export const ENTRADAS_MENU: EntradaMenu[] = [
     href: '/cliente/cartola',
     detalle: 'reporting de clientes',
     seccion: true,
-    grupo: O,
   },
   { id: 'cartola', etiqueta: 'Cartola 360', href: '/cliente/cartola', hija: true },
   { id: 'posiciones', etiqueta: 'Posiciones', href: '/cliente/posiciones', hija: true },
@@ -61,20 +50,16 @@ export const ENTRADAS_MENU: EntradaMenu[] = [
     href: '/cliente/precios',
     detalle: 'lo que varenne recibe',
     seccion: true,
-    grupo: O,
   },
   { id: 'precios', etiqueta: 'Precios', href: '/cliente/precios', hija: true },
   { id: 'activos', etiqueta: 'Activos', href: '/cliente/activos', hija: true },
   { id: 'movimientos', etiqueta: 'Movimientos', href: '/cliente/movimientos', hija: true },
-  // Cajón «Editar estructura» de Posiciones (participaciones, titulares, libros, perímetros); no es una pantalla aparte.
-  { id: 'estructura', etiqueta: 'Estructura', href: '/cliente/posiciones?panel=estructura', hija: true },
   {
     id: 'cierre',
     etiqueta: 'Cierre',
     href: '/cliente/operacion',
     detalle: 'cómo trabaja varenne Ops',
     seccion: true,
-    grupo: O,
   },
   {
     id: 'operacion',
@@ -98,32 +83,25 @@ export const ENTRADAS_MENU: EntradaMenu[] = [
     contador: { clave: 'tickets', texto: ' esperan tu respuesta' },
     hija: true,
   },
-  { id: 'cubo', etiqueta: 'Cubo', href: '/cliente/cubo', grupo: G },
-  {
-    id: 'cuboops',
-    etiqueta: 'Cubo de operación',
-    href: '/cliente/cuboops',
-    grupo: O,
-    miga: 'Cubo',
-  },
+  { id: 'cubo', etiqueta: 'Cubo', href: '/cliente/cubo' },
+  { id: 'cuboops', etiqueta: 'Cubo de operación', href: '/cliente/cuboops' },
   {
     id: 'clisolic',
     etiqueta: 'Soporte',
     href: '/cliente/clisolic',
     detalle: 'tus pedidos a varenne',
-    grupo: O,
   },
 ]
 
 export const PIE_MENU = [
   { etiqueta: 'Ajustes', href: '/cliente/ajustes' },
-  { etiqueta: 'Ayuda', href: '/cliente/clisolic' },
+  { etiqueta: 'Ayuda', href: '#ayuda' },
 ]
 
 /** Pantallas cuya entrada activa o migas no salen directo de su propia fila del menú. */
 const ESPECIALES: Record<string, { activa?: string; migas: string[] }> = {
-  '/cliente/clisolic': { activa: 'clisolic', migas: [O, 'Soporte', 'Mis solicitudes'] },
-  '/cliente/cliestado': { activa: 'clisolic', migas: [O, 'Soporte', 'Estado del servicio'] },
+  '/cliente/clisolic': { activa: 'clisolic', migas: ['Soporte', 'Mis solicitudes'] },
+  '/cliente/cliestado': { activa: 'clisolic', migas: ['Soporte', 'Estado del servicio'] },
   '/cliente/ajustes': { migas: ['Ajustes'] },
   '/cliente/head': { migas: ['Head', 'Inicio'] },
 }
@@ -138,7 +116,7 @@ export function entradaActiva(ruta: string): EntradaMenu | undefined {
   return ENTRADAS_MENU.find((e) => e.href === r && !e.seccion)
 }
 
-/** Migas de la pantalla, como en los HTML: grupo del menú › sección (si la fila es hija) › fila. */
+/** Migas de la pantalla: la sección del menú (si la fila es hija) y el nombre de la fila. */
 export function migasDe(ruta: string): string[] {
   const r = sinBarraFinal(ruta)
   const esp = ESPECIALES[r]
@@ -146,10 +124,9 @@ export function migasDe(ruta: string): string[] {
   const i = ENTRADAS_MENU.findIndex((e) => e.href === r && !e.seccion)
   if (i < 0) return []
   const e = ENTRADAS_MENU[i]
-  const fila = e.miga ?? e.etiqueta
-  const sec = e.hija ? ENTRADAS_MENU.slice(0, i).findLast((x) => x.seccion) : undefined
-  const grupo = sec ? sec.grupo : e.grupo
-  return [grupo, sec?.etiqueta, fila].filter((m): m is string => !!m)
+  if (!e.hija) return [e.etiqueta]
+  const sec = ENTRADAS_MENU.slice(0, i).findLast((x) => x.seccion)
+  return sec ? [sec.etiqueta, e.etiqueta] : [e.etiqueta]
 }
 
 /** Teclas 1 a 9: las primeras nueve filas de primer nivel (secciones incluidas). */

@@ -1,10 +1,6 @@
 // Datos propios de «Mis solicitudes» (src/datos/extra/clisolic.json), coherentes con Quillay Patrimonial.
 // La pantalla solo lee: los plazos y las horas relativas vienen ya resueltos en el JSON.
-import type CLISOLIC from '@/datos/extra/clisolic.json'
-import { extraActiva } from '@/datos/firma-activa'
-
-// Extra de la firma activa (Quillay: src/datos/extra/clisolic.json; las demás: extra/firmas/<ID>/clisolic.json).
-const datos = await extraActiva<typeof CLISOLIC>('clisolic')
+import datos from '@/datos/extra/clisolic.json'
 
 export type EstadoSolicitud = 0 | 1 | 2 | 3 | 4
 

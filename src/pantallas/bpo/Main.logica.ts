@@ -1,14 +1,9 @@
 // @ts-nocheck
-// Mi día · estado de la interfaz. Las cifras de las firmas visibles llegan por props (./Main.firmas: bosque de los
-// clientes del BPO, agregado con el selector «Cliente»); el reloj, la agenda base y el mercado salen de ./Main.datos (Quillay Patrimonial y la operación del cierre:
-// meta y serie horaria de liberación, agenda, hitos e indicadores de mercado). Lo personal (eventos propios de la
-// agenda, pendientes propios y marcas de hecho) se guarda en el navegador, como en el original; no toca la operación.
+// Mi día · estado de la interfaz. Las cifras salen de ./Main.datos (Quillay Patrimonial y la operación del cierre:
+// meta y serie horaria de liberación, agenda, hitos e indicadores de mercado). Las acciones no simulan éxito: responden con el aviso «Prototipo: esta acción no hace nada».
 import { DCLogic } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
 import * as D from './Main.datos'
-import { textoMetaDe, textoRitmoDe } from './Main.firmas'
-import { agregarEvento, agregarPropio, marcarHecho, quitarPropio } from './Main.sesion'
-import { hacer, haceCuanto } from '@/comp/sesion'
-import { rotuloResolucion } from '@/datos/cola-sesion'
 
 class Component extends DCLogic {
   wVals() {
@@ -56,7 +51,7 @@ class Component extends DCLogic {
       this.setState({ wtk: Date.now() })
     }
     const st = Object.assign(
-      { wcfg: false, wm: D.MES_CORTE, wday: D.DIA_CORTE, evT: '', evN: '', tdN: '', cli: 'all' },
+      { wcfg: false, wm: 10, wday: 30, evT: '', evN: '', tdN: '' },
       this.state || {},
     )
     const p2 = (x) => String(x).padStart(2, '0')
@@ -68,21 +63,19 @@ class Component extends DCLogic {
       ss = secs % 60
     const nowMin = hh * 60 + mm
     const left = Math.max(0, 12 * 60 - nowMin)
-    const A = this.props.dia
-    const P = this.props
-    const cd = textoMetaDe(A)
-    const libN = A.liberadas
+    const cd = D.TEXTO_META
+    const libN = D.LIBERADAS
     const timePct = Math.min(100, Math.max(0, ((nowMin - 480) / 240) * 100)).toFixed(1)
-    const pace = textoRitmoDe(A)
+    const pace = D.TEXTO_RITMO
     const hello = hh < 12 ? 'Buenos días' : hh < 20 ? 'Buenas tardes' : 'Buenas noches'
     /* agenda */
-    const EV0 = (P.agenda || D.AGENDA_DIA).map((e) => [e.hora, e.titulo, e.sub, e.clave ? 1 : 0])
+    const EV0 = D.AGENDA_DIA.map((e) => [e.hora, e.titulo, e.sub, e.clave ? 1 : 0])
     const toMin = (t) => {
       const a = String(t).split(':')
       return +a[0] * 60 + (+a[1] || 0)
     }
     const evs = EV0.map((e) => ({ t: e[0], n: e[1], s: e[2], k: e[3] }))
-      .concat((P.eventos || []).map((e) => ({ t: e.t, n: e.n, s: 'agregado por ti · ' + haceCuanto(e.en, P.ahora), k: '' })))
+      .concat((L.ev || []).map((e) => ({ t: e.t, n: e.n, s: 'agregado por ti', k: '' })))
       .sort((a, b) => toMin(a.t) - toMin(b.t))
     let nowIdx = -1
     evs.forEach((e, i) => {
@@ -200,15 +193,6 @@ class Component extends DCLogic {
         [11, 25, 'Christmas'],
       ],
     }
-    /* día hábil del corte dentro de su mes (lunes a viernes, sin feriados de Chile) */
-    const habiles = []
-    for (let d = 1; d <= new Date(D.ANIO_CORTE, D.MES_CORTE + 1, 0).getDate(); d++) {
-      const dw = new Date(D.ANIO_CORTE, D.MES_CORTE, d).getDay()
-      if (dw !== 0 && dw !== 6 && !HD.cl.some((h) => h[0] === D.MES_CORTE && h[1] === d)) habiles.push(d)
-    }
-    const diaHabil = habiles.includes(D.DIA_CORTE)
-      ? 'día hábil ' + (habiles.indexOf(D.DIA_CORTE) + 1) + ' de ' + habiles.length
-      : 'día no hábil'
     const hcSel = L.hc && L.hc.length ? L.hc : ['cl']
     const HOL = {}
     HC.forEach((c) => {
@@ -233,17 +217,9 @@ class Component extends DCLogic {
         save({ hc: HC.map((x) => x[0]).filter((x) => a.indexOf(x) >= 0) })
       },
     }))
-    /* marcas del calendario: hoy (eventos clave de la agenda) e hitos del cierre */
-    const MKS = {}
-    const mk_ = (iso, t) => {
-      const k = Number(iso.slice(0, 4)) + '-' + (Number(iso.slice(5, 7)) - 1) + '-' + Number(iso.slice(8, 10))
-      ;(MKS[k] = MKS[k] || []).push(t)
-    }
-    mk_(D.CORTE, 'Hoy · ' + D.ROTULO_CORTE)
-    ;(P.agenda || D.AGENDA_DIA).filter((e) => e.clave).forEach((e) => mk_(D.CORTE, e.titulo + ' ' + e.hora))
-    ;(P.hitos || []).forEach((h) => mk_(h.iso, h.t))
+    const MKS = { '2026-10-30': ['Corte · ' + D.ROTULO_CORTE] }
     const m = st.wm,
-      y = D.ANIO_CORTE,
+      y = 2026,
       first = new Date(y, m, 1),
       off = (first.getDay() + 6) % 7,
       nd = new Date(y, m + 1, 0).getDate()
@@ -262,7 +238,7 @@ class Component extends DCLogic {
         has: !!mk,
         tip: [(hol || []).join(' · '), (mk || []).join(' · ')].filter(Boolean).join(' · '),
         cls: [
-          m === D.MES_CORTE && d === D.DIA_CORTE ? 'today' : '',
+          m === 10 && d === 30 ? 'today' : '',
           hol ? 'hol' : dw === 0 || dw === 6 ? 'we' : '',
           st.wday === d ? 'pick' : '',
         ].join(' '),
@@ -275,64 +251,58 @@ class Component extends DCLogic {
       dl = new Date(y, m, st.wday)
     const dayEv = (HOL[dk] || []).map((h) => 'Feriado · ' + h).concat(MKS[dk] || [])
     /* pendientes */
-    const hechos = P.hechos || {}
-    const resol = P.resol || {}
-    const T0 = (P.pend || []).map((a) => ({ id: a.clave, t: a.t, s: (A.firmas.length > 1 ? a.firma + ' · ' : '') + a.s, tg: a.tg, href: a.href }))
-    const tasks = T0.map((t) => {
-      const r = resol[t.id]
-      return { ...t, tgCls: 'v', mine: false, res: r }
-    })
+    const T0 = D.ACCIONES.slice(0, 5).map((a, k) => ['v' + (k + 1), a.t, a.cli + ' · ' + a.d, a.destino.tg, a.destino.href])
+    const done = L.done || {}
+    const tasks = T0.map((t) => ({
+      id: t[0],
+      t: t[1],
+      s: t[2],
+      tg: t[3],
+      href: t[4],
+      tgCls: 'v',
+      mine: false,
+    }))
       .concat(
-        (P.propios || []).map((t) => ({
+        (L.own || []).map((t) => ({
           id: t.id,
           t: t.t,
-          s: 'pendiente tuyo · ' + haceCuanto(t.en, P.ahora),
+          s: 'pendiente tuyo',
           tg: 'Tuyo',
-          href: '/bpo/main',
+          href: '#',
           tgCls: '',
           mine: true,
         })),
       )
-      .map((t) => {
-        const h = hechos[t.id]
-        const r = t.res
-        const isDone = !!h || !!(r && r.modo === 'justificado')
-        return {
-          ...t,
-          s: r ? rotuloResolucion(r) + ' en Proceso del día · ' + haceCuanto(r.en, P.ahora) : h ? t.s + ' · hecho ' + haceCuanto(h.en, P.ahora) : t.s,
-          done: isDone,
-          cls: isDone ? 'done' : '',
-          // marca personal de hecho (con Deshacer): no resuelve el caso en la operación
-          tog: () => marcarHecho(t.id, t.t, !h),
-          rm: (e) => {
-            if (e && e.preventDefault) e.preventDefault()
-            quitarPropio(t.id, t.t)
-          },
-        }
-      })
+      .map((t) => ({
+        ...t,
+        done: !!done[t.id],
+        cls: done[t.id] ? 'done' : '',
+        // Prototipo: marcar como resuelto no hace nada (no se simula el cierre).
+        tog: () => avisarAccion(),
+        rm: (e) => {
+          if (e && e.preventDefault) e.preventDefault()
+          save({ own: (L.own || []).filter((x) => x.id !== t.id) })
+        },
+      }))
     tasks.sort((a, b) => a.done - b.done)
     const openT = tasks.filter((t) => !t.done).length
     const addTd = () => {
       const n = String(st.tdN || '').trim()
       if (!n) return
-      agregarPropio(n)
-      this.setState({ tdN: '' })
+      avisarAccion()
     }
     const addEv = () => {
       const n = String(st.evN || '').trim()
       if (!n) return
-      agregarEvento(st.evT || p2(hh) + ':' + p2(mm), n)
-      this.setState({ evN: '', evT: '' })
+      avisarAccion()
     }
-    /* clientes: con «Todos los clientes», una barra por firma; con una firma, sus familias */
-    const CL = A.firmas.length > 1
-      ? A.firmas.map((f) => [f.nombre, f.liberadas, f.enProceso, f.cuentasDia])
-      : (A.firmas[0] ? A.firmas[0].familias : []).map((x) => [x.nombre, x.liberadas, x.enProceso, x.total])
+    /* clientes */
+    const CL = D.AVANCE.map((x) => [x.n, x.liberadas, x.enProceso, x.total])
     const cli = CL.map((c) => ({
       n: c[0],
       v: c[1] + ' de ' + c[3] + ' liberadas',
-      ok: c[3] ? ((c[1] / c[3]) * 100).toFixed(1) : '0',
-      wa: c[3] ? ((c[2] / c[3]) * 100).toFixed(1) : '0',
+      ok: ((c[1] / c[3]) * 100).toFixed(1),
+      wa: ((c[2] / c[3]) * 100).toFixed(1),
       aria: c[0] + ': ' + c[1] + ' liberadas, ' + c[2] + ' en proceso, de ' + c[3],
     }))
     /* mercado */
@@ -361,9 +331,9 @@ class Component extends DCLogic {
       p: spark(x[5]),
     }))
     /* ritmo */
-    const RT = A.serie.map((p) => [toMin(p.hora), p.liberadas])
+    const RT = D.META_LIBERACION.serie.map((p) => [toMin(p.hora), p.liberadas])
     const X = (t) => 40 + ((t - 480) / 240) * 500,
-      Y = (n) => 150 - (n / (A.cuentasDia || 1)) * 130
+      Y = (n) => 150 - (n / (D.TOTAL_CUENTAS || 1)) * 130
     const rtPts = RT
     const rtPath = rtPts
       .map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1))
@@ -372,10 +342,10 @@ class Component extends DCLogic {
     const rtArea = rtPts.length
       ? rtPath + ' L' + X(lastP[0]).toFixed(1) + ' 150 L' + X(rtPts[0][0]).toFixed(1) + ' 150 Z'
       : ''
-    const rtNeed = 'M' + X(toMin(A.desde)).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(toMin(A.hasta)).toFixed(1) + ' ' + Y(A.meta).toFixed(1)
+    const rtNeed = 'M' + X(toMin(D.META_LIBERACION.desde)).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(toMin(D.META_LIBERACION.hasta)).toFixed(1) + ' ' + Y(D.META_LIBERACION.meta).toFixed(1)
     /* hitos */
     const hitos = [{ d: '30', m: 'nov', t: 'Corte', s: 'Cartolas del ' + D.ROTULO_CORTE }].concat(
-      (P.hitos || []).map((h) => ({ d: h.d, m: h.m, t: h.t, s: h.s })),
+      D.HITOS_CIERRE.map((h) => ({ d: h.d, m: h.m, t: h.t, s: h.s })),
     )
     /* personalización */
     const ord = (L.ord || DEF.ord)
@@ -457,17 +427,9 @@ class Component extends DCLogic {
       cfgW,
       cfgM,
       reset: () => {
-        const antes = JSON.parse(JSON.stringify(L))
-        const pref = (o) => {
-          Object.keys(L).forEach((k) => delete L[k])
-          save(o)
-        }
-        hacer({
-          texto: 'Widgets vueltos a lo predeterminado',
-          detalle: 'Orden, tamaños y datos de mercado',
-          aplicar: () => pref(Object.assign(JSON.parse(JSON.stringify(DEF)), { note: antes.note })),
-          deshacer: () => pref(antes),
-        })
+        const keep = { done: L.done, own: L.own, ev: L.ev, note: L.note }
+        Object.keys(L).forEach((k) => delete L[k])
+        save(Object.assign(JSON.parse(JSON.stringify(DEF)), keep))
       },
       on,
       sz,
@@ -493,10 +455,10 @@ class Component extends DCLogic {
       }),
       clock: p2(hh) + ':' + p2(mm),
       sec: ':' + p2(ss),
-      date: D.FECHA_LARGA + ' · ' + diaHabil,
+      date: 'Lunes 30 de noviembre de 2026 · ' + D.ROTULO_CORTE,
       libN,
       /* barra de avance: cuentas liberadas sobre el total (conteo, no importes) */
-      libPct: A.cuentasDia ? ((100 * libN) / A.cuentasDia).toFixed(1) : '0',
+      libPct: D.TOTAL_CUENTAS ? ((100 * libN) / D.TOTAL_CUENTAS).toFixed(1) : '0',
       timePct,
       cd,
       pace,
@@ -544,11 +506,11 @@ class Component extends DCLogic {
       rtPath,
       rtArea,
       rtNeed,
-      libTot: String(A.cuentasDia),
+      libTot: String(D.TOTAL_CUENTAS),
       rtNx: X(lastP[0]).toFixed(1),
       rtNy: Y(lastP[1]).toFixed(1),
       rtTxt: pace,
-      rtAria: 'Liberadas: ' + libN + ' de ' + A.cuentasDia + '. ' + pace,
+      rtAria: 'Liberadas: ' + libN + ' de ' + D.TOTAL_CUENTAS + '. ' + pace,
       notes: ((window.__vkNotes && window.__vkNotes.list()) || [])
         .filter((n) => !n.ar)
         .slice(0, 3)
@@ -595,11 +557,10 @@ class Component extends DCLogic {
     /* faltan hasta la hora de la meta, con el mismo reloj del widget «Hora y meta» */
     const p2 = (x) => String(x).padStart(2, '0')
     const nowS = 9 * 3600 + 40 * 60 + Math.floor((Date.now() - this._cdT0) / 1000)
-    const A = this.props.dia
-    const [mh, mmn] = A.hasta.split(':').map(Number)
+    const [mh, mmn] = D.META_LIBERACION.hasta.split(':').map(Number)
     const cdLeft = Math.max(0, mh * 3600 + mmn * 60 - nowS)
     const cd =
-      textoMetaDe(A) +
+      D.TEXTO_META +
       (cdLeft > 0
         ? ' · faltan ' + p2(Math.floor(cdLeft / 3600)) + ':' + p2(Math.floor((cdLeft % 3600) / 60)) + ':' + p2(cdLeft % 60)
         : ' · hora cumplida')
@@ -722,9 +683,9 @@ class Component extends DCLogic {
       afShow === 'op' ? 'No quedan otras acciones abiertas.' : 'Todavía no cierras nada hoy.'
     const tiles = (
       [
-        ['Archivos recibidos', A.total.cartolas.recibidas + ' de ' + A.total.cartolas.esperadas, A.custodiosSinArchivo.length ? 'sin recibir: ' + A.custodiosSinArchivo.join(', ') : 'todos recibidos', 'neu', '/bpo/flujo'],
-        ['Equivalencias', A.mapeosTotal - A.mapeosPendientes + ' de ' + A.mapeosTotal, A.mapeosPendientes + ' por resolver', 'neu', '/bpo/equivalencias'],
-        ['Cuadran', A.cuadran + ' de ' + A.cuentasDia, A.porRevisar + ' por revisar', 'neu', '/bpo/conciliacion'],
+        ['Archivos recibidos', D.RECIBIDAS + ' de ' + D.ESPERADAS, D.CUSTODIOS_SIN_ARCHIVO ? 'sin recibir: ' + D.CUSTODIOS_SIN_ARCHIVO : 'todos recibidos', 'neu', '/bpo/flujo'],
+        ['Equivalencias', D.MAPEOS_TOTAL - D.MAPEOS_PENDIENTES + ' de ' + D.MAPEOS_TOTAL, D.MAPEOS_PENDIENTES + ' por resolver', 'neu', '/bpo/equivalencias'],
+        ['Cuadran', D.CONCILIADAS + ' de ' + D.TOTAL_CUENTAS, D.POR_CONCILIAR + ' por revisar', 'neu', '/bpo/conciliacion'],
       ]
     ).map((t) => ({
       name: t[0],
@@ -801,9 +762,9 @@ class Component extends DCLogic {
           pick: () => this.setState({ scope: 'all', cli: 'all' }),
         },
       ],
-      scopeTxt:
-        (A.firmas.length > 1 ? A.firmas.length + ' clientes · ' + A.familias + ' familias y clientes' : (A.firmas[0] ? A.firmas[0].nombre + ' · ' + A.familias + ' ' + A.firmas[0].perimetro.plural : '')) +
-        ' · ' + A.cuentasDia + ' cuentas-día · ' + D.ROTULO_CORTE,
+      scopeTxt: all
+        ? 'toda la operación: ' + D.FAMILIAS_DEL_CORTE + ' familias, ' + D.TOTAL_CUENTAS + ' cuentas-día · ' + D.ROTULO_CORTE
+        : 'Tus casos: ' + D.MIS_FAMILIAS + ' familias, ' + D.MIS_CARTOLAS + ' cuentas-día · ' + D.ROTULO_CORTE,
       stg: {
         r: D.RECIBIDAS + ' de ' + D.ESPERADAS + (D.CUSTODIOS_SIN_ARCHIVO ? ' · sin recibir: ' + D.CUSTODIOS_SIN_ARCHIVO : ''),
         v: D.MAPEOS_TOTAL - D.MAPEOS_PENDIENTES + ' de ' + D.MAPEOS_TOTAL,

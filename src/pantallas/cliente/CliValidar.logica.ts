@@ -1,23 +1,12 @@
 // @ts-nocheck
 // Origen: CliValidar.dc.html. Las preguntas salen de la cola de Quillay (colaPara('firma') vía vistas-cliente-extra);
-// la lógica de filtros y orden es la heredada. Las respuestas enviadas en la sesión viven en RESPUESTAS_PREGUNTAS
-// (src/comp/sesion.ts, clave compartida «preguntas.respuestas»): llegan por props.respuestas y se superponen a la cola.
+// la lógica de filtros y orden es la heredada.
 import { DCLogic } from '@/comp/dc'
-import { RESPUESTAS_PREGUNTAS, haceCuanto } from '@/comp/sesion'
-import { USUARIO_ID } from '@/datos/vistas-barra'
+import { avisarAccion } from '@/comp/Aviso'
 import { preguntasFirma } from '@/datos/vistas-cliente-extra'
-import { CORTE, FIRMA } from '@/datos/vistas'
-import { itemOperacion } from '@/datos/operacion'
-import { fecha, fechaHora } from '@/varenne/formato'
-
-// «Hoy» es el día del corte (el mismo de la barra); la semana termina el domingo siguiente.
-const HOY = CORTE
-const FIN_SEMANA = (function () {
-  const p = CORTE.split('-').map(Number)
-  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2]))
-  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7))
-  return d.toISOString().slice(0, 10)
-})()
+import { CORTE } from '@/datos/vistas'
+import { venceRespuesta } from '@/datos/operacion'
+import { fecha } from '@/varenne/formato'
 
 class Component extends DCLogic {
   constructor(props) {
@@ -28,8 +17,7 @@ class Component extends DCLogic {
       q: '',
       fSt: -1,
       fTyp: 'todos',
-      today: false,
-      sort: 'lim',
+      sort: 'st',
       dir: 'asc',
       dr: false,
       sel: '',
@@ -38,6 +26,9 @@ class Component extends DCLogic {
       choice: '',
       errTxt: false,
       errChoice: false,
+      toast: '',
+      canUndo: false,
+      last: null,
     }
   }
   cliVals() {
@@ -51,7 +42,6 @@ class Component extends DCLogic {
         impact: p.siNoResponde,
         abierta: p.abierta,
         abiertaEn: p.abiertaEn,
-        vence: itemOperacion(p.codigo)?.vence ?? p.abiertaEn,
         st: p.paso + 1,
         reply: p.respuesta,
         acts: p.actividad.map(function (a) {
@@ -95,30 +85,12 @@ class Component extends DCLogic {
       return Object.assign({}, v, { si: v.st - 1 })
     })
   }
-  // Cola de origen + respuestas enviadas en esta sesión (pasan a «Respondida · varenne la revisa»).
-  conSesion() {
-    const resp = this.props.respuestas || {},
-      ahora = this.props.ahora
-    return this.state.vs.map(function (v) {
-      const r = resp[v.id]
-      if (!r || v.si !== 0) return v
-      return Object.assign({}, v, {
-        st: 2,
-        si: 1,
-        reply: r.texto,
-        acts: v.acts.concat([
-          { ts: r.en, cuando: haceCuanto(r.en, ahora), who: 'Tú', kind: 'm', txt: 'respondiste', body: r.texto },
-        ]),
-      })
-    })
-  }
   norm(x) {
     return (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   }
   passOther(v) {
     const s = this.state
     if (s.fTyp !== 'todos' && v.typ !== s.fTyp) return false
-    if (s.today && !(v.si < 2 && v.vence.slice(0, 10) <= FIN_SEMANA)) return false
     const q = this.norm(s.q).trim()
     if (q && this.norm(v.id + ' ' + v.title + ' ' + v.fam).indexOf(q) < 0) return false
     return true
@@ -126,11 +98,7 @@ class Component extends DCLogic {
   limState(v) {
     if (v.si === 2) return { sq: 'none', sub: 'Cerrada' }
     if (v.si === 1) return { sq: 'none', sub: 'Ya respondiste' }
-    const d = v.vence.slice(0, 10)
-    if (d < HOY) return { sq: 'wait', sub: 'Plazo vencido' }
-    if (d === HOY) return { sq: 'wait', sub: 'Vence hoy' }
-    if (d <= FIN_SEMANA) return { sq: 'wait', sub: 'Vence esta semana' }
-    return { sq: 'ok', sub: 'En plazo' }
+    return { sq: 'wait', sub: 'Responde antes del ' + venceRespuesta(v.id) }
   }
   dec(v) {
     const st = this.ST()[v.si],
@@ -144,11 +112,27 @@ class Component extends DCLogic {
       ch: st.ch,
       sq: st.sq,
       stName: st.n,
-      lim: v.vence ? fechaHora(v.vence) : '',
-      abierta: v.abierta,
+      lim: v.abierta,
       limSq: ls.sq,
       limSub: ls.sub,
     }
+  }
+  toastObj(msg, undo) {
+    const self = this
+    if (this._tt) clearTimeout(this._tt)
+    this._tt = setTimeout(function () {
+      self.setState({ toast: '', canUndo: false })
+    }, 7000)
+    return { toast: msg, canUndo: !!undo }
+  }
+  undo() {
+    const s = this.state
+    if (this._tt) clearTimeout(this._tt)
+    if (!s.last) {
+      this.setState({ toast: '', canUndo: false })
+      return
+    }
+    this.setState({ vs: s.last, last: null, toast: '', canUndo: false })
   }
   closeDr() {
     this.setState({ dr: false, full: false, txt: '', choice: '', errTxt: false, errChoice: false })
@@ -156,9 +140,8 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state,
       self = this,
-      ST = this.ST(),
-      vs = this.conSesion()
-    const base = vs.filter(function (v) {
+      ST = this.ST()
+    const base = s.vs.filter(function (v) {
       return self.passOther(v)
     })
     const counts = ST.map(function (x, i) {
@@ -184,7 +167,7 @@ class Component extends DCLogic {
         return v.si
       },
       lim: function (v) {
-        return (v.si === 2 ? '9' : '0') + v.vence
+        return (v.si === 2 ? '9' : '0') + v.abiertaEn
       },
       impact: function (v) {
         return v.impact
@@ -218,7 +201,7 @@ class Component extends DCLogic {
       ['title', 'Pregunta', 'asc'],
       ['fam', 'Familia', 'asc'],
       ['st', 'Estado', 'asc'],
-      ['lim', 'Responde antes de', 'asc'],
+      ['lim', 'Abierta', 'desc'],
       ['impact', 'Si no respondes', 'asc'],
     ].map(function (h) {
       const on = s.sort === h[0]
@@ -240,9 +223,9 @@ class Component extends DCLogic {
         return { v: n, l: n, sel: s.fTyp === n }
       }),
     )
-    const hasF = !!s.q || s.fSt >= 0 || s.fTyp !== 'todos' || s.today
+    const hasF = !!s.q || s.fSt >= 0 || s.fTyp !== 'todos'
     const V = s.dr
-        ? vs.filter(function (v) {
+        ? s.vs.filter(function (v) {
             return v.id === s.sel
           })[0]
         : null,
@@ -256,7 +239,6 @@ class Component extends DCLogic {
       impact: '',
       abierta: '',
       abiertaEn: '',
-      vence: '',
       st: 1,
       si: 0,
       reply: null,
@@ -323,22 +305,17 @@ class Component extends DCLogic {
       onTyp: function (e) {
         self.setState({ fTyp: e.target.value })
       },
-      todayStr: String(s.today),
-      toggleToday: function () {
-        self.setState({ today: !s.today })
-      },
       hasF: hasF,
       clearF: function () {
-        self.setState({ q: '', fSt: -1, fTyp: 'todos', today: false })
+        self.setState({ q: '', fSt: -1, fTyp: 'todos' })
       },
       infoTxt:
         'Mostrando ' +
         sorted.length +
         ' de ' +
-        vs.length +
+        s.vs.length +
         ' preguntas · cola de ' +
-        FIRMA +
-        ', corte ' +
+        'Quillay Patrimonial, corte ' +
         fecha(CORTE),
       noRes: sorted.length === 0,
       hasRows: sorted.length > 0,
@@ -385,14 +362,13 @@ class Component extends DCLogic {
           self.setState({ errTxt: true })
           return
         }
-        const full = isC ? s.choice + (body ? '. ' + body : '') : body
-        RESPUESTAS_PREGUNTAS.hacer(
-          T.id,
-          { texto: full, personaId: USUARIO_ID, en: Date.now() },
-          'Respuesta enviada a varenne · ' + T.id,
-          { detalle: 'Un analista la revisa antes de cerrar.', textoDeshecho: 'Respuesta retirada · ' + T.id + ' vuelve a esperar tu respuesta' },
-        )
-        self.setState({ txt: '', choice: '', errTxt: false, errChoice: false })
+        avisarAccion()
+      },
+      hasToast: !!s.toast,
+      toast: s.toast,
+      canUndo: s.canUndo,
+      undo: function () {
+        self.undo()
       },
     }
   }

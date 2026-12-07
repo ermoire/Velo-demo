@@ -2,7 +2,6 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; el contenido vive en ./Carteras.contenido.tsx y lee src/datos/vistas-carteras-cliente.ts
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
-import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import CarterasContenido from './Carteras.contenido'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -70,7 +69,92 @@ export default function Carteras() {
               </div>
               <div className="gres" role="listbox" aria-label="Resultados">
                 <PaletaPantallas />
-                <ResultadosBusqueda />
+                <div className="gh">Clientes</div>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Altamira</b>
+                  <span>Cartera</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Cifuentes</b>
+                  <span>Cartera</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Donoso</b>
+                  <span>Cartera</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Garcés</b>
+                  <span>Cartera</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Beltrán</b>
+                  <span>Cartera</span>
+                </a>
+                <div className="gh">Cuentas</div>
+                <a className="gr" href="/cliente/main" data-k="cuentas">
+                  <b>CTA-013</b>
+                  <span>Familia Donoso · cierre de noviembre</span>
+                </a>
+                <a className="gr" href="/cliente/main" data-k="cuentas">
+                  <b>CTA-009</b>
+                  <span>Familia Cifuentes · cierre de noviembre</span>
+                </a>
+                <a className="gr" href="/cliente/main" data-k="cuentas">
+                  <b>CTA-005</b>
+                  <span>Familia Beltrán · cierre de noviembre</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="cuentas">
+                  <b>CTA-002</b>
+                  <span>Altamira · Largo plazo</span>
+                </a>
+                <div className="gh">Activos</div>
+                <a className="gr" href="/cliente/activos" data-k="activos">
+                  <b>Bono Tesorería UF 2030</b>
+                  <span>Ficha del activo</span>
+                </a>
+                <a className="gr" href="/cliente/activos" data-k="activos">
+                  <b>Fondo privado infraestructura</b>
+                  <span>Ficha del activo</span>
+                </a>
+                <a className="gr" href="/cliente/activos" data-k="activos">
+                  <b>Fondo de inversión rentas inmobiliarias</b>
+                  <span>Ficha del activo</span>
+                </a>
+                <div className="gh">Movimientos</div>
+                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
+                  <b>Transferencias entre custodios</b>
+                  <span>Por clasificar</span>
+                </a>
+                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
+                  <b>Comisiones</b>
+                  <span>Por clasificar</span>
+                </a>
+                <div className="gh">Tickets</div>
+                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
+                  <b>INC-20261202-0011 · ¿El abono del 27-11 es un aporte del titular?</b>
+                  <span>Familia Beltrán · esperamos tu respuesta</span>
+                </a>
+                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
+                  <b>INC-20261201-0012 · ¿Qué es el abono «ABONO VARIOS REF 4471»?</b>
+                  <span>Familia Donoso · esperamos tu respuesta</span>
+                </a>
+                <div className="gh">Solicitudes</div>
+                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
+                  <b>INC-20261202-0013 · Cartola de movimientos de noviembre de Puerto Valores</b>
+                  <span>Dato · esperamos tu respuesta</span>
+                </a>
+                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
+                  <b>INC-20261128-0014 · ¿El dividendo de Minera Cumbre se reinvirtió?</b>
+                  <span>Pregunta · en revisión</span>
+                </a>
+                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
+                  <b>INC-20261120-0015 · Cambio de custodio de la Familia Garcés</b>
+                  <span>Pregunta · resuelta</span>
+                </a>
+                <div className="gnone" hidden>
+                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
+                </div>
+                <div className="gres-f">Resultados · corte 30-11-2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -124,9 +208,88 @@ export default function Carteras() {
                   </svg>
                 </button>
               </div>
-              <MenuPendientes />
+              <div className="gi gw">
+                <button
+                  className="gl"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-label="Pendientes, 3 esperan tu respuesta"
+                >
+                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="10" cy="10" r="6.5" />
+                    <path d="M10 6.5V10l2.2 1.6" />
+                  </svg>
+                  <span className="gb">3</span>
+                </button>
+                <div className="gp gp-R gp-w" role="menu">
+                  <span className="gp-h">
+                    <b>Pendientes</b>
+                    <em>3 esperan tu respuesta</em>
+                  </span>
+                  <div className="gp-list">
+                    <span className="gp-s">
+                      <b>Familia Donoso</b>
+                      <span>Pregunta de varenne · esperamos tu respuesta</span>
+                    </span>
+                    <span className="gp-s">
+                      <b>Familia Beltrán</b>
+                      <span>Pregunta de varenne · esperamos tu respuesta</span>
+                    </span>
+                    <span className="gp-s">
+                      <b>INC-20261202-0013 · Cartola de Puerto Valores</b>
+                      <span>varenne espera tu respuesta desde el 02-12-2026</span>
+                    </span>
+                  </div>
+                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
+                    Abrir Tickets
+                  </a>
+                  <span className="gp-ft">Datos al corte 30-11-2026</span>
+                </div>
+              </div>
             </div>
-            <MenuCuenta />
+            <div className="gi gav">
+              <button
+                className="gl"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-label="Carla Ibáñez · Banquera · menú de tu cuenta"
+              >
+                <span className="gm">CI</span>
+              </button>
+              <div className="gp gp-R" role="menu">
+                <div className="gp-top">
+                  <span className="gp-h">
+                    <b>Carla Ibáñez · Banquera</b>
+                  </span>
+                  <span className="gp-d">
+                    Ves el cierre y los datos de toda la firma.
+                  </span>
+                </div>
+                <div className="gp-list">
+                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
+                    <b>Ajustes</b>
+                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
+                  </a>
+                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
+                    <b>Apariencia</b>
+                    <span>Tu color. Se aplica en todas las pantallas.</span>
+                  </a>
+                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
+                    <b>Atajos de teclado</b>
+                    <span>⌘K buscar · E expandir · ? ver todos</span>
+                  </button>
+                  <a className="gp-s" role="menuitem" href="#ayuda">
+                    <b>Ayuda</b>
+                    <span>Guías y contacto con el equipo de varenne.</span>
+                  </a>
+                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
+                    <b>Cerrar sesión</b>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>{' '}
         <CarterasContenido />

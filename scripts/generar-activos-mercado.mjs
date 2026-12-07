@@ -2,12 +2,12 @@
 // Cifras calculadas una vez con Decimal a partir de Quillay (posiciones, series de precio y dólar observado al corte);
 // rating interno, nota de riesgo y duración son definiciones propias de la firma (tabla fija, sin azar).
 // Uso: node scripts/generar-activos-mercado.mjs
+import { readFileSync, writeFileSync } from 'node:fs'
 import Decimal from 'decimal.js'
-import { leerDatos, leerExtra, escribirExtra } from './lib/firma.mjs'
 
-const Q = leerDatos()
+const Q = JSON.parse(readFileSync(new URL('../src/datos/quillay.json', import.meta.url), 'utf8'))
 // Rating, riesgo y volatilidad de 3 años tienen UNA fuente: precios-extra.json (los muestran también las pantallas de Precios).
-const PX = leerExtra('precios-extra').instrumentos
+const PX = JSON.parse(readFileSync(new URL('../src/datos/extra/precios-extra.json', import.meta.url), 'utf8')).instrumentos
 const CORTE = Q.firma.corte
 const usdClp = new Decimal(
   Q.tiposDeCambio.find((t) => t.par === 'USD/CLP' && t.fecha === CORTE).valor,
@@ -57,14 +57,6 @@ const DEF = {
   'INS-040': ['BBB fi', 'evaluación interna', 7, null],
 }
 
-/** Instrumentos propios de las firmas nuevas (no están en Quillay). */
-const DEF_OTRAS_FIRMAS = {
-  'INS-041': ['AA', 'emisor local', 2, '2.6'],
-  'INS-042': ['BBB fi', 'cuotas de fondo', 5, null],
-  'INS-043': ['AAA', 'cartera del fondo', 2, '6.1'],
-  'INS-044': ['Primera clase nivel 2', 'acciones', 6, null],
-}
-
 const enClp = (p) =>
   p.monedaBase === 'USD' ? new Decimal(p.valor).mul(usdClp) : new Decimal(p.valor)
 const totalFirma = Q.posiciones.reduce((s, p) => s.plus(enClp(p)), new Decimal(0))
@@ -87,7 +79,7 @@ for (const i of Q.instrumentos) {
       : null
   // El forward se valoriza por diferencia de tipo de cambio: la variación del precio no aplica.
   const v12 = i.tipo === 'derivado' ? null : var12
-  const [, escala, , duracion] = DEF[i.id] ?? DEF_OTRAS_FIRMAS[i.id]
+  const [, escala, , duracion] = DEF[i.id]
   const { rating, riesgo } = PX[i.id].activo
   const volPx = PX[i.id].vol3a
   instrumentos[i.id] = {
@@ -111,5 +103,8 @@ const out = {
   nota: `Datos de mercado por activo al corte ${CORTE}. Valor: suma de las posiciones por moneda base y su total en CLP al dólar observado del corte (${usdClp.toFixed(2)}); peso sobre el patrimonio de la firma en CLP. Variación de 12 meses y volatilidad anualizada de 3 años desde la serie mensual de precios. Rating interno, nota de riesgo (1 a 7) y duración son definición de la firma.`,
   instrumentos,
 }
-escribirExtra('activos-mercado', `${JSON.stringify(out, null, 2)}\n`)
+writeFileSync(
+  new URL('../src/datos/extra/activos-mercado.json', import.meta.url),
+  `${JSON.stringify(out, null, 2)}\n`,
+)
 console.log(`activos-mercado.json: ${Object.keys(instrumentos).length} activos`)

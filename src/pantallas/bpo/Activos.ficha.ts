@@ -3,21 +3,16 @@
 // y src/datos/extra/activos-ficha.json (lo que Quillay no trae). Solo busca, filtra, ordena, cuenta y da formato:
 // las cifras vienen calculadas en los JSON.
 import EXTRA from '@/datos/extra/activos-ficha.json'
-import { ETIQUETA_CLASE, compararDecimal } from '@/varenne/lectura'
 import {
-  type PosicionFirma,
+  DATOS,
+  ETIQUETA_CLASE,
   cartera,
-  contribucion,
-  cortoFirma,
+  compararDecimal,
   custodio,
-  esUniverso,
   familia,
   instrumento,
-  posicionesDe as posicionesFuente,
   precioDe,
-  seriePrecio,
-  tiposDeCambio,
-} from './Activos.fuente'
+} from '@/varenne/lectura'
 import {
   anchoBarra,
   cantidad,
@@ -30,11 +25,8 @@ import {
   porcentaje,
   precio,
 } from '@/varenne/formato'
-import type { CategoriaPrecio, Instrumento, Preparacion } from '@/varenne/tipos'
+import type { CategoriaPrecio, Instrumento, Posicion, Preparacion } from '@/varenne/tipos'
 import { CORTE } from '@/datos/vistas'
-import { ALTAS_ACTIVO, DOCUMENTOS_ACTIVO, accionHecha, type DocumentoActivoSesion } from '@/comp/sesion'
-import { descargarTexto } from '@/comp/exportar'
-import { SESION_ALTAS_VACIA, cambiosDe, siguienteId, type SesionAltas } from './Activos.alta'
 
 // ───────────────────────── tipos del JSON propio ─────────────────────────
 
@@ -225,17 +217,17 @@ const cifra = (v: string) => {
   return numero(v, Math.min(4, Math.max(2, fr.length)))
 }
 
-const posicionesDe = (id: string): PosicionFirma[] =>
-  [...posicionesFuente(id)].sort((a, b) => compararDecimal(b.peso, a.peso))
+const posicionesDe = (id: string): Posicion[] =>
+  DATOS.posiciones
+    .filter((p) => p.instrumentoId === id)
+    .sort((a, b) => compararDecimal(b.peso, a.peso))
 
-/** «Familia · cartera»; con varios clientes a la vista, con el cliente (firma) al final. */
-const nombreCarteraLargo = (p: PosicionFirma): string => {
-  const c = cartera(p.firmaId, p.carteraId)
-  const suf = esUniverso() ? ` · ${cortoFirma(p.firmaId)}` : ''
-  if (!c) return p.carteraId + suf
-  const fam = familia(p.firmaId, c.familiaId)?.nombre ?? ''
+const nombreCarteraLargo = (carteraId: string): string => {
+  const c = cartera(carteraId)
+  if (!c) return carteraId
+  const fam = familia(c.familiaId)?.nombre ?? ''
   const resto = c.nombre.split(' · ').slice(1).join(' · ') || c.nombre
-  return (fam ? `${fam} · ${resto}` : c.nombre) + suf
+  return fam ? `${fam} · ${resto}` : c.nombre
 }
 
 const custodiosDe = (id: string): string[] => [
@@ -252,7 +244,7 @@ export function cabecera(id: string) {
   if (!i) return null
   const pr = precioDe(id)
   const ep = ESTADO_PRECIO[pr?.categoria ?? 'SIN_PRECIO']
-  const n = new Set(posicionesDe(id).map((p) => `${p.firmaId}/${p.carteraId}`)).size
+  const n = new Set(posicionesDe(id).map((p) => p.carteraId)).size
   const bloqueado = PROPÓSITOS.find((p) => ['Falta', 'En conflicto'].includes(i.preparacion[p.k]))
   const imp = bloqueado
     ? `Impide «${bloqueado.mín}»: ${i.preparacion.terminos === 'Preliminar' ? 'los términos siguen preliminares' : `${bloqueado.mín} en estado «${i.preparacion[bloqueado.k].toLowerCase()}»`}. Siguiente acción: confirmar los términos con el documento firmado.`
@@ -318,10 +310,10 @@ export function resumen(id: string) {
   const mayor = ps[0]
   const máx = mayor ? Number(anchoBarra(mayor.peso)) : 0
   const ports = ps.map((p) => {
-    const c = cartera(p.firmaId, p.carteraId)
-    const cu = contribucion(p)
+    const c = cartera(p.carteraId)
+    const cu = X.contribucion[p.id] ?? '0'
     return {
-      name: nombreCarteraLargo(p),
+      name: nombreCarteraLargo(p.carteraId),
       acc: `${c?.codigo ?? p.carteraId} · ${custodio(p.custodioId)?.nombre ?? p.custodioId}`,
       qty: cantidad(p.cantidad, i.decimalesCantidad),
       val: millones(p.valor, p.monedaBase),
@@ -330,10 +322,10 @@ export function resumen(id: string) {
       contrib: `${numero(cu, 2, true)} pts`,
     }
   })
-  const nCart = new Set(ps.map((p) => `${p.firmaId}/${p.carteraId}`)).size
+  const nCart = new Set(ps.map((p) => p.carteraId)).size
   const cup = X.terminos[id]?.cuponera
   const próx = cup?.flujos.find((f) => f.fechaPago > CORTE)
-  const serie = seriePrecio(id).slice(-13)
+  const serie = (DATOS.seriesPrecio[id] ?? []).slice(-13)
   const g = geometría(serie.map((p) => p.valor))
   const varMes = pr?.variacionMesPct
   const títuloPrecio = [
@@ -361,7 +353,7 @@ export function resumen(id: string) {
     by: at?.definidoPor ?? '',
     bySub: at ? fecha(at.fecha) : '',
     accTitle: mayor
-      ? `Dónde está: ${pl(nCart, 'cartera', 'carteras')}; pesa ${porcentaje(mayor.peso, 1)} en ${nombreCarteraLargo(mayor)}.`
+      ? `Dónde está: ${pl(nCart, 'cartera', 'carteras')}; pesa ${porcentaje(mayor.peso, 1)} en ${nombreCarteraLargo(mayor.carteraId)}.`
       : 'Dónde está: en ninguna cartera al corte.',
     posLine: `posiciones al corte ${fecha(CORTE)} · valor en millones de la moneda base de cada cartera`,
     ports,
@@ -909,7 +901,7 @@ export function valor(id: string) {
   const ps = posicionesDe(id)
   const fxs = [...new Set(ps.map((p) => p.fxRateId).filter((x): x is string => !!x))]
   for (const fx of fxs) {
-    const t = tiposDeCambio().find((x) => x.id === fx)
+    const t = DATOS.tiposDeCambio.find((x) => x.id === fx)
     if (t)
       rows.push(
         V(
@@ -923,14 +915,14 @@ export function valor(id: string) {
   }
   const pos = ps.map((p) =>
     V(
-      nombreCarteraLargo(p),
+      nombreCarteraLargo(p.carteraId),
       montoConMoneda(p.valor, p.monedaBase),
-      cartera(p.firmaId, p.carteraId)?.codigo ?? p.carteraId,
+      cartera(p.carteraId)?.codigo ?? p.carteraId,
       `${cantidad(p.cantidad, i.decimalesCantidad)} × ${precio(p.precio, p.monedaInstrumento)}${p.fxRateId ? ` · ${p.fxRateId}` : ''}`,
       `peso ${porcentaje(p.peso, 1)} en la cartera`,
     ),
   )
-  const serie = [...seriePrecio(id)]
+  const serie = (DATOS.seriesPrecio[id] ?? [])
     .slice(-13)
     .reverse()
     .map((x) => V(fecha(x.fecha), precio(x.valor, i.moneda), 'Cierre', pr.fuente))
@@ -996,60 +988,15 @@ export function documentos(id: string) {
 
 // ───────────────────────── armado para la plantilla ─────────────────────────
 
-/** Propuesta de cambio de una condición mientras se escribe (formulario «Proponer cambio»). */
-export interface PropuestaCambio {
-  l: string
-  ant: string
-  nue: string
-  vig: string
-  ev: string
-  mot: string
-}
 export interface EstadoFicha {
   dtab: Pestaña
   cvw: VistaCond
   chz: Horizonte
   cty: TipoFlujo
-  chg?: PropuestaCambio | null
 }
 export interface AccionesFicha {
   set: (p: Partial<EstadoFicha>) => void
-  /** Altas y cambios de la sesión (para marcar «Cambio por aprobar» / el valor aprobado en Condiciones). */
-  ses?: SesionAltas
-  /** Documentos subidos en la sesión, por id de instrumento. */
-  docs?: Readonly<Record<string, readonly DocumentoActivoSesion[]>>
-  /** Nombre de quien propone o sube (como se muestra). */
-  yo?: string
-}
-
-/** Identidad o término: lo que cambia al aprobarse (texto del HTML). */
-const IMPACTO = (identidad: boolean, nCarteras: number): [string, string] =>
-  identidad
-    ? ['Cambia la identidad', 'Cambia cómo se reconoce el activo en cartolas y equivalencias. Requiere revisión de otra persona.']
-    : [
-        'Cambia el comportamiento financiero',
-        `Al aprobarse, el servidor recalcula la cuponera y el valor de ${pl(nCarteras, 'cartera', 'carteras')}. La versión anterior queda en el historial.`,
-      ]
-
-const horaAhora = () => {
-  const d = new Date()
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
-const kb = (b: number) => (b < 1024 ? `${numero(String(b))} B` : `${numero(String(Math.round(b / 1024)))} KB`)
-
-/** Descarga la ficha de un documento del activo (texto plano: lo que varenne sabe del documento). */
-function bajarDoc(id: string, nombre: string, fechaOQuien: string, bytes: number | null, hash?: string) {
-  const i = instrumento(id)
-  const lineas = [
-    `Documento: ${nombre}`,
-    `Activo: ${i?.nombre ?? id} (${id})`,
-    bytes === null ? `Fecha: ${fechaOQuien}` : `Subido por: ${fechaOQuien} · ${kb(bytes)}`,
-    hash ? `Huella: ${hash}` : '',
-    `Corte: ${fecha(CORTE)}`,
-  ].filter(Boolean)
-  const base = nombre.replace(/\.[a-z0-9]+$/i, '').replace(/[^\w.-]+/g, '-')
-  descargarTexto(`varenne-${id.toLowerCase()}-${base}.txt`, lineas.join('\r\n') + '\r\n')
-  accionHecha(`Documento descargado · ${nombre}`)
+  aviso: () => void
 }
 
 const opciones = <K extends string>(xs: [K, string][], cur: K, pick: (k: K) => void) =>
@@ -1066,16 +1013,6 @@ export function armarFicha(id: string, s: EstadoFicha, a: AccionesFicha) {
   const cup = cuponera(id, s.chz, s.cty)
   const at = atributos(id)
   const doc = documentos(id)
-  const ses = a.ses ?? SESION_ALTAS_VACIA
-  const cambios = cambiosDe(ses, id)
-  const yo = a.yo ?? ''
-  const ch = s.chg ?? null
-  const grupoIdn = new Set((cond?.groups ?? []).find((g) => g.t === 'Identidad')?.rows.map((r) => r.l) ?? [])
-  const nCart = new Set(posicionesDe(id).map((p) => `${p.firmaId}/${p.carteraId}`)).size
-  const okCh = !!ch && !!ch.nue.trim() && !!ch.ev.trim() && !!ch.vig
-  const [kindCh, impCh] = IMPACTO(!!ch && grupoIdn.has(ch.l), nCart)
-  const setC = (k: keyof PropuestaCambio) => (e: { target: { value: string } }) => a.set({ chg: { ...(ch as PropuestaCambio), [k]: e.target.value } })
-  const subidos = a.docs?.[id] ?? []
   const cf = {
     impCls: cab.impCls,
     imp: cab.imp,
@@ -1099,68 +1036,12 @@ export function armarFicha(id: string, s: EstadoFicha, a: AccionesFicha) {
     ),
     groups: (cond?.groups ?? []).map((g) => ({
       ...g,
-      rows: g.rows.map((r) => {
-        // Cambios de esta condición: el aprobado muestra el valor nuevo; el pendiente, «Cambio por aprobar».
-        const ok = cambios.find((c) => c.rotulo === r.l && c.aprobado)
-        const pp = cambios.find((c) => c.rotulo === r.l && !c.aprobado)
-        let x = { ...r }
-        if (ok) x = { ...x, v: ok.nue, u: `antes: ${ok.ant}`, st: 'Aprobado', c: 'c-ok', vig: `desde ${fecha(ok.vig)}`, src: `${ok.ev} · ${ok.id}` }
-        if (pp && s.cvw === 'int') x = { ...x, st: 'Cambio por aprobar', c: 'c-stale', u: `propuesto: ${pp.nue} · ${pp.id}` }
-        return {
-          ...x,
-          canChg: x.canChg && !pp,
-          sel: String(!!ch && ch.l === r.l),
-          chg: () => a.set({ chg: { l: r.l, ant: x.v, nue: '', vig: CORTE, ev: '', mot: '' } }),
-        }
-      }),
+      rows: g.rows.map((r) => ({ ...r, sel: 'false', chg: a.aviso })),
     })),
     hasHidden: s.cvw === 'cli' && (cond?.ocultos ?? 0) > 0,
     hidden: cond?.hidden ?? '',
-    chgOpen: !!ch,
-    ch: ch
-      ? {
-          l: ch.l,
-          ant: ch.ant,
-          kind: kindCh,
-          imp: impCh,
-          nue: ch.nue,
-          vig: ch.vig,
-          ev: ch.ev,
-          mot: ch.mot,
-          onNue: setC('nue'),
-          onVig: setC('vig'),
-          onEv: setC('ev'),
-          onMot: setC('mot'),
-          off: !okCh,
-          foot: okCh
-            ? 'Queda «Por aprobar»: lo aprueba otra persona y recién entonces cambia la ficha.'
-            : `Falta: ${[!ch.nue.trim() ? 'valor propuesto' : '', !ch.ev.trim() ? 'evidencia' : '', !ch.vig ? 'vigencia' : ''].filter(Boolean).join(', ')}.`,
-          cancel: () => a.set({ chg: null }),
-          send: () => {
-            if (!okCh) return
-            const i = instrumento(id)
-            const cid = siguienteId('C-M', ses)
-            const hh = horaAhora()
-            a.set({ chg: null })
-            ALTAS_ACTIVO.hacer(
-              cid,
-              {
-                f: { name: i?.nombre ?? id, isin: i?.isin ?? '', nemo: i?.nemotecnico ?? '', emisor: i?.emisor ?? '' },
-                maker: yo,
-                at: hh,
-                st: 'p',
-                chg: { instrumentoId: id, rotulo: ch.l, ant: ch.ant, nue: ch.nue.trim(), vig: ch.vig, tipo: kindCh, impacto: impCh, ev: ch.ev.trim(), mot: ch.mot.trim() },
-                hist: [
-                  { t: `${yo} propuso cambiar «${ch.l}»: ${ch.ant} → ${ch.nue.trim()} · evidencia: ${ch.ev.trim()}`, at: hh },
-                  { t: 'Queda por aprobar por otra persona (cuatro ojos)', at: hh },
-                ],
-                en: Date.now(),
-              },
-              `${cid} propuesto · «${ch.l}» queda por aprobar en Altas y cambios`,
-            )
-          },
-        }
-      : {},
+    chgOpen: false,
+    ch: {},
     cup: cup
       ? {
           ...cup,
@@ -1196,21 +1077,8 @@ export function armarFicha(id: string, s: EstadoFicha, a: AccionesFicha) {
     ...res,
     attrs: at.attrs,
     attrNote: at.nota,
-    // Documentos: los subidos en la sesión arriba; «Descargar» baja la ficha del documento (nombre, fecha, huella).
-    docs: [
-      ...subidos.map((d) => ({ n: d.nombre, f: `subido por ${d.quien} · ${kb(d.bytes)}`, h: 'esta sesión', bajar: () => bajarDoc(id, d.nombre, d.quien, d.bytes) })),
-      ...doc.docs.map((d) => ({ ...d, bajar: () => bajarDoc(id, d.n, d.f, null, d.h) })),
-    ],
-    subir: (archivo?: { name: string; size: number }) => {
-      if (!archivo) return
-      const antes = a.docs?.[id] ?? []
-      DOCUMENTOS_ACTIVO.hacer(
-        id,
-        [{ nombre: archivo.name, bytes: archivo.size, quien: yo, en: Date.now() }, ...antes],
-        `Documento «${archivo.name}» adjuntado a ${cab.name}`,
-        { detalle: 'Queda en Documentos e historial de la ficha.' },
-      )
-    },
+    docs: doc.docs.map((d) => ({ ...d, bajar: a.aviso })),
+    subir: a.aviso,
   }
   const dt = { isRes: dtab === 'res', isAt: dtab === 'at', isDoc: dtab === 'doc' }
   return { cf, sel, dt }

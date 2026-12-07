@@ -1,29 +1,10 @@
 // Contenido de la Cartola 360: todo sale de src/datos/vistas-cartola-cliente.ts (lecturas del conjunto de Quillay).
 // Ningún bloque calcula: busca, ordena y formatea lo que ya viene armado.
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import DialogoAccion from '@/comp/DialogoAccion'
-import EstadoAccion from '@/comp/EstadoAccion'
-import { CIERRES_PUBLICADOS, CLAVE_CARTERAS_FAVORITAS, ENVIOS_CARTOLA, deFirma, haceCuanto, idEnFirma, idsDeFirma, useAhora, useMapa, useSesion } from '@/comp/sesion'
-import { firmaActiva } from '@/datos/firma-seleccion'
-import { USUARIO_ID } from '@/datos/vistas-barra'
-import { snapshot } from '@/varenne/lectura'
-import {
-  CLAVE_SEL_CARTOLA,
-  VISTAS_CARTOLA,
-  errorEnvio,
-  errorNombreVista,
-  familiaDeAlcance,
-  formatosEnvio,
-  opcionesFavoritas,
-  siguienteVista,
-  vistaActiva,
-  vistasOrdenadas,
-  type FormEnvio,
-} from './Cartola.acciones'
+import { avisarAccion } from '@/comp/Aviso'
 import {
   SEL_INICIAL,
   SIN_DATO,
-  cifra,
   normalizar,
   opcionesAlcance,
   opcionesMoneda,
@@ -32,31 +13,10 @@ import {
   type Kpi,
   type SelCartola,
 } from '@/datos/vistas-cartola-cliente'
-import { etiquetaMoneda, fecha, mesCorto, monto, numero, plural } from '@/varenne/formato'
+import { etiquetaMoneda, fecha, mesCorto, numero } from '@/varenne/formato'
 import { BarrasContribucion, BarrasLiquidez, CurvaCaida, FlujosEsperados, RentaFijaBloque } from '@/comp/GraficosRendimiento'
 import { CORTE as CORTE_CARTOLA } from '@/datos/vistas'
-import { posicionesDe } from '@/varenne/lectura'
-import { BarraApilada, BarrasConSigno, BarrasMensuales, BarrasPeso, LineaAcumulada, LineaPatrimonio, PuenteBarras, intensidad, mayorAbsoluto } from './Cartola.graficos'
-import {
-  acumulada,
-  capitalSerie,
-  celdaMonto,
-  composicionReferencia,
-  conReferencia,
-  escalaPista,
-  nombreRefElegida,
-  exposicionEfectiva,
-  opcionesReferencia,
-  pesoPorEmisor,
-  politicaPorClase,
-  resumenDe,
-  senalesExtra,
-  tituloAcumulada,
-  totalAlternativos,
-  totalesPosiciones,
-  visible,
-  type SelPantalla,
-} from './Cartola.logica'
+import { BarraApilada, BarrasConSigno, BarrasMensuales, BarrasPeso, LineaPatrimonio, PuenteBarras, intensidad, mayorAbsoluto } from './Cartola.graficos'
 
 const SECCIONES: [string, string][] = [
   ['Resumen', 's-res'],
@@ -93,7 +53,7 @@ function BloqueSinDato({ id, ancho, titulo, sub, motivo }: { id: string; ancho: 
   return (
     <Tarjeta id={id} ancho={ancho} titulo={titulo} sub={sub}>
       <p className="sd-b">
-        <b>Sin cierres</b>
+        <b>{SIN_DATO}</b>
         <span>{motivo}</span>
       </p>
     </Tarjeta>
@@ -104,7 +64,7 @@ const celdaKpi = (k: Kpi, clase: string, esKp: boolean): ReactNode => (
   <div className={esKp ? 'k' : 'k2'} key={k.l}>
     <span className="l">{k.l}</span>
     <b className={`${clase}${k.v === SIN_DATO ? ' sd' : ''}`}>
-      {visible(k.v)}
+      {k.v}
       {k.u ? <small>{k.u}</small> : null}
     </b>
     <span className="s">{k.s}</span>
@@ -113,103 +73,15 @@ const celdaKpi = (k: Kpi, clase: string, esKp: boolean): ReactNode => (
 
 const COLORES_ESTADO = { ok: 'var(--p-st-ok)', aviso: 'var(--p-st-warn)', neutro: 'var(--p-d-5)' } as const
 
-const FIRMA = firmaActiva()
-const SEL_PANTALLA: SelPantalla = { ...SEL_INICIAL, referencia: '', transparencia: false }
-const FORM_ENVIO: FormEnvio = { correo: '', mensaje: '', pdf: true, excel: false }
-
 export default function CartolaContenido() {
-  // La selección de filtros persiste en la sesión: al volver a la cartola sigue el mismo alcance.
-  const { valor: sel, set: setSel } = useSesion<SelPantalla>(CLAVE_SEL_CARTOLA, SEL_PANTALLA)
-  const s = useMemo<SelPantalla>(() => ({ ...sel, ...normalizar(sel) }), [sel])
-  const todasVistas = useMapa(VISTAS_CARTOLA)
-  const vistas = useMemo(() => deFirma(todasVistas, FIRMA), [todasVistas])
-  const activa = vistaActiva(vistas, s)
-  const { valor: favIds } = useSesion<string[]>(CLAVE_CARTERAS_FAVORITAS, [])
-  const favoritas = useMemo(() => opcionesFavoritas(idsDeFirma(favIds, FIRMA)), [favIds])
-  const envios = useMapa(ENVIOS_CARTOLA)
-  const envio = envios[idEnFirma(FIRMA, s.alcance)]
-  const publicado = useMapa(CIERRES_PUBLICADOS)[idEnFirma(FIRMA, snapshot.runId)]
-  const ahora = useAhora()
-  const [dialogo, setDialogo] = useState<null | 'vista' | 'envio'>(null)
-  const [nombreVista, setNombreVista] = useState('')
-  const [form, setForm] = useState<FormEnvio>(FORM_ENVIO)
-  const destino = familiaDeAlcance(s.alcance)
-  const v = useMemo(() => conReferencia(vistaCartola(s), s), [s])
-  const r = useMemo(() => resumenDe(s), [s])
+  const [sel, setSel] = useState<SelCartola>(SEL_INICIAL)
+  const s = useMemo(() => normalizar(sel), [sel])
+  const v = useMemo(() => vistaCartola(s), [s])
   const alcances = useMemo(opcionesAlcance, [])
   const ventanas = useMemo(opcionesVentana, [])
   const monedas = opcionesMoneda(s.alcance)
-  const referencias = opcionesReferencia(s.alcance, s.moneda)
-  const acum = useMemo(() => acumulada(s.alcance, s.moneda, s.referencia), [s])
-  const ta = tituloAcumulada(acum)
-  const capital = useMemo(() => (r ? capitalSerie(r) : []), [r])
-  const pol = r ? politicaPorClase(s.alcance, r.asignacion.clase) : null
-  const escala = escalaPista(pol, v.composicion.filas)
-  const expo = useMemo(() => (r ? exposicionEfectiva(r, s.transparencia) : null), [r, s.transparencia])
-  const emisores = useMemo(() => (r ? pesoPorEmisor(r, s.alcance) : null), [r, s.alcance])
-  const totPos = useMemo(() => (r ? totalesPosiciones(r) : null), [r])
-  const totAlt = useMemo(() => (r ? totalAlternativos(r) : null), [r])
-  const senales = useMemo(() => (r ? senalesExtra(s, r, v) : v.senales), [s, r, v])
-  const dentro = pol ? Object.values(pol).filter((p) => p.fuera === null).length : 0
-  const nPol = pol ? Object.keys(pol).length : 0
-  const tituloComposicion = pol ? (dentro === nPol ? `Las ${nPol} clases están dentro de su política.` : `${dentro} de ${nPol} clases están dentro de su política.`) : v.composicion.titulo
-  const posValor = useMemo(() => new Map((r ? posicionesDe(r) : []).map((p) => [p.id, p.valor])), [r])
-  const enMM = v.moneda === 'CLP'
-  const unidad = enMM ? 'MM CLP' : etiquetaMoneda(v.moneda)
 
   const maxMapa = v.mapa ? mayorAbsoluto(v.mapa.flatMap((f) => f.celdas.map((c) => c.pct ?? '0'))) : '0'
-
-  const etiquetaPeriodo = ventanas.find((o) => o.valor === s.ventana)?.etiqueta ?? s.ventana
-  const nombreAlcance = alcances.find((o) => o.valor === s.alcance)?.etiqueta ?? s.alcance
-  const errVista = errorNombreVista(nombreVista, vistas)
-  const errEnvio = errorEnvio(form)
-
-  const abrirVista = () => {
-    setNombreVista(`${nombreAlcance.split(' · ').slice(0, 2).join(' · ')} · ${etiquetaPeriodo}`)
-    setDialogo('vista')
-  }
-  const guardarVista = () => {
-    const id = siguienteVista(vistas)
-    const nombre = nombreVista.trim()
-    VISTAS_CARTOLA.hacer(idEnFirma(FIRMA, id), { nombre, sel: s, en: Date.now() }, `Vista «${nombre}» guardada`, {
-      detalle: 'Aparece en el selector Vista de la cartola.',
-      textoDeshecho: `Vista «${nombre}» quitada`,
-    })
-  }
-  const quitarVista = (id: string) => {
-    const x = vistas[id]
-    if (x) VISTAS_CARTOLA.hacer(idEnFirma(FIRMA, id), undefined, `Vista «${x.nombre}» quitada`, { textoDeshecho: `Vista «${x.nombre}» repuesta` })
-  }
-  const elegirVista = (id: string) => {
-    const x = vistas[id]
-    if (x) setSel(x.sel)
-  }
-  const abrirEnvio = () => {
-    setForm(envio ? { correo: envio.correo, mensaje: '', pdf: envio.formatos.includes('PDF'), excel: envio.formatos.includes('Excel') } : FORM_ENVIO)
-    setDialogo('envio')
-  }
-  const enviar = () => {
-    if (!destino) return
-    const formatos = formatosEnvio(form)
-    const mensaje = form.mensaje.trim()
-    ENVIOS_CARTOLA.hacer(
-      idEnFirma(FIRMA, s.alcance),
-      {
-        alcance: s.alcance,
-        nombre: nombreAlcance,
-        familia: destino.nombre,
-        correo: form.correo.trim(),
-        periodo: etiquetaPeriodo,
-        moneda: etiquetaMoneda(v.moneda),
-        ...(mensaje ? { mensaje } : {}),
-        formatos,
-        personaId: USUARIO_ID,
-        en: Date.now(),
-      },
-      `Cartola enviada a ${destino.nombre}`,
-      { detalle: `${form.correo.trim()} · ${etiquetaPeriodo} · ${formatos.join(' y ')}`, textoDeshecho: `Envío a ${destino.nombre} anulado` },
-    )
-  }
 
   return (
     <div className="pg ct2">
@@ -218,132 +90,29 @@ export default function CartolaContenido() {
           <h1>{v.titulo}</h1>{' '}
           <div className="pg-meta">
             {v.meta} · {v.rotulo}
-            {publicado ? ` · cierre de ${publicado.mes} publicado por ti ${haceCuanto(publicado.en, ahora)}` : ''}
           </div>
-          {envio ? (
-            <div className="ct-env" aria-live="polite">
-              <EstadoAccion texto={`Enviada a ${envio.familia}`} en={envio.en} tono="chip-ok" />
-              <span>
-                {envio.periodo} · {envio.formatos.join(' y ')} · {envio.correo}
-              </span>
-            </div>
-          ) : null}
         </div>{' '}
         <div className="ph-acts">
-          <button className="btn btn-secondary" type="button" onClick={abrirVista} disabled={activa !== ''} title={activa ? `Esta vista ya está guardada como «${vistas[activa]?.nombre ?? ''}»` : undefined}>
-            {activa ? 'Vista guardada' : 'Guardar vista'}
+          <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+            Guardar vista
           </button>
           <button className="btn btn-secondary" type="button" data-vk-pgx="1">
             Exportar
           </button>
-          {destino ? (
-            <button className="btn btn-primary" type="button" onClick={abrirEnvio}>
-              {envio ? 'Reenviar al cliente' : 'Enviar al cliente'}
-            </button>
-          ) : null}
+          <button className="btn btn-primary" type="button" onClick={avisarAccion}>
+            Enviar al cliente
+          </button>
         </div>
       </div>{' '}
-      {dialogo === 'vista' ? (
-        <DialogoAccion
-          titulo="Guardar vista"
-          sub="Guarda el alcance, el período, la moneda, la referencia y la transparencia de fondos. La vista aparece en el selector Vista."
-          textoEnviar="Guardar vista"
-          error={errVista}
-          onEnviar={guardarVista}
-          onCerrar={() => setDialogo(null)}
-        >
-          <label>
-            Nombre de la vista
-            <input type="text" value={nombreVista} maxLength={80} autoFocus aria-invalid={errVista !== null} onChange={(e) => setNombreVista(e.target.value)} />
-          </label>
-          <div className="dla-res">
-            <span>
-              <b>Alcance</b> {nombreAlcance}
-            </span>
-            <span>
-              <b>Período</b> {etiquetaPeriodo} · <b>Moneda</b> {etiquetaMoneda(s.moneda)}
-            </span>
-            <span>
-              <b>Referencia</b> {nombreRefElegida(s.alcance, s.moneda, s.referencia)} · <b>A través de los fondos</b> {s.transparencia ? 'sí' : 'no'}
-            </span>
-          </div>
-        </DialogoAccion>
-      ) : null}
-      {dialogo === 'envio' && destino ? (
-        <DialogoAccion
-          titulo={`Enviar la cartola a ${destino.nombre}`}
-          sub={`${nombreAlcance} · ${etiquetaPeriodo} · ${etiquetaMoneda(v.moneda)}. Se envía la vista que ves, con los filtros aplicados.`}
-          textoEnviar="Enviar"
-          error={errEnvio}
-          onEnviar={enviar}
-          onCerrar={() => setDialogo(null)}
-        >
-          <label>
-            Correo de la familia
-            <input type="email" value={form.correo} autoFocus autoComplete="off" placeholder="nombre@dominio.cl" aria-invalid={errEnvio !== null && !form.correo.includes('@')} onChange={(e) => setForm({ ...form, correo: e.target.value })} />
-          </label>
-          <label>
-            Mensaje (opcional)
-            <textarea value={form.mensaje} maxLength={700} placeholder={`Hola, te envío la cartola de ${etiquetaPeriodo.toLowerCase()}.`} onChange={(e) => setForm({ ...form, mensaje: e.target.value })} />
-            <small>{form.mensaje.length} de 600 caracteres</small>
-          </label>
-          <fieldset className="dla-fl" style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend style={{ padding: 0, marginBottom: '6px' }}>Adjuntos</legend>
-            <div className="dla-row">
-              <label className="dla-ck">
-                <input type="checkbox" checked={form.pdf} onChange={(e) => setForm({ ...form, pdf: e.target.checked })} />
-                PDF de la cartola
-              </label>
-              <label className="dla-ck">
-                <input type="checkbox" checked={form.excel} onChange={(e) => setForm({ ...form, excel: e.target.checked })} />
-                Excel con las tablas
-              </label>
-            </div>
-          </fieldset>
-        </DialogoAccion>
-      ) : null}
       <div className="ct-f">
-        <label>
-          Vista
-          <select aria-label="Vista" value={activa} onChange={(e) => elegirVista(e.target.value)}>
-            <option value="">{Object.keys(vistas).length ? 'Sin guardar' : 'Sin vistas guardadas'}</option>
-            {Object.keys(vistas).length ? (
-              <optgroup label="Tus vistas">
-                {vistasOrdenadas(vistas).map(([id, x]) => (
-                  <option key={id} value={id}>
-                    {x.nombre}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
-          </select>
-          {activa ? (
-            <button className="ct-vq" type="button" aria-label={`Quitar la vista «${vistas[activa]?.nombre ?? ''}»`} title="Quitar esta vista" onClick={() => quitarVista(activa)}>
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M6 6l8 8M14 6l-8 8" />
-              </svg>
-            </button>
-          ) : null}
-        </label>{' '}
         <label>
           Alcance
           <select aria-label="Alcance" value={s.alcance} onChange={(e) => setSel({ ...s, alcance: e.target.value })}>
-            {favoritas.length ? (
-              <optgroup label="Tus favoritas">
-                {favoritas.map((o) => (
-                  <option key={`fav-${o.valor}`} value={o.valor}>
-                    {`★ ${o.etiqueta}`}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
-            <optgroup label="Familias y carteras">
-              {alcances.map((o) => (
-                <option key={o.valor} value={o.valor}>
-                  {o.etiqueta}
-                </option>
-              ))}
-            </optgroup>
+            {alcances.map((o) => (
+              <option key={o.valor} value={o.valor}>
+                {o.etiqueta}
+              </option>
+            ))}
           </select>
         </label>{' '}
         <label>
@@ -365,23 +134,6 @@ export default function CartolaContenido() {
               </option>
             ))}
           </select>
-        </label>{' '}
-        <label>
-          Referencia
-          <select aria-label="Referencia" value={s.referencia} onChange={(e) => setSel({ ...s, referencia: e.target.value })}>
-            {referencias.map((o) => (
-              <option key={o.valor} value={o.valor}>
-                {o.etiqueta}
-              </option>
-            ))}
-          </select>
-        </label>{' '}
-        <label>
-          Mirar a través de los fondos
-          <select aria-label="Mirar a través de los fondos" value={s.transparencia ? 'si' : 'no'} onChange={(e) => setSel({ ...s, transparencia: e.target.value === 'si' })}>
-            <option value="no">No</option>
-            <option value="si">Sí, exposición efectiva</option>
-          </select>
         </label>
       </div>{' '}
       <nav className="ct-nav" aria-label="Secciones de la cartola">
@@ -399,16 +151,13 @@ export default function CartolaContenido() {
       </section>{' '}
       <div className="x-g">
         <Tarjeta id="s-evo" ancho="c7" titulo={v.evo.titulo} sub={v.evo.sub}>
-          <LineaPatrimonio puntos={v.evo.puntos} moneda={v.moneda} capital={capital} />
+          <LineaPatrimonio puntos={v.evo.puntos} moneda={v.moneda} />
           <div className="x-lg">
             <span>
               <i style={{ background: 'var(--p-d-1)' }} />
               Patrimonio
             </span>
-            <span>
-              <i style={{ background: '#0B0B0C' }} />
-              Capital aportado (valor inicial más aportes netos): {visible(v.capitalAportado)}
-            </span>
+            <span>Capital aportado: {v.capitalAportado}</span>
           </div>
         </Tarjeta>{' '}
         <Tarjeta id="s-pte" ancho="c5" titulo="De dónde viene el cambio." sub={v.puente.sub}>
@@ -418,24 +167,7 @@ export default function CartolaContenido() {
           </p>
         </Tarjeta>{' '}
         {v.mensual ? (
-          <Tarjeta id="s-ren" ancho="c7" titulo={ta.titulo} sub={ta.sub}>
-            <LineaAcumulada puntos={acum} />
-            <div className="x-lg">
-              <span>
-                <i style={{ background: 'var(--p-d-1)' }} />
-                Cartera
-              </span>
-              {acum[0]?.ref !== null ? (
-                <span>
-                  <i style={{ background: '#0B0B0C' }} />
-                  Referencia: {s.referencia === '' && v.esCartera ? 'política del perfil · ' : ''}
-                  {nombreRefElegida(s.alcance, s.moneda, s.referencia)}
-                </span>
-              ) : null}
-            </div>
-            <p className="mini" style={{ margin: '14px 0 4px' }}>
-              {v.mensual.sub}
-            </p>
+          <Tarjeta id="s-ren" ancho="c7" titulo="Rentabilidad mes a mes." sub={v.mensual.sub}>
             <BarrasMensuales barras={v.mensual.barras} />
           </Tarjeta>
         ) : (
@@ -461,8 +193,8 @@ export default function CartolaContenido() {
                   <span className="r">Referencia</span>
                   <span className="r">Exceso, pts</span>
                 </div>
-                {v.periodos.map((p, i) => (
-                  <div className="x-tr" role="row" key={`${p.etiqueta}-${i}`}>
+                {v.periodos.map((p) => (
+                  <div className="x-tr" role="row" key={p.etiqueta}>
                     <span>{p.etiqueta}</span>
                     <span className="r">{p.pct}</span>
                     <span className="r">{p.ref}</span>
@@ -518,75 +250,37 @@ export default function CartolaContenido() {
             </p>
           )}
         </Tarjeta>{' '}
-        <Tarjeta id="s-com" ancho="c7" titulo={tituloComposicion} sub={v.composicion.sub}>
+        <Tarjeta id="s-com" ancho="c7" titulo={v.composicion.titulo} sub={v.composicion.sub}>
           <div className="bds">
-            {v.composicion.filas.map((f) => {
-              const p = pol?.[f.clave]
-              const pos = (x: string) => `${((Number(x) / escala) * 100).toFixed(1)}%`
-              return (
-                <div className="bd" key={f.clave} title={p ? `${f.etiqueta}: peso ${numero(f.peso, 1)} % · objetivo ${p.objetivo} % · rango ${p.min}–${p.max} %` : `${f.etiqueta}: peso ${numero(f.peso, 1)} %`}>
-                  <span className="n">
-                    <i className="x-dot" style={{ background: `var(--p-d-${(f.indice % 6) + 1})` }} />
-                    {f.etiqueta}
-                  </span>
-                  <div className="tr">
-                    {p ? <i className="rg" style={{ left: pos(p.min), width: `${(((Number(p.max) - Number(p.min)) / escala) * 100).toFixed(1)}%` }} /> : null}
-                    {p ? <i className="tg" style={{ left: pos(p.objetivo) }} /> : null}
-                    <i className={`ac${p?.fuera ? ' out' : ''}`} style={{ left: pos(f.peso) }} />
-                  </div>
-                  <b className="num">{numero(f.peso, 1)} %</b>
-                  <span className="mini num">{p ? `${p.min}–${p.max} %` : '—'}</span>
-                  {p?.fuera ? (
-                    <span className="x-pill o">
-                      {numero(p.fuera, 1, true)} pts {p.fuera.startsWith('-') ? 'bajo el mínimo' : 'sobre el máximo'}
-                    </span>
-                  ) : (
-                    <span className="mini">{p ? 'en rango' : 'rango por cartera'}</span>
-                  )}
+            {v.composicion.filas.map((f) => (
+              <div className="bd" key={f.clave}>
+                <span className="n">
+                  <i className="x-dot" style={{ background: `var(--p-d-${(f.indice % 6) + 1})` }} />
+                  {f.etiqueta}
+                </span>
+                <div className="tr">
+                  {f.objetivo !== SIN_DATO ? <i className="tg" style={{ left: `${f.objetivo.replace(/[^\d]/g, '')}%` }} /> : null}
+                  <i className="ac" style={{ left: `${f.peso}%` }} />
                 </div>
-              )
-            })}
-          </div>
-          <div className="x-lg">
-            {pol ? (
-              <>
-                <span>
-                  <i style={{ background: 'var(--p-n-200)' }} />
-                  rango de la política
-                </span>
-                <span>
-                  <i style={{ background: 'var(--p-n-900)', width: 2 }} />
-                  objetivo
-                </span>
-              </>
-            ) : null}
-            <span>
-              <i style={{ background: 'var(--accent)', borderRadius: '50%' }} />
-              peso actual
-            </span>
+                <b className="num">{numero(f.peso, 1)} %</b>
+                <span className="mini num">{f.objetivo !== SIN_DATO ? `objetivo ${f.objetivo}` : 'objetivo por cartera'}</span>
+                <span className="mini">{f.rango}</span>
+              </div>
+            ))}
           </div>
         </Tarjeta>{' '}
-        <Tarjeta
-          id="s-exp"
-          ancho="c5"
-          titulo="Dónde está el patrimonio."
-          sub={
-            s.transparencia && expo
-              ? `Exposición efectiva: ${plural(expo.fondos, 'fondo abierto', 'fondos abiertos')} en sus subyacentes (${numero(expo.divulgado, 1)} % del patrimonio); lo no divulgado queda en la moneda y región del fondo`
-              : 'Exposición por moneda, región, custodio y cartera'
-          }
-        >
+        <Tarjeta id="s-exp" ancho="c5" titulo="Dónde está el patrimonio." sub="Exposición por moneda, región, custodio y cartera">
           <div className="sp">
             <div className="sp-h">
-              <b>{s.transparencia ? 'Por moneda efectiva' : 'Por moneda del instrumento'}</b>
+              <b>Por moneda del instrumento</b>
             </div>
-            <BarraApilada partes={s.transparencia && expo ? expo.moneda : v.exposicion.moneda} />
+            <BarraApilada partes={v.exposicion.moneda} />
           </div>
           <div className="sp">
             <div className="sp-h">
               <b>Por región</b>
             </div>
-            <BarraApilada partes={s.transparencia && expo ? expo.region : v.exposicion.region} />
+            <BarraApilada partes={v.exposicion.region} />
           </div>
           <div className="sp">
             <div className="sp-h">
@@ -607,26 +301,15 @@ export default function CartolaContenido() {
           <BarrasContribucion filas={v.atribucion.filas} />
         </Tarjeta>{' '}
         <Tarjeta id="s-top" ancho="c6" titulo="Qué subió y qué bajó." sub="Variación de precio del mes por posición · las cuatro que más subieron y las cuatro que más bajaron">
-          {v.movedores.length > 0 ? <BarrasConSigno filas={v.movedores} rotulo="Posiciones con mayor variación de precio" /> : <p className="mini">Ninguna posición tiene variación de precio en el mes.</p>}
+          {v.movedores.length > 0 ? <BarrasConSigno filas={v.movedores} rotulo="Posiciones con mayor variación de precio" /> : <p className="mini">{SIN_DATO}</p>}
         </Tarjeta>{' '}
         {v.caida ? (
           <Tarjeta id="s-rie" ancho="c4" titulo={v.caida.titulo} sub={v.caida.sub}>
             <CurvaCaida puntos={v.caida.puntos} />
           </Tarjeta>
         ) : null}{' '}
-        <Tarjeta
-          id={v.caida ? 's-con' : 's-rie'}
-          ancho="c4"
-          titulo={
-            emisores?.limite
-              ? emisores.sobre.length === 0
-                ? `Ningún emisor supera el límite de ${emisores.limite} %.`
-                : `${plural(emisores.sobre.length, 'emisor supera', 'emisores superan')} el límite de ${emisores.limite} %.`
-              : 'Peso por emisor.'
-          }
-          sub={`Exposición directa por emisor · siete mayores · límite: ${v.limiteEmisor}; los fondos no cuentan`}
-        >
-          {emisores && emisores.filas.length > 0 ? <BarrasPeso filas={emisores.filas} rotulo="Peso por emisor" /> : <p className="mini">Este alcance no tiene exposición directa a emisores: todo está en fondos o caja.</p>}
+        <Tarjeta id="s-con" ancho="c4" titulo="Mayores posiciones por peso." sub={`Peso dentro del alcance · límite por emisor: ${v.limiteEmisor}`}>
+          <BarrasPeso filas={v.mayoresPorPeso} rotulo="Peso por instrumento" />
         </Tarjeta>{' '}
         {v.liquidez ? (
           <Tarjeta id="s-liq" ancho="c4" titulo={v.liquidez.titulo} sub="Plazo para convertir cada posición en caja">
@@ -634,24 +317,11 @@ export default function CartolaContenido() {
           </Tarjeta>
         ) : null}{' '}
         {v.esperados ? (
-          <Tarjeta id="s-fl" ancho="c7" titulo={v.esperados.titulo} sub={v.esperados.sub}>
+          <Tarjeta id="s-fe" ancho="c12" titulo={v.esperados.titulo} sub={v.esperados.sub}>
             <FlujosEsperados meses={v.esperados.meses} moneda={v.moneda} />
           </Tarjeta>
-        ) : (
-          <Tarjeta id="s-fl" ancho="c7" titulo="Flujos esperados." sub="Cupones, dividendos y vencimientos proyectados">
-            <p className="mini">Este alcance no tiene flujos proyectados para los próximos doce meses.</p>
-          </Tarjeta>
-        )}{' '}
-        {v.rentaFija ? (
-          <Tarjeta id="s-rf" ancho="c5" titulo={v.rentaFija.titulo} sub={v.rentaFija.sub}>
-            <RentaFijaBloque rf={v.rentaFija.rf} moneda={v.moneda} corte={fecha(CORTE_CARTOLA)} />
-          </Tarjeta>
-        ) : (
-          <Tarjeta id="s-rf" ancho="c5" titulo="Renta fija." sub="TIR, duración, DV01 y clasificación de riesgo">
-            <p className="mini">Este alcance no tiene renta fija.</p>
-          </Tarjeta>
-        )}{' '}
-        <Tarjeta id="s-flh" ancho="c12" titulo="Flujos de caja de los últimos meses." sub={`Por cartera · ${etiquetaMoneda(v.moneda)} · lo ocurrido; la proyección está arriba`}>
+        ) : null}{' '}
+        <Tarjeta id="s-fl" ancho="c7" titulo="Flujos de caja de los últimos meses." sub={`Por cartera · ${etiquetaMoneda(v.moneda)} · la proyección a doce meses está arriba`}>
           <div className="vk-w" data-vk-w="ct-fl">
             <div className="vk-tt" data-vk-for="ct-fl" />
             <div
@@ -687,16 +357,16 @@ export default function CartolaContenido() {
             </div>
           </div>
         </Tarjeta>{' '}
-        <Tarjeta
-          id="s-alt"
-          ancho="c7"
-          titulo={totAlt ? `Alternativos: ${cifra(totAlt.llamado, totAlt.moneda)} llamados de ${cifra(totAlt.compromiso, totAlt.moneda)} comprometidos.` : 'Alternativos.'}
-          sub={
-            totAlt
-              ? `Quedan ${cifra(totAlt.porLlamar, totAlt.moneda)} por llamar · ${etiquetaMoneda(totAlt.moneda)} · el NAV conserva su fecha`
-              : 'Compromiso, llamado, distribuido y valor (NAV) en la moneda de cada fondo · sin totales entre monedas'
-          }
-        >
+        {v.rentaFija ? (
+          <Tarjeta id="s-rf" ancho="c5" titulo={v.rentaFija.titulo} sub={v.rentaFija.sub}>
+            <RentaFijaBloque rf={v.rentaFija.rf} moneda={v.moneda} corte={fecha(CORTE_CARTOLA)} />
+          </Tarjeta>
+        ) : (
+          <Tarjeta id="s-rf" ancho="c5" titulo="Renta fija." sub="TIR, duración, DV01 y clasificación de riesgo">
+            <p className="mini">Este alcance no tiene renta fija.</p>
+          </Tarjeta>
+        )}{' '}
+        <Tarjeta id="s-alt" ancho="c7" titulo="Alternativos." sub="Compromiso, llamado, distribuido y valor (NAV) en la moneda de cada fondo · sin totales entre monedas">
           {v.alternativos.length > 0 ? (
             <div className="vk-w" data-vk-w="ct-alt">
               <div className="vk-tt" data-vk-for="ct-alt" />
@@ -733,17 +403,6 @@ export default function CartolaContenido() {
                     <span className="r">{f.tir}</span>
                   </div>
                 ))}
-                {totAlt && v.alternativos.length > 1 ? (
-                  <div className="x-tr tot" role="row">
-                    <span>Total</span>
-                    <span className="r">{monto(totAlt.compromiso, totAlt.moneda)}</span>
-                    <span className="r">{monto(totAlt.llamado, totAlt.moneda)}</span>
-                    <span className="r">{monto(totAlt.distribuido, totAlt.moneda)}</span>
-                    <span className="r">{monto(totAlt.nav, totAlt.moneda)}</span>
-                    <span className="r" />
-                    <span className="r" />
-                  </div>
-                ) : null}
               </div>
             </div>
           ) : (
@@ -823,12 +482,8 @@ export default function CartolaContenido() {
         <Tarjeta
           id="s-pos"
           ancho="c12"
-          titulo={
-            totPos && totPos.listadas < totPos.total
-              ? `${totPos.listadas === 10 ? 'Diez' : numero(String(totPos.listadas))} posiciones concentran el ${numero(totPos.peso, 1)} % del patrimonio.`
-              : `Las ${v.posiciones.fila.length} posiciones del alcance.`
-          }
-          sub={`Posiciones principales al ${fecha(CORTE_CARTOLA)} · ${unidad} · aporte: peso por variación del precio en 12 meses`}
+          titulo={`Las ${v.posiciones.fila.length} posiciones de mayor valor.`}
+          sub={`Posiciones principales al corte · ${etiquetaMoneda(v.moneda)} · ${v.posiciones.total} en el alcance`}
           derecha={
             <a className="btn btn-secondary" href="/cliente/posiciones">
               Ver las {v.posiciones.carteraFilas} posiciones
@@ -839,7 +494,7 @@ export default function CartolaContenido() {
             <div className="vk-tt" data-vk-for="ct-pos" />
             <div
               className="x-t"
-              style={{ '--cols': 'minmax(0,2fr) minmax(0,1fr) repeat(5,minmax(0,.7fr)) minmax(0,1fr)' } as CSSProperties}
+              style={{ '--cols': 'minmax(0,2fr) minmax(0,1fr) repeat(4,minmax(0,.7fr)) minmax(0,1fr)' } as CSSProperties}
               role="table"
               aria-label="Posiciones principales"
               data-vk="ct-pos"
@@ -850,11 +505,10 @@ export default function CartolaContenido() {
               <div className="x-th" role="row">
                 <span>Posición</span>
                 <span>Clase</span>
-                <span className="r">{`Valor, ${unidad}`}</span>
+                <span className="r">{`Valor, ${etiquetaMoneda(v.moneda)}`}</span>
                 <span className="r">Peso</span>
                 <span className="r">Var. precio mes</span>
                 <span className="r">No realizado</span>
-                <span className="r">Aporte 12 m, pts</span>
                 <span>Estado del precio</span>
               </div>
               {v.posiciones.fila.map((p) => (
@@ -864,13 +518,12 @@ export default function CartolaContenido() {
                     <small>{p.sub}</small>
                   </span>
                   <span>{p.clase}</span>
-                  <span className="r">{celdaMonto(posValor.get(p.id) ?? '0', v.moneda)}</span>
+                  <span className="r">{p.valor}</span>
                   <span className="r">{p.peso}</span>
                   <span className="r">
                     <span className={p.variacionPct?.startsWith('-') ? 'neg' : 'pos'}>{p.variacion}</span>
                   </span>
-                  <span className="r">{visible(p.noRealizadoPct)}</span>
-                  <span className="r">{totPos?.aportes[p.id] != null ? numero(totPos.aportes[p.id]!, 2, true) : '—'}</span>
+                  <span className="r">{p.noRealizadoPct}</span>
                   <span>
                     <span>
                       <i className="x-dot" style={{ background: p.estadoOk ? 'var(--p-d-1)' : 'var(--p-st-warn)' }} />
@@ -879,25 +532,13 @@ export default function CartolaContenido() {
                   </span>
                 </div>
               ))}
-              {totPos && totPos.listadas < totPos.total ? (
-                <div className="x-tr tot" role="row">
-                  <span>{`${totPos.listadas} de ${plural(totPos.total, 'posición', 'posiciones')}`}</span>
-                  <span />
-                  <span className="r">{celdaMonto(totPos.valor, v.moneda)}</span>
-                  <span className="r">{numero(totPos.peso, 1)} %</span>
-                  <span className="r" />
-                  <span className="r" />
-                  <span className="r">{numero(totPos.aporte, 2, true)}</span>
-                  <span />
-                </div>
-              ) : null}
             </div>
           </div>
         </Tarjeta>{' '}
-        <Tarjeta id="s-sig" ancho="c7" titulo="Lo que varenne miraría." sub="Señales calculadas sobre esta cartola · varenne prepara, la decisión es tuya">
-          {senales.length > 0 ? (
+        <Tarjeta id="s-sig" ancho="c7" titulo="Lo que varenne miraría." sub="Preguntas abiertas y precios que no son del día · varenne prepara, la decisión es tuya">
+          {v.senales.length > 0 ? (
             <ul className="sg">
-              {senales.map((g, i) => (
+              {v.senales.map((g, i) => (
                 <li key={`${g.titulo}-${i}`}>
                   <span className="x-pill v">{g.etiqueta}</span>
                   <div>
@@ -929,10 +570,6 @@ export default function CartolaContenido() {
           <details className="mt">
             <summary>Cómo se calcula cada cifra</summary>
             <p>
-              <b>TWR</b> encadena la rentabilidad de cada mes y neutraliza aportes y retiros: mide la gestión. <b>TIR</b> pondera por las fechas y montos reales de tus flujos: mide el resultado de tu
-              dinero. <b>Referencia</b> ({nombreRefElegida(s.alcance, s.moneda, s.referencia)}): {composicionReferencia(s.alcance, s.referencia)}. <b>Volatilidad</b>: desviación estándar de la
-              rentabilidad mensual de los últimos doce cierres, anualizada. <b>Máxima caída</b>: mayor baja desde un máximo previo. <b>Liquidez</b>: plazo para convertir cada posición en caja.{' '}
-              <b>Aporte</b> de una posición: su peso por la variación de su precio en 12 meses. <b>Mirar a través de los fondos</b> usa la composición que publica cada administradora.{' '}
               <b>Método del cierre:</b> {v.metodo}. Las cifras vienen calculadas en el cierre; la pantalla no las recalcula. Rentabilidad pasada no asegura rentabilidad futura.
             </p>
           </details>

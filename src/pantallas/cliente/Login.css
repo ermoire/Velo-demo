@@ -1802,8 +1802,7 @@ svg text {
 }
 .lg-i input[type='email'],
 .lg-i input[type='password'],
-.lg-i input[type='text'],
-.lg-i select.lg-sel {
+.lg-i input[type='text'] {
   width: 100%;
   box-sizing: border-box;
   height: 44px;
@@ -2056,12 +2055,4 @@ svg text {
   .lg-card {
     padding: 24px 20px;
   }
-}
-
-.lg-i select.lg-sel {
-  padding-right: 14px;
-}
-.lg-i select.lg-sel:focus-visible {
-  outline: 2px solid var(--p-n-900);
-  outline-offset: 2px;
 }

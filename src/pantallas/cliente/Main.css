@@ -2729,8 +2729,3 @@ body .as-qt[aria-pressed='true']::after {
   max-height: calc(100vh - 60px);
   overflow-y: auto;
 }
-/* El botón «pantalla completa» de gn.js aparece arriba a la derecha de cada bloque: deja libre ese hueco para que
-   no tape «Siguientes» ni el último mes. */
-.pg .card > .card-h:has(.qa, .mchips) {
-  padding-right: 40px;
-}

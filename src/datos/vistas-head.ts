@@ -4,8 +4,6 @@
 // Una cifra que falta se muestra «Sin dato» (nunca 0). Dos monedas nunca se mezclan: cada una va por separado.
 import {
   DATOS,
-  ETIQUETA_CLASE,
-  alcancePorClave,
   cartera,
   compararDecimal,
   nombreCartera,
@@ -14,11 +12,12 @@ import {
   pendientesDeLaFirma,
   perfilDe,
   rentabilidad,
+  rotuloVentana,
 } from '@/varenne/lectura'
 import { decimalesDe, etiquetaMoneda, fecha, fechaHora, mesCorto, mesLargo, millones, numero, porcentaje, signo } from '@/varenne/formato'
 import type { ItemCola, MonedaBase, Persona, ResumenMoneda, Veredicto } from '@/varenne/tipos'
 import { CORTE, SIN_DATO, resumenPorMoneda } from './vistas'
-import { mensualAlcance, rangoPolitica, refAlcance, referenciaAlcance, twrAlcance, twrCartera } from './referencias'
+import { mensualAlcance, referenciaAlcance, twrCartera } from './referencias'
 
 export type Moneda = MonedaBase
 export type ClaseChip = 'c-ok' | 'c-stale' | 'chip-err' | 'c-wait' | 'c-resp' | 'c-proc' | 'c-dif' | ''
@@ -53,15 +52,9 @@ function enMillones(valor: string): string {
 const millonesSimple = (valor: string, moneda: string, conSigno = false): string => numero(enMillones(valor), moneda === 'CLP' ? 1 : 2, conSigno)
 /** «+664,0 MM CLP» / «−10,0 MM CLP». */
 const millonesConSigno = (valor: string, moneda: string): string => `${millonesSimple(valor, moneda, true)} MM ${etiquetaMoneda(moneda)}`
+/** Importe completo con signo explícito: «+664.000.000» / «−96,30». */
+const montoConSigno = (valor: string, moneda: string): string => numero(valor, decimalesDe(moneda), true)
 const esNegativo = (valor: string | null): boolean => signo(valor) === -1
-/** Cifra en MM para una celda de tabla: el texto («9.427,7») y la cifra exacta en millones para el interruptor MM de gn.js (data-m). */
-export interface CifraMM {
-  texto: string
-  m: string
-}
-const cifraMM = (valor: string, moneda: string, conSigno = false): CifraMM => ({ texto: millonesSimple(valor, moneda, conSigno), m: enMillones(valor) })
-const SIN_MM: CifraMM = { texto: '—', m: '' }
-const NUMEROS = ['Ningún', 'Un', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez'] as const
 
 const cuenta = (n: number, uno: string, varios: string) => `${numero(String(n))} ${n === 1 ? uno : varios}`
 
@@ -91,10 +84,6 @@ export interface AprobacionCierre {
   detalle: string
   menuTitulo: string
   menuDetalle: string
-  /** Corrida que se publica (VAL-AAAAMMDD-N), mes («noviembre») y patrimonio por moneda («46.912,0 MM CLP · 20,71 MM USD»). */
-  corrida: string
-  mes: string
-  cifras: string
 }
 
 const CONCILIADAS: readonly Veredicto[] = ['CUADRA_SIN_TOQUE', 'CUADRA_CON_TOQUE', 'CON_RESIDUAL_ACEPTADO']
@@ -119,9 +108,6 @@ export function aprobacionCierre(): AprobacionCierre | null {
       `por confirmar: ${pendientes.length > 0 ? pendientes.join(' y ') : SIN_DATO}`,
     menuTitulo: `Cierre de ${mes} · ${DATOS.firma.nombre}`,
     menuDetalle: `Espera tu firma · lo preparó ${nombrePersona(s.preparadoPor)} el ${fecha(s.generadoEn.slice(0, 10))}`,
-    corrida: s.runId,
-    mes,
-    cifras: cifras.join(' · '),
   }
 }
 
@@ -222,7 +208,7 @@ export function graficoPatrimonio(moneda: Moneda): GraficoPatrimonio | null {
   })
   const primeraConApertura = serie.findIndex((_, i) => aperturas[i] !== undefined)
   const avisoBarras =
-    primeraConApertura > 0 ? `Aportes y resultado registrados desde ${mesCorto(serie[primeraConApertura]!.fecha)}` : primeraConApertura < 0 ? 'Sin registro de aportes y resultado' : null
+    primeraConApertura > 0 ? `Sin dato de aportes y resultado antes de ${mesCorto(serie[primeraConApertura]!.fecha)}` : primeraConApertura < 0 ? 'Sin dato de aportes y resultado' : null
   const mesVigente = r.ventanas[VENTANA_CORTE]
   const resumenMes = mesVigente
     ? `${mesCorto(CORTE)}: ${millonesConSigno(mesVigente.flujosNetos, moneda)} aportes netos · ${millonesConSigno(mesVigente.resultado, moneda)} resultado`
@@ -254,11 +240,6 @@ export interface FilaRentabilidad {
   twrMes: string
   twrMesNegativo: boolean
   twr12: string
-  /** Referencia del perfil de la cartera en el mes y brecha (puntos) frente a ella. */
-  referencia: string
-  brecha: string
-  brechaNegativa: boolean
-  patrimonio: CifraMM
   /** Estado y motivo cuando la rentabilidad del mes no está calculada. */
   nota: string | null
 }
@@ -266,25 +247,17 @@ export interface TablaRentabilidad {
   titulo: string
   cuenta: string
   columnaMes: string
-  encabezadoPatrimonio: string
   filas: FilaRentabilidad[]
-  /** Fila «Consolidado»: TWR, referencia y brecha de la firma en la moneda y su patrimonio. */
-  total: { twrMes: string; twrMesNegativo: boolean; referencia: string; brecha: string; brechaNegativa: boolean; patrimonio: CifraMM } | null
   nota: string
 }
 
-const pts = (v: string | undefined): string => (v === undefined ? '—' : numero(v, 2, true))
-
-/** TWR del cierre por cartera en la moneda elegida (preliminar), con la referencia de su perfil y la brecha. */
+/** TWR del cierre por cartera en la moneda elegida (preliminar). */
 export function tablaRentabilidad(moneda: Moneda): TablaRentabilidad {
-  const org = resumenOrg(moneda)
-  const ids = org?.carterasIds ?? []
+  const ids = resumenOrg(moneda)?.carterasIds ?? []
   const filas = ids.map((id) => {
     const c = cartera(id)
     const mes = rentabilidad(id, VENTANA_CORTE)
     const pctMes = twrCartera(id, VENTANA_CORTE)
-    const ref = referenciaAlcance(`cartera:${id}`, moneda, VENTANA_CORTE)
-    const r = resumenDe(`cartera:${id}`, moneda)
     return {
       id,
       cartera: c?.nombre ?? nombreCartera(id),
@@ -293,10 +266,6 @@ export function tablaRentabilidad(moneda: Moneda): TablaRentabilidad {
       twrMes: porcentaje(pctMes, 2, true),
       twrMesNegativo: esNegativo(pctMes),
       twr12: porcentaje(twrCartera(id, '12m'), 2, true),
-      referencia: ref ? porcentaje(ref.pct, 2, true) : '—',
-      brecha: pts(ref?.exceso),
-      brechaNegativa: esNegativo(ref?.exceso ?? null),
-      patrimonio: r ? cifraMM(r.patrimonio, moneda) : { texto: '—', m: '' },
       nota: mes && mes.pct === null ? `${mes.estado}: ${mes.motivo ?? 'sin motivo'}` : null,
     }
   })
@@ -304,26 +273,12 @@ export function tablaRentabilidad(moneda: Moneda): TablaRentabilidad {
   const sobre = brechas.filter((b) => signo(b.exceso) > 0).length
   // Orden: mejor TWR del mes primero; las que no tienen cifra, al final.
   filas.sort((a, b) => (a.pctMes === null ? 1 : b.pctMes === null ? -1 : compararDecimal(b.pctMes, a.pctMes)))
-  const twrOrg = twrAlcance('organizacion', moneda, VENTANA_CORTE)
-  const refOrg = referenciaAlcance('organizacion', moneda, VENTANA_CORTE)
-  const mesC = mesCorto(CORTE)
   return {
-    titulo: `${sobre} de ${brechas.length} carteras en ${etiquetaMoneda(moneda)} superan la referencia de su perfil en ${mesC}.`,
+    titulo: `Rentabilidad de ${rotuloVentana(VENTANA_CORTE).toLowerCase()} por cartera en ${etiquetaMoneda(moneda)}`,
     cuenta: cuenta(filas.length, 'cartera', 'carteras'),
-    columnaMes: `TWR ${mesC}`,
-    encabezadoPatrimonio: `Patrimonio, MM ${etiquetaMoneda(moneda)}`,
+    columnaMes: `TWR ${mesCorto(CORTE)}`,
     filas,
-    total: org
-      ? {
-          twrMes: porcentaje(twrOrg, 2, true),
-          twrMesNegativo: esNegativo(twrOrg),
-          referencia: refOrg ? porcentaje(refOrg.pct, 2, true) : '—',
-          brecha: pts(refOrg?.exceso),
-          brechaNegativa: esNegativo(refOrg?.exceso ?? null),
-          patrimonio: cifraMM(org.patrimonio, moneda),
-        }
-      : null,
-    nota: `TWR preliminar · ${ROTULO}. Referencia según el perfil de cada cartera en la política de la firma; el consolidado, con la referencia combinada de las carteras en ${etiquetaMoneda(moneda)}.`,
+    nota: `TWR preliminar · ${ROTULO}. Frente a la referencia de su perfil en ${etiquetaMoneda(moneda)}, ${sobre} de ${brechas.length} carteras rindieron más en ${mesCorto(CORTE)}.`,
   }
 }
 
@@ -394,11 +349,11 @@ export interface FilaCliente {
   id: string
   nombre: string
   perfiles: string
-  patrimonio: CifraMM
+  patrimonio: string
   peso: string
-  resultado: CifraMM
+  resultado: string
   resultadoNegativo: boolean
-  aportes: CifraMM
+  aportes: string
   aportesNegativo: boolean
   cierre: { texto: string; clase: ClaseChip }
 }
@@ -406,10 +361,8 @@ export interface TablaClientes {
   titulo: string
   cuenta: string
   encabezadoPatrimonio: string
-  encabezadoResultado: string
-  encabezadoAportes: string
   filas: FilaCliente[]
-  total: { patrimonio: CifraMM; peso: string; resultado: CifraMM; aportes: CifraMM } | null
+  total: { patrimonio: string; peso: string; resultado: string; aportes: string } | null
   rotulo: string
 }
 
@@ -446,11 +399,11 @@ export function tablaClientes(moneda: Moneda): TablaClientes {
           id: f.id,
           nombre: f.nombre,
           perfiles,
-          patrimonio: cifraMM(r.patrimonio, moneda),
+          patrimonio: numero(r.patrimonio, decimalesDe(moneda)),
           peso: porcentaje(peso, 1),
-          resultado: v ? cifraMM(v.resultado, moneda, true) : SIN_MM,
+          resultado: v ? montoConSigno(v.resultado, moneda) : SIN_DATO,
           resultadoNegativo: esNegativo(v?.resultado ?? null),
-          aportes: v ? cifraMM(v.flujosNetos, moneda, true) : SIN_MM,
+          aportes: v ? montoConSigno(v.flujosNetos, moneda) : SIN_DATO,
           aportesNegativo: esNegativo(v?.flujosNetos ?? null),
           cierre: cierreDeFamilia(f.id, moneda),
         } satisfies FilaCliente,
@@ -466,16 +419,14 @@ export function tablaClientes(moneda: Moneda): TablaClientes {
       ? `${primera.nombre} es la mayor familia en ${etiquetaMoneda(moneda)} y pesa ${primera.peso} del patrimonio.`
       : `Familias con patrimonio en ${etiquetaMoneda(moneda)}`,
     cuenta: cuenta(filas.length, 'familia', 'familias'),
-    encabezadoPatrimonio: `Patrimonio, MM ${etiquetaMoneda(moneda)}`,
-    encabezadoResultado: `Resultado ${mesCorto(CORTE).split(' ')[0] ?? ''}, MM`,
-    encabezadoAportes: `Aportes netos ${mesCorto(CORTE).split(' ')[0] ?? ''}, MM`,
+    encabezadoPatrimonio: `Patrimonio, ${etiquetaMoneda(moneda)}`,
     filas,
     total: org
       ? {
-          patrimonio: cifraMM(org.patrimonio, moneda),
+          patrimonio: numero(org.patrimonio, decimalesDe(moneda)),
           peso: porcentaje(org.coherencia.pesosSuman, 1),
-          resultado: v ? cifraMM(v.resultado, moneda, true) : SIN_MM,
-          aportes: v ? cifraMM(v.flujosNetos, moneda, true) : SIN_MM,
+          resultado: v ? montoConSigno(v.resultado, moneda) : SIN_DATO,
+          aportes: v ? montoConSigno(v.flujosNetos, moneda) : SIN_DATO,
         }
       : null,
     rotulo: `${cuenta(filas.length, 'familia', 'familias')} · ${ROTULO}`,
@@ -493,51 +444,13 @@ export interface ClienteAMirar {
 
 const ABIERTO = (i: ItemCola) => i.estado !== 'resuelto' && i.estado !== 'borrador'
 
-/** Clases que definen el riesgo de un perfil: si una cartera queda fuera del rango de su política, está fuera de perfil. */
-const CLASES_PERFIL = ['renta_variable', 'renta_fija'] as const
-
-/** Carteras de la familia con renta variable o renta fija fuera del rango de la política de su perfil. */
-function fueraDePerfil(familiaId: string): string[] {
-  return DATOS.carteras
-    .filter((c) => c.familiaId === familiaId)
-    .flatMap((c) => {
-      const res = alcancePorClave(`cartera:${c.id}`)?.monedas[0]
-      const desv = res ? refAlcance(`cartera:${c.id}`, res.moneda)?.desvios : undefined
-      const perfil = perfilDe(c.perfilId)
-      if (!res || !desv || !perfil) return []
-      return CLASES_PERFIL.flatMap((k) => {
-        const est = desv[k]?.estado
-        const rg = rangoPolitica(perfil.id, k)
-        if (!rg || (est !== 'sobre' && est !== 'bajo')) return []
-        const peso = res.asignacion.clase.find((l) => l.clave === k)?.peso ?? '0'
-        const limite = est === 'sobre' ? `un máximo de ${rg.max} %` : `un mínimo de ${rg.min} %`
-        return [`${c.nombre}: ${ETIQUETA_CLASE[k].toLowerCase()} ${porcentaje(peso, 1)} frente a ${limite} del perfil ${perfil.nombre.toLowerCase()}`]
-      })
-    })
-}
-
-/** Monedas en que la familia rinde negativo en 12 meses (TWR de la familia). */
-function caidaDoceMeses(familiaId: string): string[] {
-  return MONEDAS.flatMap((m) => {
-    const t = refAlcance(`familia:${familiaId}`, m)?.twr?.['12m']
-    return t !== undefined && esNegativo(t) ? [`TWR ${porcentaje(t, 2, true)} en 12 meses en ${etiquetaMoneda(m)}`] : []
-  })
-}
-
-/**
- * Familias que piden atención: una cuenta que descuadra al corte, una pregunta esperando respuesta, rentabilidad
- * negativa en 12 meses o una cartera fuera del rango de su perfil. Más motivos, primero.
- */
+/** Familias con una cuenta que descuadra al corte o con una pregunta esperando respuesta. Más motivos, primero. */
 export function clientesAMirar(): ClienteAMirar[] {
   return DATOS.familias
     .map((f) => {
       const descuadres = DATOS.cuentasDia.filter((c) => c.familiaId === f.id && c.veredicto === 'DESCUADRA')
       const esperan = pendientesDeLaFirma().filter((i) => i.familiaId === f.id)
-      const caida = caidaDoceMeses(f.id)
-      const fuera = fueraDePerfil(f.id)
       const detalle = [
-        ...caida,
-        ...fuera,
         ...descuadres.map(
           (c) =>
             `${nombreCartera(c.carteraId)}: diferencia ${c.diferencia === null ? SIN_DATO : `${numero(c.diferencia, decimalesDe(c.moneda), true)} ${etiquetaMoneda(c.moneda)}`} frente a la cartola`,
@@ -545,13 +458,11 @@ export function clientesAMirar(): ClienteAMirar[] {
         ...esperan.map((i) => `${i.titulo} (abierta el ${fecha(i.abiertoEn.slice(0, 10))})`),
       ]
       return {
-        motivos: descuadres.length + esperan.length + caida.length + fuera.length,
+        motivos: descuadres.length + esperan.length,
         cliente: {
           familiaId: f.id,
           nombre: f.nombre,
           chips: [
-            ...(caida.length > 0 ? [{ texto: 'Rentabilidad en caída', clase: 'chip-err' as const }] : []),
-            ...(fuera.length > 0 ? [{ texto: 'Fuera de perfil', clase: 'c-dif' as const }] : []),
             ...(descuadres.length > 0 ? [{ texto: 'Con diferencias', clase: 'chip-err' as const }] : []),
             ...(esperan.length > 0 ? [{ texto: 'Esperan respuesta', clase: 'c-wait' as const }] : []),
           ],
@@ -562,12 +473,6 @@ export function clientesAMirar(): ClienteAMirar[] {
     .filter((x) => x.motivos > 0)
     .sort((a, b) => b.motivos - a.motivos)
     .map((x) => x.cliente)
-}
-
-/** «Seis clientes a mirar.» / «Un cliente a mirar.» / «Ningún cliente a mirar.» para el titular. */
-export function fraseClientesAMirar(n: number): string {
-  const palabra = NUMEROS[n] ?? numero(String(n))
-  return `${palabra} ${n === 1 || n === 0 ? 'cliente' : 'clientes'} a mirar.`
 }
 
 // ───────────────────────── operación ─────────────────────────

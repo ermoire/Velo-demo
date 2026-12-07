@@ -5,9 +5,6 @@
 import { DCLogic } from '@/comp/dc'
 import { numero } from '@/varenne/formato'
 import { ticketsHaciaLaFirma } from '@/datos/vistas-cliente-extra'
-import { haceCuanto } from '@/comp/sesion'
-import { nombreFamilia } from '@/varenne/lectura'
-import { textoDecision } from '@/datos/cierre-sesion'
 import { MESES, ALCANCES, CIERRE, mesDe, alcanceDe, conAlcance } from './CierreSLA.datos'
 
 class Component extends DCLogic {
@@ -109,34 +106,7 @@ class Component extends DCLogic {
       }),
     })
     day.clean = day.open.length === 0
-    // Lo hecho en la sesión (respuestas en Tickets o Cierre de hoy, decisiones en Cierre de hoy) se ve en el día
-    // del corte y deja de contar como ticket hacia tu equipo: la misma cifra del menú, Main y Operación.
-    const resp = (this.props && this.props.respuestas) || {},
-      dec = (this.props && this.props.decisiones) || {},
-      ahora = (this.props && this.props.ahora) || Date.now()
-    if (M.actual && selD === M.diaInicial) {
-      day.open = day.open.map(function (o) {
-        const m = /INC-\d{8}-\d{4}/.exec(o.t)
-        const r = m ? resp[m[0]] : undefined
-        if (r) return Object.assign({}, o, { tag: 'Respondida', cls: '', d: 'Tú respondiste ' + haceCuanto(r.en, ahora) + ' · varenne la revisa.' })
-        const d = !m && o.fam ? dec[o.fam] : undefined
-        if (d) return Object.assign({}, o, { tag: 'Decidido', cls: '', d: textoDecision(d) + ' ' + haceCuanto(d.en, ahora) + ' · el cierre vuelve a En proceso.' })
-        return o
-      })
-      // Decisiones sobre casos que el día no listaba (p. ej. una diferencia de una familia que solo tenía preguntas).
-      Object.keys(dec).forEach(function (fam) {
-        if (A.famId && fam !== A.famId) return
-        if (day.open.some(function (o) { return o.fam === fam && o.tag === 'Decidido' })) return
-        const d = dec[fam]
-        day.open = day.open.concat([
-          { fam: fam, t: nombreFamilia(fam) + ' · ' + d.codigo, d: textoDecision(d) + ' ' + haceCuanto(d.en, ahora) + ' · el cierre vuelve a En proceso.', tag: 'Decidido', cls: '', href: '/cliente/main' },
-        ])
-      })
-      day.clean = day.open.length === 0
-    }
-    const tks = ticketsHaciaLaFirma(A.famId).filter(function (t) {
-      return !resp[t.id]
-    })
+    const tks = ticketsHaciaLaFirma(A.famId)
     const kpis = M.kpis[A.id].map(function (k) {
       if (!M.actual || k.l !== 'Tickets hacia tu equipo') return k
       return Object.assign({}, k, {

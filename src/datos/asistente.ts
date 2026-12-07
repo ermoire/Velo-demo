@@ -248,7 +248,7 @@ const PREGUNTAS_BPO: Pregunta[] = [
             items: xs.map((a) => ({
               texto: a.t,
               detalle: a.cli,
-              chips: [{ texto: a.ba.find((b) => b.k === 'Estado')?.v ?? '—', tono: 'neutro' as const }, ...(a.why.includes('Propuesta lista') ? [{ texto: 'Propuesta lista', tono: 'ok' as const }] : [])],
+              chips: [{ texto: a.ba.find((b) => b.k === 'Estado')?.v ?? 'Sin dato', tono: 'neutro' as const }, ...(a.why.includes('Propuesta lista') ? [{ texto: 'Propuesta lista', tono: 'ok' as const }] : [])],
             })),
           },
         ],

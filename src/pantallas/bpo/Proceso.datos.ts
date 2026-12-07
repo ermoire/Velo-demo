@@ -12,23 +12,12 @@ import {
 import { decimalesDe, etiquetaMoneda, fecha, fechaHora, numero } from '@/varenne/formato'
 import { rotuloCorte } from '@/datos/vistas'
 import { ventanaDe } from '@/datos/ventanas'
-import {
-  importeItem,
-  propuestaDe,
-  textoPropuesta,
-  venceCuentaDia,
-  venceRespuesta,
-} from '@/datos/operacion'
+import { importeItem, propuestaDe, textoPropuesta, venceRespuesta } from '@/datos/operacion'
 import { etiquetaCuenta, hora } from '@/datos/vistas-bpo'
 import { modeloCaso } from '@/datos/vistas-cartola-bpo'
 import { CARTOLAS } from './Main.datos'
 import type { FilaCartola } from './Main.datos'
 import type { CuentaDia, EstadoItem, Entrega, ItemCola } from '@/varenne/tipos'
-import { rotuloResolucion } from '@/datos/cola-sesion'
-import { bucketDe, estadoDe, type ResolPorCodigo } from './Proceso.firmas'
-
-/** Id de la firma activa: las claves de la sesión van por claveGlobal(FIRMA_ID, código). */
-export const FIRMA_ID: string = DATOS.firma.id
 
 export type Tono = 'ok' | 'warn' | 'err' | 'run' | 'mut'
 
@@ -75,14 +64,6 @@ export const TOTAL_CARTOLAS = DATOS.cuentasDia.length
 export const TOTAL_FAMILIAS = new Set(DATOS.cuentasDia.map((c) => c.familiaId)).size
 const INCOMPLETAS = DATOS.cuentasDia.filter(incompleta)
 export const COMPLETAS = DATOS.cuentasDia.filter((c) => !incompleta(c)).length
-
-/** Prioridad por hora límite de liberación: 1 vence antes de las 11:00, 2 hasta las 11:30, 3 después o sin plazo. */
-export const prioridadPorHora = (h: string): 1 | 2 | 3 =>
-  !/^\d{2}:\d{2}$/.test(h) ? 3 : h < '11:00' ? 1 : h <= '11:30' ? 2 : 3
-const venceDe = (cuentaDia: string | null): string => {
-  const cd = cuentaDia ? DATOS.cuentasDia.find((c) => c.id === cuentaDia) : undefined
-  return cd ? venceCuentaDia(cd) : '—'
-}
 
 // ───────────────────────── paso 1 · ingesta y completitud ─────────────────────────
 
@@ -402,9 +383,6 @@ export interface Caso {
   abiertoHora: string
   estado: EstadoItem
   cuentaDia: string
-  vence: string
-  pr: 1 | 2 | 3
-  turno: boolean
 }
 
 const CASOS_ITEMS: ItemCola[] = DATOS.cola
@@ -413,18 +391,8 @@ const CASOS_ITEMS: ItemCola[] = DATOS.cola
 const certezaDe = (i: ItemCola): string =>
   i.propuesta ? `Certeza ${i.propuesta.certeza}` : 'Sin propuesta'
 
-/** Rótulo y tono de un ítem con lo resuelto en la sesión. */
-const estadoVisible = (i: ItemCola, res: ResolPorCodigo): [string, Tono] => {
-  const r = res[i.codigo]
-  const [st, sc] = ESTADO[estadoDe(i, res)]
-  return [r ? rotuloResolucion(r) : st, sc]
-}
-
-/** Casos con lo resuelto en la sesión: estado, rótulo y turno efectivos. */
-export const casosCon = (res: ResolPorCodigo): Caso[] =>
-  CASOS_ITEMS.map((i) => {
-  const [st, sc] = estadoVisible(i, res)
-  const estado = estadoDe(i, res)
+export const CASOS: Caso[] = CASOS_ITEMS.map((i) => {
+  const [st, sc] = ESTADO[i.estado]
   return {
     id: i.codigo,
     tipo: i.tipo,
@@ -438,14 +406,10 @@ export const casosCon = (res: ResolPorCodigo): Caso[] =>
     cert: certezaDe(i),
     abierto: fecha(i.abiertoEn.slice(0, 10)),
     abiertoHora: hora(i.abiertoEn),
-    estado,
+    estado: i.estado,
     cuentaDia: i.cuentaDia ?? '',
-    vence: venceDe(i.cuentaDia),
-    pr: prioridadPorHora(venceDe(i.cuentaDia)),
-    turno: ES_TURNO_BPO.has(estado),
   }
 })
-export const CASOS: Caso[] = casosCon({})
 
 export const POR_RESOLVER = CASOS.filter((c) => ES_TURNO_BPO.has(c.estado)).length
 export const ESPERANDO = CASOS.filter((c) => !ES_TURNO_BPO.has(c.estado)).length
@@ -468,12 +432,6 @@ export const TIPOS_DE_CASO: TipoDeCaso[] = CLASES.map((c) => ({
   chip: CASOS.some((x) => x.clase === c.id && x.estado === 'abierto') ? 'chip-err' : 'chip-warn',
   d: c.s,
 }))
-
-/** Causas posibles de una clase de caso (las que trae la cola para esa clase, más «Otro»). */
-export const causasDeClase = (clase: string): string[] =>
-  Array.from(new Set(DATOS.cola.filter((i) => i.clase === clase).map((i) => i.causa))).concat(
-    'Otro',
-  )
 
 /** Casos de una misma cuenta-día (incluye los resueltos). */
 export const hermanosDe = (cuentaDia: string): ItemCola[] => {
@@ -516,14 +474,14 @@ export interface DetalleCaso {
   asignado: string
 }
 
-export function detalleCaso(codigo: string, res: ResolPorCodigo = {}): DetalleCaso | undefined {
+export function detalleCaso(codigo: string): DetalleCaso | undefined {
   const i = DATOS.cola.find((x) => x.codigo === codigo)
   if (!i) return undefined
   const cd = DATOS.cuentasDia.find((c) => c.id === i.cuentaDia)
   const mc = cd ? modeloCaso(cd) : null
   const linea = mc?.evidencia[i.codigo]?.[0]
-  const [st, sc] = estadoVisible(i, res)
-  const otros = cd ? abiertosDe(cd).filter((x) => x.codigo !== i.codigo && estadoDe(x, res) !== 'resuelto') : []
+  const [st, sc] = ESTADO[i.estado]
+  const otros = cd ? abiertosDe(cd).filter((x) => x.codigo !== i.codigo) : []
   const mapeo = i.tipo === 'mapping_required' || i.tipo === 'mapping_ambiguous'
   const cus = i.cuentaId ? DATOS.cuentas.find((c) => c.id === i.cuentaId)?.custodioId : undefined
   const cartLbl = i.cuentaId ? etiquetaCuenta(i.cuentaId) : '—'
@@ -534,11 +492,6 @@ export function detalleCaso(codigo: string, res: ResolPorCodigo = {}): DetalleCa
       ? `La cuenta ${cartLbl} sigue con ${plural(otros.length, 'caso abierto', 'casos abiertos')}: ${otros.map((x) => x.titulo.replace(/\.$/, '')).join(' · ')}.`
       : `La cuenta ${cartLbl} queda sin casos abiertos${cd && cd.preciosRetenidos.length > 0 ? `, con ${plural(cd.preciosRetenidos.length, 'precio retenido', 'precios retenidos')}` : ''}.`,
   ]
-  const vence = venceDe(i.cuentaDia)
-  if (vence !== '—')
-    impl.push(
-      `Vence a las ${vence} · prioridad ${prioridadPorHora(vence)} (plazo de liberación de la cartola).`,
-    )
   if (mapeo)
     impl.push(
       `La regla queda en Equivalencias y se reutiliza en las próximas cargas de ${cus ? nombreCustodio(cus) : 'el custodio'}.`,
@@ -571,7 +524,7 @@ export function detalleCaso(codigo: string, res: ResolPorCodigo = {}): DetalleCa
     hist: mc?.histItem[i.codigo] ?? histDe(i),
     key: linea?.d ?? '',
     custodio: cus ? nombreCustodio(cus) : '—',
-    estado: estadoDe(i, res),
+    estado: i.estado,
     st,
     sc,
     esc: pideAFamilia
@@ -579,7 +532,7 @@ export function detalleCaso(codigo: string, res: ResolPorCodigo = {}): DetalleCa
       : { dst: 'sup', txt: 'Requiere una decisión interna del Head del BPO.' },
     impl,
     mapeo,
-    causas: [i.causa, ...causasDeClase(i.clase).filter((c) => c !== i.causa)],
+    causas: [i.causa, 'Otro'],
     taskTxt: `Revisar «${i.titulo}» (${i.codigo}).`,
     cuentaDia: i.cuentaDia ?? '',
     asignado: quien(i.asignadoA),
@@ -589,23 +542,15 @@ export function detalleCaso(codigo: string, res: ResolPorCodigo = {}): DetalleCa
 // ───────────────────────── por cartola ─────────────────────────
 
 export type { FilaCartola }
-export const FILAS_CARTOLA: (FilaCartola & { pr: 1 | 2 | 3 })[] = CARTOLAS.map((r) => {
-  const pr = r.tab === 'lib' ? 3 : prioridadPorHora(r.v)
-  return { ...r, pr, vCls: pr === 1 && r.tab !== 'lib' ? 'neg' : '' }
-}).sort(
-  (a, b) =>
-    Number(a.tab === 'lib') - Number(b.tab === 'lib') || a.pr - b.pr || (a.v < b.v ? -1 : a.v > b.v ? 1 : 0),
-)
+export const FILAS_CARTOLA: FilaCartola[] = CARTOLAS.map((r) => ({ ...r, vCls: '' }))
 export const CUSTODIOS_FILTRO: string[] = Array.from(new Set(FILAS_CARTOLA.map((r) => r.cust)))
 export const CARTOLAS_CON_CASOS = FILAS_CARTOLA.filter((r) => r.tab !== 'lib').length
 export const MIS_CASOS_PERSONA = persona(SESION)?.nombre ?? '—'
 
 // ───────────────────────── paso 4 · pase a valorización ─────────────────────────
 
-export type { Bucket } from './Proceso.firmas'
-import type { Bucket } from './Proceso.firmas'
+export type Bucket = 'dir' | 'auto' | 'just' | 'no'
 export interface FilaPase {
-  id: string
   b: Bucket
   c: string
   cli: string
@@ -614,10 +559,9 @@ export interface FilaPase {
   sc: 'ok' | 'run' | 'err'
 }
 
-function paseDe(cd: CuentaDia, res: ResolPorCodigo = {}): FilaPase {
-  const ab = abiertosDe(cd).filter((i) => estadoDe(i, res) !== 'resuelto')
-  const b = bucketDe(DATOS, cd, res)
-  const base = { id: cd.id, c: etiquetaCuenta(cd.cuentaId), cli: nombreFamilia(cd.familiaId) }
+function paseDe(cd: CuentaDia): FilaPase {
+  const ab = abiertosDe(cd)
+  const base = { c: etiquetaCuenta(cd.cuentaId), cli: nombreFamilia(cd.familiaId) }
   if (incompleta(cd))
     return {
       ...base,
@@ -626,7 +570,7 @@ function paseDe(cd: CuentaDia, res: ResolPorCodigo = {}): FilaPase {
       st: 'No pasa · incompleta',
       sc: 'err',
     }
-  if (b === 'no')
+  if (ab.length > 0 || cd.veredicto === 'DESCUADRA' || cd.veredicto === 'SIN_EVALUAR')
     return {
       ...base,
       b: 'no',
@@ -645,22 +589,20 @@ function paseDe(cd: CuentaDia, res: ResolPorCodigo = {}): FilaPase {
       st: 'Pasa con precio retenido',
       sc: 'run',
     }
-  if (b === 'just')
+  if (cd.veredicto === 'CUADRA_CON_TOQUE')
     return {
       ...base,
       b: 'just',
-      d: cd.veredicto === 'CUADRA_CON_TOQUE' ? 'Cuadra con ajuste registrado' : 'Cuadra con la justificación registrada hoy',
+      d: 'Cuadra con ajuste registrado',
       st: 'Pasa con ajuste',
       sc: 'ok',
     }
   return { ...base, b: 'dir', d: 'Sin alertas', st: 'Pasa', sc: 'ok' }
 }
 
-export const pasesCon = (res: ResolPorCodigo): FilaPase[] => DATOS.cuentasDia.map((cd) => paseDe(cd, res))
-export const PASES: FilaPase[] = pasesCon({})
-export const bucketsCon = (pases: readonly FilaPase[]): { id: Bucket; k: string; v: number; s: string; cls: string }[] => {
-  const cuenta = (b: Bucket): number => pases.filter((p) => p.b === b).length
-  return [
+export const PASES: FilaPase[] = DATOS.cuentasDia.map(paseDe)
+const cuenta = (b: Bucket): number => PASES.filter((p) => p.b === b).length
+export const BUCKETS: { id: Bucket; k: string; v: number; s: string; cls: string }[] = [
   { id: 'dir', k: 'Pasó directo', v: cuenta('dir'), s: 'sin alertas ni casos', cls: 'ok' },
   {
     id: 'auto',
@@ -677,11 +619,9 @@ export const bucketsCon = (pases: readonly FilaPase[]): { id: Bucket; k: string;
     cls: 'warn',
   },
   { id: 'no', k: 'No pasó', v: cuenta('no'), s: 'incompletas o con casos abiertos', cls: 'err' },
-  ]
-}
-export const BUCKETS = bucketsCon(PASES)
+]
 export const PASAN = PASES.filter((p) => p.b !== 'no').length
-export const NO_PASAN = PASES.length - PASAN
+export const NO_PASAN = cuenta('no')
 
 /** Familias que no se pueden declarar conciliadas hoy porque falta un archivo (uno por entrega faltante). */
 export const SIN_CONCILIAR: { cli: string; custodio: string; archivo: string }[] = DATOS.entregas

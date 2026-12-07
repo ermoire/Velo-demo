@@ -5,8 +5,7 @@ import { DATOS, alcancePorClave, cartera, familia, carterasDe } from '@/varenne/
 import { fecha } from '@/varenne/formato'
 import type { Alcance, ResumenMoneda } from '@/varenne/tipos'
 
-/** Cifra que la firma no informa: nunca se muestra 0 ni «Sin dato». */
-export const SIN_DATO = 'Sin registro'
+export const SIN_DATO = 'Sin dato'
 
 /** Aplica `f` al valor o devuelve «Sin dato» si falta (null, undefined o vacío). */
 export function conDato<T>(v: T | null | undefined, f: (x: T) => string): string {

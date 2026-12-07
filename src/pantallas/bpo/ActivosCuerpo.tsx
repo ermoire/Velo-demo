@@ -1,46 +1,18 @@
 // Cuerpo de Activos (D2 · Datos · activos): tabla con sus pestañas, ficha del activo, alta de activo y «Ver como».
 // Una sola implementación para /bpo/activos y /cliente/activos: cada ruta pone su barra, menú y migas, y monta
 // este cuerpo. La mecánica está en ./Activos.logica.ts; los estilos, en ./ActivosCuerpo.css.
-// Alcance: en el cliente, la firma activa; en el BPO, las firmas del selector «Cliente» (una o las 4: «en carteras»
-// y la posición se abren por cliente). Lo hecho en la sesión vive en los mapas de @/comp/sesion (ver docs/ACCIONES.md).
 import { useDC } from '@/comp/dc'
-import { Fragment, use, useRef } from 'react'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { firmasVisibles as firmasDelSelector, useClienteBpo } from '@/datos/cliente-bpo'
-import { firmaActiva } from '@/datos/firma-seleccion'
-import {
-  ALTAS_ACTIVO,
-  ATRIBUTOS_ACTIVO,
-  ATRIBUTOS_DEFINIDOS,
-  DECISIONES_ALTA,
-  DOCUMENTOS_ACTIVO,
-  useAhora,
-  useMapa,
-} from '@/comp/sesion'
-import { fijarAlcance, prepararActivos } from './Activos.fuente'
+import { Fragment } from 'react'
 import Component from './Activos.logica'
 
 export type LadoActivos = 'bpo' | 'cliente'
 
 export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
-  const [cliente] = useClienteBpo()
-  const firmas = lado === 'bpo' ? firmasDelSelector(cliente) : [firmaActiva()]
-  // Carga (una vez) los datos de las firmas a la vista; mientras llegan, la ruta muestra su Suspense.
-  use(prepararActivos(firmas))
-  fijarAlcance(firmas)
-  const atributos = useMapa(ATRIBUTOS_ACTIVO)
-  const definidos = useMapa(ATRIBUTOS_DEFINIDOS)
-  const altas = useMapa(ALTAS_ACTIVO)
-  const decisiones = useMapa(DECISIONES_ALTA)
-  const documentos = useMapa(DOCUMENTOS_ACTIVO)
-  const ahora = useAhora()
-  const archivo = useRef<HTMLInputElement>(null)
-  const dc_ = useDC(Component, { lado, alcance: firmas.join(','), atributos, definidos, altas, decisiones, documentos, ahora })
+  const dc_ = useDC(Component, { lado })
   const {
     allChk,
     apply,
     applyLabel,
-    attrErr,
     asof,
     attrs,
     canDelete,
@@ -61,6 +33,7 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
     goHist,
     goMkt,
     hasSel,
+    hasToast,
     headline,
     ht,
     isAttr,
@@ -113,10 +86,14 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
     tkScopes,
     tkSend,
     tkTitle,
+    toast,
+    toastLink,
+    toastUndo,
     toggleAll,
     toggleFull,
     togglePills,
     types,
+    undo,
     val,
   } = dc_
   return (
@@ -127,7 +104,6 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
           <h1>{headline}</h1> <div className="pg-meta">{meta}</div>
         </div>{' '}
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-          {lado === 'bpo' ? <SelectorClienteBpo /> : null}{' '}
           {showPillBtn ? (
             <button className="btn btn-ghost" type="button" onClick={togglePills}>
               {pillsLabel}
@@ -744,7 +720,7 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                   className="ac-sel"
                   value={nName}
                   onChange={onNName}
-                  placeholder="Ej.: Mandato"
+                  placeholder="Por ejemplo: Mandato"
                 />{' '}
                 <label>Tipo</label>{' '}
                 <div
@@ -847,11 +823,6 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                 Quitar selección
               </button>
             </div>{' '}
-            {attrErr ? (
-              <div className="ma-note err" role="alert">
-                {attrErr}
-              </div>
-            ) : null}{' '}
             <div className="lg" aria-label="Leyenda de valores">
               <span>
                 <i className="sq resp" />
@@ -1558,21 +1529,10 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                       </button>
                     </div>
                   ))}
-                  <input
-                    ref={archivo}
-                    type="file"
-                    hidden
-                    aria-label="Elegir documento"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0]
-                      if (f) sel?.subir({ name: f.name, size: f.size })
-                      e.target.value = ''
-                    }}
-                  />
                   <button
                     className="btn btn-secondary"
                     type="button"
-                    onClick={() => archivo.current?.click()}
+                    onClick={sel?.subir}
                     style={{ justifySelf: 'start' }}
                   >
                     Subir documento
@@ -1642,7 +1602,7 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                 className="input"
                 value={tkTitle}
                 onChange={onTkTitle}
-                placeholder="Ej.: Bonos chilenos con tasa fija, base ACT/365"
+                placeholder="Por ejemplo: Bonos chilenos con tasa fija, base ACT/365"
               />
             </div>{' '}
             <div className="ac-fld">
@@ -1652,7 +1612,8 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
                 className="input ac-ta"
                 value={tkBody}
                 onChange={onTkBody}
-                placeholder="Ej.: quiero que todos los bonos chilenos con tasa fija tengan tipo de tasa «Fija» y base de días «ACT/365»."
+                placeholder="Por ejemplo: quiero que todos los bonos chilenos con tasa fija tengan tipo de tasa «Fija» y base de días «ACT/365»."
+                defaultValue={tkBody}
               />
             </div>{' '}
             <div className="ac-fld">
@@ -1728,6 +1689,19 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
           </div>
         </aside>
       </>
+    ) : null}{' '}
+    {hasToast ? (
+      <div className="toast" role="status">
+        <div className="snackbar">
+          {toast}
+          {toastUndo ? (
+            <button type="button" onClick={undo}>
+              Deshacer
+            </button>
+          ) : null}
+          {toastLink ? <a href="#solicitudes">Ver en Mis solicitudes</a> : null}
+        </div>
+      </div>
     ) : null}{' '}
     {ma?.open ? (
       <>
@@ -1987,22 +1961,6 @@ export default function ActivosCuerpo({ lado }: { lado: LadoActivos }) {
               </div>
             ) : null}
           </div>{' '}
-          {ma?.rejOn ? (
-            <div className="ma-rej">
-              <label className="ma-l" htmlFor="maMotivo">
-                Motivo si la rechazas
-              </label>
-              <textarea
-                id="maMotivo"
-                className="ma-in"
-                rows={2}
-                value={ma?.motivo}
-                onChange={ma?.onMotivo}
-                placeholder="Qué falta o qué no cuadra"
-              />
-              {ma?.rejErr ? <span className="ma-note err">{ma?.rejErr}</span> : null}
-            </div>
-          ) : null}{' '}
           <div className="ma-f2">
             {(ma?.acts ?? []).map((a: any, i47: number) => (
               <button

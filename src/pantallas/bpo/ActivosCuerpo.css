@@ -1536,14 +1536,3 @@
     overflow-x: auto;
   }
 }
-/* Motivo de rechazo (cuatro ojos) sobre la propuesta abierta. */
-.ma-rej {
-  display: grid;
-  gap: 6px;
-  padding: 12px 24px 0;
-}
-.ma-rej textarea {
-  resize: vertical;
-  min-height: 56px;
-}
-

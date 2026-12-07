@@ -11,32 +11,15 @@ import hVkBpo from '@/estilos/vk-bpo.css?inline'
 import hVelo from '@/estilos/bpo/velo.css?inline'
 import css from './Gerencial.css?inline'
 import ImportCartola from './Cartola'
-import { Fragment, useMemo } from 'react'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import EstadoAccion from '@/comp/EstadoAccion'
-import { firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
-import { ASIGNACIONES_COLA, DECISIONES_COLA, useAhora, useMapa } from '@/comp/sesion'
-import { CARTERAS_REASIGNADAS } from './Gerencial.datos'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Gerencial(props: any) {
   const b = barraBpo()
-  const [elegido, elegir] = useClienteBpo()
-  const firmas = useMemo(() => firmasVisibles(elegido), [elegido])
-  const decisiones = useMapa(DECISIONES_COLA)
-  const asignaciones = useMapa(ASIGNACIONES_COLA)
-  const carteras = useMapa(CARTERAS_REASIGNADAS)
-  const sesion = useMemo(() => ({ decisiones, asignaciones, familias: carteras }), [decisiones, asignaciones, carteras])
-  const ahora = useAhora()
-  const dc_ = useDC(Component, { ...props, firmas, elegirCliente: elegir, sesion, carteras, ahora })
+  const dc_ = useDC(Component, props)
   const {
-    bosque,
-    itAct,
-    esAct,
-    rc,
-    flowCliHead,
     ampFiles,
+    aviso,
     hasNba,
     nCartsAll,
     nba,
@@ -637,17 +620,12 @@ export default function Gerencial(props: any) {
             <small>No se actualiza solo; refleja el corte indicado arriba.</small>
           </p>{' '}
           <div className="fl-fl" role="group" aria-label="Filtros">
-            <SelectorClienteBpo />
-            <select className="mv-sel" aria-label="Familia" value={fCli} onChange={setCli}>
-              <option value="all">Todas las familias</option>
-              {(txt.familias ?? []).map((g: any) => (
-                <optgroup key={g.firma} label={g.firma}>
-                  {(g.familias ?? []).map((f: any) => (
-                    <option key={f.id} value={f.id}>
-                      {f.nombre}
-                    </option>
-                  ))}
-                </optgroup>
+            <select className="mv-sel" aria-label="Cliente" value={fCli} onChange={setCli}>
+              <option value="all">Todos los clientes</option>
+              {(txt.familias ?? []).map((f: any) => (
+                <option key={f.id} value={f.nombre}>
+                  {f.nombre}
+                </option>
               ))}
             </select>
             <select className="mv-sel" aria-label="Custodio" value={fCus} onChange={setCus}>
@@ -665,48 +643,6 @@ export default function Gerencial(props: any) {
             ) : null}
             <span className="mini">{fNote}</span>
           </div>{' '}
-          <section className="eq-sec mo-bosque" aria-label="Clientes del BPO">
-            <div className="eq-h">
-              <div>
-                <h2 className="card-t" style={{ margin: '0' }}>
-                  {bosque?.varias ? 'Clientes del BPO' : 'Cliente del BPO'}
-                </h2>
-                <p className="eq-lead">{bosque?.lead}</p>
-              </div>
-              {bosque?.una ? (
-                <button className="btn btn-ghost" type="button" onClick={bosque?.verTodos}>
-                  Ver los 4 clientes
-                </button>
-              ) : null}
-            </div>
-            <div className="mo-firmas" role="group" aria-label="Firmas que atiende el BPO">
-              {(bosque?.tiles ?? []).map((t: any) => (
-                <button key={t.id} className="eq-t mo-firma" type="button" onClick={t.pick} aria-pressed={bosque?.una}>
-                  <span className="k">
-                    <i className={`sq ${t.sq}`} />
-                    {t.nombre}
-                  </span>
-                  <span className="mo-f-t">{t.tipo} · {t.familias}</span>
-                  <span className="v">
-                    {t.cuadran} <small className="muted" style={{ fontSize: '13px' }}>cuentas cuadran</small>
-                  </span>
-                  <span className="s">
-                    {t.estado} · {t.abiertos}
-                    {t.porAprobar > 0 ? ` · ${t.porAprobar} por aprobar` : ''}
-                  </span>
-                  <span className="mo-f-p">
-                    Patrimonio al corte <b>{t.patrimonio}</b> · conciliado {t.avance}
-                  </span>
-                </button>
-              ))}
-            </div>
-            {bosque?.varias ? (
-              <p className="tk-note">
-                {'Total: '}
-                {bosque?.total?.familias} · {bosque?.total?.cuentas} · {bosque?.total?.patrimonio} · {bosque?.total?.abiertos}. Patrimonio en pesos más dólares al dólar observado del corte de cada firma.
-              </p>
-            ) : null}
-          </section>{' '}
           <div className="ed-tiles t5" role="group" aria-label="Cómo va el día">
             {(kpis ?? []).map((k: any, i198: number) => (
               <button
@@ -1014,7 +950,7 @@ export default function Gerencial(props: any) {
                         data-vk-r=".eqr"
                       >
                         <div className="eqh" role="row">
-                          <span role="columnheader">{flowCliHead}</span>
+                          <span role="columnheader">Cliente</span>
                           {(flowHead ?? []).map((h: any, i206: number) => (
                             <span key={i206} role="columnheader">
                               {h}
@@ -1117,9 +1053,6 @@ export default function Gerencial(props: any) {
                             >
                               {d?.goLbl}
                             </button>
-                            <a className="btn btn-ghost tk-sm" href={d?.conc}>
-                              Abrir en Conciliación
-                            </a>
                           </div>
                         </div>
                       ))}
@@ -1550,27 +1483,7 @@ export default function Gerencial(props: any) {
                   <div className={`fl-tr ${r?.trCls ?? ''}`}>
                     {tl?.isRec ? (
                       <>
-                        {r?.win ? (
-                          <>
-                            <button
-                              className="fl-bd pl"
-                              type="button"
-                              style={{ left: `${r?.pl?.x ?? ''}%`, width: `${r?.pl?.w ?? ''}%`, '--i': r?.i }}
-                              title={r?.pl?.tip}
-                              aria-label={r?.pl?.tip}
-                              onClick={r?.open}
-                            />
-                            <button
-                              className="fl-bd gr"
-                              type="button"
-                              style={{ left: `${r?.gr?.x ?? ''}%`, width: `${r?.gr?.w ?? ''}%`, '--i': r?.i }}
-                              title={r?.gr?.tip}
-                              aria-label={r?.gr?.tip}
-                              onClick={r?.open}
-                            />
-                            <span className="fl-ct" style={{ left: `${r?.cut ?? ''}%` }} />
-                          </>
-                        ) : null}
+                        
                         {r?.mk?.show ? (<button
                           className={`fl-mk ${r?.mk?.cls ?? ''}`}
                           type="button"
@@ -1629,18 +1542,7 @@ export default function Gerencial(props: any) {
             <div className="fl-lg" aria-label="Leyenda">
               {tl?.isRec ? (
                 <>
-                  <span>
-                    <i className="fl-sw pl" />
-                    Ventana de recepción
-                  </span>
-                  <span>
-                    <i className="fl-sw gr" />
-                    Tolerancia hasta el corte
-                  </span>
-                  <span>
-                    <i className="fl-sw ct" />
-                    Hora de corte
-                  </span>
+                  
                   <span><i className="fl-mk static ok" />Recibido oportunamente</span>
                   <span>
                     <i className="fl-mk static late" />
@@ -1727,8 +1629,8 @@ export default function Gerencial(props: any) {
               <div
                 className="eqt dense"
                 style={{
-                  '--cols': 'minmax(0,1.4fr) minmax(0,1fr) 70px 70px 70px 76px 200px 200px 90px',
-                  '--w': '1180px',
+                  '--cols': 'minmax(0,1.4fr) minmax(0,1.2fr) 80px 76px 200px 200px 70px',
+                  '--w': '1000px',
                 }}
                 role="table"
                 aria-label="Archivos esperados"
@@ -1740,18 +1642,8 @@ export default function Gerencial(props: any) {
                 <div className="eqh" role="row">
                   <span role="columnheader">Archivo</span>
                   <span role="columnheader">Cliente</span>
-                  <span role="columnheader" className="n">
-                    Inicio
-                  </span>
-                  <span role="columnheader" className="n">
-                    Límite
-                  </span>
-                  <span role="columnheader" className="n">
-                    Corte
-                  </span>
-                  <span role="columnheader" className="n">
-                    Llegó
-                  </span>
+                  <span role="columnheader">Archivos</span>
+                  <span role="columnheader">Última llegada</span>
                   <span role="columnheader">Recepción</span>
                   <span role="columnheader">Procesamiento</span>
                   <span role="columnheader">Versión</span>
@@ -1762,10 +1654,7 @@ export default function Gerencial(props: any) {
                       <span className="cm">{r?.name}</span>
                       <span className="sub">{r?.type}</span>
                     </span>
-                    <span className="muted">{r?.cli}</span>
-                    <span className="n">{r?.ini}</span>
-                    <span className="n">{r?.lim}</span>
-                    <span className="n">{r?.cor}</span>
+                    <span className="muted">{r?.cli}</span> <span className="n">{r?.f?.n}</span>
                     <span className="n">{r?.arrT}</span>{' '}
                     <span>
                       <span className={`chip ${r?.chipCls ?? ''}`}>{r?.chipLbl}</span>
@@ -1844,42 +1733,10 @@ export default function Gerencial(props: any) {
                   </h2>
                   <p className="eq-lead">Casos abiertos y cuántos esperan una aprobación.</p>
                 </div>
-                <button className="btn btn-ghost" type="button" onClick={rc?.toggle} aria-expanded={rc?.open}>
-                  {rc?.lbl}
+                <button className="btn btn-ghost" type="button" onClick={aviso}>
+                  Reasignar cartera
                 </button>
               </div>{' '}
-              {rc?.open ? (
-                <div className="mo-form" role="group" aria-label="Reasignar cartera">
-                  <select className="mv-sel" aria-label="Familia a reasignar" value={rc?.fam} onChange={rc?.setFam}>
-                    <option value="">Elige la familia</option>
-                    {(rc?.fams ?? []).map((g: any) => (
-                      <optgroup key={g.firma} label={g.firma}>
-                        {(g.familias ?? []).map((f: any) => (
-                          <option key={f.id} value={f.id}>
-                            {f.nombre}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                  <select className="mv-sel" aria-label="Persona del equipo" value={rc?.per} onChange={rc?.setPer}>
-                    <option value="">Elige a quién</option>
-                    {(rc?.personas ?? []).map((x: any) => (
-                      <option key={x.id} value={x.id}>
-                        {x.nombre}
-                      </option>
-                    ))}
-                  </select>
-                  <button className="btn btn-accent tk-sm" type="button" onClick={rc?.save}>
-                    Reasignar
-                  </button>
-                  {rc?.err ? (
-                    <span className="mo-err" role="alert">
-                      {rc?.err}
-                    </span>
-                  ) : null}
-                </div>
-              ) : null}{' '}
               <div className="vk-w" data-vk-w="mo-team">
                 <div className="vk-tt" data-vk-for="mo-team" />{' '}
                 <div
@@ -2241,8 +2098,8 @@ export default function Gerencial(props: any) {
                               <div
                                 className="eqt dense"
                                 style={{
-                                  '--cols': 'minmax(0,1.4fr) 70px 70px 70px 76px 200px 200px 70px',
-                                  '--w': '1060px',
+                                  '--cols': 'minmax(0,1.4fr) 80px 76px 200px 200px 70px',
+                                  '--w': '860px',
                                 }}
                                 role="table"
                                 aria-label="Archivos del flujo"
@@ -2254,18 +2111,8 @@ export default function Gerencial(props: any) {
                               >
                                 <div className="eqh" role="row">
                                   <span role="columnheader">Archivo</span>
-                                  <span role="columnheader" className="n">
-                                    Inicio
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Límite
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Corte
-                                  </span>
-                                  <span role="columnheader" className="n">
-                                    Llegó
-                                  </span>
+                                  <span role="columnheader">Archivos</span>
+                  <span role="columnheader">Última llegada</span>
                                   <span role="columnheader">Recepción</span>
                                   <span role="columnheader">Procesamiento</span>
                                   <span role="columnheader">Versión</span>
@@ -2282,10 +2129,8 @@ export default function Gerencial(props: any) {
                                       <span className="cm">{r?.name}</span>
                                       <span className="sub">{r?.cli}</span>
                                     </span>
-                                    <span className="n">{r?.ini}</span>
-                                    <span className="n">{r?.lim}</span>
-                                    <span className="n">{r?.cor}</span>
-                                    <span className="n">{r?.arrT}</span>
+                                    <span className="n">{r?.f?.n}</span>
+                    <span className="n">{r?.arrT}</span>
                                     <span>
                                       <span className={`chip ${r?.chipCls ?? ''}`}>
                                         {r?.chipLbl}
@@ -2671,36 +2516,14 @@ export default function Gerencial(props: any) {
                               {it?.evm}
                             </span>
                           </div>
-                          {itAct?.hasFile ? (
-                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                              <button className="btn btn-secondary tk-sm" type="button" onClick={itAct?.togglePrev} aria-expanded={itAct?.prevOpen}>
-                                {itAct?.prevLbl}
-                              </button>
-                              <button className="btn btn-secondary tk-sm" type="button" onClick={itAct?.descargar}>
-                                Descargar ficha del archivo
-                              </button>
-                            </div>
-                          ) : (
-                            <span className="mini">Sin archivo no hay nada que previsualizar: el caso pide el archivo al custodio.</span>
-                          )}
-                          {itAct?.prevOpen ? (
-                            <dl className="mo-prev">
-                              <span>Archivo</span>
-                              <b>{itAct?.archivo?.nombre} · v{itAct?.archivo?.version}</b>
-                              <span>Custodio y cuenta</span>
-                              <b>{itAct?.archivo?.custodio} · {itAct?.archivo?.cuenta}</b>
-                              <span>Recibido</span>
-                              <b>{itAct?.archivo?.recibido}</b>
-                              <span>Huella SHA-256</span>
-                              <b className="mono">{itAct?.archivo?.sha}</b>
-                              {(itAct?.archivo?.controles ?? []).map((c: any) => (
-                                <Fragment key={c.qc}>
-                                  <span>{c.qc} · {c.nombre}</span>
-                                  <b>{c.resultado} · {c.detalle}</b>
-                                </Fragment>
-                              ))}
-                            </dl>
-                          ) : null}
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
+                              Previsualizar
+                            </button>
+                            <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
+                              Descargar original
+                            </button>
+                          </div>
                         </section>{' '}
                         <section className="fl-bk full">
                           <div className="fl-bt">Historial</div>
@@ -2723,50 +2546,20 @@ export default function Gerencial(props: any) {
                           alignItems: 'center',
                         }}
                       >
-                        {itAct?.hasConc ? (
-                          <button className="btn btn-accent tk-sm" type="button" onClick={itCart}>
-                            Abrir la cartola
-                          </button>
-                        ) : null}
-                        {itAct?.hasConc ? (
-                          <a className="btn btn-secondary tk-sm" href={itAct?.conc}>
-                            Abrir en Conciliación
-                          </a>
-                        ) : null}
-                        {itAct?.notMine ? (
-                          <button className="btn btn-secondary tk-sm" type="button" onClick={itAct?.take}>
-                            Tomar el caso
-                          </button>
-                        ) : null}
-                        <button className="btn btn-secondary tk-sm" type="button" onClick={itAct?.toggleRea} aria-expanded={itAct?.reaOpen}>
+                        <button className="btn btn-accent tk-sm" type="button" onClick={itCart}>
+                          Abrir la cartola
+                        </button>
+                        <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
+                          Tomar el caso
+                        </button>
+                        <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
                           Reasignar
                         </button>
                         <span className="mini">
                           {'Responsable actual: '}
-                          {itAct?.mine ? `${it?.who} (tú)` : it?.who}
+                          {it?.who}
                         </span>
-                        {itAct?.decided ? <EstadoAccion texto={itAct?.decTxt} en={itAct?.decEn} tono="c-ok" /> : null}
                       </div>
-                      {itAct?.reaOpen ? (
-                        <div className="mo-form" role="group" aria-label="Reasignar el caso">
-                          <select className="mv-sel" aria-label="Nuevo responsable" value={itAct?.reaPer} onChange={itAct?.setReaPer}>
-                            <option value="">Elige a quién se lo pasas</option>
-                            {(itAct?.personas ?? []).map((x: any) => (
-                              <option key={x.id} value={x.id}>
-                                {x.nombre}
-                              </option>
-                            ))}
-                          </select>
-                          <button className="btn btn-accent tk-sm" type="button" onClick={itAct?.doRea}>
-                            Reasignar el caso
-                          </button>
-                          {itAct?.reaErr ? (
-                            <span className="mo-err" role="alert">
-                              {itAct?.reaErr}
-                            </span>
-                          ) : null}
-                        </div>
-                      ) : null}
                     </>
                   ) : null}{' '}
                   {isEsc ? (
@@ -2809,35 +2602,10 @@ export default function Gerencial(props: any) {
                               {' · '}
                               {es?.evm}
                             </span>
-                            {esAct?.hasFile ? (
-                              <button className="btn btn-secondary tk-sm" type="button" onClick={esAct?.togglePrev} aria-expanded={esAct?.prevOpen}>
-                                {esAct?.prevLbl}
-                              </button>
-                            ) : null}
-                          </div>
-                          {esAct?.prevOpen ? (
-                            <dl className="mo-prev">
-                              <span>Archivo</span>
-                              <b>{esAct?.archivo?.nombre} · v{esAct?.archivo?.version}</b>
-                              <span>Custodio y cuenta</span>
-                              <b>{esAct?.archivo?.custodio} · {esAct?.archivo?.cuenta}</b>
-                              <span>Recibido</span>
-                              <b>{esAct?.archivo?.recibido}</b>
-                              <span>Huella SHA-256</span>
-                              <b className="mono">{esAct?.archivo?.sha}</b>
-                              {(esAct?.archivo?.controles ?? []).map((c: any) => (
-                                <Fragment key={c.qc}>
-                                  <span>{c.qc} · {c.nombre}</span>
-                                  <b>{c.resultado} · {c.detalle}</b>
-                                </Fragment>
-                              ))}
-                            </dl>
-                          ) : null}
-                          {esAct?.prevOpen ? (
-                            <button className="btn btn-ghost tk-sm" type="button" onClick={esAct?.descargar}>
-                              Descargar ficha del archivo
+                            <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
+                              Ver original
                             </button>
-                          ) : null}
+                          </div>
                         </section>
                       </div>{' '}
                       <div style={{ display: 'grid', gap: '16px', alignContent: 'start' }}>
@@ -2864,37 +2632,20 @@ export default function Gerencial(props: any) {
                           <b>{es?.hip}</b>
                           <span className="mini">Es una propuesta: la confirma una persona.</span>
                         </div>{' '}
-                        {esAct?.decided ? (
-                          <div className="mo-dec" role="status">
-                            <EstadoAccion texto={esAct?.decLbl} en={esAct?.decEn} tono={esAct?.decCls} />
-                            <span>{esAct?.decTxt}</span>
-                          </div>
-                        ) : (
-                          <div className="field">
-                            <label htmlFor="mo-resp">Respuesta al analista</label>
-                            <textarea
-                              id="mo-resp"
-                              className="input"
-                              rows={3}
-                              style={{ height: 'auto', padding: '12px 16px' }}
-                              placeholder="Opcional al aprobar: deja el criterio para la próxima vez. Obligatoria al devolver."
-                              value={esAct?.resp}
-                              onChange={esAct?.setResp}
-                              aria-invalid={esAct?.hasErr || undefined}
-                            />
-                            {esAct?.hasErr ? (
-                              <span className="mo-err" role="alert">
-                                {esAct?.err}
-                              </span>
-                            ) : null}
-                          </div>
-                        )}{' '}
+                        <div className="field">
+                          <label htmlFor="mo-resp">Respuesta al analista</label>
+                          <textarea
+                            id="mo-resp"
+                            className="input"
+                            rows={3}
+                            style={{ height: 'auto', padding: '12px 16px' }}
+                            placeholder="Opcional: deja el criterio para la próxima vez"
+                          />
+                        </div>{' '}
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                          {esAct?.pending ? (
-                            <button className="btn btn-accent tk-sm" type="button" onClick={esAct?.approve}>
-                              {es?.primary}
-                            </button>
-                          ) : null}
+                          <button className="btn btn-accent tk-sm" type="button" onClick={aviso}>
+                            {es?.primary}
+                          </button>
                           <button
                             className="btn btn-secondary tk-sm"
                             type="button"
@@ -2902,16 +2653,9 @@ export default function Gerencial(props: any) {
                           >
                             Ver la cartola
                           </button>
-                          {esAct?.pending ? (
-                            <button className="btn btn-secondary tk-sm" type="button" onClick={esAct?.devolver}>
-                              Devolver con instrucción
-                            </button>
-                          ) : null}
-                          {esAct?.hasConc ? (
-                            <a className="btn btn-ghost tk-sm" href={esAct?.conc}>
-                              Abrir en Conciliación
-                            </a>
-                          ) : null}
+                          <button className="btn btn-secondary tk-sm" type="button" onClick={aviso}>
+                            Devolver con instrucción
+                          </button>
                         </div>{' '}
                         <span className="mini">La decisión es tuya y queda registrada.</span>
                       </div>
@@ -2936,25 +2680,7 @@ export default function Gerencial(props: any) {
                               </div>
                             </div>
                             <div className="fl-tr">
-                              {fd?.win ? (
-                                <>
-                                  <button
-                                    className="fl-bd pl"
-                                    type="button"
-                                    style={{ left: `${fd?.pl?.x ?? ''}%`, width: `${fd?.pl?.w ?? ''}%` }}
-                                    title={fd?.pl?.tip}
-                                    aria-label={fd?.pl?.tip}
-                                  />
-                                  <button
-                                    className="fl-bd gr"
-                                    type="button"
-                                    style={{ left: `${fd?.gr?.x ?? ''}%`, width: `${fd?.gr?.w ?? ''}%`, '--i': 1 }}
-                                    title={fd?.gr?.tip}
-                                    aria-label={fd?.gr?.tip}
-                                  />
-                                  <span className="fl-ct" style={{ left: `${fd?.cut ?? ''}%` }} />
-                                </>
-                              ) : null}
+                              
                               {fd?.mk?.show ? (<button
                                 className={`fl-mk ${fd?.mk?.cls ?? ''}`}
                                 type="button"
@@ -3168,7 +2894,7 @@ export default function Gerencial(props: any) {
                           </div>
                           <div className="fl-kv">
                             <span>Fecha de la información</span>
-                            <b>{cd?.fInfo}</b>
+                            <b>21/09/2026</b>
                             <span>Corrida</span>
                             <b className="mono">{cd?.run}</b>
                             <span>Versión de datos</span>
@@ -3265,13 +2991,6 @@ export default function Gerencial(props: any) {
                                   <span style={{ whiteSpace: 'normal' }}>{x?.src}</span>
                                 </div>
                               ))}
-                              {cd?.noPx ? (
-                                <div className="eqr" role="row">
-                                  <span className="muted" style={{ gridColumn: '1 / -1', whiteSpace: 'normal' }}>
-                                    {cd?.noPxMsg}
-                                  </span>
-                                </div>
-                              ) : null}
                             </div>
                           </div>
                         </section>{' '}
@@ -3325,12 +3044,9 @@ export default function Gerencial(props: any) {
                           alignItems: 'center',
                         }}
                       >
-                        <a className="btn btn-accent tk-sm" href={cd?.conc}>
+                        <a className="btn btn-secondary tk-sm" href="/bpo/conciliacion">
                           Abrir en Conciliación
                         </a>
-                        <span className="tag" style={{ marginLeft: '0' }}>
-                          {cd?.firma}
-                        </span>
                         <span className="mini">
                           Justificado no es un ajuste: la diferencia sigue ahí,
                           con su causa y su evidencia.

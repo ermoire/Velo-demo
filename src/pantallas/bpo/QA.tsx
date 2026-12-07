@@ -4,9 +4,6 @@ import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { Fragment } from 'react'
 import Component from './QA.logica'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { useClienteBpo } from '@/datos/cliente-bpo'
-import { DECISIONES_AJUSTE, DECISIONES_QA, useAhora, useMapa } from '@/comp/sesion'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -17,24 +14,8 @@ import css from './QA.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function QA(props: any) {
-  const decisiones = useMapa(DECISIONES_QA)
-  const ajustes = useMapa(DECISIONES_AJUSTE)
-  const ahora = useAhora()
-  const [cliente, elegirCliente] = useClienteBpo()
-  const dc_ = useDC(Component, { ...props, decisiones, ajustes, ahora, cliente, elegirCliente })
+  const dc_ = useDC(Component, props)
   const {
-    abrirLote,
-    anchoTabla,
-    cancelLote,
-    doLote,
-    loteAlcance,
-    loteHay,
-    loteLbl,
-    loteOff,
-    loteOpen,
-    porCliente,
-    setMotLote,
-    todas,
     cancelJus,
     clearCtl,
     close,
@@ -594,10 +575,7 @@ export default function QA(props: any) {
               <h1>QA</h1>{' '}
               <div className="pg-meta">{meta}</div>
             </div>{' '}
-            <div className="qa-hd-r">
-              <SelectorClienteBpo />
-              <span className="mini">{corrida}</span>
-            </div>
+            <span className="mini">{corrida}</span>
           </div>{' '}
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt" />{' '}
           <p className="ed-sum">
@@ -633,36 +611,6 @@ export default function QA(props: any) {
               </div>
             ))}
           </div>{' '}
-          {todas ? (
-            <section className="eq-sec" aria-label="Por cliente">
-              <div className="eq-h">
-                <div>
-                  <h2 className="card-t" style={{ margin: '0' }}>
-                    Por cliente
-                  </h2>
-                  <p className="eq-lead">
-                    Excepciones abiertas de esta pestaña en cada firma. Clic en un cliente muestra solo ese
-                    cliente.
-                  </p>
-                </div>
-              </div>
-              <div className="qa-cli">
-                {(porCliente ?? []).map((c: any) => (
-                  <button key={c.key} className="qa-c" type="button" onClick={c.pick}>
-                    <span className="qa-c-h">
-                      <b>{c.nombre}</b>
-                      <span className="mini">{c.fam}</span>
-                    </span>
-                    <span className="qa-cli-v">
-                      <i className={`sq ${c.sq}`} />
-                      {c.v}
-                    </span>
-                    <span className="qa-c-n">{c.s}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ) : null}{' '}
           {note?.has ? (
             <div className="vnote ok">
               <span>
@@ -729,47 +677,14 @@ export default function QA(props: any) {
                   <button className="mv-pill" type="button" onClick={clearCtl}>
                     Quitar control
                   </button>
-                ) : null}{' '}
-                {loteHay ? (
-                  <button className="btn btn-secondary tk-sm" type="button" onClick={abrirLote}>
-                    {loteLbl}
-                  </button>
                 ) : null}
               </div>
             </div>{' '}
-            {loteOpen ? (
-              <div className="fl-bk qa-lote">
-                <div className="fl-bt">
-                  Aceptar con justificación<small>{loteAlcance}</small>
-                </div>
-                <div className="field">
-                  <label htmlFor="qa-mot-lote">
-                    Justificación común (10 caracteres o más; queda en cada cartola y se audita)
-                  </label>
-                  <textarea
-                    id="qa-mot-lote"
-                    className="input"
-                    rows={3}
-                    style={{ height: 'auto', padding: '12px 16px' }}
-                    placeholder="Ej.: revisadas una a una con el custodio; las diferencias son de fecha de liquidación"
-                    onChange={setMotLote}
-                  />
-                </div>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button className="btn btn-secondary tk-sm" type="button" onClick={doLote} disabled={loteOff}>
-                    Confirmar
-                  </button>
-                  <button className="btn btn-ghost" type="button" onClick={cancelLote}>
-                    Cancelar
-                  </button>
-                </div>
-              </div>
-            ) : null}{' '}
             <div className="vk-w" data-vk-w="qa-ex">
               <div className="vk-tt" data-vk-for="qa-ex" />{' '}
               <div
                 className="eqt"
-                style={{ '--cols': cols, '--w': anchoTabla }}
+                style={{ '--cols': cols, '--w': '1240px' }}
                 role="table"
                 aria-label="Excepciones de QA"
                 data-vk="qa-ex"
@@ -784,15 +699,14 @@ export default function QA(props: any) {
                     </span>
                   ))}
                 </div>{' '}
-                {(rows ?? []).map((r: any) => (
+                {(rows ?? []).map((r: any, i371: number) => (
                   <button
-                    key={r?.key}
+                    key={i371}
                     className={`eqr ${r?.selCls ?? ''}`}
                     type="button"
                     role="row"
                     onClick={r?.open}
                   >
-                    {todas ? <span className="cm">{r?.firma}</span> : null}
                     <span>
                       <span className="cm">{r?.a}</span>
                       <span className="sub">{r?.aS}</span>

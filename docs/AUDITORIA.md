@@ -83,7 +83,7 @@ Las pruebas siguen en verde tras los arreglos: lint, typecheck, 25 de Vitest, bu
 ## Segunda ronda (4 dic 2026)
 
 Corregido:
-- **Portada:** «Entrar a varenne», con dos entradas: Cliente (Inicio) y Equipo (Mi día).
+- **Portada:** «Varenne instancia de demo», con dos entradas: Cliente (Inicio) y Equipo (Mi día).
 - **Ask varenne:** funciona en los dos lados (`src/comp/Asistente.tsx`, respuestas en `src/datos/asistente.ts`). Responde 5 preguntas sugeridas por lado y texto libre con cifras de Quillay, con «Dónde verlo» y el corte.
 - **Pendiente 1 (filtros de `gn.js`):** portafolio, familia, custodio y moneda vienen de Quillay y ocultan filas de verdad. La fecha queda en el corte y avisa. Los filtros se guardan por lado. Además se arregló el interruptor «M» y se cambiaron las notas de ejemplo.
 - **Pendiente 2 (datos de Velo):**

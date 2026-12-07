@@ -1,20 +1,9 @@
 // Origen: CuboOps.dc.html (O7 · Ops · Cubo explorador)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CuboOps.logica.ts
-import { useEffect } from 'react'
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
-import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import Component from './CuboOps.logica'
-import { PERIODOS } from './CuboOps.datos'
-import {
-  BotonesCubo,
-  PanelCubos,
-  cssCuboGuardados,
-  exportarRegistros,
-  exportarVistaCubo,
-  useCubos,
-} from './Cubo.guardados'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -24,13 +13,10 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CuboOps(props: any) {
   const dc_ = useDC(Component, props)
-  // Guardar cubo / convertir en reporte: claves compartidas con el otro cubo (Cubo.guardados.tsx).
-  const cubos = useCubos('/cliente/cuboops', dc_.cfg, dc_.cubeName, dc_.periodoNombre)
-  const nombrePeriodo = (id: string) => PERIODOS.find((p) => p.id === id)?.nombre ?? id
   const {
-    abrirCfg,
     addOpts,
     canAdd,
+    canUndo,
     cdLbl,
     clientLbl,
     closeRecs,
@@ -39,17 +25,15 @@ export default function CuboOps(props: any) {
     curCode,
     curLbl,
     dims,
+    doRep,
+    doSave,
     dr,
-    dtClose,
-    dtNote,
-    dtOpen,
-    dtPresets,
-    dtTitle,
     extraTags,
     foot,
     footL,
     fullCls,
     gcls,
+    hasToast,
     headline,
     heads,
     m,
@@ -58,32 +42,29 @@ export default function CuboOps(props: any) {
     openRecs,
     rc,
     rdLbl,
+    repLbl,
+    repStr,
     rowHead,
     rows,
+    saveLbl,
+    savedStr,
     sd,
     setPct,
     setVal,
     setVar,
     subline,
+    toast,
     toggleClient,
     toggleCur,
     toggleFull,
     toggleMn,
+    undo,
     valTag,
     varBtn,
   } = dc_
-  // Esc cierra el selector de período del cubo.
-  useEffect(() => {
-    if (!dtOpen) return
-    const alTecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dtClose()
-    }
-    document.addEventListener('keydown', alTecla)
-    return () => document.removeEventListener('keydown', alTecla)
-  }, [dtOpen, dtClose])
   return (
     <>
-      <EstilosPantalla hojas={hojas} css={css + cssCuboGuardados} />
+      <EstilosPantalla hojas={hojas} css={css} />
       <div className="shell">
         <div className="gbar">
           <div className="gb-l">
@@ -139,7 +120,92 @@ export default function CuboOps(props: any) {
               </div>
               <div className="gres" role="listbox" aria-label="Resultados">
                 <PaletaPantallas />
-                <ResultadosBusqueda />
+                <div className="gh">Clientes</div>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Beltrán</b>
+                  <span>Cartera</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Altamira</b>
+                  <span>Cartera</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Cifuentes</b>
+                  <span>Cartera</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Garcés</b>
+                  <span>Cartera</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="clientes">
+                  <b>Familia Donoso</b>
+                  <span>Cartera</span>
+                </a>
+                <div className="gh">Cuentas</div>
+                <a className="gr" href="/cliente/main" data-k="cuentas">
+                  <b>CTA-009</b>
+                  <span>Familia Cifuentes · cierre de septiembre</span>
+                </a>
+                <a className="gr" href="/cliente/main" data-k="cuentas">
+                  <b>CTA-001</b>
+                  <span>Familia Altamira · cierre de septiembre</span>
+                </a>
+                <a className="gr" href="/cliente/main" data-k="cuentas">
+                  <b>CTA-013</b>
+                  <span>Familia Donoso · cierre de septiembre</span>
+                </a>
+                <a className="gr" href="/cliente/carteras" data-k="cuentas">
+                  <b>CTA-005-02</b>
+                  <span>Caja disponible</span>
+                </a>
+                <div className="gh">Activos</div>
+                <a className="gr" href="/cliente/activos" data-k="activos">
+                  <b>Bono BCU-0300-01-28</b>
+                  <span>Ficha del activo</span>
+                </a>
+                <a className="gr" href="/cliente/activos" data-k="activos">
+                  <b>Fondo privado infraestructura</b>
+                  <span>Ficha del activo</span>
+                </a>
+                <a className="gr" href="/cliente/activos" data-k="activos">
+                  <b>Fondo Inmobiliario Rentas IV</b>
+                  <span>Ficha del activo</span>
+                </a>
+                <div className="gh">Movimientos</div>
+                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
+                  <b>Transferencias entre custodios</b>
+                  <span>Por clasificar</span>
+                </a>
+                <a className="gr" href="/cliente/movimientos" data-k="movimientos">
+                  <b>Comisiones</b>
+                  <span>Por clasificar</span>
+                </a>
+                <div className="gh">Tickets</div>
+                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
+                  <b>VAL-0205 · Movimiento sin clasificar del 16 sep</b>
+                  <span>Familia Cifuentes · vence hoy 18:00</span>
+                </a>
+                <a className="gr" href="/cliente/clivalidar" data-k="por validar">
+                  <b>VAL-0206 · Dos movimientos con la misma referencia</b>
+                  <span>Familia Donoso · vence mañana 18:00</span>
+                </a>
+                <div className="gh">Solicitudes</div>
+                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
+                  <b>SUP-0417 · Precio del Fondo privado infraestructura con atraso</b>
+                  <span>Dato · en curso</span>
+                </a>
+                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
+                  <b>SUP-0414 · Benchmark con IPSA total return</b>
+                  <span>Mejora · esperamos tu respuesta</span>
+                </a>
+                <a className="gr" href="/cliente/clisolic" data-k="solicitudes">
+                  <b>SUP-0412 · Base de días de los bonos chilenos</b>
+                  <span>Consulta · esperamos tu respuesta</span>
+                </a>
+                <div className="gnone" hidden>
+                  Sin resultados. Prueba con un cliente, una cuenta o un ISIN.
+                </div>
+                <div className="gres-f">Resultados · corte 30 nov 2026</div>
               </div>
             </div>
             <div className="gi gmore">
@@ -193,9 +259,88 @@ export default function CuboOps(props: any) {
                   </svg>
                 </button>
               </div>
-              <MenuPendientes />
+              <div className="gi gw">
+                <button
+                  className="gl"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-label="Pendientes, 4 esperan tu respuesta"
+                >
+                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="10" cy="10" r="6.5" />
+                    <path d="M10 6.5V10l2.2 1.6" />
+                  </svg>
+                  <span className="gb">4</span>
+                </button>
+                <div className="gp gp-R gp-w" role="menu">
+                  <span className="gp-h">
+                    <b>Pendientes</b>
+                    <em>4 esperan tu respuesta</em>
+                  </span>
+                  <div className="gp-list">
+                    <span className="gp-s">
+                      <b>Familia Cifuentes</b>
+                      <span>Pregunta de varenne · vence hoy 18:00</span>
+                    </span>
+                    <span className="gp-s">
+                      <b>Familia Donoso</b>
+                      <span>Pregunta de varenne · vence mañana 18:00</span>
+                    </span>
+                    <span className="gp-s">
+                      <b>SUP-0414 · Benchmark IPSA</b>
+                      <span>varenne espera tu respuesta desde el 18 sep</span>
+                    </span>
+                  </div>
+                  <a className="gp-cta" role="menuitem" href="/cliente/clivalidar">
+                    Abrir Tickets
+                  </a>
+                  <span className="gp-ft">Datos al corte 30 nov 2026</span>
+                </div>
+              </div>
             </div>
-            <MenuCuenta rol="Operaciones" descripcion="Ves el cierre y los datos de toda la firma." />
+            <div className="gi gav">
+              <button
+                className="gl"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-label="Carla Ibáñez · Operaciones · menú de tu cuenta"
+              >
+                <span className="gm">CI</span>
+              </button>
+              <div className="gp gp-R" role="menu">
+                <div className="gp-top">
+                  <span className="gp-h">
+                    <b>Carla Ibáñez · Operaciones</b>
+                  </span>
+                  <span className="gp-d">
+                    Ves el cierre y los datos de toda la firma.
+                  </span>
+                </div>
+                <div className="gp-list">
+                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
+                    <b>Ajustes</b>
+                    <span>Tu cuenta, avisos, idioma y seguridad.</span>
+                  </a>
+                  <a className="gp-s" role="menuitem" href="/cliente/ajustes">
+                    <b>Apariencia</b>
+                    <span>Tu color. Se aplica en todas las pantallas.</span>
+                  </a>
+                  <button className="gp-s" type="button" role="menuitem" data-vk-keys="1">
+                    <b>Atajos de teclado</b>
+                    <span>⌘K buscar · E expandir · ? ver todos</span>
+                  </button>
+                  <a className="gp-s" role="menuitem" href="#ayuda">
+                    <b>Ayuda</b>
+                    <span>Guías y contacto con el equipo de varenne.</span>
+                  </a>
+                  <button className="gp-s gp-out" type="button" role="menuitem" data-vk-logout="1">
+                    <b>Cerrar sesión</b>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>{' '}
         <div className="pg" style={{ gap: '20px' }}>
@@ -227,7 +372,24 @@ export default function CuboOps(props: any) {
                   {varBtn}
                 </button>
               </div>{' '}
-              <BotonesCubo cubos={cubos} primario="btn-primary" />
+              <button
+                className="btn btn-secondary"
+                type="button"
+                aria-disabled={savedStr}
+                onClick={doSave}
+                style={{ height: '40px' }}
+              >
+                {saveLbl}
+              </button>{' '}
+              <button
+                className="btn btn-primary"
+                type="button"
+                aria-disabled={repStr}
+                onClick={doRep}
+                style={{ height: '40px' }}
+              >
+                {repLbl}
+              </button>
             </div>
           </div>{' '}
           <div
@@ -242,53 +404,25 @@ export default function CuboOps(props: any) {
           >
             <div className="cb-dims" aria-label="Dimensiones">
               <span className="cb-zone">Dimensiones</span>{' '}
-              {(dims ?? []).map((d: any, i110: number) => {
-                const boton = (
-                  <button
-                    key={i110}
-                    className="cb-dim"
-                    type="button"
-                    aria-pressed={d?.on}
-                    aria-haspopup={d?.isTime ? 'menu' : undefined}
-                    aria-expanded={d?.isTime ? !!dtOpen : undefined}
-                    title={d?.title}
-                    onClick={d?.pick}
-                  >
-                    {d?.l}
-                    {d?.hasSuf ? <small>{d?.suf}</small> : null}
-                    {d?.isTime ? (
-                      <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                        <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
-                        <path d="M3.5 8.5h13M7 3v3M13 3v3" />
-                      </svg>
-                    ) : null}
-                  </button>
-                )
-                if (!d?.isTime) return boton
-                return (
-                  <span key={i110} className="cb-mw">
-                    {boton}
-                    {dtOpen ? (
-                      <div className="cb-menu cb-per" role="menu" aria-label={dtTitle}>
-                        <span className="cb-per-h">{dtTitle}</span>
-                        {(dtPresets ?? []).map((o: any, i120: number) => (
-                          <button
-                            key={i120}
-                            type="button"
-                            role="menuitemradio"
-                            aria-checked={o?.onStr}
-                            onClick={o?.pick}
-                          >
-                            <span>{o?.name}</span>
-                            <small>{o?.range}</small>
-                          </button>
-                        ))}
-                        <span className="cb-per-n">{dtNote}</span>
-                      </div>
-                    ) : null}
-                  </span>
-                )
-              })}{' '}
+              {(dims ?? []).map((d: any, i110: number) => (
+                <button
+                  key={i110}
+                  className="cb-dim"
+                  type="button"
+                  aria-pressed={d?.on}
+                  title={d?.title}
+                  onClick={d?.pick}
+                >
+                  {d?.l}
+                  {d?.hasSuf ? <small>{d?.suf}</small> : null}
+                  {d?.isTime ? (
+                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                      <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
+                      <path d="M3.5 8.5h13M7 3v3M13 3v3" />
+                    </svg>
+                  ) : null}
+                </button>
+              ))}{' '}
               <span
                 style={{
                   marginLeft: 'auto',
@@ -296,7 +430,7 @@ export default function CuboOps(props: any) {
                   color: 'var(--fg-muted)',
                 }}
               >
-                Un clic la pone en filas o columnas · Tiempo elige el período del cubo
+                Un clic la pone en filas o columnas · el tiempo se elige arriba a la derecha
               </span>
             </div>{' '}
             <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -348,13 +482,6 @@ export default function CuboOps(props: any) {
               </span>
             </div>
           </div>{' '}
-          <PanelCubos
-            cubos={cubos}
-            origen="/cliente/cuboops"
-            abrir={abrirCfg}
-            nombrePeriodo={nombrePeriodo}
-            exportar={() => exportarVistaCubo(dc_, 'Cubo de operación')}
-          />{' '}
           <div className="cb-wrap">
             <div className="vk-w" data-vk-w="cb-og" data-vk-cur={curCode}>
               <div className="vk-tt" data-vk-for="cb-og" />
@@ -503,7 +630,6 @@ export default function CuboOps(props: any) {
           </div>
         </div>{' '}
         {mnOpen ? <div className="cb-veil" onClick={toggleMn} /> : null}{' '}
-        {dtOpen ? <div className="cb-veil" onClick={dtClose} /> : null}{' '}
         {dr ? (
           <>
             <div className="dv" onClick={closeRecs} />{' '}
@@ -613,14 +739,6 @@ export default function CuboOps(props: any) {
                     ) : null}
                   </div>
                 </div>{' '}
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                  style={{ justifySelf: 'start' }}
-                  onClick={() => exportarRegistros(rc, 'Cubo de operación')}
-                >
-                  Exportar registros a Excel
-                </button>{' '}
                 <span className="pg-meta">
                   Registros ordenados de mayor a menor. La suma de las líneas es el
                   valor de la celda.
@@ -628,6 +746,18 @@ export default function CuboOps(props: any) {
               </div>
             </aside>
           </>
+        ) : null}{' '}
+        {hasToast ? (
+          <div className="toast">
+            <div className="snackbar">
+              {toast}
+              {canUndo ? (
+                <button type="button" onClick={undo}>
+                  Deshacer
+                </button>
+              ) : null}
+            </div>
+          </div>
         ) : null}
       </div>
     </>

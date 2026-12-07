@@ -1,51 +1,33 @@
 // @ts-nocheck
-// Origen: CliEstado.dc.html. Las preguntas salen de la cola de Quillay (vistas-cliente-extra) con su plazo de
-// respuesta (datos/operacion), las solicitudes de src/datos/extra/clisolic.json, como en Mis solicitudes, y el
-// cumplimiento por prioridad y el equipo de src/datos/extra/cliestado.json (personas de Quillay).
-// Lo hecho en la sesión llega por props (claves compartidas de src/comp/sesion.ts): las preguntas respondidas
-// (respuestas) salen de «Lo que espera tu respuesta», y las solicitudes creadas, respondidas o reabiertas
-// (tickets, seguimiento) cambian «Solicitudes abiertas», igual que en Mis solicitudes.
+// Origen: CliEstado.dc.html. Las preguntas salen de la cola de Quillay (vistas-cliente-extra) y las solicitudes de
+// src/datos/extra/clisolic.json, como en Mis solicitudes. Los plazos por prioridad son dato propio de ejemplo.
 import { DCLogic } from '@/comp/dc'
 import { preguntasFirma } from '@/datos/vistas-cliente-extra'
-import { itemOperacion, venceRespuesta } from '@/datos/operacion'
-import { DATOS } from '@/varenne/lectura'
+import { CORTE } from '@/datos/vistas'
 import { fecha } from '@/varenne/formato'
-import type CLIESTADO from '@/datos/extra/cliestado.json'
-import { extraActiva } from '@/datos/firma-activa'
-import { OBJETIVOS, SOLICITUDES } from './CliSolic.datos'
-import { solicitudesConSesion } from './CliSolic.sesion'
-
-// Extra de la firma activa (cumplimiento por prioridad, meta y equipo).
-const estado = await extraActiva<typeof CLIESTADO>('cliestado')
+import { SOLICITUDES } from './CliSolic.datos'
 
 class Component extends DCLogic {
   cliTickets() {
-    const p = this.props
-    return solicitudesConSesion(SOLICITUDES, p.tickets || {}, p.seguimiento || {}, p.ahora || Date.now())
+    return SOLICITUDES
   }
   cliVals() {
-    const resp = this.props.respuestas || {}
-    // Una pregunta respondida en la sesión pasa a «Respondida · varenne la revisa» (paso 1), como en CliValidar.
-    return preguntasFirma().map(function (v) {
-      return resp[v.codigo] && v.paso === 0 ? Object.assign({}, v, { paso: 1 }) : v
-    })
+    return preguntasFirma()
   }
   cliSla() {
-    return estado.cumplimiento30d
+    return [
+      { sev: 'Crítico', res: 2, met: 2 },
+      { sev: 'Material', res: 11, met: 10 },
+      { sev: 'Menor', res: 8, met: 8 },
+      { sev: 'Informativo', res: 5, met: 5 },
+    ]
   }
   cliTeam() {
-    return estado.equipo
-      .map(function (e) {
-        const p = DATOS.personas.find(function (x) {
-          return x.id === e.persona
-        })
-        return p ? { n: p.nombre, r: e.rol } : null
-      })
-      .filter(Boolean)
-  }
-  /** ISO del plazo de respuesta de una pregunta (o su apertura si no trae plazo). */
-  venceIso(v) {
-    return itemOperacion(v.codigo)?.vence ?? v.abiertaEn
+    return [
+      { n: 'Josefa Muñoz', r: 'Analista BPO' },
+      { n: 'Valentina Soto', r: 'Soporte' },
+      { n: 'Martín Rivas', r: 'Jefe de operaciones' },
+    ]
   }
 
   pc(a, b) {
@@ -53,14 +35,19 @@ class Component extends DCLogic {
   }
   renderVals() {
     const self = this,
-      META = estado.meta
+      META = 95
     const WHAT = {
       Crítico: 'Frena un cierre o una publicación',
       Material: 'Cambia una cifra que ves',
       Menor: 'No cambia cifras ni frena trabajo',
       Informativo: 'Consulta o mejora sin urgencia',
     }
-    const OBJ = OBJETIVOS
+    const OBJ = {
+      Crítico: ['1 h', '4 h'],
+      Material: ['4 h', '1 día'],
+      Menor: ['1 día', '3 días'],
+      Informativo: ['1 día', '5 días'],
+    }
     const sla = this.cliSla(),
       tk = this.cliTickets(),
       vs = this.cliVals()
@@ -96,24 +83,10 @@ class Component extends DCLogic {
       }),
       wait = tk.filter(function (t) {
         return t.st === 2
-      }),
-      nuevas = tk.filter(function (t) {
-        return !SOLICITUDES.some(function (b) {
-          return b.id === t.id
-        })
       })
-    const pv = vs
-      .filter(function (v) {
-        return v.paso === 0
-      })
-      .sort(function (a, b) {
-        return self.venceIso(a) < self.venceIso(b)
-          ? -1
-          : self.venceIso(a) > self.venceIso(b)
-            ? 1
-            : 0
-      })
-    const primera = pv.length ? self.venceIso(pv[0]).slice(0, 10) : null
+    const pv = vs.filter(function (v) {
+      return v.paso === 0
+    })
     const pend = pv
       .map(function (v) {
         return {
@@ -121,8 +94,8 @@ class Component extends DCLogic {
           title: v.titulo,
           kind: 'Pregunta · ' + v.tipo,
           fam: v.familia,
-          when: 'Responde antes del ' + venceRespuesta(v.codigo),
-          sq: self.venceIso(v).slice(0, 10) === primera ? 'wait' : 'ok',
+          when: 'Abierta el ' + v.abierta,
+          sq: 'wait',
           href: '/cliente/clivalidar',
         }
       })
@@ -156,16 +129,13 @@ class Component extends DCLogic {
         name: 'Solicitudes abiertas',
         sq: 'proc',
         v: String(open.length),
-        sub:
-          wait.length +
-          ' esperan tu respuesta' +
-          (nuevas.length ? ' · ' + nuevas.length + (nuevas.length === 1 ? ' nueva' : ' nuevas') : ''),
+        sub: wait.length + ' esperan tu respuesta',
       },
       {
-        name: 'Preguntas por validar',
+        name: 'Preguntas por responder',
         sq: 'wait',
         v: String(pv.length),
-        sub: primera ? 'La primera vence el ' + fecha(primera) : 'Nada por responder',
+        sub: 'de la cola de Quillay · corte ' + fecha(CORTE),
       },
     ]
     const team = this.cliTeam().map(function (m) {

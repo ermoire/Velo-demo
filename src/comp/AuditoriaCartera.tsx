@@ -1,20 +1,9 @@
 // Auditoría de una cartera a pantalla completa (cliente y BPO): posiciones por clase de activo, plegables, y el linaje
 // de la cifra elegida (del dato y del proceso). Toda la lógica está en src/datos/vistas-auditoria.ts; acá solo hay
 // estado de la interfaz: posición elegida, grupos plegados, paneles, columnas, filtro y orden.
-// Acciones (las mismas en /cliente/carteras y /bpo/carteras): justificar una señal de varenne o aceptarla como
-// excepción (DECISIONES_SENAL en la sesión, con Deshacer; la fila, el grupo y el linaje del proceso cambian) y
-// exportar la evidencia o la tabla a Excel (descarga real con lo que se ve).
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import EstadoAccion from '@/comp/EstadoAccion'
-import EstilosPantalla from '@/comp/EstilosPantalla'
-import { exportarLibro, hojaContexto, type Tabla } from '@/comp/exportar'
-import { DECISIONES_SENAL, deFirma, idEnFirma, useAhora, useMapa, type DecisionSenal } from '@/comp/sesion'
-import { firmaActiva } from '@/datos/firma-seleccion'
-import { USUARIO_ID } from '@/datos/vistas-barra'
-import { HEAD_ID } from '@/datos/vistas-bpo'
-import { compararDecimal, nombrePersona } from '@/varenne/lectura'
-import { fechaHora } from '@/varenne/formato'
-import cssAuditoria from './AuditoriaCartera.css?inline'
+import { avisarAccion } from '@/comp/Aviso'
+import { compararDecimal } from '@/varenne/lectura'
 import {
   PRESETS,
   columnasDePreset,
@@ -26,20 +15,6 @@ import {
   type Columna,
   type FilaAuditoria,
 } from '@/datos/vistas-auditoria'
-import {
-  ETIQUETA_DECISION,
-  MIN_TEXTO_DECISION,
-  celdaSenalGrupo,
-  errorTextoDecision,
-  eventosDecisiones,
-  filaConDecision,
-  resumenSenales,
-  tablaEventos,
-  tablaPosiciones,
-  tablaSenales,
-} from './AuditoriaCartera.logica'
-
-const HOJAS: string[] = []
 
 type Orden = 'valor' | 'peso' | 'rent' | 'contrib' | 'nombre'
 const ORDENES: readonly { id: Orden; nombre: string }[] = [
@@ -92,26 +67,13 @@ const Icono = ({ d }: { d: string[] }) => (
 export default function AuditoriaCartera({
   carteraId,
   ventana = 'ytd',
-  lado = 'cliente',
-  firma = firmaActiva(),
   onCerrar,
 }: {
   carteraId: string
   ventana?: string
-  /** Quién audita: la firma (cliente) o el BPO. Define quién queda como autor de las decisiones («Tú»). */
-  lado?: 'cliente' | 'bpo'
-  /** Firma de la cartera (ORG-EJ-0X). Por omisión, la activa. Las decisiones se guardan con el id global «firma/posición». */
-  firma?: string
   onCerrar: () => void
-  /** Firma de la cartera (los ids se repiten entre firmas): úsala con claveGlobal para claves de sesión. La pasa /bpo/carteras. */
-  firmaId?: string
 }) {
   const v = useMemo(() => vistaAuditoria(carteraId, ventana), [carteraId, ventana])
-  const yo = lado === 'bpo' ? HEAD_ID : USUARIO_ID
-  const todasDecisiones = useMapa(DECISIONES_SENAL)
-  const decisiones = useMemo(() => deFirma(todasDecisiones, firma), [todasDecisiones, firma])
-  const ahora = useAhora()
-  const [form, setForm] = useState<null | { tipo: DecisionSenal['tipo']; texto: string; intentado: boolean }>(null)
   const [sel, setSel] = useState<string | null>(null)
   const [tab, setTab] = useState<'d' | 'p'>('d')
   const [plegados, setPlegados] = useState<ReadonlySet<string>>(new Set())
@@ -200,61 +162,6 @@ export default function AuditoriaCartera({
 
   if (!v || !lin) return null
 
-  // Origen + decisiones de la sesión: la fila, el grupo, el resumen y el linaje del proceso.
-  const filaSel = sel ? v.grupos.flatMap((g) => g.filas).find((f) => f.id === sel) : undefined
-  const decision = filaSel?.senal ? decisiones[filaSel.id] : undefined
-  const senales = resumenSenales(v.grupos, decisiones)
-  const eventos = [...lin.eventos, ...eventosDecisiones(carteraId, v.grupos, decisiones, yo, ahora, sel)].sort((a, b) => a.en.localeCompare(b.en))
-  const filasVisibles = (g: (typeof v.grupos)[number]) => g.filas.filter((f) => !soloSenal || f.senal).sort(ordenar(orden))
-  const autor = (d: DecisionSenal) => (d.personaId === yo ? 'Tú' : nombrePersona(d.personaId))
-  const errForm = form ? errorTextoDecision(form.tipo, form.texto) : null
-  const guardarDecision = () => {
-    if (!form || !filaSel) return
-    if (errForm) return setForm({ ...form, intentado: true })
-    const texto = form.texto.trim()
-    DECISIONES_SENAL.hacer(
-      idEnFirma(firma, filaSel.id),
-      { tipo: form.tipo, texto, senal: filaSel.celdas.sig.t, carteraId, personaId: yo, lado, en: Date.now() },
-      form.tipo === 'justificada' ? `Señal justificada · ${filaSel.nombre}` : `Excepción aceptada · ${filaSel.nombre}`,
-      { detalle: 'Queda en el linaje del proceso y en la evidencia exportada.', textoDeshecho: `Señal de ${filaSel.nombre} reabierta` },
-    )
-    setForm(null)
-  }
-  const reabrir = () => {
-    if (filaSel) DECISIONES_SENAL.hacer(idEnFirma(firma, filaSel.id), undefined, `Señal reabierta · ${filaSel.nombre}`, { textoDeshecho: `Decisión sobre ${filaSel.nombre} repuesta` })
-  }
-  const contexto = (): [string, string][] => [
-    ['Cartera', v.titulo],
-    ['Período', v.periodo],
-    ['Moneda', v.moneda],
-    ['Posiciones', soloSenal ? 'Solo con señal de varenne' : 'Todas'],
-    ['Orden', ORDENES.find((o) => o.id === orden)?.nombre ?? ''],
-    ['Señales', `${senales.abiertas} abiertas · ${senales.justificadas} justificadas · ${senales.excepciones} excepciones`],
-    ['Auditó', `${nombrePersona(yo)} (${lado === 'bpo' ? 'equipo BPO' : 'la firma'})`],
-    ['Generado', fechaHora(new Date().toISOString())],
-  ]
-  const exportarEvidencia = () => {
-    const cierre = linajeCierre(carteraId)
-    const todos = [...(cierre?.eventos ?? []), ...eventosDecisiones(carteraId, v.grupos, decisiones, yo, ahora)].sort((a, b) => a.en.localeCompare(b.en))
-    const archivos: Tabla = {
-      encabezados: ['Custodio', 'Archivo', 'Id', 'Recibido', 'Leído', 'Huella SHA-256', 'Conciliación'],
-      filas: (cierre?.archivos ?? []).map((f) => [f.custodio, f.nombre, f.id, f.recibido, f.filas, f.hashCompleto, f.conciliacion]),
-    }
-    exportarLibro(`Evidencia ${v.titulo}`, [
-      { nombre: 'Posiciones', tabla: tablaPosiciones(v.grupos.map((g) => ({ nombre: g.nombre, filas: filasVisibles(g) })), v.columnas, decisiones) },
-      { nombre: 'Señales', tabla: tablaSenales(v.grupos, decisiones, yo) },
-      { nombre: 'Linaje del proceso', tabla: tablaEventos(todos) },
-      { nombre: 'Archivos', tabla: archivos },
-      hojaContexto(contexto()),
-    ])
-  }
-  const descargarTabla = () => {
-    exportarLibro(`Posiciones ${v.titulo}`, [
-      { nombre: 'Posiciones', tabla: tablaPosiciones(v.grupos.map((g) => ({ nombre: g.nombre, filas: filasVisibles(g) })), v.columnas.filter((c) => cols.has(c.id)), decisiones) },
-      hojaContexto(contexto()),
-    ])
-  }
-
   const visibles = v.columnas.filter((c) => cols.has(c.id))
   const grid = visibles.map((c) => c.ancho).join(' ')
   const minimo = visibles.reduce((a, c) => a + c.min, 0) + 14 * (visibles.length - 1) + 48
@@ -279,7 +186,6 @@ export default function AuditoriaCartera({
   }
   const elegir = (id: string) => {
     setSel(sel === id ? null : id)
-    setForm(null)
     if (window.innerWidth < 1200)
       window.setTimeout(
         () =>
@@ -304,7 +210,6 @@ export default function AuditoriaCartera({
 
   return (
     <>
-      <EstilosPantalla hojas={HOJAS} css={cssAuditoria} />
       <div className={`asd-v ${out}`} onClick={cerrar} />
       <aside
         ref={raiz}
@@ -321,7 +226,7 @@ export default function AuditoriaCartera({
             <p>{v.sub}</p>
           </div>
           <div className="au-acts">
-            <button className="btn btn-secondary" type="button" onClick={exportarEvidencia}>
+            <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
               Exportar evidencia
             </button>
           </div>
@@ -411,7 +316,7 @@ export default function AuditoriaCartera({
                   type="button"
                   title="Descargar la tabla"
                   aria-label="Descargar la tabla de posiciones"
-                  onClick={descargarTabla}
+                  onClick={avisarAccion}
                 >
                   <Icono d={['M10 4v8', 'M6.5 8.5L10 12l3.5-3.5', 'M4.5 15.5h11']} />
                 </button>
@@ -448,8 +353,7 @@ export default function AuditoriaCartera({
               </div>
               {v.grupos.map((g) => {
                 const abierto = !plegados.has(g.clase)
-                const filas = filasVisibles(g).map((f) => filaConDecision(f, decisiones))
-                const sigGrupo = celdaSenalGrupo(g, decisiones)
+                const filas = g.filas.filter((f) => !soloSenal || f.senal).sort(ordenar(orden))
                 return (
                   <Fragment key={g.clase}>
                     <button
@@ -485,14 +389,15 @@ export default function AuditoriaCartera({
                           </small>
                         </span>
                       </span>
-                      {visibles.slice(1).map((c) => {
-                        const celda = c.id === 'sig' ? sigGrupo : g.celdas[c.id as Exclude<ColId, 'name'>]
-                        return (
-                          <span key={c.id} className={`${c.num ? 'n' : 'c-t'} ${celda.cls}`} data-col={c.id}>
-                            {celda.t}
-                          </span>
-                        )
-                      })}
+                      {visibles.slice(1).map((c) => (
+                        <span
+                          key={c.id}
+                          className={`${c.num ? 'n' : 'c-t'} ${g.celdas[c.id as Exclude<ColId, 'name'>].cls}`}
+                          data-col={c.id}
+                        >
+                          {g.celdas[c.id as Exclude<ColId, 'name'>].t}
+                        </span>
+                      ))}
                     </button>
                     {filas.map((f) => (
                       <button
@@ -525,13 +430,6 @@ export default function AuditoriaCartera({
             </div>
             <div className="au-sum">
               <span>{v.resumen.texto}</span>
-              {senales.justificadas + senales.excepciones > 0 ? (
-                <span className="au-sres" role="status">
-                  Señales: {senales.abiertas} {senales.abiertas === 1 ? 'abierta' : 'abiertas'} · {senales.justificadas}{' '}
-                  {senales.justificadas === 1 ? 'justificada' : 'justificadas'} · {senales.excepciones}{' '}
-                  {senales.excepciones === 1 ? 'excepción aceptada' : 'excepciones aceptadas'}
-                </span>
-              ) : null}
               <span className={`ok ${v.resumen.ok ? '' : 'o'}`}>
                 <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                   <path
@@ -553,79 +451,11 @@ export default function AuditoriaCartera({
               <h4>{lin.titulo}</h4>
               <p>{lin.sub}</p>
               {sel ? (
-                <button
-                  className="asd-lk"
-                  type="button"
-                  onClick={() => {
-                    setSel(null)
-                    setForm(null)
-                  }}
-                >
+                <button className="asd-lk" type="button" onClick={() => setSel(null)}>
                   Ver el cierre completo
                 </button>
               ) : null}
             </div>
-            {filaSel?.senal ? (
-              <section className="au-sg" aria-label="Señal de varenne">
-                <small>Señal de varenne</small>
-                <p className="au-sg-t">{decision?.senal ?? filaSel.celdas.sig.t}</p>
-                {decision ? (
-                  <>
-                    <div className="au-sg-st">
-                      <EstadoAccion texto={ETIQUETA_DECISION[decision.tipo]} en={decision.en} tono={decision.tipo === 'justificada' ? 'chip-ok' : 'chip-warn'} />
-                      <span>
-                        {autor(decision)} · {decision.lado === 'bpo' ? 'equipo BPO' : 'la firma'}
-                      </span>
-                    </div>
-                    <blockquote className="au-sg-q">{decision.texto}</blockquote>
-                    <button className="asd-lk au-sg-lk" type="button" onClick={reabrir}>
-                      Reabrir la señal
-                    </button>
-                  </>
-                ) : form ? (
-                  <form
-                    className="au-sg-f"
-                    noValidate
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      guardarDecision()
-                    }}
-                  >
-                    <label htmlFor="au-sg-tx">{form.tipo === 'justificada' ? 'Por qué la posición está bien así' : 'Motivo de la excepción'}</label>
-                    <textarea
-                      id="au-sg-tx"
-                      autoFocus
-                      value={form.texto}
-                      maxLength={520}
-                      aria-invalid={form.intentado && errForm !== null}
-                      aria-describedby="au-sg-ay"
-                      placeholder={form.tipo === 'justificada' ? 'Ej.: la administradora informa el valor con un mes de desfase.' : 'Ej.: el comité aprobó mantenerla hasta el vencimiento.'}
-                      onChange={(e) => setForm({ ...form, texto: e.target.value })}
-                    />
-                    <span id="au-sg-ay" className={form.intentado && errForm ? 'au-sg-err' : 'au-sg-ay'} role={form.intentado && errForm ? 'alert' : undefined}>
-                      {form.intentado && errForm ? errForm : `Mínimo ${MIN_TEXTO_DECISION} caracteres · queda en la evidencia · ${form.texto.trim().length}`}
-                    </span>
-                    <div className="au-sg-b">
-                      <button className="btn btn-secondary" type="button" onClick={() => setForm(null)}>
-                        Cancelar
-                      </button>
-                      <button className="btn btn-primary" type="submit">
-                        {form.tipo === 'justificada' ? 'Guardar justificación' : 'Aceptar excepción'}
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <div className="au-sg-b">
-                    <button className="btn btn-secondary" type="button" onClick={() => setForm({ tipo: 'justificada', texto: '', intentado: false })}>
-                      Justificar
-                    </button>
-                    <button className="btn btn-secondary" type="button" onClick={() => setForm({ tipo: 'excepcion', texto: '', intentado: false })}>
-                      Aceptar excepción
-                    </button>
-                  </div>
-                )}
-              </section>
-            ) : null}
             <div className="seg" role="group" aria-label="Qué linaje ver">
               <button type="button" aria-pressed={tab === 'd'} onClick={() => setTab('d')}>
                 Del dato
@@ -758,7 +588,7 @@ export default function AuditoriaCartera({
             ) : null}
             {tab === 'p' ? (
               <ol className="au-nodes">
-                {eventos.map((e) => (
+                {lin.eventos.map((e) => (
                   <li
                     className={`au-n ${e.cur ? 'cur' : e.humano ? 'h' : ''}`}
                     key={`${e.en}|${e.que}|${e.id}`}

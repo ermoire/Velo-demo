@@ -9,46 +9,9 @@ import hVkBpo from '@/estilos/vk-bpo.css?inline'
 import hVelo from '@/estilos/bpo/velo.css?inline'
 import css from './Posiciones.css?inline'
 import cssCuerpo from '@/comp/PosicionesCuerpo.css?inline'
-import cssEstructura from '@/comp/EstructuraPosiciones.css?inline'
-import EstructuraPosiciones, { type FirmaEstructura } from '@/comp/EstructuraPosiciones'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { TODAS, useClienteBpo } from '@/datos/cliente-bpo'
-import { FIRMAS, datosDe, elegirFirma, estructuraDe, firmaActiva } from '@/datos/firmas'
-import { HEAD_ID } from '@/datos/vistas-bpo'
-import { fecha } from '@/varenne/formato'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
-const cssPantalla = css + cssCuerpo + cssEstructura
-// Las 4 firmas que atiende el BPO, con su estructura ADR-058.
-const FIRMAS_EST: FirmaEstructura[] = FIRMAS.map((f) => ({ id: f.id, nombre: f.nombre, datos: datosDe(f.id), estructura: estructuraDe(f.id) }))
-
-/** Estructura (según el cliente elegido) y, debajo, la tabla por instrumento de la firma abierta. */
-function Cuerpo() {
-  const [elegida, elegir] = useClienteBpo()
-  const activa = firmaActiva()
-  const otra = elegida !== TODAS && elegida !== activa
-  const nombre = (id: string) => FIRMAS.find((f) => f.id === id)?.nombre ?? id
-  const corteTxt = (id: string) => fecha(datosDe(id).firma.corte)
-  return (
-    <PosicionesCuerpo
-      lado="bpo"
-      titulo={otra ? { h1: `Posiciones de ${nombre(elegida)} por estructura`, meta: `${nombre(elegida)} · corte ${corteTxt(elegida)}` } : undefined}
-      estructura={<EstructuraPosiciones lado="bpo" firmas={FIRMAS_EST} elegida={elegida} personaId={HEAD_ID} selector={<SelectorClienteBpo variante="apilado" />} onElegirFirma={elegir} />}
-      instrumentos={
-        otra ? (
-          <div className="ep-otra">
-            <p>
-              La tabla por instrumento, con períodos y rentabilidad, está abierta para {nombre(activa)}. Ábrela para {nombre(elegida)} para ver sus posiciones mes a mes.
-            </p>
-            <button type="button" className="btn btn-secondary ep-btn" onClick={() => elegirFirma(elegida)}>
-              Abrir por instrumento · {nombre(elegida)}
-            </button>
-          </div>
-        ) : undefined
-      }
-    />
-  )
-}
+const cssPantalla = css + cssCuerpo
 
 export default function Posiciones() {
   return (
@@ -572,7 +535,7 @@ export default function Posiciones() {
           </div>
         </div>{' '}
         <div className="pg">
-          <Cuerpo />
+          <PosicionesCuerpo lado="bpo" />
         </div>
       </div>
     </>

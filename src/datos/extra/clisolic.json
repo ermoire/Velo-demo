@@ -292,26 +292,26 @@
       "sev": "Informativo",
       "st": 4,
       "asg": "Josefa Muñoz",
-      "created": "2026-11-02 15:20",
+      "created": "2026-08-24 15:20",
       "need": "Quiero ver cuánto pesa la caja en cada cuenta, junto a las posiciones.",
       "met": true,
       "link": null,
       "acts": [
         {
-          "ts": "2026-11-02 15:20",
+          "ts": "2026-08-24 15:20",
           "who": "Tú",
           "kind": "c",
           "txt": "creaste la solicitud",
           "body": "Quiero ver cuánto pesa la caja en cada cuenta, junto a las posiciones.",
-          "cuando": "2 nov · 15:20"
+          "cuando": "24 ago · 15:20"
         },
         {
-          "ts": "2026-11-06 11:30",
+          "ts": "2026-11-11 11:30",
           "who": "Josefa Muñoz",
           "kind": "s",
           "st": 4,
           "txt": "la resolvió",
-          "cuando": "6 nov · 11:30"
+          "cuando": "11 nov · 11:30"
         }
       ],
       "plazo": {
@@ -320,7 +320,7 @@
         "sub": "Resuelta dentro del plazo",
         "bar": false
       },
-      "creadaCuando": "2 nov · 15:20",
+      "creadaCuando": "24 ago · 15:20",
       "restanteMin": null
     },
     {
@@ -331,26 +331,26 @@
       "sev": "Informativo",
       "st": 4,
       "asg": "Valentina Soto",
-      "created": "2026-10-28 09:10",
+      "created": "2026-08-19 09:10",
       "need": "Quiero recibir un correo cuando termine el cierre de cada mes.",
       "met": true,
       "link": null,
       "acts": [
         {
-          "ts": "2026-10-28 09:10",
+          "ts": "2026-08-19 09:10",
           "who": "Tú",
           "kind": "c",
           "txt": "creaste la solicitud",
           "body": "Quiero recibir un correo cuando termine el cierre de cada mes.",
-          "cuando": "28 oct · 09:10"
+          "cuando": "19 ago · 09:10"
         },
         {
-          "ts": "2026-11-02 16:40",
+          "ts": "2026-08-26 16:40",
           "who": "Valentina Soto",
           "kind": "s",
           "st": 4,
           "txt": "la resolvió",
-          "cuando": "2 nov · 16:40"
+          "cuando": "26 ago · 16:40"
         }
       ],
       "plazo": {
@@ -359,7 +359,7 @@
         "sub": "Resuelta dentro del plazo",
         "bar": false
       },
-      "creadaCuando": "28 oct · 09:10",
+      "creadaCuando": "19 ago · 09:10",
       "restanteMin": null
     }
   ]

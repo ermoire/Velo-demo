@@ -2,7 +2,6 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; el cuerpo y sus datos están en ./Cartola360.cuerpo.tsx y src/datos/vistas-cartola360.ts
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import Cuerpo from './Cartola360.cuerpo'
-import { MigasCartola360, PorAprobarCartola360, ResultadosCartola360 } from './Cartola360.barra'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -216,7 +215,10 @@ export default function Cartola360() {
               </div>
             </nav>
           </div>
-          <MigasCartola360 />
+          <div className="crumbs gx">
+            {'Equipo › Carteras · vista del cliente › '}
+            <b>Cartola 360</b>
+          </div>
           <i className="gsp" />
           <div className="gb-r gx-keep">
             <div className="gi gask">
@@ -342,7 +344,41 @@ export default function Cartola360() {
                   <b>Ajustes</b>
                   <span>Tu cuenta y tu color</span>
                 </a>
-                <ResultadosCartola360 />
+                <div className="gh">Cartolas</div>
+                <a className="gr" href="/bpo/main" data-k="cartolas">
+                  <b>INC-20261201-0001 · Atlas Global Custody</b>
+                  <span>Familia Altamira · la caja no cuadra con el libro</span>
+                </a>
+                <a className="gr" href="/bpo/main" data-k="cartolas">
+                  <b>INC-20261202-0002 · Familia Cifuentes</b>
+                  <span>Espera la aprobación del Head del BPO</span>
+                </a>
+                <a className="gr" href="/bpo/main" data-k="cartolas">
+                  <b>INC-20261203-0003 · Atlas Global Custody</b>
+                  <span>Familia Altamira · −96,30 USD sin causa</span>
+                </a>
+                <div className="gh">Clientes</div>
+                <a className="gr" href="/bpo/gerencial" data-k="clientes">
+                  <b>Familia Altamira</b>
+                  <span>3 carteras · 2 con diferencias abiertas</span>
+                </a>
+                <a className="gr" href="/bpo/gerencial" data-k="clientes">
+                  <b>Familia Beltrán</b>
+                  <span>Puerto Valores no envió la cartola de noviembre</span>
+                </a>
+                <a className="gr" href="/bpo/carteras" data-k="carteras">
+                  <b>Carteras y cartola</b>
+                  <span>Vista del cliente de operaciones</span>
+                </a>
+                <div className="gh">Archivos</div>
+                <a className="gr" href="/bpo/flujo" data-k="archivos">
+                  <b>Cartola de movimientos de Puerto Valores</b>
+                  <span>No recibida · noviembre</span>
+                </a>
+                <a className="gr" href="/bpo/flujo" data-k="archivos">
+                  <b>Saldos de Puerto Valores</b>
+                  <span>Recibido con retraso · 02-12-2026</span>
+                </a>
                 <div className="gh">Datos</div>
                 <a className="gr" href="/bpo/precios" data-k="precios">
                   <b>Fondo de inversión rentas inmobiliarias</b>
@@ -414,7 +450,45 @@ export default function Cartola360() {
                   </svg>
                 </button>
               </div>
-              <PorAprobarCartola360 />
+              <div className="gi gw">
+                <button
+                  className="gl"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-label="Por aprobar, 2 casos esperan al Head del BPO"
+                >
+                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M3.5 6.5h13v2.2a1.3 1.3 0 0 0 0 2.6v2.2h-13v-2.2a1.3 1.3 0 0 0 0-2.6z" />
+                    <path d="M8.5 7.2v5.6" />
+                  </svg>
+                  <span className="gb">2</span>
+                </button>
+                <div className="gp gp-R gp-w" role="menu">
+                  <span className="gp-h">
+                    <b>Por aprobar</b>
+                    <em>2 casos esperan al Head del BPO</em>
+                  </span>
+                  <div className="gp-list">
+                    <span className="gp-s">
+                      <b>INC-20261201-0001 · caja de Altamira</b>
+                      <span>La caja no cuadra con el libro</span>
+                    </span>
+                    <span className="gp-s">
+                      <b>INC-20261202-0002 · Familia Cifuentes</b>
+                      <span>Espera la aprobación del Head del BPO</span>
+                    </span>
+                    <span className="gp-s">
+                      <b>Cartola de movimientos de Puerto Valores</b>
+                      <span>No llegó · retiene a Beltrán · Largo plazo</span>
+                    </span>
+                  </div>
+                  <a className="gp-cta" role="menuitem" href="/bpo/main">
+                    Abrir mi día
+                  </a>
+                  <span className="gp-ft">Corte 30-11-2026</span>
+                </div>
+              </div>
             </div>
             <div className="gi gav">
               <button

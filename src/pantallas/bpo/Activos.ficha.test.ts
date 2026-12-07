@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DATOS } from '@/varenne/lectura'
-import { DOCUMENTOS_ACTIVO, deshacerHecho, registroSesion, usarAlmacen, usarMostrador } from '@/comp/sesion'
 import {
   armarFicha,
   atributos,
@@ -111,14 +110,14 @@ describe('ficha de activo', () => {
 
   it('ningún activo muestra «Sin dato», nombres reales ni rótulos de prueba', () => {
     for (const i of DATOS.instrumentos) {
-      const f = armarFicha(i.id, estado, { set: () => {} })!
+      const f = armarFicha(i.id, estado, { set: () => {}, aviso: () => {} })!
       const todo = JSON.stringify([
         f,
         ...['cond', 'cup', 'comp', 'cap', 'val'].map((d) =>
           armarFicha(
             i.id,
             { ...estado, dtab: d as never, chz: 'all' },
-            { set: () => {} },
+            { set: () => {}, aviso: () => {} },
           ),
         ),
       ])
@@ -130,20 +129,15 @@ describe('ficha de activo', () => {
     }
   })
 
-  it('las pestañas cambian el estado y «Subir documento» lo deja en la sesión con Deshacer', () => {
-    usarAlmacen()
-    usarMostrador(() => {})
+  it('las pestañas cambian el estado y los documentos solo avisan', () => {
     const set = vi.fn()
-    const f = armarFicha('INS-001', estado, { set, docs: DOCUMENTOS_ACTIVO.todos(), yo: 'Josefa Muñoz' })!
+    const aviso = vi.fn()
+    const f = armarFicha('INS-001', estado, { set, aviso })!
     f.cf.tabs[2]!.pick()
     expect(set).toHaveBeenCalledWith({ dtab: 'cup' })
-    const n = f.sel.docs.length
-    f.sel.subir({ name: 'prospecto.pdf', size: 2048 })
-    const g = armarFicha('INS-001', estado, { set, docs: DOCUMENTOS_ACTIVO.todos(), yo: 'Josefa Muñoz' })!
-    expect(g.sel.docs).toHaveLength(n + 1)
-    expect(g.sel.docs[0]!.n).toBe('prospecto.pdf')
-    deshacerHecho(registroSesion()[0]!.id)
-    expect(DOCUMENTOS_ACTIVO.get('INS-001')).toBeUndefined()
-    expect(armarFicha('INS-011', { ...estado, dtab: 'cup' }, { set })!.dt.isRes).toBe(true)
+    f.sel.docs[0]!.bajar()
+    f.sel.subir()
+    expect(aviso).toHaveBeenCalledTimes(2)
+    expect(armarFicha('INS-011', { ...estado, dtab: 'cup' }, { set, aviso })!.dt.isRes).toBe(true)
   })
 })

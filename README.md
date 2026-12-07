@@ -2,7 +2,7 @@
 
 Prototipo de maquetación de **varenne** con las 40 pantallas de la dirección visual Velo (22 del cliente y 18 del equipo BPO).
 Es un sitio estático: datos de ejemplo de la firma ficticia «Quillay Patrimonial», sin base de datos, sin login real y sin backend.
-Las acciones (aprobar, responder, enviar, guardar…) cambian la pantalla dentro de la sesión del navegador y ofrecen «Deshacer»; lo hecho sigue ahí al navegar y lo ven las otras pantallas que leen el mismo dato. «Exportar» descarga un CSV o Excel con lo que se ve. Guía para pantallas: [`docs/ACCIONES.md`](docs/ACCIONES.md).
+Toda acción (aprobar, enviar, exportar, Ask varenne) responde «Prototipo: esta acción no hace nada»; ninguna simula éxito.
 
 **Publicado en:** https://ermoire.github.io/Velo-demo/ (GitHub Pages; se actualiza en cada push a `main` con `.github/workflows/pages.yml`).
 Auditoría de diseño, funciones y datos: `docs/AUDITORIA.md`.
@@ -77,7 +77,7 @@ src/estilos/          CSS de Velo copiados tal cual (solo cambió /_blob/… →
 public/gn.js          script compartido de Velo, tal cual; trabaja sobre el DOM con MutationObserver
 public/recursos/      wordmark, grano, grano en tinta, foto del acceso
 src/pantallas/        una por .dc.html: <Nombre>.tsx (plantilla), <Nombre>.logica.ts (lógica), <Nombre>.css (estilos propios)
-src/comp/             piezas comunes: adaptador DCLogic, estilos por pantalla, select nativo, franja, avisos y acciones de la sesión (sesion.ts, exportar.ts)
+src/comp/             piezas comunes: adaptador DCLogic, estilos por pantalla, select nativo, franja y aviso del prototipo
 src/datos/            vistas.ts (selectores compartidos), quillay.json (conjunto de ejemplo), extra/ (datos propios de pantallas sin datos en Quillay)
 src/varenne/          funciones y datos migrados desde ermoire/varenne
 scripts/              conversión .dc.html → TSX (convertir-dc.mjs) y generador de rutas
@@ -95,8 +95,8 @@ nada de lo de aquí se devuelve a varenne.
 ## Reglas del prototipo
 
 - Todo es ficticio: solo la firma Quillay y nombres inventados.
-- Cada grupo de cifras dice su fecha de corte. En pantalla nunca aparecen «Sin dato», «prototipo», «demo», «ejemplo», «ficticia», «maqueta», «simulado» ni «M CLP» (los millones son «MM CLP»).
-- Las cifras son strings decimales ya formateados o `Decimal`; nunca `number` para dinero. Si una cifra no existe, la pantalla dice «Sin registro» o «—» (nunca 0).
+- Franja fija «Prototipo · datos de ejemplo»; cada grupo de cifras dice su fecha de corte.
+- Las cifras son strings decimales ya formateados o `Decimal`; nunca `number` para dinero. Si una cifra no existe, la pantalla dice «Sin dato» (nunca 0).
 - Lo positivo no va en verde (va en tinta con su signo); el verde es solo estado. Botón principal negro; «tu color» no rellena botones; sin fondos oscuros.
 - Autoridad visual: `DESIGN.md` y `reglas-de-interaccion.md` (del paquete de insumos).
 

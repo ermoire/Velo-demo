@@ -3,6 +3,7 @@ import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import { pantallasBpo, pantallasCliente, type Pantalla } from './rutas'
 import Aviso from './comp/Aviso'
 import Asistente from './comp/Asistente'
+import { useAcciones } from './comp/useAcciones'
 
 const entradas = [
   {
@@ -21,7 +22,7 @@ const entradas = [
 
 function Indice() {
   useEffect(() => {
-    document.title = 'varenne'
+    document.title = 'Varenne · instancia de demo'
   }, [])
   const base = import.meta.env.BASE_URL
   return (
@@ -31,7 +32,7 @@ function Indice() {
     >
       <main className="indice">
         <img className="indice-logo" src={`${base}recursos/wordmark-negro.svg`} alt="varenne" />
-        <h1>Entrar a varenne</h1>
+        <h1>Varenne instancia de demo</h1>
         <div className="entradas">
           {entradas.map((e, i) => (
             <Link
@@ -89,6 +90,7 @@ function useEnlacesInternos() {
 
 export default function App() {
   useEnlacesInternos()
+  useAcciones()
   return (
     <>
       <Suspense fallback={null}>

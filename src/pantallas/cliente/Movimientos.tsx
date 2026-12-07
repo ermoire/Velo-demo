@@ -1,32 +1,14 @@
 // Origen: Movimientos.dc.html (D3 · Datos · movimientos). Fase 2: la pantalla lee Quillay Patrimonial por
-// src/datos/vistas-movimientos.ts y Movimientos.datos.ts (netos por día y flujo en cascada, con Decimal). Registrar,
-// preguntar, marcar por liquidar, justificar, marcar revisado, recordar y avisar se guardan en la sesión
-// (Movimientos.sesion.ts, GESTION_MOVIMIENTOS) con «Deshacer», y las fichas, la lista y el histórico se pintan con el
-// estado nuevo. «Exportar» descarga un CSV con lo filtrado (lista y histórico, todas las páginas; src/comp/exportar.ts).
+// src/datos/vistas-movimientos.ts y no calcula. Clasificar, preguntar y recordar responden con el aviso del prototipo.
 import { useState } from 'react'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
-import { exportarCSV, type Columna } from '@/comp/exportar'
-import { GESTION_MOVIMIENTOS, haceCuanto, useAhora, useHistorial, useMapa } from '@/comp/sesion'
-import {
-  ajustarCon,
-  avisarSiNoLlega,
-  conteosSesion,
-  errorTexto,
-  justificar,
-  marcarPorLiquidar,
-  marcarRevisado,
-  preguntar,
-  quitarJustificacion,
-  recordar,
-  registrar,
-} from './Movimientos.sesion'
+import { avisarAccion } from '@/comp/Aviso'
 import { Fragment } from 'react'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import { fecha } from '@/varenne/formato'
 import { CORTE } from '@/datos/vistas'
-import { hashCorto, proximos30, textoUmbrales } from '@/datos/operacion'
-import { montoAbsoluto, netoDeFilas, resumenTipos, vistaCascada } from './Movimientos.datos'
+import { proximos30, textoUmbrales } from '@/datos/operacion'
 import {
   MESES,
   MES_INICIAL,
@@ -39,12 +21,11 @@ import {
   cuentasDe,
   detalleMov,
   filtrarLista,
+  vistaFlujo,
   vistaHistorico,
   vistaLista,
-  type CeldaHist,
   type ClaveEstado,
   type ColumnaHist,
-  type FilaMov,
   type ParamsHist,
 } from '@/datos/vistas-movimientos'
 import type { TipoMovimiento } from '@/varenne/tipos'
@@ -55,8 +36,6 @@ import css from './Movimientos.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
 type Vista = 'lista' | 'flujo' | 'hist'
-type FiltroFicha = ClaveEstado | 'all' | 'big'
-type Formulario = { modo: 'cliente' | 'custodio' | 'justificar'; texto: string; error: string | null }
 const TODOS_LOS_TIPOS: readonly TipoMovimiento[] = TIPOS.map((t) => t.clave)
 
 export default function Movimientos() {
@@ -65,70 +44,21 @@ export default function Movimientos() {
   const [mes, setMes] = useState(MES_INICIAL)
   const [familia, setFamilia] = useState(TODOS)
   const [cuenta, setCuenta] = useState(TODAS)
-  const [estado, setEstado] = useState<FiltroFicha>('all')
+  const [estado, setEstado] = useState<ClaveEstado | 'all'>('all')
   const [tipos, setTipos] = useState<ReadonlySet<TipoMovimiento>>(new Set(TODOS_LOS_TIPOS))
   const [sel, setSel] = useState<string | null>(null)
   const [registrarComo, setRegistrarComo] = useState('')
   const [hist, setHist] = useState<ParamsHist>(PARAMS_HIST)
-  const [form, setForm] = useState<Formulario | null>(null)
-  // Lo hecho en la sesión (clave compartida) va encima de los datos: fichas, lista, detalle e histórico lo ven.
-  const gestiones = useMapa(GESTION_MOVIMIENTOS)
-  const ajuste = ajustarCon(gestiones)
-  const ahora = useAhora()
-  const actividad = useHistorial(GESTION_MOVIMIENTOS.clave, sel ?? '')
   const filtro = { mes, familiaId: familia, cuentaId: cuenta }
-  const lista = vistaLista(filtro, ajuste)
-  const porPeriodo = lista.filas
-  const grandes = porPeriodo.filter((r) => r.grande)
-  const sinClasificar = porPeriodo.filter((r) => r.clave === 'uncl')
-  const filas = estado === 'big' ? filtrarLista(grandes, 'all', tipos) : filtrarLista(porPeriodo, estado, tipos)
+  const lista = vistaLista(filtro)
+  const filas = filtrarLista(lista.filas, estado, tipos)
   const grupos = agruparPorDia(filas)
-  const flujo = vistaCascada(filtro)
-  const h = vistaHistorico(hist, ajuste)
-  const det = sel === null || vista !== 'lista' ? null : detalleMov(sel, ajuste)
-  const g = sel === null ? undefined : gestiones[sel]
-  const marcas = conteosSesion(gestiones, porPeriodo.map((r) => r.id))
-  const justificadosAbiertos = conteosSesion(gestiones, porPeriodo.filter((r) => r.clave === 'open').map((r) => r.id)).justificados
-  const filaSel = sel === null ? undefined : porPeriodo.find((r) => r.id === sel)
+  const flujo = vistaFlujo(filtro)
+  const h = vistaHistorico(hist)
+  const det = sel === null ? null : detalleMov(sel)
   const esHist = vista === 'hist'
   const f = lista.fichas
   const setH = (p: Partial<ParamsHist>) => setHist((x) => ({ ...x, ...p }))
-  // Exporta el histórico con sus filtros y su orden, todas las páginas, con las celdas tal como se ven.
-  const exportarHistorico = () => {
-    const todo = vistaHistorico({ ...hist, pagina: 1, tamano: Number.MAX_SAFE_INTEGER }, ajuste)
-    const columnas = todo.columnas.map(
-      (c, i): Columna<readonly CeldaHist[]> => ({
-        titulo: c.label,
-        valor: (fila) => {
-          const x = fila[i]
-          if (!x) return ''
-          const t = x.t === '—' ? '' : x.t
-          return x.s ? `${t} · ${x.s}` : t
-        },
-      }),
-    )
-    exportarCSV('Histórico de movimientos', columnas, todo.filas)
-  }
-  // Exporta la lista tal como se ve: período, cliente, cuenta, ficha y tipos elegidos, con el estado de la sesión.
-  const exportarLista = () => {
-    const columnas: Columna<FilaMov>[] = [
-      { titulo: 'Fecha', valor: (r) => r.fecha },
-      { titulo: 'Custodio', valor: (r) => r.custodio },
-      { titulo: 'Cuenta', valor: (r) => r.cuenta },
-      { titulo: 'Cartera · cliente', valor: (r) => r.cliente },
-      { titulo: 'Tipo', valor: (r) => r.tipoRotulo },
-      { titulo: 'Instrumento', valor: (r) => r.instrumento },
-      { titulo: 'Identificador', valor: (r) => r.instSub },
-      { titulo: 'Cantidad', valor: (r) => (r.cantidad === '—' ? '' : r.cantidad) },
-      { titulo: 'Monto', valor: (r) => r.monto },
-      { titulo: 'Moneda', valor: (r) => r.moneda },
-      { titulo: 'Estado', valor: (r) => r.rotuloEstado },
-      { titulo: 'Grande', valor: (r) => (r.grande ? 'Sí' : '') },
-      { titulo: 'Revisado', valor: (r) => (gestiones[r.id]?.revisado ? 'Sí' : '') },
-      { titulo: 'Justificación', valor: (r) => gestiones[r.id]?.justificacion?.texto ?? '' },
-    ]
-    exportarCSV(`Movimientos de ${MESES.find((m) => m.id === mes)?.nombre ?? mes}`, columnas, filas)
-  }
   const todosLosTiposOn = tipos.size === TODOS_LOS_TIPOS.length
   const hayFiltrosLista = estado !== 'all' || !todosLosTiposOn
   const quitarFiltros = () => {
@@ -142,36 +72,7 @@ export default function Movimientos() {
     else sig.add(t)
     setTipos(sig.size === 0 ? new Set(TODOS_LOS_TIPOS) : sig)
   }
-  const elegirFicha = (e: FiltroFicha) => {
-    setEstado(estado === e && vista === 'lista' ? 'all' : e)
-    setVista('lista')
-    setSel(null)
-  }
-  const elegirFila = (id: string) => {
-    const r = porPeriodo.find((x) => x.id === id)
-    // «Registrar como» parte de lo que propone varenne (HTML: cls = m.proposal).
-    const prop = r?.tipoSub.replace('varenne propone: ', '').toLowerCase() ?? ''
-    setRegistrarComo(TIPOS.find((t) => t.clave !== 'sin_clasificar' && prop.startsWith(t.nombre.toLowerCase()))?.nombre ?? '')
-    setSel(sel === id ? null : id)
-    setForm(null)
-  }
-  const cerrar = () => {
-    setSel(null)
-    setForm(null)
-  }
-  const nombreMov = filaSel?.instrumento ?? sel ?? ''
-  const enviarForm = () => {
-    if (!form || sel === null) return
-    const error = errorTexto(form.texto, form.modo === 'justificar' ? 'justificación' : 'pregunta')
-    if (error) return setForm({ ...form, error })
-    if (form.modo === 'justificar') {
-      justificar(sel, nombreMov, form.texto)
-      setForm(null)
-    } else {
-      preguntar(sel, nombreMov, form.modo, form.texto)
-      cerrar()
-    }
-  }
+  const elegirFicha = (e: ClaveEstado | 'all') => setEstado(estado === e ? 'all' : e)
   const cambiarFamilia = (v: string) => {
     setFamilia(v)
     if (!cuentasDe(v).some((c) => c.v === cuenta)) setCuenta(TODAS)
@@ -310,14 +211,7 @@ export default function Movimientos() {
                 <button type="button" aria-pressed={vista === 'lista'} onClick={() => setVista('lista')}>
                   Lista
                 </button>
-                <button
-                  type="button"
-                  aria-pressed={vista === 'flujo'}
-                  onClick={() => {
-                    setVista('flujo')
-                    setSel(null)
-                  }}
-                >
+                <button type="button" aria-pressed={vista === 'flujo'} onClick={() => setVista('flujo')}>
                   Flujo de caja
                 </button>
                 <button
@@ -365,11 +259,6 @@ export default function Movimientos() {
                   <button className="btn btn-ghost" type="button" onClick={() => setPills(!pills)}>
                     {pills ? 'Ocultar indicadores' : 'Mostrar indicadores'}
                   </button>
-                  {vista === 'lista' ? (
-                    <button className="btn btn-secondary" type="button" disabled={filas.length === 0} onClick={exportarLista}>
-                      Exportar
-                    </button>
-                  ) : null}
                 </>
               ) : null}
             </div>
@@ -377,37 +266,19 @@ export default function Movimientos() {
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt cli por dt" />{' '}
           {pills && !esHist ? (
             <div className="mv-tiles">
-              <button
-                className="mv-tile"
-                type="button"
-                aria-pressed={estado === 'all'}
-                onClick={() => {
-                  setEstado('all')
-                  setVista('lista')
-                  setSel(null)
-                }}
-              >
+              <button className="mv-tile" type="button" aria-pressed={estado === 'all'} onClick={() => setEstado('all')}>
                 <b>
                   <i className="sq ok" />
                   {f.todos.t}
                 </b>
-                <span className="s">
-                  {resumenTipos(porPeriodo)}
-                  {marcas.revisados ? ` · ${marcas.revisados} ${marcas.revisados === 1 ? 'revisado' : 'revisados'} por ti` : ''}
-                </span>
+                <span className="s">{f.todos.s}</span>
               </button>{' '}
               <button className="mv-tile" type="button" aria-pressed={estado === 'uncl'} onClick={() => elegirFicha('uncl')}>
                 <b>
                   <i className="sq resp" />
                   {f.sinClasificar.t}
-                  {sinClasificar.length ? ` · ${montoAbsoluto(sinClasificar)}` : ''}
                 </b>
-                <span className="s">
-                  {marcas.registrados
-                    ? `${marcas.registrados} ${marcas.registrados === 1 ? 'registrado' : 'registrados'} por ti en la sesión. `
-                    : ''}
-                  Se muestran aparte del flujo y de la rentabilidad del período
-                </span>
+                <span className="s">{f.sinClasificar.s}</span>
               </button>{' '}
               <button className="mv-tile" type="button" aria-pressed={estado === 'q'} onClick={() => elegirFicha('q')}>
                 <b>
@@ -421,17 +292,14 @@ export default function Movimientos() {
                   <i className="sq err" />
                   {f.noCuadra.t}
                 </b>
-                <span className="s">
-                  {f.noCuadra.s}
-                  {justificadosAbiertos ? ` ${justificadosAbiertos} con tu justificación.` : ''}
-                </span>
+                <span className="s">{f.noCuadra.s}</span>
               </button>{' '}
-              <button className="mv-tile" type="button" aria-pressed={estado === 'big'} onClick={() => elegirFicha('big')}>
+              <button className="mv-tile" type="button" aria-pressed={false} disabled>
                 <b>
                   <i className="sq dif" />
-                  {grandes.length} sobre el umbral de la firma
+                  {f.grande.t}
                 </b>
-                <span className="s">Sobre {textoUmbrales()}: firma otra persona. Es informativo.</span>
+                <span className="s">{f.grande.s}</span>
               </button>
             </div>
           ) : null}{' '}
@@ -448,7 +316,7 @@ export default function Movimientos() {
                       Quitar filtros
                     </button>
                   ) : null}
-                  <button className="btn btn-secondary" type="button" disabled={h.vacio} onClick={exportarHistorico}>
+                  <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                     Exportar
                   </button>
                 </div>
@@ -538,7 +406,7 @@ export default function Movimientos() {
                 <label>
                   Filas
                   <select className="input" aria-label="Filas por página" value={String(hist.tamano)} onChange={(e) => setH({ tamano: Number(e.target.value), pagina: 1 })}>
-                    {[25, 50, 100, 250].map((z) => (
+                    {[25, 50, 100].map((z) => (
                       <option key={z} value={String(z)}>
                         {z} por página
                       </option>
@@ -607,7 +475,7 @@ export default function Movimientos() {
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: sobre el umbral de la firma ({textoUmbrales()}), firma otra persona. Es solo informativo.
+                      <b>Grande</b>: sobre el umbral de la firma ({textoUmbrales()}).
                     </span>
                   </li>
                 </ul>
@@ -641,7 +509,7 @@ export default function Movimientos() {
                 >
                   <div className="mv-h">
                     <span>Fecha</span>
-                    <span>Cuenta · cartera · cliente</span>
+                    <span>Cartera · cliente</span>
                     <span>Tipo</span>
                     <span>Instrumento</span>
                     <span className="n">Cantidad</span>
@@ -655,11 +523,9 @@ export default function Movimientos() {
                         {g.dia}
                         {' · '}
                         {g.n}
-                        {' · '}
-                        {netoDeFilas(g.filas)}
                       </div>{' '}
                       {g.filas.map((r) => (
-                        <button key={r.id} className="mv-r" type="button" aria-selected={sel === r.id} onClick={() => elegirFila(r.id)}>
+                        <button key={r.id} className="mv-r" type="button" aria-selected={sel === r.id} onClick={() => setSel(sel === r.id ? null : r.id)}>
                           <span>
                             {r.fecha}
                             <span className="sub">{r.custodio}</span>
@@ -670,9 +536,7 @@ export default function Movimientos() {
                           </span>
                           <span>
                             {r.tipoRotulo}
-                            <span className="sub">
-                              {gestiones[r.id]?.tipo ? `Registrado por ti · ${haceCuanto(gestiones[r.id]?.en ?? 0, ahora)}` : r.tipoSub}
-                            </span>
+                            <span className="sub">{r.tipoSub}</span>
                           </span>
                           <span>
                             {r.instrumento}
@@ -687,16 +551,9 @@ export default function Movimientos() {
                               {r.rotuloEstado}
                             </span>
                             {r.grande ? (
-                              <span className="mv-big" data-vk-sub="">
+                              <span className="mv-big">
                                 <i className="sq dif" />
-                                Grande · sobre el umbral
-                              </span>
-                            ) : null}
-                            {gestiones[r.id]?.revisado || gestiones[r.id]?.justificacion ? (
-                              <span className="mv-big mv-tu" data-vk-sub="">
-                                {[gestiones[r.id]?.revisado ? 'Revisado' : '', gestiones[r.id]?.justificacion ? 'Justificado' : '']
-                                  .filter(Boolean)
-                                  .join(' · ')}
+                                Grande
                               </span>
                             ) : null}
                           </span>
@@ -738,12 +595,8 @@ export default function Movimientos() {
                     <i className="sq resp" />
                     Ciruela = por clasificar (aparte)
                   </span>
-                  <span>
-                    <i className="sq mv-sqn" />
-                    Negro = saldo de caja
-                  </span>
                 </div>{' '}
-                {flujo.vacio ? <span className="mini">{flujo.vacio}</span> : null}
+                {flujo.sinDato ? <span className="mini">{flujo.sinDato}</span> : null}
                 {flujo.bloques.map((b) => (
                   <Fragment key={b.moneda}>
                     <span className="pg-meta">{b.titulo}</span>
@@ -761,13 +614,6 @@ export default function Movimientos() {
                     <span className="mini">{b.nota}</span>
                   </Fragment>
                 ))}
-                {marcas.registrados ? (
-                  <span className="mini">
-                    {marcas.registrados === 1
-                      ? 'Un movimiento que registraste en la sesión sigue aquí como por clasificar: entra al flujo con la corrida siguiente.'
-                      : `${marcas.registrados} movimientos que registraste en la sesión siguen aquí como por clasificar: entran al flujo con la corrida siguiente.`}
-                  </span>
-                ) : null}
               </section>{' '}
               <section className="panel" style={{ padding: '20px', display: 'grid', gap: '10px' }}>
                 <h2 style={{ margin: '0', font: '500 16px/1.5 var(--font-sans)' }}>{proximos30().titulo}</h2>{' '}
@@ -787,113 +633,60 @@ export default function Movimientos() {
         </div>{' '}
         {det ? (
           <>
-            <div className="dv" onClick={cerrar} />{' '}
+            <div className="dv" onClick={() => setSel(null)} />{' '}
             <aside className="dr mv-dr" aria-label="Detalle del movimiento">
               <div className="dr-head">
                 <div className="top">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span className="tag">{det.cuenta}</span>
                     <span className={`chip ${det.chip}`}>{det.rotuloEstado}</span>
-                    {filaSel?.grande ? <span className="chip c-dif">Grande</span> : null}
-                    {g?.revisado ? <span className="chip c-ok">Revisado · {haceCuanto(g.revisado, ahora)}</span> : null}
                   </div>
-                  <button className="icon-btn" type="button" aria-label="Cerrar" onClick={cerrar}>
+                  <button className="icon-btn" type="button" aria-label="Cerrar" onClick={() => setSel(null)}>
                     <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
                       <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
                     </svg>
                   </button>
                 </div>{' '}
-                <h3>
-                  {filaSel ? `${filaSel.tipoRotulo === 'Sin tipo' ? 'Movimiento por clasificar' : filaSel.tipoRotulo} · ${det.monto} ${det.moneda}` : det.titulo}
-                </h3>{' '}
+                <h3>{det.titulo}</h3>{' '}
                 <span className="pg-meta">
                   {det.cliente}
-                  {' · operado el '}
+                  {' · '}
                   {det.fechaCompleta}
                 </span>{' '}
                 {det.clave === 'uncl' ? (
                   <div className="dr-acts">
-                    <button
-                      className="btn btn-accent"
-                      type="button"
-                      onClick={() => {
-                        const nombre = registrarComo || det.opciones[0] || ''
-                        const tipo = TIPOS.find((t) => t.nombre === nombre)?.clave
-                        if (!tipo || sel === null) return
-                        registrar(sel, nombreMov, tipo)
-                        cerrar()
-                      }}
-                    >
+                    <button className="btn btn-accent" type="button" onClick={avisarAccion}>
                       Registrar
                     </button>
-                    <button
-                      className="btn btn-secondary"
-                      type="button"
-                      aria-pressed={form?.modo === 'cliente'}
-                      onClick={() => setForm(form?.modo === 'cliente' ? null : { modo: 'cliente', texto: '', error: null })}
-                    >
+                    <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                       Preguntar al cliente
                     </button>
                   </div>
                 ) : null}{' '}
                 {det.clave === 'open' ? (
                   <div className="dr-acts">
-                    <button
-                      className="btn btn-accent"
-                      type="button"
-                      aria-pressed={form?.modo === 'custodio'}
-                      onClick={() => setForm(form?.modo === 'custodio' ? null : { modo: 'custodio', texto: '', error: null })}
-                    >
+                    <button className="btn btn-accent" type="button" onClick={avisarAccion}>
                       Preguntar al custodio
                     </button>
-                    <button
-                      className="btn btn-secondary"
-                      type="button"
-                      onClick={() => {
-                        if (sel === null) return
-                        marcarPorLiquidar(sel, nombreMov)
-                        cerrar()
-                      }}
-                    >
+                    <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
                       Marcar por liquidar
                     </button>
                   </div>
                 ) : null}{' '}
                 {det.clave === 'q' ? (
                   <div className="dr-acts">
-                    {g?.pregunta ? null : (
-                      <a className="btn btn-accent" href="/cliente/clivalidar">
-                        Ver la pregunta
-                      </a>
-                    )}
-                    <button
-                      className="btn btn-secondary"
-                      type="button"
-                      disabled={!!g?.recordado}
-                      onClick={() => {
-                        if (sel === null) return
-                        const a = g?.pregunta ? (g.pregunta.a === 'cliente' ? 'al cliente' : 'al custodio') : 'a la firma'
-                        recordar(sel, nombreMov, a)
-                      }}
-                    >
-                      {g?.recordado
-                        ? `Recordado · ${haceCuanto(g.recordado, ahora)}`
-                        : g?.pregunta
-                          ? g.pregunta.a === 'cliente'
-                            ? 'Recordar al cliente'
-                            : 'Recordar al custodio'
-                          : 'Recordar a la firma'}
+                    <a className="btn btn-accent" href="/cliente/clivalidar">
+                      Ver la pregunta
+                    </a>
+                    <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+                      Recordar a la firma
                     </button>
                   </div>
                 ) : null}{' '}
                 {det.clave === 'pend' ? (
                   <div className="dr-acts">
-                    <button
-                      className={`btn ${g?.aviso ? 'btn-secondary' : 'btn-accent'}`}
-                      type="button"
-                      onClick={() => sel !== null && avisarSiNoLlega(sel, det.liquidacion, !g?.aviso)}
-                    >
-                      {g?.aviso ? 'Quitar aviso' : 'Avisarme si no llega'}
+                    <button className="btn btn-accent" type="button" onClick={avisarAccion}>
+                      Avisarme si no llega
                     </button>
                     <a className="btn btn-secondary" href="/cliente/cartola">
                       Ver en la cartola
@@ -909,99 +702,9 @@ export default function Movimientos() {
                       Ver en la cartola
                     </a>
                   </div>
-                ) : null}{' '}
-                <div className="dr-acts mv-acts2">
-                  <button
-                    className="btn btn-ghost"
-                    type="button"
-                    onClick={() => sel !== null && marcarRevisado(sel, nombreMov, !g?.revisado)}
-                  >
-                    {g?.revisado ? 'Quitar revisado' : 'Marcar revisado'}
-                  </button>
-                  <button
-                    className="btn btn-ghost"
-                    type="button"
-                    aria-pressed={form?.modo === 'justificar'}
-                    onClick={() =>
-                      setForm(
-                        form?.modo === 'justificar'
-                          ? null
-                          : { modo: 'justificar', texto: g?.justificacion?.texto ?? '', error: null },
-                      )
-                    }
-                  >
-                    {g?.justificacion ? 'Editar justificación' : 'Justificar'}
-                  </button>
-                </div>
+                ) : null}
               </div>{' '}
               <div className="dr-body">
-                {form ? (
-                  <form
-                    className="mv-form"
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      enviarForm()
-                    }}
-                  >
-                    <div className="field">
-                      <label htmlFor="mvTx">
-                        {form.modo === 'cliente'
-                          ? `Pregunta al cliente · ${det.cliente}`
-                          : form.modo === 'custodio'
-                            ? `Pregunta al custodio · ${det.custodio}`
-                            : 'Justificación'}
-                      </label>
-                      <textarea
-                        id="mvTx"
-                        className="input mv-ta"
-                        rows={3}
-                        autoFocus
-                        value={form.texto}
-                        aria-invalid={form.error ? 'true' : 'false'}
-                        placeholder={
-                          form.modo === 'justificar'
-                            ? 'Por qué este movimiento está bien así (queda en la bitácora con tu nombre)'
-                            : form.modo === 'cliente'
-                              ? '¿Qué es este movimiento? Ej.: ¿es un aporte desde su cuenta personal?'
-                              : '¿Cuándo sale la caja de esta compra en la cartola?'
-                        }
-                        onChange={(e) => setForm({ ...form, texto: e.target.value, error: null })}
-                      />
-                      {form.error ? (
-                        <span className="err" role="alert">
-                          {form.error}
-                        </span>
-                      ) : (
-                        <span className="hint">
-                          {form.modo === 'justificar'
-                            ? 'La ve varenne al revisar el cierre.'
-                            : 'El movimiento pasa a «En pregunta» hasta que respondan.'}
-                        </span>
-                      )}
-                    </div>
-                    <div className="dr-acts">
-                      <button className="btn btn-accent" type="submit">
-                        {form.modo === 'justificar' ? 'Guardar justificación' : 'Enviar pregunta'}
-                      </button>
-                      <button className="btn btn-ghost" type="button" onClick={() => setForm(null)}>
-                        Cancelar
-                      </button>
-                      {form.modo === 'justificar' && g?.justificacion ? (
-                        <button
-                          className="btn btn-ghost"
-                          type="button"
-                          onClick={() => {
-                            if (sel === null) return
-                            quitarJustificacion(sel, nombreMov)
-                            setForm(null)
-                          }}
-                        >
-                          Retirar justificación
-                        </button>
-                      ) : null}
-                    </div>
-                  </form>
-                ) : null}{' '}
                 <div className="mv-kv">
                   <span>Fecha operación · fecha valor</span>
                   <span className="v">
@@ -1011,12 +714,6 @@ export default function Movimientos() {
                   </span>
                   <span>Instrumento</span>
                   <span className="v">{det.instrumento}</span>
-                  {det.titulo !== det.instrumento ? (
-                    <>
-                      <span>Glosa de la cartola</span>
-                      <span className="v">{det.titulo}</span>
-                    </>
-                  ) : null}
                   <span>Cantidad × precio</span>
                   <span className="v">
                     {det.cantidad}
@@ -1035,11 +732,9 @@ export default function Movimientos() {
                     {' · '}
                     {det.referencia}
                   </span>
-                  <span>Identificador · huella</span>
+                  <span>Identificador</span>
                   <span className="v tag-code" style={{ fontSize: '12px' }}>
                     {det.id}
-                    {' · '}
-                    {hashCorto(det.id)}
                   </span>
                 </div>{' '}
                 {det.clave === 'uncl' ? (
@@ -1078,13 +773,9 @@ export default function Movimientos() {
                 {det.clave === 'q' ? (
                   <div className="mv-note wait">
                     <span className="chip c-wait" style={{ justifySelf: 'start' }}>
-                      {g?.pregunta ? `Preguntaste ${g.pregunta.a === 'cliente' ? 'al cliente' : 'al custodio'}` : 'varenne espera respuesta'}
+                      varenne espera respuesta
                     </span>
-                    <span>
-                      {g?.pregunta
-                        ? `«${g.pregunta.texto}» · enviada ${haceCuanto(g.pregunta.en, ahora)}. Queda en pregunta hasta que respondan.`
-                        : det.porque}
-                    </span>
+                    <span>{det.porque}</span>
                   </div>
                 ) : null}{' '}
                 {det.clave === 'pend' ? (
@@ -1092,12 +783,7 @@ export default function Movimientos() {
                     <span className="chip c-pend" style={{ justifySelf: 'start' }}>
                       Por liquidar
                     </span>
-                    <span>
-                      {g?.estado === 'pend'
-                        ? `Marcada por ti como por liquidar ${haceCuanto(g.en, ahora)}. varenne la vuelve a revisar con la próxima cartola; si sigue sin salida de caja, pregunta al custodio.`
-                        : det.porque}
-                      {g?.aviso ? ` Te avisamos si la salida de caja no aparece en la cartola del ${det.liquidacion}.` : ''}
-                    </span>
+                    <span>{det.porque}</span>
                   </div>
                 ) : null}{' '}
                 {det.clave === 'done' ? (
@@ -1105,41 +791,7 @@ export default function Movimientos() {
                     <span className="chip c-ok" style={{ justifySelf: 'start' }}>
                       Cuadrado
                     </span>
-                    <span>
-                      {g?.tipo
-                        ? `Registrado por ti como ${(TIPOS.find((t) => t.clave === g.tipo)?.nombre ?? g.tipo).toLowerCase()} ${haceCuanto(g.en, ahora)}. Queda en la bitácora y entra a la corrida siguiente.`
-                        : det.porque}
-                    </span>
-                  </div>
-                ) : null}{' '}
-                {g?.justificacion ? (
-                  <div className="mv-note">
-                    <span className="chip c-none" style={{ justifySelf: 'start' }}>
-                      Tu justificación · {haceCuanto(g.justificacion.en, ahora)}
-                    </span>
-                    <span>{g.justificacion.texto}</span>
-                  </div>
-                ) : null}{' '}
-                {filaSel?.grande ? (
-                  <div className="mv-note dif">
-                    <span className="chip c-dif" style={{ justifySelf: 'start' }}>
-                      Grande · informativo
-                    </span>
-                    <span>Supera el umbral de la firma ({textoUmbrales()}): la registra una persona y la firma otra. No es un error.</span>
-                  </div>
-                ) : null}{' '}
-                {actividad.length ? (
-                  <div className="mv-act">
-                    <span className="eyebrow" style={{ fontSize: '12px' }}>
-                      Lo que hiciste en la sesión
-                    </span>
-                    <ul>
-                      {actividad.map((a) => (
-                        <li key={a.id}>
-                          <b>Tú</b> · {a.texto} · {haceCuanto(a.en, ahora)}
-                        </li>
-                      ))}
-                    </ul>
+                    <span>{det.porque}</span>
                   </div>
                 ) : null}{' '}
                 <span className="mini">Corte {fecha(CORTE)}. Todo registro queda en la bitácora con autor y fecha.</span>

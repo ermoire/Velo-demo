@@ -4,11 +4,7 @@ import { useDC } from '@/comp/dc'
 import { barraBpo } from '@/datos/vistas-bpo'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { Fragment } from 'react'
-import RawSelect from '@/comp/RawSelect'
 import Component from './Movimientos.logica'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
-import { DECISIONES_MOVIMIENTO, SEGUIMIENTOS_MOVIMIENTO, useAhora, useMapa } from '@/comp/sesion'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/bpo/velo.css?inline'
@@ -18,26 +14,9 @@ const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function Movimientos(props: any) {
   const b = barraBpo()
-  const [cliente, elegirCliente] = useClienteBpo()
-  const decisiones = useMapa(DECISIONES_MOVIMIENTO)
-  const seguimientos = useMapa(SEGUIMIENTOS_MOVIMIENTO)
-  const ahora = useAhora()
-  const dc_ = useDC(Component, { ...props, firmas: firmasVisibles(cliente), decisiones, seguimientos, ahora, elegirCliente })
+  const dc_ = useDC(Component, props)
   const {
     accts,
-    askCli,
-    askCus,
-    askErr,
-    askOff,
-    askTo,
-    askTxt,
-    asking,
-    bosque,
-    cancelAsk,
-    hasBosque,
-    onAskTxt,
-    sendAsk,
-    undoDecision,
     clearFilters,
     clients,
     close,
@@ -57,6 +36,7 @@ export default function Movimientos(props: any) {
     goLista,
     groups,
     hasSel,
+    hasToast,
     headline,
     ht,
     isFlujo,
@@ -68,8 +48,6 @@ export default function Movimientos(props: any) {
     notify,
     onAcct,
     onClient,
-    onPer,
-    pers,
     onCls,
     pills,
     pillsLabel,
@@ -83,11 +61,14 @@ export default function Movimientos(props: any) {
     tOpen,
     tQ,
     tUncl,
+    toast,
+    toastUndo,
     togglePills,
     types,
     typesAll,
     typesAllOn,
     umbralTxt,
+    undo,
     vFlujo,
     vHist,
     vLista,
@@ -596,7 +577,6 @@ export default function Movimientos(props: any) {
               <h1>{headline}</h1> <div className="pg-meta">{meta}</div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <SelectorClienteBpo className="mv-cli" />
               <div className="seg" role="group" aria-label="Vista">
                 <button type="button" aria-pressed={vLista} onClick={goLista}>
                   Lista
@@ -610,27 +590,20 @@ export default function Movimientos(props: any) {
               </div>{' '}
               {notHist ? (
                 <>
-                  <RawSelect className="mv-sel" aria-label="Período" onChange={onPer}>
-                    {(pers ?? []).map((c: any, i: number) => (
-                      <option key={i} value={c?.v} data-sel={c?.sel || undefined}>
-                        {c?.name}
-                      </option>
-                    ))}
-                  </RawSelect>
-                  <RawSelect className="mv-sel" aria-label="Cliente" onChange={onClient}>
+                  <select className="mv-sel" aria-label="Cliente" onChange={onClient}>
                     {(clients ?? []).map((c: any, i268: number) => (
                       <option key={i268} value={c?.v} data-sel={c?.sel || undefined}>
                         {c?.name}
                       </option>
                     ))}
-                  </RawSelect>
-                  <RawSelect className="mv-sel" aria-label="Cuenta" onChange={onAcct}>
+                  </select>
+                  <select className="mv-sel" aria-label="Cuenta" onChange={onAcct}>
                     {(accts ?? []).map((c: any, i269: number) => (
                       <option key={i269} value={c?.v} data-sel={c?.sel || undefined}>
                         {c?.name}
                       </option>
                     ))}
-                  </RawSelect>
+                  </select>
                   <button className="btn btn-ghost" type="button" onClick={togglePills}>
                     {pillsLabel}
                   </button>
@@ -676,22 +649,6 @@ export default function Movimientos(props: any) {
                 </b>
                 <span className="s">{tBig?.s}</span>
               </button>
-            </div>
-          ) : null}{' '}
-          {hasBosque ? (
-            <div className="mv-bosque" role="group" aria-label="Movimientos por cliente">
-              {(bosque ?? []).map((c: any) => (
-                <button key={c?.id} className="mv-cl" type="button" onClick={c?.pick} title={`Ver solo ${c?.nombre}`}>
-                  <b>{c?.nombre}</b>
-                  <span>
-                    {c?.n} · {c?.neto}
-                  </span>
-                  <span className="s">
-                    <i className={`sq ${c?.alert ? 'resp' : 'ok'}`} />
-                    {c?.sub}
-                  </span>
-                </button>
-              ))}
             </div>
           ) : null}{' '}
           {isHist ? (
@@ -742,13 +699,13 @@ export default function Movimientos(props: any) {
                 {(ht?.sels ?? []).map((fl: any, i270: number) => (
                   <label key={i270} className="hx-f">
                     <span>{fl?.label}</span>
-                    <RawSelect className="input" onChange={fl?.on}>
+                    <select className="input" onChange={fl?.on}>
                       {(fl?.opts ?? []).map((o: any, i271: number) => (
                         <option key={i271} value={o?.v} data-sel={o?.sel || undefined}>
                           {o?.n}
                         </option>
                       ))}
-                    </RawSelect>
+                    </select>
                   </label>
                 ))}{' '}
                 {ht?.hasQ ? (
@@ -828,13 +785,13 @@ export default function Movimientos(props: any) {
               <div className="hx-pg">
                 <label>
                   Filas
-                  <RawSelect className="input" aria-label="Filas por página" onChange={ht?.onSize}>
+                  <select className="input" aria-label="Filas por página" onChange={ht?.onSize}>
                     {(ht?.sizes ?? []).map((o: any, i275: number) => (
                       <option key={i275} value={o?.v} data-sel={o?.sel || undefined}>
                         {o?.n}
                       </option>
                     ))}
-                  </RawSelect>
+                  </select>
                 </label>{' '}
                 <span>
                   {ht?.pageTxt}
@@ -889,7 +846,7 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq ok" />
                     <span>
-                      <b>Cuadrado</b>: registrado y cuadra con la cartola.
+                      <b>Confirmado</b>: registrado en el libro y confirmado.
                     </span>
                   </li>
                   <li>
@@ -902,26 +859,25 @@ export default function Movimientos(props: any) {
                   <li>
                     <i className="sq wait" />
                     <span>
-                      <b>En pregunta</b>: varenne preguntó y espera la respuesta.
+                      <b>Pendiente de confirmar</b>: falta la confirmación del custodio.
                     </span>
                   </li>
                   <li>
                     <i className="sq err" />
                     <span>
-                      <b>No cuadra con la cartola</b>: falta el movimiento de caja equivalente.
+                      <b>Con ítem en la cola</b>: tiene un ítem de trabajo asociado.
                     </span>
                   </li>
                   <li>
                     <i className="sq pend" />
                     <span>
-                      <b>Por liquidar</b>: operado; liquida después del corte.
+                      <b>Por liquidar</b>: operado; liquida después de la fecha de operación.
                     </span>
                   </li>
                   <li>
                     <i className="sq dif" />
                     <span>
-                      <b>Grande</b>: sobre el umbral de la firma ({umbralTxt}), firma otra persona. Es
-                      solo informativo.
+                      <b>Grande</b>: sobre el umbral de la firma ({umbralTxt}).
                     </span>
                   </li>
                 </ul>
@@ -975,11 +931,10 @@ export default function Movimientos(props: any) {
                         {g?.day}
                         {' · '}
                         {g?.n}
-                        {g?.net}
                       </div>{' '}
                       {(g?.rows ?? []).map((r: any, i278: number) => (
                         <button
-                          key={r?.clave_ ?? i278}
+                          key={i278}
                           className="mv-r"
                           type="button"
                           aria-selected={r?.selStr}
@@ -1126,78 +1081,46 @@ export default function Movimientos(props: any) {
                   {' · '}
                   {sel?.dateFull}
                 </span>{' '}
-                {sel?.hecho ? (
-                  <div className="mv-hecho" role="status">
-                    <span className={`chip ${sel?.chip ?? ''}`}>{sel?.hecho}</span>
-                    <span className="mini">por {sel?.hechoQuien}</span>
-                    <button className="btn btn-ghost" type="button" onClick={undoDecision}>
-                      Volver a como venía
-                    </button>
-                  </div>
-                ) : null}
-                {sel?.isUncl && !asking ? (
+                {sel?.isUncl ? (
                   <div className="dr-acts">
                     <button className="btn btn-accent" type="button" onClick={register}>
                       Registrar
                     </button>
-                    <button className="btn btn-secondary" type="button" onClick={askCli}>
+                    <a className="btn btn-secondary" href="#mensajes">
                       Preguntar al cliente
-                    </button>
+                    </a>
                   </div>
-                ) : null}
-                {sel?.isOpen && !asking ? (
+                ) : null}{' '}
+                {sel?.isOpen ? (
                   <div className="dr-acts">
-                    <button className="btn btn-accent" type="button" onClick={askCus}>
+                    <a className="btn btn-accent" href="#mensajes">
                       Preguntar al custodio
-                    </button>
+                    </a>
                     <button className="btn btn-secondary" type="button" onClick={markPend}>
                       Marcar por liquidar
                     </button>
                   </div>
-                ) : null}
-                {asking ? (
-                  <div className="mv-ask">
-                    <label htmlFor="mvAsk">{askTo}</label>
-                    <textarea id="mvAsk" className="input" rows={4} value={askTxt} onChange={onAskTxt} />
-                    {askErr ? <span className="mv-err">{askErr}</span> : null}
-                    <div className="dr-acts">
-                      <button className="btn btn-accent" type="button" disabled={askOff} onClick={sendAsk}>
-                        Enviar pregunta
-                      </button>
-                      <button className="btn btn-ghost" type="button" onClick={cancelAsk}>
-                        Cancelar
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
+                ) : null}{' '}
                 {sel?.isQ ? (
                   <div className="dr-acts">
-                    {sel?.noRec ? (
-                      <button className="btn btn-accent" type="button" onClick={remind}>
-                        Recordar a la firma
-                      </button>
-                    ) : (
-                      <span className="chip c-wait">{sel?.recTxt}</span>
-                    )}
-                    <a className="btn btn-secondary" href="/bpo/main">
+                    <a className="btn btn-accent" href="#mensajes">
                       Ver la pregunta
                     </a>
+                    <button className="btn btn-secondary" type="button" onClick={remind}>
+                      Recordar a la firma
+                    </button>
                   </div>
-                ) : null}
+                ) : null}{' '}
                 {sel?.isPend ? (
                   <div className="dr-acts">
-                    {sel?.noAvi ? (
-                      <button className="btn btn-accent" type="button" onClick={notify}>
-                        Avisarme si no llega
-                      </button>
-                    ) : (
-                      <span className="chip c-pend">{sel?.aviTxt}</span>
-                    )}
+                    <button className="btn btn-accent" type="button" onClick={notify}>
+                      Avisarme si no llega
+                    </button>
                     <a className="btn btn-secondary" href="/bpo/cartola360">
                       Ver en la cartola
                     </a>
                   </div>
-                ) : null}
+                ) : null}{' '}
                 {sel?.isDone ? (
                   <div className="dr-acts">
                     <a className="btn btn-secondary" href="/bpo/activos">
@@ -1219,12 +1142,6 @@ export default function Movimientos(props: any) {
                   </span>
                   <span>Instrumento</span>
                   <span className="v">{sel?.inst}</span>
-                  {sel?.glosa ? (
-                    <>
-                      <span>Glosa de la cartola</span>
-                      <span className="v">{sel?.glosa}</span>
-                    </>
-                  ) : null}
                   <span>Cantidad × precio</span>
                   <span className="v">
                     {sel?.qty}
@@ -1263,13 +1180,13 @@ export default function Movimientos(props: any) {
                     </div>{' '}
                     <div className="mv-fld">
                       <label htmlFor="mvCls">Registrar como</label>
-                      <RawSelect id="mvCls" className="mv-sl" onChange={onCls}>
+                      <select id="mvCls" className="mv-sl" onChange={onCls}>
                         {(clsOpts ?? []).map((o: any, i280: number) => (
                           <option key={i280} value={o?.v} data-sel={o?.sel || undefined}>
                             {o?.n}
                           </option>
                         ))}
-                      </RawSelect>
+                      </select>
                     </div>
                   </>
                 ) : null}{' '}
@@ -1300,7 +1217,7 @@ export default function Movimientos(props: any) {
                 {sel?.isDone ? (
                   <div className="mv-note" style={{ background: 'var(--ok-bg)' }}>
                     <span className="chip c-ok" style={{ justifySelf: 'start' }}>
-                      Cuadrado
+                      Confirmado
                     </span>
                     <span>{sel?.why}</span>
                   </div>
@@ -1320,6 +1237,18 @@ export default function Movimientos(props: any) {
               </div>
             </aside>
           </>
+        ) : null}{' '}
+        {hasToast ? (
+          <div className="toast" role="status">
+            <div className="snackbar">
+              {toast}
+              {toastUndo ? (
+                <button type="button" onClick={undo}>
+                  Deshacer
+                </button>
+              ) : null}
+            </div>
+          </div>
         ) : null}
       </div>
     </>

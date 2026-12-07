@@ -121,13 +121,6 @@ export interface FilaClase {
   /** Posición (0–100) para dibujar la marca, a una escala de 0 a 70 %. */
   posPeso: number
   posObjetivo: number
-  /** Rango de la política (min y max en %) y su posición en la misma escala; null si el alcance no tiene perfil único. */
-  min: string | null
-  max: string | null
-  posMin: number
-  posMax: number
-  /** Dónde queda el peso frente al rango («dentro», «sobre», «bajo»); null sin perfil único. */
-  estado: 'dentro' | 'sobre' | 'bajo' | null
 }
 
 export interface TramoApilado {
@@ -182,8 +175,6 @@ export interface ModeloCartola360 {
   ventanaRotulo: string
   esCartera: boolean
   titulo: string
-  /** Título con la comparación frente a la referencia (cuando hay cierre suficiente). */
-  tituloRef: string
   meta: string
   kpis: Kpi[]
   kpis2: Kpi[]
@@ -208,7 +199,7 @@ export interface ModeloCartola360 {
   liquidez: { titulo: string; plazos: AlcanceRef['liquidez']['plazos'] } | null
   esperados: { titulo: string; sub: string; meses: AlcanceRef['flujosEsperados']['meses'] } | null
   rentaFija: { titulo: string; sub: string; rf: RentaFija } | null
-  posiciones: { total: number; filas: FilaPosicion[]; pesoDiez: string | null }
+  posiciones: { total: number; filas: FilaPosicion[] }
   senales: Senal[]
   calidad: Calidad[]
   metodo: string
@@ -356,12 +347,16 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     { l: 'Beta frente a la referencia', n: conDato(rg?.beta, (x) => numero(x, 2)), s: '12 meses, mensual' },
     { l: 'Liquidez a 7 días', n: conDato(extra?.liquidez.sieteDias, (x) => porcentaje(x, 1)), s: 'del patrimonio, en una semana' },
     {
-      l: 'Rentas próximas 12 meses',
-      n: extra ? millones(extra.flujosEsperados.rentas, mon) : millones(r.dividendosPeriodo, mon),
-      s: extra ? 'cupones y dividendos proyectados' : `dividendos del período · ${numero(String(r.posiciones))} posiciones`,
+      l: 'Dividendos del período',
+      n: millones(r.dividendosPeriodo, mon),
+      s: `${numero(String(r.posiciones))} posiciones`,
     },
     { l: 'Costo total (TER)', n: conDato(extra?.ter, (x) => porcentaje(x, 2)), s: '12 meses, sobre el patrimonio medio' },
-    { l: 'Cumplimiento de política', n: cumplimiento(a, mon).v, s: cumplimiento(a, mon).s },
+    {
+      l: 'No realizado',
+      n: mmConSigno(r.noRealizado, mon),
+      s: `costo ${millones(r.costo, mon)}`,
+    },
   ]
 
   const puntos = r.serie.map((p) => ({ etiqueta: mesCorto(p.fecha), valor: p.valor }))
@@ -474,11 +469,6 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     rango: rangoTexto(perfil?.id, c, extra),
     posPeso: pos(pesoClase(r, c)),
     posObjetivo: pos(objetivo ? (objetivo[c] ?? null) : null),
-    min: perfil ? (rangoPolitica(perfil.id, c)?.min ?? null) : null,
-    max: perfil ? (rangoPolitica(perfil.id, c)?.max ?? null) : null,
-    posMin: pos(perfil ? (rangoPolitica(perfil.id, c)?.min ?? null) : null),
-    posMax: pos(perfil ? (rangoPolitica(perfil.id, c)?.max ?? null) : null),
-    estado: perfil ? (extra?.desvios?.[c]?.estado ?? null) : null,
   }))
   const composicion = {
     titulo: perfil ? `Peso por clase frente al objetivo del perfil ${perfil.nombre.toLowerCase()}.` : 'Peso por clase de activo.',
@@ -627,12 +617,6 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
     ventanaRotulo: vRot,
     esCartera,
     titulo,
-    tituloRef:
-      twr !== null && refV
-        ? `${a.nombre} rindió ${porcentaje(twr, 2, true)} en ${vRot.toLowerCase()} y ${
-            signo(refV.exceso) < 0 ? 'queda bajo' : signo(refV.exceso) > 0 ? 'supera a' : 'iguala a'
-          } su referencia${signo(refV.exceso) === 0 ? '' : ` por ${numero(refV.exceso.replace('-', ''), 2)} ${refV.exceso.replace('-', '') === '1.00' ? 'punto' : 'puntos'}`}.`
-        : titulo,
     meta,
     kpis,
     kpis2,
@@ -675,11 +659,7 @@ export function modeloCartola360(claveAlcance: string, ventanaId: string, moneda
           rf: extra.rentaFija,
         }
       : null,
-    posiciones: {
-      total: pos0.length,
-      filas: filasPos,
-      pesoDiez: extra?.concentracion.diez ?? null,
-    },
+    posiciones: { total: pos0.length, filas: filasPos },
     senales,
     calidad,
     metodo: snap.metodo,

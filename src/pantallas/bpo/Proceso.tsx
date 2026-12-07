@@ -11,65 +11,13 @@ import hVkBpo from '@/estilos/vk-bpo.css?inline'
 import hVelo from '@/estilos/bpo/velo.css?inline'
 import css from './Proceso.css?inline'
 import ImportCartola from './Cartola'
-import { useEffect, useMemo } from 'react'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { TODAS, firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
-import { elegirFirma } from '@/datos/firmas'
-import { resolucionesDeFirma } from '@/datos/cola-sesion'
-import {
-  CARTOLAS_BPO,
-  CIERRES_PUBLICADOS,
-  ENVIOS_CARTOLA,
-  ENVIOS_VALORIZACION,
-  RESOLUCIONES_CASO,
-  SOLICITUDES_FAMILIA,
-  useAhora,
-  useMapa,
-} from '@/comp/sesion'
-import { deFirma } from './Proceso.cartolas'
-import { FIRMA_ID, ROTULO } from './Proceso.datos'
-import { procesoFirmas } from './Proceso.firmas'
-import ProcesoBosque from './Proceso.bosque'
+import { avisarAccion } from '@/comp/Aviso'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Proceso(props: any) {
-  const [elegido, elegir] = useClienteBpo()
-  const todas = elegido === TODAS
-  // Elegir un cliente que no es la firma activa la activa (recarga: los datos de la firma se leen una vez por carga).
-  useEffect(() => {
-    if (!todas && elegido !== FIRMA_ID) elegirFirma(elegido)
-  }, [todas, elegido])
-  const todasRes = useMapa(RESOLUCIONES_CASO)
-  const resol = useMemo(() => resolucionesDeFirma(todasRes, FIRMA_ID), [todasRes])
-  const solic = useMapa(SOLICITUDES_FAMILIA)
-  const envios = useMapa(ENVIOS_VALORIZACION)
-  const ahora = useAhora()
-  const filas = useMemo(() => (todas ? procesoFirmas(firmasVisibles(TODAS), todasRes) : []), [todas, todasRes])
-  const cartolasBpo = useMapa(CARTOLAS_BPO)
-  const publicados = useMapa(CIERRES_PUBLICADOS)
-  const enviosCartola = useMapa(ENVIOS_CARTOLA)
-  const cartolas = useMemo(() => deFirma(cartolasBpo, FIRMA_ID), [cartolasBpo])
-  const publicado = useMemo(
-    () => Object.values(deFirma(publicados, FIRMA_ID)).sort((a, b) => b.en - a.en)[0],
-    [publicados],
-  )
-  const enviadas = useMemo(() => Object.values(deFirma(enviosCartola, FIRMA_ID)), [enviosCartola])
-  const dc_ = useDC(Component, {
-    ...props,
-    resol,
-    solic,
-    envio: envios[FIRMA_ID],
-    cartolas,
-    publicado,
-    enviadas,
-    ahora,
-  })
+  const dc_ = useDC(Component, props)
   const {
-    sent,
-    sentTxt,
-    unsend,
-    unsendMsg,
     autoRules,
     barTxt,
     bkRows,
@@ -681,37 +629,31 @@ export default function Proceso(props: any) {
         <div className="pg">
           <div className="page-head" style={{ alignItems: 'flex-end' }}>
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-              <h1>Proceso del día</h1> <div className="pg-meta">{todas ? `${ROTULO} · ${filas.length} clientes · ${filas.reduce((n, f) => n + f.familias, 0)} familias y clientes` : metaTxt}</div>
+              <h1>Proceso del día</h1> <div className="pg-meta">{metaTxt}</div>
             </div>{' '}
             <div className="ph-acts">
-              <SelectorClienteBpo className="pr-sel" />
               <a className="btn btn-secondary tk-sm" href="/bpo/flujo">
                 Abrir flujo de ingesta
               </a>
-              {hasPrev && !todas ? (
+              {hasPrev ? (
                 <button className="btn btn-secondary tk-sm" type="button" onClick={prev}>
                   {prevL}
                 </button>
               ) : null}
-              {!todas ? (
-                <button
-                  className="btn btn-primary tk-sm"
-                  type="button"
-                  onClick={next}
-                  disabled={nextOff}
-                >
-                  {nextL}
-                  <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M4 10h11M11 6l4 4-4 4" />
-                  </svg>
-                </button>
-              ) : null}
+              <button
+                className="btn btn-primary tk-sm"
+                type="button"
+                onClick={next}
+                disabled={nextOff}
+              >
+                {nextL}
+                <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4 10h11M11 6l4 4-4 4" />
+                </svg>
+              </button>
             </div>
           </div>{' '}
-          <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="cli dt" />{' '}
-          {todas ? <ProcesoBosque filas={filas} elegir={elegir} rotulo={ROTULO} /> : null}
-          {!todas ? (
-          <>
+          <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt" />{' '}
           <nav className="wz" aria-label="Pasos del proceso">
             {(steps ?? []).map((s: any, i334: number) => (
               <Fragment key={i334}>
@@ -1152,13 +1094,6 @@ export default function Proceso(props: any) {
                         <span className="s">{t?.s}</span>
                       </button>
                     ))}
-                    <div className="vnode" style={{ cursor: 'default', opacity: 0.7 }}>
-                      <span className="k" style={{ justifyContent: 'space-between' }}>
-                        Otras casuísticas
-                        <span className="vnum">0</span>
-                      </span>
-                      <span className="s">Duplicados (QC-07) y retroactivos (QC-10)</span>
-                    </div>
                   </div>{' '}
                   <section className="eq-sec" aria-label="Casos">
                     <div className="eq-h">
@@ -1190,7 +1125,7 @@ export default function Proceso(props: any) {
                         <div className="eqh" role="row">
                           <span role="columnheader">#</span>
                           <span role="columnheader">Caso</span>
-                          <span role="columnheader">Vence</span>
+                          <span role="columnheader">Abierto</span>
                           <span role="columnheader">Estado</span>
                           <span role="columnheader" className="n">
                             Certeza
@@ -1277,7 +1212,7 @@ export default function Proceso(props: any) {
                       </button>
                     ))}
                     <span className="mini cp-pf-h">
-                      Prioridad 1 vence antes de las 11:00 · 2 hasta las 11:30 · 3 después o sin plazo
+                      Vence: plazo de liberación de la cartola; liberada muestra la hora en que se liberó.
                     </span>
                   </div>{' '}
                   <div className="vk-w" data-vk-w="cn-cart">
@@ -1440,16 +1375,6 @@ export default function Proceso(props: any) {
           ) : null}{' '}
           {s4 ? (
             <>
-              {sent ? (
-                <div className="vnote ok">
-                  <span>
-                    <b>{sentTxt}</b> La valorización es automática; las que faltan entran cuando se completen.
-                  </span>
-                  <button className="btn btn-secondary tk-sm" type="button" onClick={unsend}>
-                    Deshacer
-                  </button>
-                </div>
-              ) : null}
               {(sinConciliar ?? []).map((c: any, i366: number) => (
                 <div key={i366} className="vnote warn">
                   <span>
@@ -1587,8 +1512,6 @@ export default function Proceso(props: any) {
           <div className="wz-foot wz-note">
             <span className="mini">{barTxt}</span> <span className="sp" />
           </div>
-          </>
-          ) : null}
         </div>{' '}
         <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
           <symbol id="p-aprobar" viewBox="0 0 20 20">
@@ -1694,14 +1617,6 @@ export default function Proceso(props: any) {
                           Enviar a la familia
                         </button>
                       ) : null}
-                      {m?.sent ? (
-                        <>
-                          <span className="chip st-run">{m?.sentTxt}</span>
-                          <button className="btn btn-ghost tk-sm" type="button" onClick={unsendMsg}>
-                            Deshacer
-                          </button>
-                        </>
-                      ) : null}
                       <button className="btn btn-secondary tk-sm" type="button" onClick={close}>
                         Cerrar
                       </button>
@@ -1749,37 +1664,7 @@ export default function Proceso(props: any) {
                         Detalle
                       </button>
                     </div>{' '}
-                    {jc?.isJus && jc?.done ? (
-                      <div className="jc">
-                        <div className="vnote ok pr-done">
-                          <span>
-                            <b>
-                              {jc?.doneLbl}
-                              {' · '}
-                              {jc?.doneBy}
-                            </b>
-                            <span className="mini">{jc?.doneT}</span>
-                            <span>{jc?.doneD}</span>
-                            {jc?.doneE ? <span className="mini">Evidencia: {jc?.doneE}</span> : null}
-                          </span>
-                          <button className="btn btn-secondary tk-sm" type="button" onClick={jc?.undo}>
-                            Deshacer
-                          </button>
-                        </div>
-                        <div className="jc-act">
-                          <button className="btn btn-primary" type="button" onClick={nav?.next}>
-                            Siguiente caso
-                          </button>
-                          <span className="mini">
-                            {'Caso '}
-                            {nav?.i}
-                            {' de '}
-                            {nav?.n}
-                          </span>
-                        </div>
-                      </div>
-                    ) : null}
-                    {jc?.isJus && !jc?.done ? (
+                    {jc?.isJus ? (
                       <div className="jc">
                         <p className="jc-lead">
                           {'Explica '}
@@ -1853,33 +1738,11 @@ export default function Proceso(props: any) {
                             <div className="jc-f">
                               <div className="jc-lr">
                                 <span className="jc-l">Tipo de justificación</span>
-                                <button className="jc-use" type="button" onClick={jc?.togCls}>
-                                  {jc?.clsBtn}
-                                </button>
                               </div>{' '}
                               <div className="jc-cls">
                                 <span className="chip chip-info">{jc?.cls}</span>
                                 <span className="mini">{jc?.clsSub}</span>
                               </div>{' '}
-                              {jc?.clsOpen ? (
-                                <div
-                                  className="jc-types"
-                                  role="radiogroup"
-                                  aria-label="Cambiar clasificación"
-                                >
-                                  {(jc?.clsOpts ?? []).map((t: any, iCls: number) => (
-                                    <button
-                                      key={iCls}
-                                      type="button"
-                                      role="radio"
-                                      aria-checked={t?.on}
-                                      onClick={t?.pick}
-                                    >
-                                      {t?.l}
-                                    </button>
-                                  ))}
-                                </div>
-                              ) : null}
                             </div>{' '}
                             <div className="jc-f">
                               <span className="jc-l">Causa</span>
@@ -2028,7 +1891,6 @@ export default function Proceso(props: any) {
                           >
                             {jc?.addL}
                           </button>{' '}
-                          {jc?.addHint ? <span className="mini">{jc?.addHint}</span> : null}
                           {jc?.showEsc ? (
                             <button
                               className="btn btn-secondary"
@@ -2095,7 +1957,7 @@ export default function Proceso(props: any) {
                               <button
                                 className="btn btn-secondary tk-sm"
                                 type="button"
-                                onClick={jc?.verOriginal}
+                                onClick={avisarAccion}
                               >
                                 Ver original
                               </button>

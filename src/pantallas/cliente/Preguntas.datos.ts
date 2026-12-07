@@ -1,11 +1,7 @@
 // Datos de Mensajes (canales por familia y automatizaciones). Propios de la pantalla y coherentes con
 // Quillay Patrimonial: familias F01–F12, personas P-xx y los ítems de la cola. Ninguna cifra se calcula.
-import type PREGUNTAS from '@/datos/extra/preguntas.json'
-import { extraActiva } from '@/datos/firma-activa'
+import datos from '@/datos/extra/preguntas.json'
 import { nombreFamilia } from '@/varenne/lectura'
-
-// Extra de la firma activa (Quillay: src/datos/extra/preguntas.json; las demás: extra/firmas/<ID>/preguntas.json).
-const datos = await extraActiva<typeof PREGUNTAS>('preguntas')
 
 export interface MensajeDia {
   dia: string
@@ -51,23 +47,9 @@ export interface Automatizacion {
 
 export const ROTULO = datos.rotulo
 export const CANALES = datos.canales as Canal[]
-/** Canal interno de la firma con varenne (sin familia): su propio hilo. */
-export interface CanalInterno {
-  nombre: string
-  ultimo: string
-  meta: string
-  mensajes: Mensaje[]
-}
-export const INTERNOS = datos.internos as CanalInterno[]
+export const INTERNOS = datos.internos as { nombre: string; ultimo: string }[]
 export const AUTOMATIZACIONES = datos.automatizaciones as Automatizacion[]
 export const USUARIO_INICIALES = datos.usuario.iniciales
-
-/** Mes de los envíos de las automatizaciones: el del corte de la firma (p. ej. «nov 2026»). */
-export const PERIODO_ENVIOS = (() => {
-  const [a, m] = datos.corte.split('-').map(Number)
-  const mes = new Date(Date.UTC(a, m - 1, 1)).toLocaleDateString('es-CL', { month: 'short', timeZone: 'UTC' })
-  return `${mes.replace('.', '')} ${a}`
-})()
 
 /** El nombre del canal sale de la firma (Quillay); si no existe la familia, se conserva el del ejemplo. */
 export const nombreCanal = (c: Canal): string => {

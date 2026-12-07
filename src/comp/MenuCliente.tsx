@@ -4,7 +4,6 @@ import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import { contadoresMenu } from '@/datos/vistas-barra'
-import { DECISIONES_CIERRE, RESPUESTAS_PREGUNTAS, useMapa } from '@/comp/sesion'
 import {
   ENTRADAS_MENU,
   PIE_MENU,
@@ -25,10 +24,7 @@ export default function MenuCliente() {
   const { pathname } = useLocation()
   const activa = entradaActiva(pathname)
   const iActiva = ENTRADAS_MENU.findIndex((e) => e === activa)
-  // Lo respondido o decidido en la sesión baja los números del menú (mismas claves que Main, Tickets y SLA).
-  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
-  const decisiones = useMapa(DECISIONES_CIERRE)
-  const contadores = contadoresMenu({ respuestas, decisiones })
+  const contadores = contadoresMenu()
   const teclas = teclasMenu()
   return (
     <>

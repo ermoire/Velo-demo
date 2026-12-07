@@ -1,21 +1,12 @@
 // Cuerpo de la Cartola 360 (BPO): título, filtros y los bloques. Todo sale de modeloCartola360().
-// Multi-cliente: con «Todos los clientes» se ve el bosque (las 4 firmas y sus 72 familias); al elegir un cliente o una
-// familia se abre su cartola (alcance en ?alcance=). «Guardar vista» y «Enviar a revisión» quedan en la sesión.
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import BosqueBpo from '@/comp/BosqueBpo'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { abrirEnFirma, useFirmaBpo } from '@/comp/firma-bpo'
-import { definirMapa, haceCuanto, useAhora, useMapa } from '@/comp/sesion'
-import { useClienteBpo } from '@/datos/cliente-bpo'
-import { ANALISTA_ID, HEAD_ID } from '@/datos/vistas-bpo'
-import { nombrePersona } from '@/varenne/lectura'
+import { avisarAccion } from '@/comp/Aviso'
 import { SIN_DATO } from '@/datos/vistas'
 import { modeloCartola360, opcionesAlcance, opcionesVentana, resumenDe } from '@/datos/vistas-cartola360'
 import type { Kpi } from '@/datos/vistas-cartola360'
 import { DATOS } from '@/datos/vistas'
 import { etiquetaMoneda, numero, porcentaje } from '@/varenne/formato'
-import { Apilada, BarrasH, BarrasMeses, CascadaPuente, COLORES_APILADA, LineaSerie, SinDatoBloque } from './Cartola360.graficos'
+import { Apilada, BarrasH, BarrasMeses, COLORES_APILADA, LineaSerie, SinDatoBloque } from './Cartola360.graficos'
 import { BarrasContribucion, BarrasLiquidez, CurvaCaida, FlujosEsperados, RentaFijaBloque } from '@/comp/GraficosRendimiento'
 import { fecha } from '@/varenne/formato'
 
@@ -32,19 +23,6 @@ const SECCIONES: [string, string][] = [
   ['Señales y calidad', 's-sig'],
 ]
 
-// Rótulo corto de cada línea del puente bajo su barra (como la cascada de referencia).
-const CORTA: Record<string, string> = {
-  'Patrimonio inicial': 'Valor inicial',
-  'Dividendos e intereses': 'Rentas',
-  'Gastos y comisiones': 'Gastos',
-  Valorización: 'Mercado',
-  'Efecto cambiario': 'Moneda',
-  'Pendiente de confirmar': 'Por confirmar',
-  'Patrimonio final': 'Valor final',
-}
-
-const ESTADO_RANGO = { dentro: 'en rango', sobre: 'sobre el máximo', bajo: 'bajo el mínimo' } as const
-
 const irA = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 const Cifra = ({ k }: { k: Kpi }) => (
@@ -59,153 +37,45 @@ const Cifra = ({ k }: { k: Kpi }) => (
 )
 
 function Tabla({ cols, nombre, children }: { cols: string; nombre: string; children: React.ReactNode }) {
-  // Enganchada al kit de tablas solo para que «Exportar › Excel» la incluya (sin ordenar ni filtrar: el DOM es de React).
-  const id = `c360-${nombre
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[^a-z0-9]+/g, '-')}`
   return (
-    <div className="vk-w" data-vk-w={id}>
-      <div
-        className="x-t"
-        style={{ '--cols': cols } as React.CSSProperties}
-        role="table"
-        aria-label={nombre}
-        data-vk={id}
-        data-vk-name={nombre}
-        data-vk-h=".x-th"
-        data-vk-r=".x-tr"
-        data-vk-off="sort,filter,full"
-        data-vk-inline="1"
-      >
+    <div className="vk-w">
+      <div className="x-t" style={{ '--cols': cols } as React.CSSProperties} role="table" aria-label={nombre}>
         {children}
       </div>
     </div>
   )
 }
 
-/** Vista guardada en la sesión (alcance, período y moneda), por firma. */
-interface VistaGuardada {
-  nombre: string
-  clave: string
-  ventana: string
-  moneda: string
-  en: number
-}
-const VISTAS_360 = definirMapa<VistaGuardada>('bpo.cartola360.vistas')
-/** Cartola enviada a revisión del Head del BPO, por firma, alcance y período. */
-interface EnRevision {
-  personaId: string
-  revisorId: string
-  en: number
-}
-const REVISION_360 = definirMapa<EnRevision>('bpo.cartola360.revision')
-
-const ALCANCE_INICIAL = 'cartera:C01'
-
 export default function Cartola360Cuerpo() {
-  const f = useFirmaBpo()
-  const [, setQs] = useSearchParams()
-  const [, elegir] = useClienteBpo()
-  if (f.cargando)
-    return (
-      <div className="pg ct2" role="status">
-        Abriendo el cliente elegido…
-      </div>
-    )
-  if (f.todas)
-    return (
-      <BosqueBpo
-        modo="familias"
-        pantalla="Cartola 360"
-        onFirma={(id) => {
-          if (id !== f.firmaId) return abrirEnFirma(id, '/bpo/cartola360?alcance=organizacion')
-          elegir(id)
-          setQs({ alcance: 'organizacion' })
-        }}
-        onFamilia={(x) => {
-          const alc = `familia:${x.familiaId}`
-          if (x.firmaId !== f.firmaId) return abrirEnFirma(x.firmaId, `/bpo/cartola360?alcance=${alc}`)
-          elegir(x.firmaId)
-          setQs({ alcance: alc })
-        }}
-      />
-    )
-  return <Detalle firmaId={f.firmaId} />
-}
-
-function Detalle({ firmaId }: { firmaId: string }) {
-  const [qs, setQs] = useSearchParams()
-  const pedido = qs.get('alcance')
-  const clave = pedido && DATOS.alcances[pedido] ? pedido : ALCANCE_INICIAL
-  const setClave = (c: string) => setQs((q) => (q.set('alcance', c), q), { replace: true })
+  const [clave, setClave] = useState('cartera:C01')
   const [ventana, setVentana] = useState(DATOS.ventanas[0]?.id ?? '2026-11')
   const [moneda, setMoneda] = useState('CLP')
-  const vistas = useMapa(VISTAS_360)
-  const revision = useMapa(REVISION_360)
-  const ahora = useAhora()
   const m = modeloCartola360(clave, ventana, moneda)
   const opciones = opcionesAlcance()
   if (!m) return <div className="pg ct2">{SIN_DATO}</div>
   const monedas = [...new Set(m.alcance.monedas.map((x) => x.moneda))]
   const monSel = resumenDe(m.alcance, moneda)?.moneda ?? monedas[0] ?? 'CLP'
-  const rotVentana = opcionesVentana().find((v) => v.id === ventana)?.rotulo ?? ventana
-  const claveVista = `${firmaId}/${clave}|${ventana}|${monSel}`
-  const guardada = vistas[claveVista]
-  const misVistas = Object.entries(vistas)
-    .filter(([k]) => k.startsWith(`${firmaId}/`))
-    .sort((a, b) => a[1].en - b[1].en)
-  const claveRev = `${firmaId}/${clave}|${ventana}`
-  const enRev = revision[claveRev]
-  const guardar = () =>
-    VISTAS_360.hacer(claveVista, { nombre: `${m.alcance.nombre} · ${rotVentana} · ${etiquetaMoneda(monSel)}`, clave, ventana, moneda: monSel, en: Date.now() }, 'Vista guardada', {
-      detalle: `${m.alcance.nombre} · ${rotVentana} · ${etiquetaMoneda(monSel)}`,
-    })
-  const aplicar = (v: VistaGuardada) => {
-    setClave(v.clave)
-    setVentana(v.ventana)
-    setMoneda(v.moneda)
-  }
-  const enviar = () =>
-    REVISION_360.hacer(claveRev, { personaId: ANALISTA_ID, revisorId: HEAD_ID, en: Date.now() }, `Cartola enviada a revisión · ${m.alcance.nombre}`, {
-      detalle: `La revisa ${nombrePersona(HEAD_ID)} (Head del BPO) antes de liberarla · ${rotVentana}`,
-    })
 
   return (
     <div className="pg ct2">
       <div className="page-head">
         <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-          <h1>{m.tituloRef}</h1>
+          <h1>{m.titulo}</h1>
           <div className="pg-meta">{m.meta}</div>
         </div>
         <div className="ph-acts">
-          <button className="btn btn-secondary" type="button" onClick={guardar} disabled={!!guardada} title={guardada ? 'Esta combinación ya está en tus vistas' : undefined}>
-            {guardada ? `Vista guardada · ${haceCuanto(guardada.en, ahora)}` : 'Guardar vista'}
+          <button className="btn btn-secondary" type="button" onClick={avisarAccion}>
+            Guardar vista
           </button>
           <button className="btn btn-secondary" type="button" data-vk-pgx="1">
             Exportar
           </button>
-          <button className="btn btn-accent" type="button" onClick={enviar} disabled={!!enRev}>
-            {enRev ? `En revisión · ${haceCuanto(enRev.en, ahora)}` : 'Enviar a revisión'}
+          <button className="btn btn-accent" type="button" onClick={avisarAccion}>
+            Enviar a revisión
           </button>
         </div>
       </div>
-      {enRev ? (
-        <div className="c360-nota" role="status">
-          <span>
-            <b>Enviada a revisión</b> de {nombrePersona(enRev.revisorId)} (Head del BPO) · {haceCuanto(enRev.en, ahora)}. La cartola de {m.alcance.nombre} ({rotVentana}) espera su segunda firma.
-          </span>
-          <button
-            className="btn btn-secondary tk-sm"
-            type="button"
-            onClick={() => REVISION_360.hacer(claveRev, undefined, `Revisión retirada · ${m.alcance.nombre}`, { detalle: 'Vuelve a quedar en tus manos' })}
-          >
-            Retirar de revisión
-          </button>
-        </div>
-      ) : null}
       <div className="ct-f">
-        <SelectorClienteBpo variante="caja" />
         <label>
           Alcance
           <select aria-label="Alcance" value={clave} onChange={(e) => setClave(e.target.value)}>
@@ -247,21 +117,6 @@ function Detalle({ firmaId }: { firmaId: string }) {
           </select>
         </label>
       </div>
-      {misVistas.length ? (
-        <div className="c360-vistas" aria-label="Tus vistas guardadas">
-          <span>Tus vistas</span>
-          {misVistas.map(([k, v]) => (
-            <span key={k} className={`c360-v ${k === claveVista ? 'on' : ''}`}>
-              <button type="button" onClick={() => aplicar(v)} aria-pressed={k === claveVista}>
-                {v.nombre}
-              </button>
-              <button type="button" aria-label={`Quitar la vista ${v.nombre}`} onClick={() => VISTAS_360.hacer(k, undefined, 'Vista quitada', { detalle: v.nombre })}>
-                ×
-              </button>
-            </span>
-          ))}
-        </div>
-      ) : null}
       <nav className="ct-nav" aria-label="Secciones de la cartola">
         {SECCIONES.map(([l, id]) => (
           <button key={id} type="button" onClick={irA(id)}>
@@ -308,29 +163,21 @@ function Detalle({ firmaId }: { firmaId: string }) {
               <div className="x-s">{m.puente.sub}</div>
             </div>
           </div>
-          <CascadaPuente lineas={m.puente.lineas.map((l) => ({ ...l, corta: CORTA[l.etiqueta] }))} moneda={m.moneda} />
-          <p className="mini">
-            Mercado es el cambio de precio en moneda local; moneda es el efecto del tipo de cambio; rentas son dividendos, cupones e
-            intereses cobrados. Cifras en millones de {etiquetaMoneda(m.moneda)}.
-          </p>
-          <details className="mt">
-            <summary>Ver el puente al peso</summary>
-            <Tabla cols="minmax(0,1.5fr) minmax(0,1fr)" nombre="Puente del patrimonio">
-              <div className="x-th" role="row">
-                <span>Concepto</span>
-                <span className="r">Monto, {etiquetaMoneda(m.moneda)}</span>
+          <Tabla cols="minmax(0,1.5fr) minmax(0,1fr)" nombre="Puente del patrimonio">
+            <div className="x-th" role="row">
+              <span>Concepto</span>
+              <span className="r">Monto, {etiquetaMoneda(m.moneda)}</span>
+            </div>
+            {m.puente.lineas.map((l) => (
+              <div className={`x-tr${l.total ? ' tot' : ''}`} role="row" key={l.etiqueta}>
+                <span>
+                  {l.etiqueta}
+                  {l.monto === null && l.motivo ? <small>{l.motivo}</small> : null}
+                </span>
+                <span className="r">{l.monto === null ? SIN_DATO : numero(l.monto, m.moneda === 'CLP' ? 0 : 2, !l.total)}</span>
               </div>
-              {m.puente.lineas.map((l) => (
-                <div className={`x-tr${l.total ? ' tot' : ''}`} role="row" key={l.etiqueta}>
-                  <span>
-                    {l.etiqueta}
-                    {l.monto === null && l.motivo ? <small>{l.motivo}</small> : null}
-                  </span>
-                  <span className="r">{l.monto === null ? '—' : numero(l.monto, m.moneda === 'CLP' ? 0 : 2, !l.total)}</span>
-                </div>
-              ))}
-            </Tabla>
-          </details>
+            ))}
+          </Tabla>
         </section>
 
         <section className="x-card c7" id="s-ren" aria-labelledby="s-ren-t">
@@ -369,8 +216,8 @@ function Detalle({ firmaId }: { firmaId: string }) {
               <span className="r">Referencia</span>
               <span className="r">Exceso, pts</span>
             </div>
-            {m.periodos.filas.map((f, i) => (
-              <div className="x-tr" role="row" key={`${f.etiqueta}-${i}`}>
+            {m.periodos.filas.map((f) => (
+              <div className="x-tr" role="row" key={f.etiqueta}>
                 <span>{f.etiqueta}</span>
                 <span className="r">{f.cartera}</span>
                 <span className="r">{f.referencia}</span>
@@ -411,7 +258,7 @@ function Detalle({ firmaId }: { firmaId: string }) {
                             }
                       }
                     >
-                      {c.tipo === 'e' ? '·' : c.texto}
+                      {c.texto}
                     </span>
                   ))}
                   <span className="hc num t">{a.total}</span>
@@ -437,36 +284,17 @@ function Detalle({ firmaId }: { firmaId: string }) {
                   <i className="x-dot" style={{ background: `var(--p-d-${Math.min(i + 1, 6)})` }} />
                   {f.etiqueta}
                 </span>
-                <div className="tr" title={f.objetivo !== null ? `objetivo ${numero(f.objetivo, 0)} %` : undefined}>
-                  {f.min !== null && f.max !== null ? (
-                    <i className="rg" style={{ left: `${f.posMin}%`, width: `${Math.max(f.posMax - f.posMin, 0.5)}%` }} />
-                  ) : null}
+                <div className="tr">
                   {f.objetivo !== null ? <i className="tg" style={{ left: `${f.posObjetivo}%` }} /> : null}
-                  {f.peso !== null ? (
-                    <i className={`ac${f.estado === 'sobre' || f.estado === 'bajo' ? ' out' : ''}`} style={{ left: `${f.posPeso}%` }} />
-                  ) : null}
+                  {f.peso !== null ? <i className="ac" style={{ left: `${f.posPeso}%` }} /> : null}
                 </div>
                 <b className="num">{porcentaje(f.peso, 1)}</b>
-                <span className="mini num">
-                  {f.min !== null && f.max !== null ? `${numero(f.min, 0)}–${numero(f.max, 0)} %` : f.rango}
-                </span>
-                {f.estado === null ? (
-                  <span className="mini">objetivo de cada cartera</span>
-                ) : f.estado === 'dentro' ? (
-                  <span className="mini">{ESTADO_RANGO.dentro}</span>
-                ) : (
-                  <span>
-                    <span className="x-pill o">{ESTADO_RANGO[f.estado]}</span>
-                  </span>
-                )}
+                <span className="mini num">{f.objetivo === null ? f.rango : `objetivo ${numero(f.objetivo, 0)} %`}</span>
+                <span className="mini">{f.objetivo === null ? 'objetivo de cada cartera' : f.rango}</span>
               </div>
             ))}
           </div>
           <div className="x-lg">
-            <span>
-              <i style={{ background: 'var(--p-n-200)', width: '18px', borderRadius: '7px' }} />
-              rango de la política
-            </span>
             <span>
               <i style={{ background: 'var(--p-n-900)', width: '2px' }} />
               objetivo del perfil
@@ -674,11 +502,7 @@ function Detalle({ firmaId }: { firmaId: string }) {
         <section className="x-card c12" id="s-pos" aria-labelledby="s-pos-t">
           <div className="x-h">
             <div>
-              <h2 id="s-pos-t">
-                {m.posiciones.pesoDiez !== null && m.posiciones.total > 10
-                  ? `Diez posiciones concentran el ${porcentaje(m.posiciones.pesoDiez, 1)} del patrimonio.`
-                  : 'Las posiciones de mayor valor.'}
-              </h2>
+              <h2 id="s-pos-t">Las diez posiciones de mayor valor.</h2>
               <div className="x-s">
                 {numero(String(m.posiciones.filas.length))} de {numero(String(m.posiciones.total))} posiciones · valor en {etiquetaMoneda(m.moneda)} · corte{' '}
                 {DATOS.firma.corte.split('-').reverse().join('-')}
@@ -715,17 +539,6 @@ function Detalle({ firmaId }: { firmaId: string }) {
                 </span>
               </div>
             ))}
-            <div className="x-tr tot" role="row">
-              <span>
-                {numero(String(m.posiciones.filas.length))} de {numero(String(m.posiciones.total))} posiciones
-              </span>
-              <span />
-              <span />
-              <span className="r">{m.posiciones.pesoDiez === null ? '—' : porcentaje(m.posiciones.pesoDiez, 1)}</span>
-              <span />
-              <span />
-              <span />
-            </div>
           </Tabla>
         </section>
 
@@ -780,11 +593,8 @@ function Detalle({ firmaId }: { firmaId: string }) {
           <details className="mt">
             <summary>Cómo se calcula cada cifra</summary>
             <p>
-              <b>Método</b>: {m.metodo}. <b>TWR</b> encadena la rentabilidad de cada mes y neutraliza aportes y retiros: mide la gestión; es
-              preliminar hasta el cierre. <b>TIR</b> pondera por las fechas y montos reales de los flujos: mide el resultado del dinero.{' '}
-              <b>Referencia</b>: {m.referencia} <b>Volatilidad</b>: desviación estándar de los retornos mensuales de doce meses, anualizada.{' '}
-              <b>Máxima caída</b>: mayor baja desde un máximo previo. <b>Liquidez</b>: plazo declarado para convertir cada posición en caja.
-              Las cifras en «MM» son millones. Rentabilidad pasada no asegura rentabilidad futura.
+              <b>Método</b>: {m.metodo}. <b>Referencia</b>: {m.referencia} <b>TWR</b> encadena los meses y neutraliza aportes y retiros; es
+              preliminar. Las cifras en «MM» son millones. Rentabilidad pasada no asegura rentabilidad futura.
             </p>
           </details>
         </section>

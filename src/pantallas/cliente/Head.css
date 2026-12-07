@@ -2095,11 +2095,6 @@ body .as-qt[aria-pressed='true']::after {
 html body .vxt-cli .vxt-r {
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.3fr);
 }
-/* Rentabilidad por cartera: la cartera (con su perfil debajo) se lleva más ancho; las cifras, lo justo. */
-html body .vxt-rent .vxt-r {
-  grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
 
 @media (max-width: 1100px) {
   .head-dos {
@@ -2112,9 +2107,6 @@ html body .vxt-rent .vxt-r {
   }
 }
 @media (max-width: 767px) {
-  html body .vxt-rent {
-    min-width: 520px;
-  }
   .head-firma {
     grid-template-columns: minmax(0, 1fr) !important;
     justify-items: start;

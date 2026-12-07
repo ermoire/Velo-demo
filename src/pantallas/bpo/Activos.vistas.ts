@@ -1,37 +1,29 @@
 // BPO › Activos fuera de la ficha y del alta: columnas «Posición» y «Definido por» de la tabla principal y las
-// pestañas Mercado (opcional), Atributos e Histórico. Lee el alcance de ./Activos.fuente (posiciones y
-// activos-mercado de cada firma, sumados allí con decimal.js) y src/datos/extra/activos-ficha.json (atributos y
-// versiones: maestro de mercado, igual en todas las firmas). Lo editado en la sesión llega como `SesionAtributos`.
+// pestañas Mercado (opcional), Atributos e Histórico. Lee Quillay (vía los selectores de ./Activos.ficha),
+// src/datos/extra/activos-ficha.json (atributos y versiones, la misma fuente que la ficha) y
+// src/datos/extra/activos-mercado.json (cifras calculadas por scripts/generar-activos-mercado.mjs).
 // Solo busca, filtra, ordena, cuenta y da formato.
-import Decimal from 'decimal.js'
 import FICHA from '@/datos/extra/activos-ficha.json'
-import {
-  claveAlcance,
-  esUniverso,
-  instrumentos,
-  mercadoDe as mercadoFuente,
-  pesoClientes,
-  porCliente,
-  precioDe,
-} from './Activos.fuente'
+import MERCADO from '@/datos/extra/activos-mercado.json'
+import { DATOS, precioDe } from '@/varenne/lectura'
 import { fecha, millones, numero, porcentaje } from '@/varenne/formato'
-import {
-  ATRIBUTOS_ACTIVO,
-  ATRIBUTOS_DEFINIDOS,
-  TICKETS,
-  hacer,
-  haceCuanto,
-  siguienteTicket as siguienteTicketSesion,
-  type AtributoDefinido,
-  type AtributosActivoSesion,
-} from '@/comp/sesion'
-import { exportarXLSX, hojaContexto } from '@/comp/exportar'
 import { CORTE } from '@/datos/vistas'
 import { cabecera, resumen } from './Activos.ficha'
 import type { FilaActivo } from './Activos.datos'
 
 // ───────────────────────── fuentes ─────────────────────────
 
+interface Mercado {
+  valores: { moneda: string; valor: string }[]
+  valorClp: string
+  pesoFirma: string
+  var12: string | null
+  vol3a: string | null
+  rating: string
+  escala: string
+  riesgo: number
+  duracion: string | null
+}
 interface Atributos {
   sector: string
   region: string
@@ -48,16 +40,13 @@ interface Version {
   quien: string
   evidencia: string
 }
+const M = (MERCADO as unknown as { instrumentos: Record<string, Mercado> }).instrumentos
 const F = FICHA as unknown as {
   atributos: Record<string, Atributos>
   versiones: Record<string, Version[]>
 }
 
-export const mercadoDe = mercadoFuente
-/** Peso del activo: en la firma (un cliente) o en el valor de todos los clientes a la vista (BPO), en %. */
-export const pesoDe = (id: string): string => (esUniverso() ? pesoClientes(id) : (mercadoFuente(id)?.pesoFirma ?? '0'))
-/** «de la firma» o «de los clientes», según el alcance. */
-export const deQuien = (): string => (esUniverso() ? 'de los clientes' : 'de la firma')
+export const mercadoDe = (id: string): Mercado | undefined => M[id]
 
 const sinMM = (v: string) => millones(v, 'CLP').replace(/ MM CLP$/, '')
 
@@ -66,28 +55,20 @@ const sinMM = (v: string) => millones(v, 'CLP').replace(/ MM CLP$/, '')
 const CACHE_DEF = new Map<string, ReturnType<typeof armarColumnas>>()
 /** Columnas «Posición» y «Definido por» (y el emisor, que en la caja son sus custodios). Datos fijos: se memorizan. */
 export function columnasDefinicion(id: string) {
-  const k = `${claveAlcance()}|${id}`
-  let c = CACHE_DEF.get(k)
-  if (!c) CACHE_DEF.set(k, (c = armarColumnas(id)))
+  let c = CACHE_DEF.get(id)
+  if (!c) CACHE_DEF.set(id, (c = armarColumnas(id)))
   return c
 }
 
 function armarColumnas(id: string) {
-  const m = mercadoFuente(id)
+  const m = M[id]
   const r = resumen(id)
   const c = cabecera(id)
   const vigente = (F.versiones[id] ?? []).find((v) => v.estado !== 'Reemplazada')
   return {
     issuer: c?.issuer ?? '',
     pos: m ? millones(m.valorClp, 'CLP') : '',
-    // Con varios clientes a la vista: el valor de cada cliente (firma), en MM CLP.
-    posSub: !m
-      ? ''
-      : esUniverso()
-        ? porCliente(id)
-            .map((c) => `${c.corto} ${numero(new Decimal(c.valorClp).div(1_000_000).toFixed(0))}`)
-            .join(' · ')
-        : `${porcentaje(m.pesoFirma, 2)} de la firma`,
+    posSub: m ? `${porcentaje(m.pesoFirma, 2)} de la firma` : '',
     by: r?.by ?? '',
     bySub: [r?.bySub, vigente ? vigente.v : ''].filter(Boolean).join(' · '),
   }
@@ -106,7 +87,7 @@ const CHIP_PRECIO: Record<string, [string, string]> = {
 }
 
 export function filaMercado(id: string) {
-  const m = mercadoFuente(id)!
+  const m = M[id]!
   const at = F.atributos[id]
   const [pchip, pstate] = CHIP_PRECIO[precioDe(id)?.categoria ?? ''] ?? [
     'c-pend',
@@ -120,7 +101,7 @@ export function filaMercado(id: string) {
     v12Cls: m.var12?.startsWith('-') ? 'neg' : '',
     vol: m.vol3a === null ? 'No aplica' : porcentaje(m.vol3a, 1),
     pos: sinMM(m.valorClp),
-    w: porcentaje(pesoDe(id), 2),
+    w: porcentaje(m.pesoFirma, 2),
     pchip,
     pstate,
   }
@@ -131,18 +112,15 @@ export function filaMercado(id: string) {
 /** Tarjeta «Rating · riesgo» de la ficha: los mismos datos de mercado de la pestaña Mercado, en una línea. */
 export function fichaMercado(id: string) {
   const f = filaMercado(id)
-  const vol =
-    f.vol === 'No aplica' ? 'volatilidad de 3 años: no aplica' : `volatilidad de 3 años ${f.vol}`
+  const vol = f.vol === 'No aplica' ? 'volatilidad de 3 años: no aplica' : `volatilidad de 3 años ${f.vol}`
   return { rating: f.rating, sub: `${f.agency} · riesgo ${f.risk} · ${vol}` }
 }
 
 export function titularMercado(): string {
-  const xs = instrumentos()
-    .map((i) => ({ i, m: mercadoFuente(i.id), w: pesoDe(i.id) }))
-    .filter((x) => !!x.m)
-  const altos = xs.filter((x) => x.m!.riesgo >= 6).length
-  const mayor = [...xs].sort((a, b) => new Decimal(b.w).cmp(a.w))[0]!
-  return `${altos} de ${xs.length} activos tienen riesgo 6 o 7 de 7; el de mayor peso es ${mayor.i.nombre}, con ${porcentaje(mayor.w, 2)} ${deQuien()}.`
+  const xs = DATOS.instrumentos.map((i) => ({ i, m: M[i.id]! }))
+  const altos = xs.filter((x) => x.m.riesgo >= 6).length
+  const mayor = [...xs].sort((a, b) => Number(b.m.pesoFirma) - Number(a.m.pesoFirma))[0]!
+  return `${altos} de ${xs.length} activos tienen riesgo 6 o 7 de 7; el de mayor peso es ${mayor.i.nombre}, con ${porcentaje(mayor.m.pesoFirma, 2)} de la firma.`
 }
 
 // ───────────────────────── Atributos ─────────────────────────
@@ -160,73 +138,14 @@ export const opcionesDe = (k: IdAtributo): string[] =>
 
 export const atributoDe = (id: string) => F.atributos[id]
 
-/** Lo de la sesión que pinta Atributos encima de activos-ficha.json (mapas de @/comp/sesion, leídos en el .tsx). */
-export interface SesionAtributos {
-  /** Valores puestos en la sesión, por id de instrumento. */
-  valores: Readonly<Record<string, AtributosActivoSesion>>
-  /** Atributos creados en la sesión, por id. */
-  definidos: Readonly<Record<string, AtributoDefinido>>
-  /** Nombre de quien edita (como se muestra en «Última edición»). */
-  quien: string
-  ahora: number
-}
-export const SESION_VACIA: SesionAtributos = { valores: {}, definidos: {}, quien: '', ahora: 0 }
-
-/** Atributo de la lista: los 4 de reporte y los creados en la sesión. */
-interface AtributoLista {
-  id: string
-  name: string
-  tipo: 'lista' | 'texto'
-  opciones: string[]
-  propio: boolean
-}
-export function listaAtributos(def: SesionAtributos['definidos']): AtributoLista[] {
-  return [
-    ...ATRIBUTOS.map((a) => ({ id: a.id as string, name: a.name, tipo: 'lista' as const, opciones: opcionesDe(a.id), propio: false })),
-    ...Object.entries(def)
-      .sort((x, y) => x[1].en - y[1].en)
-      .map(([id, d]) => ({ id, name: d.name, tipo: d.tipo === 'texto' ? ('texto' as const) : ('lista' as const), opciones: [...d.opciones], propio: true })),
-  ]
-}
-
-/** Valor del atributo `k` del activo `id`: el de la sesión, si se puso; si no, el de activos-ficha.json. */
-export function valorAtributo(ses: SesionAtributos, id: string, k: string): { v: string | undefined; nuevo: boolean } {
-  const x = ses.valores[id]?.valores[k]
-  if (x !== undefined) return { v: x, nuevo: true }
-  const a = F.atributos[id] as unknown as Record<string, string> | undefined
-  return { v: a?.[k], nuevo: false }
-}
-
-/** Pone `valor` en el atributo `k` de los activos `ids` como una sola acción (Deshacer revierte todos). */
-export function aplicarAtributo(ids: readonly string[], k: string, nombre: string, valor: string, quien: string): void {
-  const antes = Object.fromEntries(ids.map((id) => [id, ATRIBUTOS_ACTIVO.get(id)]))
-  const en = Date.now()
-  hacer({
-    texto: `${ids.length} ${ids.length === 1 ? 'activo actualizado' : 'activos actualizados'} · ${nombre} = ${valor}`,
-    clave: ATRIBUTOS_ACTIVO.clave,
-    entidad: ids.length === 1 ? ids[0] : undefined,
-    aplicar: () => {
-      for (const id of ids) {
-        const prev = ATRIBUTOS_ACTIVO.get(id)
-        ATRIBUTOS_ACTIVO.poner(id, { valores: { ...(prev?.valores ?? {}), [k]: valor }, quien, en })
-      }
-    },
-    deshacer: () => {
-      for (const id of ids) ATRIBUTOS_ACTIVO.poner(id, antes[id])
-    },
-  })
-}
-
 export interface EstadoAtributos {
-  cur: string
+  cur: IdAtributo
   val: string
   chk: Record<string, boolean>
   creating: boolean
   nName: string
   nType: 'lista' | 'texto' | 'si-no'
   nVals: string
-  /** Error de validación a la vista (Aplicar sin selección, crear sin nombre). */
-  err: string
 }
 export const ESTADO_INICIAL_ATRIBUTOS: EstadoAtributos = {
   cur: 'sector',
@@ -236,107 +155,72 @@ export const ESTADO_INICIAL_ATRIBUTOS: EstadoAtributos = {
   nName: '',
   nType: 'lista',
   nVals: '',
-  err: '',
 }
 
 type Ev = { target: { value: string } }
 
-const slug = (t: string) =>
-  t
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'atributo'
-
-export function vistaAtributos(s: EstadoAtributos, filas: FilaActivo[], set: (p: Partial<EstadoAtributos>) => void, ses: SesionAtributos) {
-  const lista = listaAtributos(ses.definidos)
-  const cur = lista.find((a) => a.id === s.cur) ?? lista[0]!
-  const ops = cur.opciones
-  const val = s.val || (cur.tipo === 'lista' ? ops[0] || '' : '')
+export function vistaAtributos(
+  s: EstadoAtributos,
+  filas: FilaActivo[],
+  set: (p: Partial<EstadoAtributos>) => void,
+  aviso: () => void,
+) {
+  const cur = ATRIBUTOS.find((a) => a.id === s.cur) ?? ATRIBUTOS[0]!
+  const ops = opcionesDe(cur.id)
+  const val = s.val || ops[0] || ''
   const nChk = filas.filter((f) => s.chk[f.id]).length
   const todos = filas.length > 0 && filas.every((f) => s.chk[f.id])
-  const tiene = (id: string, k: string) => !!valorAtributo(ses, id, k).v
-  const conTodo = filas.filter((f) => ATRIBUTOS.every((x) => tiene(f.id, x.id))).length
-  const aplicar = (ids: string[]) => {
-    if (!ids.length) return set({ err: 'Selecciona al menos un activo.' })
-    if (!val.trim()) return set({ err: 'Elige un valor antes de aplicar.' })
-    set({ chk: {}, err: '' })
-    aplicarAtributo(ids, cur.id, cur.name, val.trim(), ses.quien)
-  }
+  const conTodo = filas.filter((f) => {
+    const a = F.atributos[f.id]
+    return a && ATRIBUTOS.every((x) => !!a[x.id])
+  }).length
   return {
     headline:
       conTodo === filas.length
         ? `Los ${filas.length} activos tienen sus ${ATRIBUTOS.length} atributos de reporte.`
         : `${filas.length - conTodo} de ${filas.length} activos aún no tienen todos sus atributos.`,
-    nAttrs: String(lista.length),
+    nAttrs: String(ATRIBUTOS.length),
     nAssets: String(filas.length),
-    attrs: lista.map((a) => ({
+    attrs: ATRIBUTOS.map((a) => ({
       name: a.name,
-      type: a.tipo === 'texto' ? 'Texto' : 'Lista',
-      vals: a.tipo === 'texto' ? 'texto libre' : `${a.opciones.length} ${a.opciones.length === 1 ? 'valor' : 'valores'}`,
-      filled: filas.filter((f) => tiene(f.id, a.id)).length,
+      type: 'Lista',
+      vals: `${opcionesDe(a.id).length} valores`,
+      filled: filas.filter((f) => !!F.atributos[f.id]?.[a.id]).length,
       onStr: String(a.id === cur.id),
-      pick: () => set({ cur: a.id, val: '', creating: false, err: '' }),
+      pick: () => set({ cur: a.id, val: '', creating: false }),
     })),
     cur: {
       name: cur.name,
-      isList: cur.tipo === 'lista',
-      isFree: cur.tipo === 'texto',
+      isList: true,
+      isFree: false,
       options: ops.map((o) => ({ v: o, sel: o === val })),
     },
     val,
-    onVal: (e: Ev) => set({ val: e.target.value, err: '' }),
-    onValTxt: (e: Ev) => set({ val: e.target.value, err: '' }),
-    canDelete: cur.propio,
-    delAttr: () => {
-      if (!cur.propio) return
-      set({ cur: 'sector', val: '', err: '' })
-      ATRIBUTOS_DEFINIDOS.hacer(cur.id, undefined, `Atributo «${cur.name}» eliminado`)
-    },
+    onVal: (e: Ev) => set({ val: e.target.value }),
+    onValTxt: (e: Ev) => set({ val: e.target.value }),
+    canDelete: false,
+    delAttr: aviso,
     nChk: String(nChk),
     chkWord: nChk === 1 ? 'seleccionado' : 'seleccionados',
     applyLabel: nChk ? `Aplicar a ${nChk}` : 'Aplicar',
-    apply: () => aplicar(filas.filter((f) => s.chk[f.id]).map((f) => f.id)),
-    attrErr: s.err,
+    apply: aviso,
     allChk: String(todos),
-    toggleAll: () => set({ chk: todos ? {} : Object.fromEntries(filas.map((f) => [f.id, true])), err: '' }),
+    toggleAll: () => set({ chk: todos ? {} : Object.fromEntries(filas.map((f) => [f.id, true])) }),
     selMiss: () =>
       set({
-        chk: Object.fromEntries(filas.filter((f) => !tiene(f.id, cur.id)).map((f) => [f.id, true])),
-        err: '',
+        chk: Object.fromEntries(
+          filas.filter((f) => !F.atributos[f.id]?.[cur.id]).map((f) => [f.id, true]),
+        ),
       }),
-    selNone: () => set({ chk: {}, err: '' }),
+    selNone: () => set({ chk: {} }),
     creating: s.creating,
-    newAttr: () => set({ creating: true, nName: '', nType: 'lista', nVals: '', err: '' }),
-    cancelAttr: () => set({ creating: false, err: '' }),
-    saveAttr: () => {
-      const name = s.nName.trim()
-      if (!name) return set({ err: 'Escribe un nombre para el atributo.' })
-      if (lista.some((a) => a.name.toLowerCase() === name.toLowerCase())) return set({ err: `Ya existe un atributo «${name}».` })
-      const opciones =
-        s.nType === 'lista'
-          ? s.nVals
-              .split(',')
-              .map((x) => x.trim())
-              .filter(Boolean)
-          : s.nType === 'si-no'
-            ? ['Sí', 'No']
-            : []
-      if (s.nType === 'lista' && !opciones.length) return set({ err: 'Escribe al menos un valor, separados por coma.' })
-      let id = `u-${slug(name)}`
-      while (lista.some((a) => a.id === id)) id += '-2'
-      set({ creating: false, cur: id, val: opciones[0] ?? '', err: '' })
-      ATRIBUTOS_DEFINIDOS.hacer(
-        id,
-        { name, tipo: s.nType, opciones, quien: ses.quien, en: Date.now() },
-        `Atributo «${name}» creado · ahora puebla sus valores`,
-      )
-    },
+    newAttr: () => set({ creating: true, nName: '', nType: 'lista', nVals: '' }),
+    cancelAttr: () => set({ creating: false }),
+    saveAttr: aviso,
     nName: s.nName,
-    onNName: (e: Ev) => set({ nName: e.target.value, err: '' }),
+    onNName: (e: Ev) => set({ nName: e.target.value }),
     nVals: s.nVals,
-    onNVals: (e: Ev) => set({ nVals: e.target.value, err: '' }),
+    onNVals: (e: Ev) => set({ nVals: e.target.value }),
     nT: {
       lista: String(s.nType === 'lista'),
       texto: String(s.nType === 'texto'),
@@ -348,15 +232,14 @@ export function vistaAtributos(s: EstadoAtributos, filas: FilaActivo[], set: (p:
     nTSi: () => set({ nType: 'si-no' }),
     fila: (id: string) => {
       const a = F.atributos[id]
-      const { v, nuevo } = valorAtributo(ses, id, cur.id)
-      const sx = ses.valores[id]
+      const v = a?.[cur.id]
       return {
         chkStr: String(!!s.chk[id]),
-        toggle: () => set({ chk: { ...s.chk, [id]: !s.chk[id] }, err: '' }),
+        toggle: () => set({ chk: { ...s.chk, [id]: !s.chk[id] } }),
         curVal: v ?? 'Por definir',
-        curCls: v ? (nuevo ? 'new' : '') : 'miss',
-        edited: sx ? `${sx.quien} · ${haceCuanto(sx.en, ses.ahora)}` : a ? `${a.definidoPor} · ${fecha(a.fecha)}` : '',
-        setOne: () => aplicar([id]),
+        curCls: v ? '' : 'miss',
+        edited: a ? `${a.definidoPor} · ${fecha(a.fecha)}` : '',
+        setOne: aviso,
       }
     },
   }
@@ -386,39 +269,10 @@ const CHIP_ESTADO: Record<string, string> = {
 }
 
 /** Cada versión de la definición y la definición de los atributos de reporte, del más nuevo al más antiguo. */
-/** Fecha ISO local (AAAA-MM-DD) de un instante de la sesión. */
-const isoDe = (en: number): string => {
-  const d = new Date(en)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-export function registros(filas: FilaActivo[], ses: SesionAtributos = SESION_VACIA): Registro[] {
+export function registros(filas: FilaActivo[]): Registro[] {
   const out: Registro[] = []
-  const lista = listaAtributos(ses.definidos)
-  // Cambios de atributos hechos en la sesión: arriba, con su autor y la hora real.
   for (const f of filas) {
-    const sx = ses.valores[f.id]
-    if (!sx) continue
-    const i = instrumentos().find((x) => x.id === f.id)!
-    out.push({
-      fecha: isoDe(sx.en),
-      id: f.id,
-      nemo: i.nemotecnico ?? i.isin ?? i.id,
-      name: f.name,
-      tipo: f.tipo,
-      campo: 'Atributos de reporte',
-      cambio: Object.entries(sx.valores)
-        .map(([k, v]) => `${lista.find((a) => a.id === k)?.name ?? k} = ${v}`)
-        .join(' · '),
-      evidencia: 'Bitácora de atributos · esta sesión',
-      propuso: sx.quien,
-      aprobo: 'registrado en la bitácora',
-      estado: 'Aprobada',
-      ord: -1,
-    })
-  }
-  for (const f of filas) {
-    const i = instrumentos().find((x) => x.id === f.id)!
+    const i = DATOS.instrumentos.find((x) => x.id === f.id)!
     const nemo = i.nemotecnico ?? i.isin ?? i.id
     ;(F.versiones[f.id] ?? []).forEach((v, k) => {
       const [p, a] = v.quien.split(' · ')
@@ -521,11 +375,11 @@ export function vistaHistorico(
   H: EstadoHistorico,
   filas: FilaActivo[],
   set: (p: Partial<EstadoHistorico>) => void,
-  ses: SesionAtributos = SESION_VACIA,
+  aviso: () => void,
 ) {
-  const recs = registros(filas, ses)
+  const recs = registros(filas)
   const minIso = recs.reduce((m, r) => (r.fecha < m ? r.fecha : m), CORTE)
-  const maxIso = recs.reduce((m, r) => (r.fecha > m ? r.fecha : m), CORTE)
+  const maxIso = CORTE
   let lo = H.from || minIso
   let hi = H.to || maxIso
   if (lo > hi) [lo, hi] = [hi, lo]
@@ -647,195 +501,7 @@ export function vistaHistorico(
       last: () => set({ page: pages }),
       sizes: [25, 50, 100].map((z) => ({ v: String(z), n: `${z} por página`, sel: z === H.size })),
       onSize: (e: Ev) => set({ size: Number(e.target.value), page: 1 }),
-      // Exporta lo filtrado y ordenado, todas las páginas, con las celdas como se ven.
-      exp: () =>
-        exportarXLSX(
-          'Histórico del maestro de activos',
-          COLS.map((c) => ({
-            titulo: c.label,
-            valor: (r: Registro) => {
-              const x = c.cell(r)
-              return x.s ? `${x.t} · ${x.s}` : x.t
-            },
-          })),
-          rs,
-          [
-            hojaContexto([
-              ['Período', `${fecha(lo)} a ${fecha(hi)}`],
-              ['Orden', order],
-              ['Filtros', nAct ? `${nAct} activos` : 'sin filtros'],
-            ]),
-          ],
-        ),
+      exp: aviso,
     },
-  }
-}
-
-// ───────────────────────── Mercado: indicadores (concentración, rating, precio) ─────────────────────────
-
-/** Emisores cuyo peso sumado en la firma supera el 10 %, de mayor a menor. La caja (sin emisor) no cuenta. */
-export function emisoresConcentrados(): { emisor: string; peso: string }[] {
-  const por = new Map<string, Decimal>()
-  for (const i of instrumentos()) {
-    const m = mercadoFuente(i.id)
-    if (!i.emisor || !m) continue
-    por.set(i.emisor, (por.get(i.emisor) ?? new Decimal(0)).plus(pesoDe(i.id)))
-  }
-  return [...por]
-    .filter(([, p]) => p.gt(10))
-    .sort((a, b) => b[1].cmp(a[1]))
-    .map(([emisor, p]) => ({ emisor, peso: p.toFixed(2) }))
-}
-
-/** Activos sin rating de agencia (la columna Rating dice «No aplica»). */
-export const sinRating = (id: string): boolean => mercadoFuente(id)?.rating === 'No aplica'
-
-/** ¿El activo es de un emisor que concentra más del 10 % de la firma? */
-export function deEmisorConcentrado(id: string): boolean {
-  const e = instrumentos().find((i) => i.id === id)?.emisor
-  return !!e && emisoresConcentrados().some((x) => x.emisor === e)
-}
-
-export function pastillasMercado(filas: FilaActivo[]) {
-  const conc = emisoresConcentrados()
-  const sr = filas.filter((f) => sinRating(f.id))
-  const tiposSr = [...new Set(sr.map((f) => (f.tipo === 'ETF' ? f.tipo : f.tipo.toLowerCase())))]
-  const clases = new Set(instrumentos().map((i) => i.clase)).size
-  return {
-    todos: {
-      t: `${filas.length} activos · ${clases} clases`,
-      s: `valor y peso al corte ${fecha(CORTE)}`,
-    },
-    conc: {
-      t: `${conc.length} ${conc.length === 1 ? 'emisor' : 'emisores'} sobre el 10 %`,
-      s: conc.length
-        ? `${conc.map((c) => `${c.emisor} ${porcentaje(c.peso, 1)}`).join(', ')} ${deQuien()}`
-        : `ningún emisor supera el 10 % ${deQuien()}`,
-    },
-    norating: {
-      t: `${sr.length} sin rating de agencia`,
-      s: sr.length
-        ? `${tiposSr.join(', ')}: el riesgo usa una escala interna`
-        : 'todos tienen rating de agencia',
-    },
-  }
-}
-
-// ───────────────────────── Pedir ticket a varenne ─────────────────────────
-
-export type AlcanceTicket = 'bonos' | 'fm' | 'sel' | 'otro'
-export interface EstadoTicket {
-  open: boolean
-  title: string
-  body: string
-  scope: AlcanceTicket
-  prio: 'Normal' | 'Urgente'
-  err: boolean
-}
-export const ESTADO_INICIAL_TICKET: EstadoTicket = {
-  open: false,
-  title: '',
-  body: '',
-  scope: 'bonos',
-  prio: 'Normal',
-  err: false,
-}
-
-/** Siguiente folio de ticket de la sesión (compartido con Precios y Mis solicitudes: «T-0419»…). */
-export const siguienteTicket = siguienteTicketSesion
-
-const codigo = (id: string) => {
-  const i = instrumentos().find((x) => x.id === id)
-  return i?.nemotecnico ?? i?.isin ?? id
-}
-
-export function vistaTicket(
-  s: EstadoTicket,
-  chk: Record<string, boolean>,
-  set: (p: Partial<EstadoTicket>) => void,
-  lado: 'bpo' | 'cliente' = 'bpo',
-) {
-  const ids = (p: (i: ReturnType<typeof instrumentos>[number]) => boolean) => instrumentos().filter(p).map((i) => i.id)
-  const bonos = ids((i) => i.tipo === 'bono' && i.mercado === 'Mercado M1')
-  const fms = ids((i) => i.tipo === 'fondo_mutuo')
-  const sel = ids((i) => !!chk[i.id])
-  const lista = (xs: string[]) =>
-    `${xs.length} ${xs.length === 1 ? 'activo' : 'activos'}: ${xs.map(codigo).join(', ')}`
-  const SC: { id: AlcanceTicket; label: string; count: string; set: string[] }[] = [
-    { id: 'bonos', label: 'Todos los bonos chilenos', count: lista(bonos), set: bonos },
-    { id: 'fm', label: 'Todos los fondos mutuos', count: lista(fms), set: fms },
-    {
-      id: 'sel',
-      label: 'La lista de activos seleccionados',
-      count: sel.length
-        ? `${sel.length} ${sel.length === 1 ? 'activo elegido' : 'activos elegidos'} en Atributos`
-        : 'ninguno todavía: elígelos con las casillas en Atributos',
-      set: sel,
-    },
-    {
-      id: 'otro',
-      label: 'Otro alcance',
-      count: 'lo describes abajo; varenne lo cuenta y te confirma',
-      set: [],
-    },
-  ]
-  const actual = SC.find((o) => o.id === s.scope) ?? SC[0]!
-  const n = actual.set.length
-  return {
-    tk: s.open,
-    tkId: siguienteTicket(),
-    tkTitle: s.title,
-    tkBody: s.body,
-    onTkTitle: (e: Ev) => set({ title: e.target.value, err: false }),
-    onTkBody: (e: Ev) => set({ body: e.target.value, err: false }),
-    tkScopes: SC.map((o) => ({
-      label: o.label,
-      count: o.count,
-      onStr: String(s.scope === o.id),
-      pick: () => set({ scope: o.id, err: false }),
-    })),
-    tkN: s.scope === 'otro' ? 'los' : String(n),
-    tkNoun: s.scope === 'otro' ? 'activos que describas' : n === 1 ? 'activo' : 'activos',
-    tkChips: [
-      ...actual.set.slice(0, 6).map((id) => ({ n: codigo(id) })),
-      ...(n > 6 ? [{ n: `y ${n - 6} más` }] : []),
-    ],
-    tkP: { n: String(s.prio === 'Normal'), u: String(s.prio === 'Urgente') },
-    tkPn: () => set({ prio: 'Normal' }),
-    tkPu: () => set({ prio: 'Urgente' }),
-    tkErr: s.err,
-    // Validación como el HTML (lo que se pide no puede ir vacío); el ticket queda en la sesión (TICKETS) y lo ven
-    // Mis solicitudes y Proceso del día. Deshacer lo retira.
-    tkSend: () => {
-      const body = s.body.trim()
-      if (!body) return set({ err: true })
-      const numero = siguienteTicket()
-      const titulo = s.title.trim() || `Cambio en lote · ${actual.label.toLowerCase()}`
-      set({ ...ESTADO_INICIAL_TICKET })
-      TICKETS.hacer(
-        numero,
-        {
-          numero,
-          titulo,
-          detalle: body,
-          urgente: s.prio === 'Urgente',
-          origen: `/${lado}/activos`,
-          referencias: actual.set,
-          lado,
-          en: Date.now(),
-        },
-        `Ticket ${numero} enviado a varenne · ${s.prio === 'Urgente' ? 'urgente · ' : ''}${s.scope === 'otro' ? 'alcance por confirmar' : `${n} ${n === 1 ? 'activo' : 'activos'}`}`,
-        { detalle: lado === 'cliente' ? 'Lo sigues en Mis solicitudes.' : 'Queda en la cola de solicitudes de la firma.' },
-      )
-    },
-    openTk: () =>
-      set({
-        open: true,
-        title: '',
-        body: '',
-        scope: sel.length ? 'sel' : 'bonos',
-        prio: 'Normal',
-        err: false,
-      }),
   }
 }

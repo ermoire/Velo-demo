@@ -1,17 +1,13 @@
 // @ts-nocheck
-// Cubo de renta fija (gerencia y operación) del equipo BPO. Las cifras vienen calculadas por los generadores (ver
-// Cubo.datos.ts): con «Todos los clientes» el cubo de las 4 firmas, con dimensión «Cliente»; con un cliente, el suyo.
-// Aquí solo se busca, se elige y se da formato (formato.ts). No se calcula.
-// «Guardar cubo» y «Convertir en reporte» quedan en la sesión (mapas de Cubo.sesion.ts) con «Deshacer»; la clase no
-// usa hooks: el .tsx le pasa los mapas leídos por props (guardados, reportes).
+// Cubo de renta fija (gerencia y operación). Los números vienen de src/datos/extra/cubo.json (dato de ejemplo derivado
+// de las posiciones de Quillay Patrimonial); aquí solo se busca, se elige y se da formato (formato.ts). No se calcula.
 import { DCLogic } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
 import { numero, porcentaje, fecha } from '@/varenne/formato'
-const RAYA = '—'
-import { fuenteCubo } from './Cubo.datos'
-import { CUBOS_GUARDADOS, REPORTES_CUBO, claveCubo } from './Cubo.sesion'
+import { SIN_DATO } from '@/datos/vistas'
+import { CUBO, PERIODOS, periodo, cuboDe, resumenCorte, posicionCubo, UNIDAD } from './Cubo.datos'
 
 const DIMS = [
-  ['firma', 'Cliente', 'x'],
   ['clase', 'Clase de activo', 'r'],
   ['custodio', 'Custodio', 'c'],
   ['cliente', 'Familia', 'r'],
@@ -22,8 +18,8 @@ const DIMS = [
   ['concil', 'Estado de conciliación', 'c'],
   ['tiempo', 'Tiempo', 't'],
 ]
-const SUB = { clase: 'tipo', firma: 'cliente', cliente: 'familia', cuenta: 'cuenta', instrumento: 'instrumento' }
-const COLSQL = { firma: 'org_id', custodio: 'custodian_id', moneda: 'currency', perfil: 'risk_profile', concil: 'recon_status' }
+const SUB = { clase: 'tipo', cliente: 'familia', cuenta: 'cuenta', instrumento: 'instrumento' }
+const COLSQL = { custodio: 'custodian_id', moneda: 'currency', perfil: 'risk_profile', concil: 'recon_status' }
 const XL = { pos: 'Posiciones', dur: 'Duración, años' }
 const diaTxt = (iso) => fecha(iso).slice(0, 2).replace(/^0/, '') + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][+iso.slice(5, 7) - 1]
 const diaAnio = (iso) => diaTxt(iso) + ' ' + iso.slice(0, 4)
@@ -31,46 +27,23 @@ const diaAnio = (iso) => diaTxt(iso) + ' ' + iso.slice(0, 4)
 class Component extends DCLogic {
   constructor(props) {
     super(props)
-    const F = fuenteCubo(props.alcance)
+    const c = cuboDe('CLP', 'clase', 'custodio')
     this.state = {
-      alc: F.alcance,
       cur: 'CLP',
       mode: 'val',
       rd: 'clase',
-      cd: F.universo ? 'firma' : 'custodio',
-      sr: '',
-      sc: '',
+      cd: 'custodio',
+      sr: c.filas[0].k,
+      sc: c.cols[0].k,
       extra: [],
       mn: false,
       dr: false,
       full: false,
       dtOpen: false,
       per: 'nov',
-      from: F.periodos[0].desde,
-      to: F.corte,
+      from: CUBO.periodos[0].desde,
+      to: CUBO.corte,
     }
-    Object.assign(this.state, this.seleccionInicial(F, this.state))
-  }
-
-  /** Fuente del cubo del cliente elegido. Si el cliente cambió, deja filas y columnas válidas para él. */
-  fuente() {
-    const F = fuenteCubo(this.props.alcance)
-    const s = this.state
-    if (s.alc !== F.alcance) {
-      const rd = F.filasDisponibles.indexOf(s.rd) >= 0 ? s.rd : 'clase'
-      const cd = F.colsDisponibles.indexOf(s.cd) >= 0 ? s.cd : F.universo ? 'firma' : 'custodio'
-      const n = Object.assign({}, s, { alc: F.alcance, rd: rd, cd: cd, dr: false })
-      this.state = Object.assign(n, this.seleccionInicial(F, n))
-    }
-    return F
-  }
-  seleccionInicial(F, n) {
-    const c = F.cuboDe(n.cur, n.rd, n.cd)
-    // la selección parte en la primera celda con registros de la primera fila (o en su total)
-    const con = c.porCorte[F.corte].celdas[0].findIndex(function (m) {
-      return m.n > 0
-    })
-    return { sr: c.filas[0].k, sc: con >= 0 ? c.cols[con].k : 'total' }
   }
 
   dtVals(cfg) {
@@ -183,17 +156,18 @@ class Component extends DCLogic {
     return o
   }
 
+  firstRow(cur, rd, cd) {
+    return cuboDe(cur, rd, cd).filas[0].k
+  }
   elegir(o) {
     const s = this.state
-    const F = this.fuente()
     const n = Object.assign({ cur: s.cur, rd: s.rd, cd: s.cd }, o)
-    // «Cliente» no puede estar en filas y columnas a la vez: la otra dimensión vuelve a su valor de partida.
-    if (n.rd === 'firma' && n.cd === 'firma') {
-      if (o.rd === 'firma') n.cd = 'custodio'
-      else n.rd = 'clase'
-    }
-    if (!F.tiene(n.rd, n.cd)) return
-    this.setState(Object.assign(n, this.seleccionInicial(F, n), { dr: false }))
+    const c = cuboDe(n.cur, n.rd, n.cd)
+    // la selección parte en la primera celda con registros de la primera fila (o en su total)
+    const con = c.porCorte[CUBO.corte].celdas[0].findIndex(function (m) {
+      return m.n > 0
+    })
+    this.setState(Object.assign(n, { sr: c.filas[0].k, sc: con >= 0 ? c.cols[con].k : 'total', dr: false }))
   }
   setRd(k) {
     this.elegir({ rd: k })
@@ -202,26 +176,23 @@ class Component extends DCLogic {
     this.elegir({ cd: k })
   }
   renderVals() {
-    const F = this.fuente()
     const s = this.state,
       self = this,
-      P = F.periodo(s.per),
+      P = periodo(s.per),
       E = P.hasta,
       cur = s.cur,
       usd = cur === 'USD',
       dec = usd ? 2 : 1,
-      unit = F.unidad(cur),
+      unit = UNIDAD(cur),
       mode = s.mode
-    const cubo = F.cuboDe(cur, s.rd, s.cd),
+    const cubo = cuboDe(cur, s.rd, s.cd),
       T = cubo.porCorte[E],
       V = cubo.vars[P.id],
-      ex = s.extra,
-      MT = F.metricas(cur, E)
-    const corrida = E === F.corte ? ' · corrida ' + F.runId : ''
-    const res = F.resumenCorte(cur, E)
-    const nombreAlc = this.props.nombreAlcance || ''
+      ex = s.extra
+    const corrida = E === CUBO.corte ? ' · corrida ' + CUBO.runId : ''
+    const res = resumenCorte(cur, E)
     const when = P.cuando
-    const varTxt = (x) => (x === null ? RAYA : porcentaje(x, 1, true))
+    const varTxt = (x) => (x === null ? SIN_DATO : porcentaje(x, 1, true))
     const negCls = (x) => (x !== null && numero(x, 1).charAt(0) === '−' ? 'neg' : '')
     const fv = (m, x) => {
       if (mode === 'val') return numero(m.v, dec)
@@ -265,8 +236,7 @@ class Component extends DCLogic {
         { txt: varTxt(xf), neg: negCls(xf) },
       ]
       if (ex.indexOf('pos') >= 0) rest.push({ txt: numero(String(tf.n)), neg: '' })
-      const durF = (MT.filas[s.rd] || [])[ri]
-      if (ex.indexOf('dur') >= 0) rest.push({ txt: durF === null || durF === undefined ? RAYA : numero(durF, 1), neg: '' })
+      if (ex.indexOf('dur') >= 0) rest.push({ txt: SIN_DATO, neg: '' })
       return {
         l: f.l,
         cls: sel ? 'olap-sel' : '',
@@ -297,8 +267,8 @@ class Component extends DCLogic {
         { txt: '100 %', neg: '' },
         { txt: varTxt(V.gran), neg: negCls(V.gran) },
       ])
-    if (ex.indexOf('pos') >= 0) foot.push({ txt: numero(String(MT.n)), neg: '' })
-    if (ex.indexOf('dur') >= 0) foot.push({ txt: MT.dur === null ? RAYA : numero(MT.dur, 1), neg: '' })
+    if (ex.indexOf('pos') >= 0) foot.push({ txt: SIN_DATO, neg: '' })
+    if (ex.indexOf('dur') >= 0) foot.push({ txt: SIN_DATO, neg: '' })
     // celda seleccionada
     let ri = cubo.filas.findIndex(function (f) {
       return f.k === s.sr
@@ -315,14 +285,8 @@ class Component extends DCLogic {
     const colLbl = ci < nC ? cubo.cols[ci].l : 'Total'
     const n = celda.n || 0
     const comp = det ? det.comp : []
-    const compTtl = F.universo
-      ? s.rd === 'clase' || s.rd === 'instrumento'
-        ? 'Qué la compone, por cliente'
-        : 'Qué la compone, por tipo'
-      : s.rd === 'clase'
-        ? 'Qué la compone, por familia'
-        : 'Qué la compone, por tipo'
-    const asof = E === F.corte ? "run_id = '" + F.runId + "'" : "as_of = '" + E + "'"
+    const compTtl = s.rd === 'clase' ? 'Qué la compone, por familia' : 'Qué la compone, por tipo'
+    const asof = E === CUBO.corte ? "run_id = '" + CUBO.runId + "'" : "as_of = '" + E + "'"
     const sql =
       'select ' +
       COLSQL[s.cd] +
@@ -338,7 +302,7 @@ class Component extends DCLogic {
       name: row.corto + ' · ' + colLbl,
       val: numero(celda.v, dec),
       valCap: unit + ' · ' + diaAnio(E) + corrida,
-      pct: det ? porcentaje(det.pRow, 1) : RAYA,
+      pct: det ? porcentaje(det.pRow, 1) : SIN_DATO,
       pctCap: 'de ' + row.corto,
       var: varTxt(xSel),
       varNeg: negCls(xSel),
@@ -372,7 +336,7 @@ class Component extends DCLogic {
         val: sd.val,
         cut: diaTxt(E),
         lines: det.ids.map(function (id) {
-          const p = F.posicionCubo(cur, id)
+          const p = posicionCubo(cur, id)
           return { inst: p.i, cli: p.c, val: numero(p.v[E], dec) }
         }),
         hasMore: !!det.resto,
@@ -383,49 +347,22 @@ class Component extends DCLogic {
     const dims = DIMS.map(function (d) {
       const on = d[0] === s.rd || d[0] === s.cd,
         suf = d[0] === s.rd ? 'filas' : d[0] === s.cd ? 'columnas' : ''
-      if (d[2] === 'x') {
-        // «Cliente» (firma): con todos los clientes va a filas o columnas; con uno elegido, vuelve al bosque.
-        if (!F.universo)
-          return {
-            l: d[1],
-            on: 'true',
-            hasSuf: true,
-            suf: nombreAlc,
-            isTime: false,
-            title: 'Ver todos los clientes',
-            pick: function () {
-              if (self.props.elegirAlcance) self.props.elegirAlcance('todas')
-            },
-          }
-        return {
-          l: d[1],
-          on: String(on),
-          hasSuf: on,
-          suf: suf,
-          isTime: false,
-          title: s.rd === 'firma' ? 'Poner Cliente en columnas' : 'Poner Cliente en filas',
-          pick: function () {
-            if (s.rd === 'firma') self.setCd('firma')
-            else self.setRd('firma')
-          },
-        }
-      }
       return {
         l: d[1],
         on: String(on),
-        hasSuf: on || d[2] === 't',
-        suf: d[2] === 't' ? P.nombre : suf,
+        hasSuf: on,
+        suf: suf,
         isTime: d[2] === 't',
         title:
           d[2] === 'r'
             ? 'Poner ' + d[1] + ' en filas'
             : d[2] === 'c'
               ? 'Poner ' + d[1] + ' en columnas'
-              : 'Elegir el período del cubo',
+              : 'Elegir el período arriba a la derecha',
         pick: function () {
           if (d[2] === 'r') self.setRd(d[0])
           else if (d[2] === 'c') self.setCd(d[0])
-          else self.setState({ dtOpen: !s.dtOpen, mn: false })
+          else self.setState({ dtOpen: true })
         },
       }
     })
@@ -441,29 +378,6 @@ class Component extends DCLogic {
       })[0][1]
     const sub = SUB[s.rd]
     const top = res.custodioTop
-    // Guardar / convertir en reporte: por configuración del cubo (cliente, moneda, filas, columnas y período).
-    const cubeName =
-      (s.rd === 'clase'
-        ? 'Renta fija por ' + cdL.toLowerCase()
-        : 'Renta fija por ' + rdL.toLowerCase() + ' y ' + cdL.toLowerCase()) +
-      ' · ' +
-      (F.universo ? 'todos los clientes' : nombreAlc) +
-      ' · ' +
-      cur +
-      ' · ' +
-      P.nombre.toLowerCase()
-    const kCubo = claveCubo(F.alcance, cur, s.rd, s.cd, P.id)
-    const guardado = (this.props.guardados || {})[kCubo]
-    const reporte = (this.props.reportes || {})[kCubo]
-    // Bajar del bosque a un cliente: la fila o la columna seleccionada es una firma.
-    const firmaSel = F.universo
-      ? s.rd === 'firma'
-        ? row.k
-        : s.cd === 'firma' && ci < nC
-          ? cubo.cols[ci].k
-          : null
-      : null
-    const firmaSelL = firmaSel ? (s.rd === 'firma' ? row.l : cubo.cols[ci].l) : ''
     return Object.assign(
       {
         headline:
@@ -479,8 +393,6 @@ class Component extends DCLogic {
         subline:
           'Punto de vista: corte ' +
           diaAnio(E) +
-          ' · ' +
-          (F.universo ? 'los 4 clientes' : nombreAlc) +
           ' · carteras en ' +
           cur +
           corrida +
@@ -507,25 +419,16 @@ class Component extends DCLogic {
         setVar: function () {
           self.setState({ mode: 'var' })
         },
-        savedStr: String(!!guardado),
-        saveLbl: guardado ? 'Cubo guardado' : 'Guardar cubo',
-        repStr: String(!!reporte),
-        repLbl: reporte ? 'Reporte en borrador' : 'Convertir en reporte',
+        // Guardar y convertir en reporte no hacen nada en el prototipo: solo avisan.
+        savedStr: 'false',
+        saveLbl: 'Guardar cubo',
+        repStr: 'false',
+        repLbl: 'Convertir en reporte',
         doSave: function () {
-          if (guardado) return
-          CUBOS_GUARDADOS.hacer(kCubo, { nombre: cubeName, en: Date.now() }, 'Cubo guardado: «' + cubeName + '»')
+          avisarAccion()
         },
         doRep: function () {
-          if (reporte) return
-          REPORTES_CUBO.hacer(kCubo, { nombre: cubeName, en: Date.now() }, 'Borrador de reporte creado con las cifras de este cubo', {
-            detalle: cubeName,
-          })
-        },
-        guardadoEn: guardado ? guardado.en : null,
-        reporteEn: reporte ? reporte.en : null,
-        firmaSelLbl: firmaSel ? 'Ver solo ' + firmaSelL : '',
-        verFirma: function () {
-          if (firmaSel && self.props.elegirAlcance) self.props.elegirAlcance(firmaSel)
+          avisarAccion()
         },
         dims: dims,
         rdLbl: rdL,
@@ -549,7 +452,7 @@ class Component extends DCLogic {
         mnOpen: s.mn && addOpts.length > 0,
         mnStr: String(s.mn),
         toggleMn: function () {
-          self.setState({ mn: !s.mn, dtOpen: false })
+          self.setState({ mn: !s.mn })
         },
         addOpts: addOpts.map(function (k) {
           return {
@@ -566,14 +469,9 @@ class Component extends DCLogic {
         footL: 'Renta fija',
         foot: foot,
         sd: sd,
-        clientLbl:
-          s.rd === 'cliente'
-            ? 'Volver a clase de activo'
-            : F.universo && s.rd !== 'firma'
-              ? 'Llevar cliente a filas'
-              : 'Llevar familia a filas',
+        clientLbl: s.rd === 'cliente' ? 'Volver a clase de activo' : 'Llevar familia a filas',
         toggleClient: function () {
-          self.setRd(s.rd === 'cliente' ? 'clase' : F.universo && s.rd !== 'firma' ? 'firma' : 'cliente')
+          self.setRd(s.rd === 'cliente' ? 'clase' : 'cliente')
         },
         openRecs: function () {
           self.setState({ dr: true, full: false })
@@ -588,6 +486,10 @@ class Component extends DCLogic {
         fullCls: s.full ? 'full' : '',
         curCode: cur,
         rc: rc,
+        hasToast: false,
+        toast: '',
+        canUndo: false,
+        undo: function () {},
       },
       this.dtVals({
         label: P.nombre,
@@ -596,9 +498,9 @@ class Component extends DCLogic {
         custom: false,
         modes: false,
         cal: false,
-        min: F.periodos[F.periodos.length - 1].desde,
-        max: F.corte,
-        presets: F.periodos.map(function (p) {
+        min: CUBO.periodos[PERIODOS.length - 1].desde,
+        max: CUBO.corte,
+        presets: PERIODOS.map(function (p) {
           return { id: p.id, name: p.nombre, range: p.rango }
         }),
       }),

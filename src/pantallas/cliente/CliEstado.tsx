@@ -1,19 +1,10 @@
 // Origen: CliEstado.dc.html (O9 · Ops · Estado del servicio)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CliEstado.logica.ts
 import { useDC } from '@/comp/dc'
-import {
-  RESPUESTAS_PREGUNTAS,
-  SEGUIMIENTO_SOLICITUDES,
-  TICKETS,
-  useAhora,
-  useMapa,
-} from '@/comp/sesion'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
 import Component from './CliEstado.logica'
-import { CORTE, FIRMA } from '@/datos/vistas'
-import { fecha } from '@/varenne/formato'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
@@ -22,12 +13,7 @@ import css from './CliEstado.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CliEstado(props: any) {
-  // Preguntas respondidas y solicitudes de la sesión (mismas claves que CliValidar, Mensajes y Mis solicitudes).
-  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
-  const tickets = useMapa(TICKETS)
-  const seguimiento = useMapa(SEGUIMIENTO_SOLICITUDES)
-  const ahora = useAhora()
-  const dc_ = useDC(Component, { ...props, respuestas, tickets, seguimiento, ahora })
+  const dc_ = useDC(Component, props)
   const { meta, pend, slaRows, team, tiles } = dc_
   return (
     <>
@@ -151,7 +137,8 @@ export default function CliEstado(props: any) {
             <div style={{ minWidth: '0' }}>
               <h1>Estado del servicio</h1>{' '}
               <p className="tk-sub">
-                {`Cómo va varenne con tus solicitudes y tu cierre. Las preguntas salen de la cola de ${FIRMA} al corte ${fecha(CORTE)}; los plazos por prioridad son referencia interna.`}
+                Cómo va varenne con tus solicitudes y tu cierre. Las preguntas salen de la cola de
+                Quillay al corte 30-11-2026; los plazos por prioridad son referencia interna.
               </p>
             </div>
           </div>{' '}
@@ -232,7 +219,7 @@ export default function CliEstado(props: any) {
                   <div className="vk-tt" data-vk-for="ux-cliestado-1" />
                   <div
                     className="eqt"
-                    style={{ '--cols': '150px minmax(0,1.5fr) 250px', '--w': '640px' }}
+                    style={{ '--cols': '150px minmax(0,1.5fr) 210px', '--w': '640px' }}
                     role="table"
                     aria-label="Pendientes tuyos"
                     data-vk="ux-cliestado-1"
@@ -312,7 +299,9 @@ export default function CliEstado(props: any) {
             </div>
           </div>{' '}
           <div className="tk-note">
-            {`Preguntas: cola de ${FIRMA}, corte ${fecha(CORTE)}. Solicitudes y plazos por prioridad: referencia interna de la pantalla, no vienen de un cálculo del producto.`}
+            Preguntas: cola de Quillay Patrimonial, corte 30-11-2026. Solicitudes y
+            plazos por prioridad: referencia interna de la pantalla, no vienen de un cálculo del
+            producto.
           </div>
         </div>
       </div>

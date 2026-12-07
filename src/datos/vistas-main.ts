@@ -114,22 +114,6 @@ export function filas(): FilaCliente[] {
   return out.sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado] || a.nombre.localeCompare(b.nombre))
 }
 
-/** La misma fila con otro estado (lo usa la superposición de la sesión, src/datos/cierre-sesion.ts). */
-export function conEstado(f: FilaCliente, estado: EstadoCliente): FilaCliente {
-  return {
-    ...f,
-    estado,
-    etiqueta: ETIQUETA_ESTADO[estado],
-    chip: CHIP[estado],
-    accion: estado === 'err' || estado === 'resp' || estado === 'wait',
-    enProceso: estado === 'proc' || estado === 'stale',
-    conciliado: estado === 'ok' || estado === 'ok2',
-  }
-}
-/** Orden de la tabla: primero lo que requiere acción, luego por nombre. */
-export const ordenarFilas = (xs: FilaCliente[]): FilaCliente[] =>
-  [...xs].sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado] || a.nombre.localeCompare(b.nombre))
-
 export type FiltroCliente = 'accion' | 'faltan' | 'proceso' | 'ok' | 'todos'
 export const filtrar = (xs: FilaCliente[], f: FiltroCliente): FilaCliente[] =>
   xs.filter((x) => f === 'todos' || (f === 'accion' && x.accion) || (f === 'faltan' && x.faltan) || (f === 'proceso' && x.enProceso) || (f === 'ok' && x.conciliado))
@@ -258,10 +242,6 @@ export function totalCartolas(): string {
 
 export interface PreguntaTarjeta {
   familiaId: string
-  /** Código del ítem de la cola (abre ese caso en el panel). */
-  codigo: string
-  /** La pregunta sigue esperando respuesta de la firma. */
-  abierta: boolean
   chip: string
   estado: string
   vence: string
@@ -283,8 +263,6 @@ export function preguntas(): PreguntaTarjeta[] {
       const [estado, chip] = ESTADO_PREGUNTA[i.estado] ?? [i.estado, 'c-pend']
       return {
         familiaId: i.familiaId as string,
-        codigo: i.codigo,
-        abierta: i.estado === 'esperando_cliente',
         chip,
         estado: estado as string,
         vence: `Abierta el ${fecha(i.abiertoEn.slice(0, 10))}`,
@@ -321,13 +299,13 @@ export interface DetalleCliente {
 
 const PRIORIDAD_TIPO = (i: ItemCola) => (i.residual ? 0 : i.espera === 'cliente' ? 1 : 2)
 
-/** Panel de un cliente. Con `codigo`, abre ese ítem de la cola (la pregunta que se tocó); si no, el más urgente. */
-export function detalle(familiaId: string, codigo?: string | null): DetalleCliente | null {
+export function detalle(familiaId: string): DetalleCliente | null {
   const fila = filas().find((x) => x.familiaId === familiaId)
   if (!fila) return null
-  const propios = colaPara('equipo').filter((i) => i.familiaId === familiaId)
-  const items = propios.filter((i) => i.estado !== 'resuelto').sort((a, b) => PRIORIDAD_TIPO(a) - PRIORIDAD_TIPO(b))
-  const it = (codigo ? propios.find((i) => i.codigo === codigo) : undefined) ?? items[0] ?? null
+  const items = colaPara('equipo')
+    .filter((i) => i.familiaId === familiaId && i.estado !== 'resuelto')
+    .sort((a, b) => PRIORIDAD_TIPO(a) - PRIORIDAD_TIPO(b))
+  const it = items[0] ?? null
   const dia = it?.cuentaDia ? DATOS.cuentasDia.find((d) => d.id === it.cuentaDia) : undefined
   let caso: CasoVista = { tiene: false, titulo: '', texto: '', cajas: [], evidencia: [], preguntaChip: '', preguntaChipCls: '', preguntaTexto: '', qb: '', codigo: '' }
   if (it) {
@@ -336,7 +314,6 @@ export function detalle(familiaId: string, codigo?: string | null): DetalleClien
       .map((e) => ({ nombre: `${e.archivo?.nombre ?? ''} · ${e.tipoArchivo}`, hash: `sha256 ${e.archivo?.sha256.slice(0, 4)}…${e.archivo?.sha256.slice(-4)}` }))
     ev.push({ nombre: `Corrida ${DATOS.snapshot.runId} · ${dia?.id ?? 'sin cuenta-día'}`, hash: 'varenne' })
     const p = it.pregunta
-    const [pEstado, pChip] = ESTADO_PREGUNTA[it.estado] ?? ['Por responder', 'c-wait']
     caso = {
       tiene: true,
       titulo: it.titulo,
@@ -347,10 +324,10 @@ export function detalle(familiaId: string, codigo?: string | null): DetalleClien
         { k: 'Etapa del cierre', v: dia?.etapa ?? 'No aplica' },
       ],
       evidencia: ev,
-      preguntaChip: p ? pEstado : it.propuesta ? `Propuesta · certeza ${it.propuesta.certeza}` : 'Sin pregunta',
-      preguntaChipCls: p ? pChip : 'c-proc',
-      preguntaTexto: p ? `${p.texto}${p.respuesta ? ` Respuesta: ${p.respuesta}` : ` Si no responde: ${p.siNoResponde}`}` : it.propuesta ? it.propuesta.texto : 'varenne no preparó una pregunta para este caso.',
-      qb: p && it.estado === 'esperando_cliente' ? 'qb-wait' : 'qb-resp',
+      preguntaChip: p ? 'Por responder' : it.propuesta ? `Propuesta · certeza ${it.propuesta.certeza}` : 'Sin pregunta',
+      preguntaChipCls: p ? 'c-wait' : 'c-proc',
+      preguntaTexto: p ? `${p.texto} Si no responde: ${p.siNoResponde}` : it.propuesta ? it.propuesta.texto : 'varenne no preparó una pregunta para este caso.',
+      qb: p ? 'qb-wait' : 'qb-resp',
       codigo: it.codigo,
     }
   }

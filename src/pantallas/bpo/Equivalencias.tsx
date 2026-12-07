@@ -3,10 +3,6 @@
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import Component from './Equivalencias.logica'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
-import { useAhora, useHistorial, useMapa, useSesion } from '@/comp/sesion'
-import { CLAVES_EQ, EQ_CASOS, EQ_MANUALES, EQ_REGLAS } from './Equivalencias.datos'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -17,29 +13,9 @@ import css from './Equivalencias.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Equivalencias(props: any) {
-  const [cliente, elegirCliente] = useClienteBpo()
-  const dec = useMapa(EQ_CASOS)
-  const man = useMapa(EQ_MANUALES)
-  const regDec = useMapa(EQ_REGLAS)
-  const rolS = useSesion<'asis' | 'head'>('bpo.equivalencias.rol', 'asis')
-  const ultimo = useHistorial().find((h) => h.clave !== undefined && CLAVES_EQ.includes(h.clave))
-  const ahora = useAhora()
-  const dc_ = useDC(Component, {
-    ...props,
-    firmas: firmasVisibles(cliente),
-    elegirCliente,
-    dec,
-    man,
-    regDec,
-    rol: rolS.valor,
-    setRol: rolS.set,
-    ultimo,
-    ahora,
-  })
+  const dc_ = useDC(Component, props)
   const {
     ab,
-    bosque,
-    varias,
     cancelRej,
     clearF,
     close,
@@ -612,7 +588,6 @@ export default function Equivalencias(props: any) {
                 </svg>
                 Nueva equivalencia
               </button>{' '}
-              <SelectorClienteBpo className="eq-cli" />{' '}
               <span className="mini">Ver como</span>{' '}
               <div className="seg" role="group" aria-label="Ver como">
                 {(roles ?? []).map((r: any, i154: number) => (
@@ -623,7 +598,7 @@ export default function Equivalencias(props: any) {
               </div>
             </div>
           </div>{' '}
-          <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt cli" />{' '}
+          <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt" />{' '}
           <p className="ed-sum">
             {sum}
             <small>{sumSub}</small>
@@ -654,20 +629,6 @@ export default function Equivalencias(props: any) {
             {' · C · tipo de movimiento '}
             {ab?.c}. Un registro cuenta en cada tipo que lo afecta (ING-15).
           </p>{' '}
-          {varias ? (
-            <div className="eq-bosque" role="group" aria-label="Equivalencias por cliente">
-              {(bosque ?? []).map((c: any) => (
-                <button key={c?.id} className="eq-cl" type="button" onClick={c?.pick} title={`Ver solo ${c?.nombre}`}>
-                  <b>{c?.nombre}</b>
-                  <span className="v">
-                    <i className={`sq ${c?.sq ?? ''}`} />
-                    {c?.v}
-                  </span>
-                  <span className="s">{c?.s}</span>
-                </button>
-              ))}
-            </div>
-          ) : null}{' '}
           {note?.has ? (
             <div className="vnote ok">
               <span>
@@ -740,8 +701,8 @@ export default function Equivalencias(props: any) {
                     className="eqt"
                     style={{
                       '--cols':
-                        (varias ? '110px ' : '') + '70px minmax(0,1.6fr) minmax(0,1.1fr) 150px 90px 90px 110px 210px 200px',
-                      '--w': varias ? '1370px' : '1260px',
+                        '70px minmax(0,1.6fr) minmax(0,1.1fr) 150px 90px 90px 110px 210px 200px',
+                      '--w': '1260px',
                     }}
                     role="table"
                     aria-label="Cola de pendientes"
@@ -751,7 +712,6 @@ export default function Equivalencias(props: any) {
                     data-vk-r=".eqr"
                   >
                     <div className="eqh" role="row">
-                      {varias ? <span role="columnheader">Cliente</span> : null}
                       <span role="columnheader">Caso</span>
                       <span role="columnheader">Texto de origen</span>
                       <span role="columnheader">Custodio y fuente</span>
@@ -770,12 +730,11 @@ export default function Equivalencias(props: any) {
                     </div>{' '}
                     {(cola ?? []).map((r: any, i157: number) => (
                       <div
-                        key={r?.gkey ?? i157}
+                        key={i157}
                         className={`eqr ${r?.selCls ?? ''}`}
                         role="row"
                         style={{ minHeight: '72px' }}
                       >
-                        {varias ? <span title={r?.firmaNombre}>{r?.firma}</span> : null}
                         <span>
                           <span className={`vnum ${r?.caseCls ?? ''}`}>{r?.caso}</span>
                         </span>{' '}
@@ -838,8 +797,8 @@ export default function Equivalencias(props: any) {
                     className="eqt"
                     style={{
                       '--cols':
-                        (varias ? '110px ' : '') + '90px 150px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr) 140px 150px 70px 90px 130px',
-                      '--w': varias ? '1530px' : '1420px',
+                        '90px 150px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr) 140px 150px 70px 90px 130px',
+                      '--w': '1420px',
                     }}
                     role="table"
                     aria-label="Repositorio de equivalencias"
@@ -849,7 +808,6 @@ export default function Equivalencias(props: any) {
                     data-vk-r=".eqr"
                   >
                     <div className="eqh" role="row">
-                      {varias ? <span role="columnheader">Cliente</span> : null}
                       <span role="columnheader">Regla</span>
                       <span role="columnheader">Tipo</span>
                       <span role="columnheader">Texto de origen</span>
@@ -867,13 +825,12 @@ export default function Equivalencias(props: any) {
                     </div>{' '}
                     {(repo ?? []).map((r: any, i158: number) => (
                       <button
-                        key={r?.gkey ?? i158}
+                        key={i158}
                         className={`eqr ${r?.selCls ?? ''}`}
                         type="button"
                         role="row"
                         onClick={r?.open}
                       >
-                        {varias ? <span title={r?.firmaNombre}>{r?.firma}</span> : null}
                         <span className="mono">{r?.id}</span>
                         <span className="muted">{r?.tLbl}</span>{' '}
                         <span>
@@ -923,8 +880,8 @@ export default function Equivalencias(props: any) {
                   <div
                     className="eqt"
                     style={{
-                      '--cols': (varias ? '110px ' : '') + 'minmax(0,1.3fr) 120px minmax(0,1.6fr) 150px 150px 90px',
-                      '--w': varias ? '1170px' : '1060px',
+                      '--cols': 'minmax(0,1.3fr) 120px minmax(0,1.6fr) 150px 150px 90px',
+                      '--w': '1060px',
                     }}
                     role="table"
                     aria-label="Exclusiones"
@@ -934,7 +891,6 @@ export default function Equivalencias(props: any) {
                     data-vk-r=".eqr"
                   >
                     <div className="eqh" role="row">
-                      {varias ? <span role="columnheader">Cliente</span> : null}
                       <span role="columnheader">Qué se excluyó</span>
                       <span role="columnheader">Custodio</span>
                       <span role="columnheader">Motivo</span>
@@ -945,8 +901,7 @@ export default function Equivalencias(props: any) {
                       </span>
                     </div>{' '}
                     {(excl ?? []).map((x: any, i159: number) => (
-                      <div key={x?.gkey ?? i159} className="eqr" role="row">
-                        {varias ? <span title={x?.firmaNombre}>{x?.firma}</span> : null}
+                      <div key={i159} className="eqr" role="row">
                         <span style={{ fontWeight: '500' }}>{x?.what}</span>
                         <span>{x?.cus}</span>
                         <span className="muted" style={{ whiteSpace: 'normal' }}>
@@ -1096,26 +1051,6 @@ export default function Equivalencias(props: any) {
                     </div>
                   </div>{' '}
                   <div className="mf-g">
-                    {nw?.varias ? (
-                      <div className="mf-f">
-                        <label className="mf-l" htmlFor="nw-firma">
-                          Cliente
-                        </label>
-                        <select
-                          id="nw-firma"
-                          className="mf-in"
-                          disabled={nw?.ro || nw?.isQ || !!nw?.f?.corrige}
-                          value={nw?.f?.firmaId}
-                          onChange={nw?.setFirma}
-                        >
-                          {(nw?.firmaOpts ?? []).map((o: any) => (
-                            <option key={o?.v} value={o?.v}>
-                              {o?.l}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    ) : null}
                     <div className="mf-f">
                       <label className="mf-l" htmlFor="nw-cus">
                         Custodio o fuente
@@ -1437,62 +1372,6 @@ export default function Equivalencias(props: any) {
                           </div>
                         ))}
                       </div>
-                    </section>
-                  ) : null}{' '}
-                  {d?.hasHechos ? (
-                    <section className="fl-bk full" id="eq-hechos" data-vk-fr="1">
-                      <div className="fl-bt">
-                        Hechos que resolvió<small>{d?.hechosSub}</small>
-                      </div>
-                      {d?.hechosNone ? (
-                        <p className="eq-lead" style={{ margin: 0 }}>
-                          Ningún movimiento del corte se resolvió con esta regla. Una corrida pasada se
-                          explica siempre con la regla vigente ese día.
-                        </p>
-                      ) : (
-                        <div className="vk-w" data-vk-w="eq-hechos">
-                          <div className="vk-tt" data-vk-for="eq-hechos" />
-                          <div
-                            className="eqt dense"
-                            style={{
-                              '--cols': '110px 110px minmax(0,1fr) 150px minmax(0,1.4fr) 120px',
-                              '--w': '800px',
-                            }}
-                            role="table"
-                            aria-label="Hechos que resolvió"
-                            data-vk="eq-hechos"
-                            data-vk-name={`Hechos resueltos con ${d?.key ?? ''}`}
-                            data-vk-h=".eqh"
-                            data-vk-r=".eqr"
-                            data-vk-inline="1"
-                          >
-                            <div className="eqh" role="row">
-                              <span role="columnheader">Fecha</span>
-                              <span role="columnheader">Cartola</span>
-                              <span role="columnheader">Cliente</span>
-                              <span role="columnheader" className="n">
-                                Importe
-                              </span>
-                              <span role="columnheader">Movimiento</span>
-                              <span role="columnheader">Estado</span>
-                            </div>
-                            {(d?.hechos ?? []).map((x: any, i: number) => (
-                              <div className="eqr" role="row" key={i}>
-                                <span className="n">{x?.f}</span>
-                                <span className="mono">{x?.acc}</span>
-                                <span>{x?.cli}</span>
-                                <span className="n">{x?.amt}</span>
-                                <span className="muted">{x?.src}</span>
-                                <span>
-                                  <span className={`chip ${x?.st === 'Confirmado' ? 'c-ok' : 'c-wait'}`}>
-                                    {x?.st}
-                                  </span>
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                     </section>
                   ) : null}{' '}
                   {d?.isQueue ? (

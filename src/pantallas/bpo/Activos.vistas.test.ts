@@ -1,19 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import Decimal from 'decimal.js'
-import { TICKETS, usarAlmacen, usarMostrador } from '@/comp/sesion'
 import { DATOS } from '@/varenne/lectura'
 import Component from './Activos.logica'
-import {
-  ESTADO_INICIAL_TICKET,
-  columnasDefinicion,
-  emisoresConcentrados,
-  fichaMercado,
-  filaMercado,
-  mercadoDe,
-  registros,
-  vistaTicket,
-  type EstadoTicket,
-} from './Activos.vistas'
+import { columnasDefinicion, fichaMercado, filaMercado, mercadoDe, registros } from './Activos.vistas'
 import { activos } from './Activos.datos'
 
 const PROHIBIDO =
@@ -137,33 +126,4 @@ describe('BPO › Activos: tabla y pestañas Mercado, Atributos e Histórico', (
     c.setState({ sel: DATOS.instrumentos[0]!.id })
     expect(c.renderVals().sel!.mkt.rating).toBe(filaMercado(DATOS.instrumentos[0]!.id).rating)
   })
-})
-
-describe('Activos · indicadores de Mercado y pedido de ticket', () => {
-  it('los emisores sobre el 10 % suman el peso en la firma de sus activos', () => {
-    for (const e of emisoresConcentrados()) {
-      const suma = DATOS.instrumentos
-        .filter((i) => i.emisor === e.emisor)
-        .reduce((s, i) => s.plus(mercadoDe(i.id)!.pesoFirma), new Decimal(0))
-      expect(suma.toFixed(2)).toBe(e.peso)
-      expect(suma.gt(10)).toBe(true)
-    }
-  })
-  it('el ticket exige contar qué se necesita, cuenta el alcance y queda en la sesión', () => {
-    usarAlmacen()
-    usarMostrador(() => {})
-    const cambios: Partial<EstadoTicket>[] = []
-    const v = vistaTicket(ESTADO_INICIAL_TICKET, {}, (p) => cambios.push(p))
-    v.tkSend()
-    expect(cambios.at(-1)).toEqual({ err: true })
-    expect(Object.keys(TICKETS.todos())).toHaveLength(0)
-    const bonos = DATOS.instrumentos.filter((i) => i.tipo === 'bono' && i.mercado === 'Mercado M1')
-    expect(v.tkN).toBe(String(bonos.length))
-    const w = vistaTicket({ ...ESTADO_INICIAL_TICKET, body: 'x' }, {}, () => {}, 'cliente')
-    expect(w.tkId).toMatch(/^T-\d{4}$/)
-    w.tkSend()
-    expect(TICKETS.get(w.tkId)).toMatchObject({ lado: 'cliente', origen: '/cliente/activos' })
-    expect(TICKETS.get(w.tkId)!.referencias).toHaveLength(bonos.length)
-  })
-
 })

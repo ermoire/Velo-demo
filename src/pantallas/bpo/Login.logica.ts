@@ -28,7 +28,6 @@ class Component extends DCLogic {
       maskEmail: masked,
       showLabel: s.show ? 'Ocultar contraseña' : 'Mostrar contraseña',
       showStr: String(s.show),
-      pwType: s.show ? 'text' : 'password',
       onEmail: function (e) {
         self.setState({ email: e.target.value, err: '' })
       },
@@ -40,12 +39,16 @@ class Component extends DCLogic {
       },
       toggleShow: function () {
         self.setState({ show: !s.show })
+        setTimeout(function () {
+          const i = document.getElementById('pw')
+          if (i) i.type = self.state.show ? 'text' : 'password'
+        }, 0)
       },
       submit: function (e) {
         if (e && e.preventDefault) e.preventDefault()
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email))
           return self.setState({
-            err: 'Escribe un correo válido de la firma, como nombre@varenne.cl.',
+            err: 'Escribe un correo válido, por ejemplo nombre@' + 'varenne.cl' + '.',
           })
         if (s.pw.length < 8)
           return self.setState({
@@ -59,8 +62,8 @@ class Component extends DCLogic {
       verify: function () {
         if (s.code.length !== 6)
           return self.setState({ err: 'El código tiene 6 dígitos. Revisa el que te llegó.' })
-        // Como el HTML: confirma la sesión y deja «Continuar» hacia Mi día.
-        self.setState({ step: 'done', err: '' })
+        // Instancia de demo: no hay sesión real; el último paso solo entra al portal de ejemplo.
+        window.location.assign(import.meta.env.BASE_URL + 'bpo/main')
       },
       back: function () {
         self.setState({ step: 'cred', code: '', err: '' })

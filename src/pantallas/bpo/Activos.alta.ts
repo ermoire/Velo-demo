@@ -1,18 +1,10 @@
-// Alta manual de activo (Activos › «Nuevo activo») y pestaña «Altas y cambios»: campos por tipo, validadores puros
-// y el objeto `ma` que consume la plantilla. Las listas salen del maestro de la firma activa; las altas y cambios
-// ya propuestos vienen de src/datos/extra/activos-altas.json (la cola del maestro, común a las firmas).
-// Lo que se hace en la sesión —guardar borrador, enviar a aprobación, aprobar, rechazar, publicar, retirar,
-// descartar— queda en los mapas ALTAS_ACTIVO y DECISIONES_ALTA de @/comp/sesion, con «Deshacer».
+// Alta manual de activo (BPO › Activos › «Nuevo activo»): campos por tipo, validadores puros y el objeto
+// `ma` que consume la plantilla. Las listas salen de Quillay; las altas y cambios ya propuestos vienen de
+// src/datos/extra/activos-altas.json y los borradores nuevos viven solo en el estado de la pantalla (esta
+// sesión). Enviar a aprobación, aprobar, rechazar, retirar y publicar no están disponibles: llaman a `aviso`.
 import { DATOS, ETIQUETA_CLASE, instrumento, nombrePersona } from '@/varenne/lectura'
 import SEMILLA_JSON from '@/datos/extra/activos-altas.json'
 import { fecha } from '@/varenne/formato'
-import {
-  ALTAS_ACTIVO,
-  DECISIONES_ALTA,
-  haceCuanto,
-  type AltaActivoSesion,
-  type DecisionAltaActivo,
-} from '@/comp/sesion'
 import { CLASES_RAIZ, type ClaseRaiz, type Instrumento } from '@/varenne/tipos'
 
 export type Paso = 'id' | 'pf' | 'tr' | 'ev' | 'pv'
@@ -37,12 +29,10 @@ export interface Borrador {
   maker: string
   at: string
   hist: { t: string; at: string }[]
-  /** 'b' borrador · 'p' propuesto, por aprobar · 'v' aprobado · 'x' rechazado · 'u' aprobado y publicado. */
-  st?: 'b' | 'p' | 'v' | 'x' | 'u'
-  /** Propuesta de cambio a un activo del maestro (no es un alta). */
+  /** 'b' borrador de esta sesión · 'p' propuesto, por aprobar. */
+  st?: 'b' | 'p'
+  /** Propuesta de cambio a un activo de Quillay (no es un alta). */
   chg?: Cambio
-  /** Creado en esta sesión (borrador o propuesta). */
-  sesion?: boolean
 }
 
 export interface EstadoAlta {
@@ -53,62 +43,10 @@ export interface EstadoAlta {
   fId: string | null
   step: Paso
   rol: Rol
-  /** Motivo del rechazo mientras se escribe (cuatro ojos: rechazar pide motivo). */
-  motivo: string
-  /** Error de validación a la vista (rechazar sin motivo). */
-  err: string
+  borradores: Borrador[]
 }
 
-export const ESTADO_INICIAL_ALTA: EstadoAlta = { open: null, f: {}, fId: null, step: 'id', rol: 'maker', motivo: '', err: '' }
-
-/** Lo de la sesión que pinta «Altas y cambios» (mapas de @/comp/sesion, leídos en el .tsx). */
-export interface SesionAltas {
-  altas: Readonly<Record<string, AltaActivoSesion>>
-  decisiones: Readonly<Record<string, DecisionAltaActivo>>
-  ahora: number
-}
-export const SESION_ALTAS_VACIA: SesionAltas = { altas: {}, decisiones: {}, ahora: 0 }
-
-const ST_DECISION: Record<DecisionAltaActivo['estado'], Borrador['st']> = {
-  Aprobada: 'v',
-  Rechazada: 'x',
-  Publicada: 'u',
-  Retirada: undefined,
-}
-
-/**
- * Altas y cambios a la vista: los de la sesión (del más nuevo al más antiguo) y los propuestos de activos-altas.json,
- * con las decisiones de la sesión encima (estado e historial). Los retirados no aparecen.
- */
-export function itemsAlta(ses: SesionAltas): Borrador[] {
-  const propios: Borrador[] = Object.entries(ses.altas)
-    .sort((a, b) => b[1].en - a[1].en)
-    .map(([id, a]) => ({ id, f: { ...a.f }, maker: a.maker, at: a.at, st: a.st, hist: [...a.hist], sesion: true, ...(a.chg ? { chg: { ...a.chg } } : {}) }))
-  return [...propios, ...PROPUESTOS.filter((b) => !ses.altas[b.id])].flatMap((b) => {
-    const d = ses.decisiones[b.id]
-    if (!d) return [b]
-    if (d.estado === 'Retirada') return []
-    const W = b.chg ? 'el cambio' : 'el alta'
-    const verbo = d.estado === 'Aprobada' ? 'aprobó' : d.estado === 'Rechazada' ? 'rechazó' : 'aprobó y publicó'
-    const t = `${d.quien} ${verbo} ${W}${d.estado !== 'Rechazada' ? ' · cuatro ojos' : ''}${d.motivo ? ` · motivo: ${d.motivo}` : ''}`
-    return [{ ...b, st: ST_DECISION[d.estado], hist: [...b.hist, { t, at: haceCuanto(d.en, ses.ahora) }] }]
-  })
-}
-
-/** Cambios de condición de un activo (por aprobar o aprobados), para la pestaña Condiciones de la ficha. */
-export function cambiosDe(ses: SesionAltas, instrumentoId: string): { id: string; rotulo: string; ant: string; nue: string; vig: string; ev: string; aprobado: boolean }[] {
-  return itemsAlta(ses)
-    .filter((b) => b.chg && b.chg.instrumentoId === instrumentoId && (b.st === 'p' || b.st === 'v' || b.st === 'u'))
-    .map((b) => ({ id: b.id, rotulo: b.chg!.rotulo, ant: b.chg!.ant, nue: b.chg!.nue, vig: b.chg!.vig, ev: b.chg!.ev, aprobado: b.st !== 'p' }))
-}
-
-/** Siguiente id libre con prefijo («ALTA-28», «C-M01») entre la semilla y la sesión. */
-export function siguienteId(prefijo: 'ALTA-' | 'C-M', ses: SesionAltas): string {
-  const usados = [...PROPUESTOS.map((b) => b.id), ...Object.keys(ses.altas)]
-    .filter((id) => id.startsWith(prefijo))
-    .map((id) => Number(id.slice(prefijo.length)) || 0)
-  return `${prefijo}${String(Math.max(0, ...usados) + 1).padStart(2, '0')}`
-}
+export const ESTADO_INICIAL_ALTA: EstadoAlta = { open: null, f: {}, fId: null, step: 'id', rol: 'maker', borradores: [] }
 
 // ── Listas de Quillay ────────────────────────────────────────────────────────────
 const unicos = (xs: (string | null | undefined)[]): string[] =>
@@ -235,7 +173,7 @@ export interface Campo {
   falta?: string
 }
 
-const conCorte = 'Fecha de corte: ' + fecha(CORTE)
+const conCorte = 'Fecha de corte de Quillay: ' + fecha(CORTE)
 
 export function camposDe(paso: Paso, f: Formulario): Campo[] {
   const p = perfil(f).k
@@ -385,7 +323,7 @@ export function duplicado(
   ] as const) {
     if (!v) continue
     const i = instrumentos.find((x) => (k === 'isin' ? x.isin : x.nemotecnico)?.toUpperCase() === v)
-    if (i) return { k, msg: `Ya existe en el maestro un activo con el ${rot} ${v}: ${i.nombre} (${i.id}). Búscalo antes de crear otro.` }
+    if (i) return { k, msg: `Ya existe en Quillay un activo con el ${rot} ${v}: ${i.nombre} (${i.id}). Búscalo antes de crear otro.` }
     const b = borradores.find((x) => x.id !== propio && (x.f[k] ?? '').trim().toUpperCase() === v)
     if (b) return { k, msg: `El ${rot} ${v} ya está en el borrador ${b.id} de esta sesión.` }
   }
@@ -411,10 +349,10 @@ export function errores(
   const d = duplicado(f, ctx.instrumentos ?? DATOS.instrumentos, ctx.borradores ?? [], ctx.propio ?? null)
   if (d && !e[d.k]) e[d.k] = d.msg
   if (v('ccy') && !(MONEDAS as readonly string[]).includes(v('ccy')))
-    e.ccy = `Moneda no disponible en el maestro: usa ${MONEDAS.join(', ')}.`
+    e.ccy = `Moneda no disponible en Quillay: usa ${MONEDAS.join(', ')}.`
   if (f.emisor === OTRO_EMISOR && v('emisorNuevo')) {
     const ya = EMISORES.find((x) => x.toLowerCase() === v('emisorNuevo').toLowerCase())
-    if (ya) e.emisorNuevo = `${ya} ya existe en el maestro: elígelo en la lista de emisores.`
+    if (ya) e.emisorNuevo = `${ya} ya existe en Quillay: elígelo en la lista de emisores.`
   }
   for (const k of ['tasa', 'spr', 'mfee', 'rd', 'cs', 'prot'])
     if (v(k) && !NUM.test(v(k))) e[k] = 'Escribe un número con coma decimal, p. ej. 4,25.'
@@ -450,15 +388,6 @@ export function faltantes(f: Formulario): Faltante[] {
 }
 
 // ── Objeto `ma` de la plantilla ──────────────────────────────────────────────────
-const ESTADOS: Record<NonNullable<Borrador['st']>, { stLbl: string; stCls: string }> = {
-  b: { stLbl: 'Borrador', stCls: 'c-pend' },
-  p: { stLbl: 'Por aprobar', stCls: 'c-stale' },
-  v: { stLbl: 'Aprobado', stCls: 'c-ok' },
-  u: { stLbl: 'Publicado', stCls: 'c-ok' },
-  x: { stLbl: 'Rechazado', stCls: 'c-err' },
-}
-const estadoDe = (st: Borrador['st']) => ESTADOS[st ?? 'p']
-
 const PASOS: [Paso, string][] = [
   ['id', 'Identidad'],
   ['pf', 'Perfil'],
@@ -488,12 +417,12 @@ export interface ConexionAlta {
   goApr: () => void
   /** Al guardar un borrador: lleva a la pestaña «Altas y cambios». */
   alGuardar: () => void
-  ses: SesionAltas
+  aviso: () => void
 }
 
 export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void, cx: ConexionAlta) {
   const isNew = st.open === 'new'
-  const items = itemsAlta(cx.ses)
+  const items = [...st.borradores, ...PROPUESTOS]
   const altas = items.filter((b) => !b.chg)
   const cur = !isNew && st.open ? (items.find((b) => b.id === st.open) ?? null) : null
   const chg = cur?.chg ?? null
@@ -610,46 +539,24 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
 
   const errList = Object.values(err)
   const bloqueaEnvio = mId.concat(mE)
-  // Guarda el formulario en la sesión como borrador ('b') o propuesto, por aprobar ('p'). Deshacer lo devuelve a
-  // como estaba (sin crear, o el borrador anterior).
-  const almacenar = (estado: 'b' | 'p', datos: Formulario, idPrevio: string | null) => {
-    const id = idPrevio ?? siguienteId('ALTA-', cx.ses)
+  const guardar = () => {
+    const sig = Math.max(0, ...altas.map((b) => Number(b.id.replace(/\D/g, '')) || 0)) + 1
+    const id = st.fId ?? `ALTA-${String(sig).padStart(2, '0')}`
     const at = hora()
-    const prevB = cx.ses.altas[id]
-    const hist = [
-      ...(prevB?.hist ?? []),
-      estado === 'b'
-        ? { t: `${yo} ${prevB ? 'actualizó' : 'guardó'} el borrador`, at }
-        : { t: `${yo} propuso el alta · evidencia: ${[datos.ev, datos.pag].filter((x) => x?.trim()).join(' ') || 'sin evidencia'}`, at },
-      ...(estado === 'p' ? [{ t: 'Queda por aprobar por otra persona (cuatro ojos)', at }] : []),
-    ]
-    set({ open: null, f: {}, fId: null, step: 'id' })
-    cx.alGuardar()
-    ALTAS_ACTIVO.hacer(
+    const prevB = st.borradores.find((b) => b.id === id)
+    const b: Borrador = {
       id,
-      { f: { ...datos }, maker: yo, at, st: estado, hist, en: Date.now() },
-      estado === 'b' ? `${id} guardado como borrador · lo retomas en Altas y cambios` : `${id} propuesto · queda por aprobar`,
-      estado === 'p' ? { detalle: `Lo aprueba ${CHECKER}: cambia a «${CHECKER} · aprueba» para revisarlo.` } : {},
-    )
-  }
-  const guardar = () => almacenar('b', f, st.fId)
-  const enviar = () => {
-    if (bloqueaEnvio.length || errList.length) return
-    almacenar('p', isNew ? f : (cur?.f ?? f), isNew ? st.fId : (cur?.id ?? null))
-  }
-  const decidir = (estado: DecisionAltaActivo['estado'], texto: string, motivo?: string) => {
-    if (!cur) return
-    set({ open: null, motivo: '', err: '' })
-    DECISIONES_ALTA.hacer(cur.id, { estado, quien: yo, en: Date.now(), ...(motivo ? { motivo } : {}) }, texto)
-  }
-  const W0 = chg ? 'Cambio' : 'Alta'
-  const rechazar = () => {
-    const m = st.motivo.trim()
-    if (m.length < 5) return set({ err: 'Escribe el motivo del rechazo (al menos 5 caracteres).' })
-    decidir('Rechazada', `${W0} ${cur?.id ?? ''} rechazada · vuelve a quien la propuso`, m)
+      f: { ...f },
+      maker: yo,
+      at,
+      st: 'b',
+      hist: [...(prevB?.hist ?? []), { t: `${yo} ${prevB ? 'actualizó' : 'guardó'} el borrador`, at }],
+    }
+    set({ borradores: [b, ...st.borradores.filter((x) => x.id !== id)], open: null, f: {}, fId: null, step: 'id' })
+    cx.alGuardar()
   }
   const act = (lbl: string, cls: string, go: () => void, off = false, tip = '') => ({ lbl, cls, go, off, tip })
-  const cerrar = () => set({ open: null, f: {}, fId: null, step: 'id', motivo: '', err: '' })
+  const cerrar = () => set({ open: null, f: {}, fId: null, step: 'id' })
 
   let acts: ReturnType<typeof act>[] = []
   let foot = ''
@@ -659,7 +566,7 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
     if (i < PASOS.length - 1) acts.push(act('Siguiente', 'btn-secondary', () => set({ step: PASOS[i + 1]![0] })))
     acts.push(act('Guardar borrador', 'btn-ghost', guardar, !(f.name.trim() || f.nemo.trim() || f.isin.trim()), 'Se puede guardar incompleto; queda solo en esta sesión'))
     if (step === 'pv')
-      acts.push(act('Enviar a aprobación', 'btn-accent', enviar, bloqueaEnvio.length > 0 || errList.length > 0, 'Lo aprueba otra persona'))
+      acts.push(act('Enviar a aprobación', 'btn-accent', cx.aviso, bloqueaEnvio.length > 0 || errList.length > 0, 'Lo aprueba otra persona'))
     acts.push(act('Cancelar', 'btn-ghost', cerrar))
     const n = stepMiss(step)
     foot =
@@ -676,20 +583,18 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
           : 'Paso completo.'
   } else if (cur && cur.st === 'p') {
     const W = chg ? 'cambio' : 'alta'
-    if (st.rol === 'checker' && cur.maker !== yo) {
+    if (st.rol === 'checker') {
       acts = [
-        act(`Aprobar ${W}`, 'btn-accent', () =>
-          decidir('Aprobada', `${W0} ${cur.id} aprobada · ${chg ? `nueva versión vigente desde ${fecha(chg.vig)}` : 'ya se usa para valorizar'}`),
-        ),
-        act('Rechazar', 'btn-secondary', rechazar, false, 'Pide el motivo'),
-        ...(chg ? [] : [act('Publicar', 'btn-secondary', () => decidir('Publicada', `Alta ${cur.id} aprobada y publicada · entra al maestro`))]),
+        act(`Aprobar ${W}`, 'btn-accent', cx.aviso),
+        act('Rechazar', 'btn-secondary', cx.aviso),
+        ...(chg ? [] : [act('Publicar', 'btn-secondary', cx.aviso)]),
         act('Cerrar', 'btn-ghost', cerrar),
       ]
-      foot = `Lo propuso ${cur.maker}: revisa ${chg ? 'el valor anterior y el propuesto' : 'los datos'} y la evidencia antes de aprobar. Para rechazar, escribe el motivo.`
+      foot = `Lo propuso ${cur.maker}: revisa ${chg ? 'el valor anterior y el propuesto' : 'los datos'} y la evidencia antes de aprobar.`
     } else if (cur.maker === yo) {
       acts = [
         act('Aprobar', 'btn-accent', () => {}, true, 'Cuatro ojos: no puedes aprobar lo que propusiste'),
-        act('Retirar', 'btn-ghost', () => decidir('Retirada', `${W0} ${cur.id} retirada · ya no espera aprobación`)),
+        act('Retirar', 'btn-ghost', cx.aviso),
         act('Cerrar', 'btn-ghost', cerrar),
       ]
       foot = 'Lo propusiste tú: lo aprueba otra persona.'
@@ -697,31 +602,18 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
       acts = [act('Aprobar', 'btn-accent', () => {}, true, `Lo aprueba ${CHECKER}`), act('Cerrar', 'btn-ghost', cerrar)]
       foot = `Por aprobar: lo aprueba ${CHECKER}.`
     }
-  } else if (cur && cur.st === 'b') {
+  } else if (cur) {
     if (st.rol === 'maker') {
       acts = [
         act('Retomar borrador', 'btn-accent', () => set({ open: 'new', f: { ...cur.f }, fId: cur.id, step: 'id' })),
-        act('Enviar a aprobación', 'btn-secondary', enviar, bloqueaEnvio.length > 0 || errList.length > 0),
-        act('Descartar', 'btn-ghost', () => {
-          set({ open: null })
-          ALTAS_ACTIVO.hacer(cur.id, undefined, `Borrador ${cur.id} descartado`)
-        }),
+        act('Enviar a aprobación', 'btn-secondary', cx.aviso, bloqueaEnvio.length > 0 || errList.length > 0),
+        act('Descartar', 'btn-ghost', () => set({ borradores: st.borradores.filter((b) => b.id !== cur.id), open: null })),
       ]
       foot = 'Borrador de esta sesión: todavía no se envía a aprobación ni se usa.'
     } else {
-      acts = [act('Aprobar', 'btn-accent', () => {}, true, 'Primero hay que enviarlo a aprobación'), act('Cerrar', 'btn-ghost', cerrar)]
-      foot = `Borrador de ${cur.maker}: todavía no se envía a aprobación.`
+      acts = [act('Aprobar', 'btn-accent', cx.aviso), act('Publicar', 'btn-secondary', cx.aviso), act('Cerrar', 'btn-ghost', cerrar)]
+      foot = `Lo propuso ${cur.maker}: revisa los datos y la evidencia antes de aprobar.`
     }
-  } else if (cur) {
-    acts = [act('Cerrar', 'btn-ghost', cerrar)]
-    foot =
-      cur.st === 'x'
-        ? 'Rechazado: no se usa.'
-        : chg
-          ? 'Aprobado: la ficha ya muestra el valor nuevo.'
-          : cur.st === 'u'
-            ? 'Aprobado y publicado: ya se usa para valorizar y entra a los reportes.'
-            : 'Aprobado: ya se usa para valorizar.'
   }
 
   return {
@@ -744,12 +636,7 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
     sub: isNew
       ? 'Identidad → tipo de activo → términos → evidencia → vista previa. Lo creas tú y lo aprueba otra persona.'
       : `${cur?.id ?? ''} · ${cur?.st === 'p' ? 'propuesto' : 'guardado'} por ${cur?.maker ?? ''} · ${cur?.at ?? ''}`,
-    cur: isNew && !st.fId ? { stLbl: 'Sin guardar', stCls: 'c-pend' } : estadoDe(cur?.st),
-    // Rechazar pide motivo (lo escribe quien aprueba, sobre la propuesta abierta).
-    rejOn: !!cur && cur.st === 'p' && st.rol === 'checker' && cur.maker !== yo,
-    motivo: st.motivo,
-    onMotivo: (e: { target: { value: string } }) => set({ motivo: e.target.value, err: '' }),
-    rejErr: st.err,
+    cur: isNew && !st.fId ? { stLbl: 'Sin guardar', stCls: 'c-pend' } : cur?.st === 'p' ? { stLbl: 'Por aprobar', stCls: 'c-stale' } : { stLbl: 'Borrador', stCls: 'c-pend' },
     kindLbl: chg ? 'Propuesta de cambio' : 'Creación manual',
     fromCase: false,
     caseRef: '',
@@ -761,7 +648,7 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
       ? [
           ['Activo', `${f.name} (${chg.instrumentoId})`],
           ['Campo', chg.rotulo],
-          ['Valor anterior', chg.ant],
+          ['Valor anterior en Quillay', chg.ant],
           ['Valor propuesto', chg.nue],
           ['Vigente desde', fecha(chg.vig)],
           ['Tipo de cambio', chg.tipo],
@@ -808,7 +695,7 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
     tApr: String(cx.tApr),
     isApr: cx.tApr,
     goApr: cx.goApr,
-    nPend: String(items.filter((b) => b.st === 'p' || b.st === 'b').length),
+    nPend: String(items.length),
     none: items.length === 0,
     list: items.map((b) => {
       const g = conDef(b.f)
@@ -824,7 +711,8 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
           freq: b.chg.ev,
           maker: b.maker,
           at: `${b.id} · ${b.at}`,
-          ...estadoDe(b.st),
+          stLbl: 'Por aprobar',
+          stCls: 'c-stale',
           open,
         }
       return {
@@ -837,7 +725,8 @@ export function armarAlta(st: EstadoAlta, set: (p: Partial<EstadoAlta>) => void,
         freq: g.vig ? `vigente desde ${fecha(g.vig)}` : '',
         maker: b.maker,
         at: `${b.id} · ${b.at}`,
-        ...estadoDe(b.st),
+        stLbl: b.st === 'p' ? 'Por aprobar' : 'Borrador',
+        stCls: b.st === 'p' ? 'c-stale' : 'c-pend',
         open,
       }
     }),

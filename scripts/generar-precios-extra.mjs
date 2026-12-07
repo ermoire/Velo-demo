@@ -4,9 +4,8 @@
 // Todo agregado (diferencias, rezago medio, mayor salto, volatilidad) se calcula aquí y se guarda listo: las pantallas no
 // calculan importes. Lee quillay.json sin modificarlo.
 import fs from 'node:fs'
-import { leerDatos, leerExtra, escribirExtra } from './lib/firma.mjs'
 
-const Q = leerDatos()
+const Q = JSON.parse(fs.readFileSync('src/datos/quillay.json', 'utf8'))
 const CORTE = Q.firma.corte
 
 // ───────────────────────── utilidades ─────────────────────────
@@ -189,13 +188,6 @@ const A = {
   'INS-039': ['AA+fm', 'Clasificadora Andina', 2, 'Deuda corporativa', 'Chile', 'Cuota de fondo mutuo', 'T+1', null],
   'INS-040': ['No aplica', 'fondo privado', 6, 'Capital privado', 'Global', 'Cuota de fondo privado · custodia internacional', 'según llamado de capital', null],
 }
-/** Instrumentos propios de las firmas nuevas (no están en Quillay): solo se usan si la firma los trae. */
-const A_OTRAS_FIRMAS = {
-  'INS-041': ['AA', 'Clasificadora del Pacífico', 2, 'Financiero', 'Chile', 'Bono bancario', 'T+0', { cupon: '4.80', periodicidad: 'semestral', vencimiento: '2029-05-01', duracion: '2.6' }],
-  'INS-042': ['BBB+fi', 'Clasificadora Andina', 5, 'Inmobiliario', 'Chile', 'Cuota de fondo de inversión', 'T+2', null],
-  'INS-043': ['No aplica', 'ETF de renta fija', 2, 'Deuda soberana', 'Estados Unidos', 'ETF extranjero · custodia internacional', 'T+1', null],
-  'INS-044': ['Primera clase nivel 2', 'Clasificadora Andina', 6, 'Infraestructura', 'Chile', 'Acción ordinaria', 'T+2', null],
-}
 
 /** Nemotécnico propio donde Quillay no lo trae (los de acciones vienen de Quillay). */
 const NEMO = {
@@ -206,7 +198,6 @@ const NEMO = {
   'INS-028': 'CAJA-CLP', 'INS-029': 'CAJA-USD', 'INS-030': 'QUEB-MMCLP-A', 'INS-031': 'QUEB-MMUSD-I', 'INS-032': 'QUEB-BALCLP-B',
   'INS-033': 'QUEB-BALUSD-I', 'INS-034': 'QUEB-MACON-A', 'INS-035': 'FWD-USDCLP-2612', 'INS-036': 'NOTA-CORD-PROT28', 'INS-037': 'GN-GOLD',
   'INS-038': 'GN-DIVG', 'INS-039': 'QUEB-DCP-A', 'INS-040': 'CUMBRE-FOF-A',
-  'INS-041': 'MAULE-B0529', 'INS-042': 'NIRRE-AGRO-A', 'INS-043': 'GN-UST',
 }
 const EMISOR = { 'INS-028': 'Saldo en el custodio', 'INS-029': 'Saldo en el custodio' }
 const FONDO_PRIVADO = {
@@ -310,7 +301,7 @@ for (const i of Q.instrumentos) {
       salto = { pct: fijo(r * 100, 2), fecha: DIAS[k] }
     }
   }
-  const [rating, clasificadora, riesgo, sector, region, tipoDeposito, liquidacion, terminos] = A[id] ?? A_OTRAS_FIRMAS[id]
+  const [rating, clasificadora, riesgo, sector, region, tipoDeposito, liquidacion, terminos] = A[id]
   const r = prng(`maestro-${id}`)
   const altaPor = r() < 0.5 ? 'P-01' : 'P-03'
   const alta = fechaDesde(r, '2023-06-01', 180)
@@ -384,5 +375,5 @@ const out = {
   bitacora: BITACORA,
   instrumentos,
 }
-escribirExtra('precios-extra', `${JSON.stringify(out, null, 1)}\n`)
+fs.writeFileSync('src/datos/extra/precios-extra.json', `${JSON.stringify(out, null, 1)}\n`)
 console.log('precios-extra.json', DIAS.length, 'días', resumenMes)

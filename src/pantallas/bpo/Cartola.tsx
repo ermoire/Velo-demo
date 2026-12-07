@@ -2,12 +2,8 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Cartola.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
-import Component, { siguienteCaso } from './Cartola.logica'
-import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { CARTOLAS_BPO, useAhora, useMapa } from '@/comp/sesion'
-import CasosBpo from './Cartola.casos'
-import { useFirmaBpo } from '@/comp/firma-bpo'
+import Component from './Cartola.logica'
+import { avisarAccion } from '@/comp/Aviso'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -17,76 +13,10 @@ import css from './Cartola.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
-// Ruta suelta /bpo/cartola: sin la bandeja que abre la slide, la propia ruta da el caso (?cid=), el siguiente caso,
-// cerrar (vuelve a la bandeja) y el cambio entre panel y pantalla completa. Embebida (Main, Proceso, Gerencial) usa
-// los props de quien la abre.
 export default function Cartola(props: any) {
-  const navegar = useNavigate()
-  const [qs, setQs] = useSearchParams()
-  const [full, setFull] = useState(true)
-  const suelta = !(props.onClose || props.onNext || props.cid)
-  useEffect(() => {
-    if (!suelta) return
-    const alTeclear = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null
-      if (e.key === 'Escape' && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))
-        navegar('/bpo/main')
-    }
-    window.addEventListener('keydown', alTeclear)
-    return () => window.removeEventListener('keydown', alTeclear)
-  }, [suelta, navegar])
-  if (!suelta) return <CartolaSlide {...props} />
-  return <CartolaSuelta full={full} setFull={setFull} qs={qs} setQs={setQs} navegar={navegar} />
-}
-
-// Ruta suelta: sin ?cid se ve la lista de casos (con «Todos los clientes», las 4 firmas: el bosque; con un cliente, los
-// suyos). Con ?cid, la slide del caso de la firma activa, con una franja para volver a la lista o al bosque.
-function CartolaSuelta({ full, setFull, qs, setQs, navegar }: any) {
-  const f = useFirmaBpo()
-  const cid = qs.get('cid') ?? undefined
-  if (f.cargando || !cid) return <CasosBpo firma={f} />
-  const nx = siguienteCaso(cid)
-  const rol = qs.get('rol') === 'head' ? 'head' : 'analista'
-  return (
-    <div
-      style={
-        full
-          ? undefined
-          : { maxWidth: '1080px', margin: '0 auto', borderInline: '1px solid var(--line, #e5e5e5)' }
-      }
-    >
-      <CasosBpo firma={f} franja />
-      <CartolaSlide
-        cid={cid}
-        role={rol}
-        full={full}
-        onToggleFull={() => setFull((x: boolean) => !x)}
-        onClose={() => navegar('/bpo/main')}
-        onNext={nx ? () => setQs((q: URLSearchParams) => (q.set('cid', nx.id), q)) : undefined}
-        nextLbl={nx?.lbl}
-        nextTip={nx?.tip}
-      />
-    </div>
-  )
-}
-
-function CartolaSlide(props: any) {
-  const casos = useMapa(CARTOLAS_BPO)
-  const ahora = useAhora()
-  const dc_ = useDC(Component, { ...props, casos, ahora })
+  const dc_ = useDC(Component, props)
   const {
     addJ,
-    addNext,
-    canUnrelease,
-    desc,
-    download,
-    errAdd,
-    errEsc,
-    ev,
-    hasLines,
-    reassign,
-    setDesc,
-    setEv,
     backMain,
     c,
     close,
@@ -112,10 +42,6 @@ function CartolaSlide(props: any) {
     primaryOff,
     primaryTip,
     prios,
-    relAt,
-    released,
-    unrelease,
-    valsEmpty,
     rv,
     secs,
     secs0,
@@ -239,7 +165,8 @@ function CartolaSlide(props: any) {
               </button>
             </div>
           </div>{' '}
-          <h2>{title}</h2> <span className="pg-meta">{c?.meta}</span>{' '}
+          <h2>{title}</h2>{' '}
+          <span className="pg-meta">{c?.meta}</span>{' '}
           <div className="vwhy" aria-label="Por qué tiene esta prioridad">
             {(c?.why ?? []).map((w: any, i105: number) => (
               <span key={i105}>{w}</span>
@@ -288,7 +215,7 @@ function CartolaSlide(props: any) {
                 </button>
               ) : null}{' '}
               {isHead ? (
-                <button className="btn btn-secondary tk-sm" type="button" onClick={reassign}>
+                <button className="btn btn-secondary tk-sm" type="button" onClick={avisarAccion}>
                   <svg className="pc-ic">
                     <use href="#c-reasignar" />
                   </svg>
@@ -333,22 +260,6 @@ function CartolaSlide(props: any) {
                   ))}
                 </div>
               </section>{' '}
-              {released ? (
-                <div className="vnote ok">
-                  <span>
-                    <b>
-                      {'Cartola liberada a las '}
-                      {relAt}.
-                    </b>
-                    {' Alimenta caja, posiciones y valorización del D+0.'}
-                  </span>
-                  {canUnrelease ? (
-                    <button className="btn btn-secondary tk-sm" type="button" onClick={unrelease}>
-                      Retirar liberación
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}{' '}
               {showLib ? (
                 <div className="vnote ok">
                   <span>
@@ -611,14 +522,7 @@ function CartolaSlide(props: any) {
                           ) : null}
                         </span>
                       </div>
-                    ))}{' '}
-                    {valsEmpty ? (
-                      <div className="eqr" role="row">
-                        <span className="muted" style={{ gridColumn: '1 / -1' }}>
-                          Ningún precio retenido: la cartola se valoriza con los precios del día.
-                        </span>
-                      </div>
-                    ) : null}
+                    ))}
                   </div>
                 </div>
               </section>
@@ -638,7 +542,7 @@ function CartolaSlide(props: any) {
                   {' · '}
                   {c?.fileM}
                 </span>
-                <button className="btn btn-secondary tk-sm" type="button" onClick={download} disabled={!hasLines}>
+                <button className="btn btn-secondary tk-sm" type="button" onClick={avisarAccion}>
                   Descargar original
                 </button>
               </div>{' '}
@@ -799,16 +703,7 @@ function CartolaSlide(props: any) {
                   id="c-add-desc"
                   className="input"
                   placeholder="Ej.: comisión de custodia de noviembre no informada"
-                  value={desc}
-                  onChange={setDesc}
-                  aria-invalid={errAdd || undefined}
-                  aria-describedby={errAdd ? 'c-add-err' : undefined}
                 />
-                {errAdd ? (
-                  <span id="c-add-err" className="mini" role="alert" style={{ color: 'var(--err)' }}>
-                    Describe la justificación (al menos 5 caracteres) antes de agregarla.
-                  </span>
-                ) : null}
               </div>{' '}
               <div className="field">
                 <label htmlFor="c-add-ev">Evidencia</label>
@@ -816,8 +711,6 @@ function CartolaSlide(props: any) {
                   id="c-add-ev"
                   className="input"
                   placeholder="Correo del custodio, línea de cartola o documento"
-                  value={ev}
-                  onChange={setEv}
                 />
               </div>{' '}
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -829,10 +722,10 @@ function CartolaSlide(props: any) {
                   <button
                     className="btn btn-secondary tk-sm"
                     type="button"
-                    onClick={addNext}
+                    onClick={goNext}
                     title={nextTip}
                   >
-                    Agregar y pasar al siguiente caso
+                    Pasar al siguiente caso
                     <svg className="pc-ic">
                       <use href="#c-siguiente" />
                     </svg>
@@ -963,12 +856,13 @@ function CartolaSlide(props: any) {
                     ))}{' '}
                     {rv?.noLines ? (
                       <div className="eqr" role="row">
-                        <span
-                          className="muted"
-                          style={{ gridColumn: '1 / -1', whiteSpace: 'normal' }}
-                        >
+                        <span className="muted">
                           Sin línea en el archivo: la evidencia es la referencia indicada arriba.
                         </span>
+                        <span />
+                        <span />
+                        <span />
+                        <span />
                       </div>
                     ) : null}
                   </div>
@@ -1003,16 +897,7 @@ function CartolaSlide(props: any) {
                   rows={3}
                   style={{ height: 'auto', padding: '12px 16px' }}
                   placeholder="Obligatorio si la devuelves; opcional si la apruebas"
-                  value={rv?.com ?? ''}
-                  onChange={rv?.setCom}
-                  aria-invalid={rv?.errDev || undefined}
-                  aria-describedby={rv?.errDev ? 'c-rev-err' : undefined}
                 />
-                {rv?.errDev ? (
-                  <span id="c-rev-err" className="mini" role="alert" style={{ color: 'var(--err)' }}>
-                    Para devolverla escribe el motivo (al menos 5 caracteres): lo lee quien la propuso.
-                  </span>
-                ) : null}
               </div>{' '}
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {rv?.can ? (
@@ -1080,14 +965,7 @@ function CartolaSlide(props: any) {
                     rows={3}
                     style={{ height: 'auto', padding: '12px 16px' }}
                     defaultValue={esc?.ask}
-                    aria-invalid={errEsc || undefined}
-                    aria-describedby={errEsc ? 'c-esc-err' : undefined}
                   />
-                  {errEsc ? (
-                    <span id="c-esc-err" className="mini" role="alert" style={{ color: 'var(--err)' }}>
-                      Escribe qué necesitas que decida el supervisor.
-                    </span>
-                  ) : null}
                 </div>
               </div>{' '}
               <div style={{ display: 'grid', gap: '18px', alignContent: 'start' }}>

@@ -1,7 +1,6 @@
 // Origen: CliValidar.dc.html (O7 · Ops · Tickets)
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./CliValidar.logica.ts
 import { useDC } from '@/comp/dc'
-import { RESPUESTAS_PREGUNTAS, useAhora, useMapa } from '@/comp/sesion'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import MenuCliente, { MigasCliente, PaletaPantallas } from '@/comp/MenuCliente'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
@@ -16,11 +15,9 @@ import css from './CliValidar.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVelo]
 
 export default function CliValidar(props: any) {
-  // Respuestas de la sesión (clave compartida) y reloj para «ahora / hace 2 min».
-  const respuestas = useMapa(RESPUESTAS_PREGUNTAS)
-  const ahora = useAhora()
-  const dc_ = useDC(Component, { ...props, respuestas, ahora })
+  const dc_ = useDC(Component, props)
   const {
+    canUndo,
     choices,
     clearF,
     closeDr,
@@ -32,6 +29,7 @@ export default function CliValidar(props: any) {
     hasDr,
     hasF,
     hasRows,
+    hasToast,
     heads,
     infoTxt,
     noRes,
@@ -43,13 +41,13 @@ export default function CliValidar(props: any) {
     sel,
     send,
     tiles,
-    todayStr,
+    toast,
     toggleFull,
-    toggleToday,
     txt,
     txtLabel,
     txtPh,
     typOpts,
+    undo,
   } = dc_
   return (
     <>
@@ -218,9 +216,6 @@ export default function CliValidar(props: any) {
                 </option>
               ))}
             </RawSelect>{' '}
-            <button className="tk-tg" type="button" aria-pressed={todayStr} onClick={toggleToday}>
-              Vencen esta semana
-            </button>{' '}
             {hasF ? (
               <button className="btn btn-ghost" type="button" onClick={clearF}>
                 Limpiar filtros
@@ -242,8 +237,8 @@ export default function CliValidar(props: any) {
               <div
                 className="eqt"
                 style={{
-                  '--cols': '150px minmax(0,1.5fr) 150px 206px 160px minmax(0,1.2fr)',
-                  '--w': '1120px',
+                  '--cols': '150px minmax(0,1.5fr) 150px 206px 140px minmax(0,1.2fr)',
+                  '--w': '1100px',
                 }}
                 role="table"
                 aria-label="Preguntas por validar"
@@ -356,7 +351,7 @@ export default function CliValidar(props: any) {
                 <h3>{sel?.title}</h3>{' '}
                 <span className="pg-meta">
                   {sel?.fam}
-                  {' · responde antes de '}
+                  {' · abierta el '}
                   {sel?.lim}
                 </span>
               </div>{' '}
@@ -377,7 +372,7 @@ export default function CliValidar(props: any) {
                     <div className="val">{sel?.fam}</div>
                   </div>{' '}
                   <div className="tk-pl">
-                    <span>Responde antes de</span>
+                    <span>Abierta</span>
                     <div className="val">
                       <i className={`sq ${sel?.limSq ?? ''}`} />
                       {sel?.lim}
@@ -518,6 +513,18 @@ export default function CliValidar(props: any) {
               </div>
             </aside>
           </>
+        ) : null}{' '}
+        {hasToast ? (
+          <div className="toast">
+            <div className="snackbar">
+              {toast}
+              {canUndo ? (
+                <button type="button" onClick={undo}>
+                  Deshacer
+                </button>
+              ) : null}
+            </div>
+          </div>
         ) : null}
       </div>
     </>

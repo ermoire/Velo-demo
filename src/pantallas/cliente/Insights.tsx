@@ -8,10 +8,10 @@ import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVelo from '@/estilos/cliente/velo.css?inline'
 import { ResultadosBusqueda, MenuPendientes, MenuCuenta } from './BarraCliente'
-import { kpis, encabezado, hero, seriePatrimonio, capturaMensual, tituloPatrimonio, lineasIngreso, textoIngresos, rentabilidad, exposicion, tituloExposicion, pieExposicion, banqueros, totalFirma, tituloBanqueros, movimientosGrandes, aMirar, feed, pie, rotuloCorte, ROTULO, marcasPatrimonio, mesMayorCaptacion } from './Insights.datos'
-import { mesLargo } from '@/varenne/formato'
-import { CORTE } from '@/datos/vistas'
+import { kpis, encabezado, hero, seriePatrimonio, capturaMensual, tituloPatrimonio, lineasIngreso, textoIngresos, rentabilidad, exposicion, tituloExposicion, pieExposicion, banqueros, totalFirma, tituloBanqueros, movimientosGrandes, aMirar, feed, pie, rotuloCorte, ROTULO, marcasPatrimonio } from './Insights.datos'
+import { porcentaje } from '@/varenne/formato'
 import { crearEscala, puntos } from './Insights.graficos'
+import { avisarAccion } from '@/comp/Aviso'
 import css from './Insights.css?inline'
 
 const hojas = [hVkTokens, hVkComponents, hVelo]
@@ -129,9 +129,9 @@ export default function Insights(props: any) {
               <a className="btn btn-secondary" href="/cliente/cartola">
                 Abrir Cartola 360
               </a>
-              <a className="btn btn-accent" href="/cliente/home">
+              <button className="btn btn-accent" type="button" onClick={avisarAccion}>
                 Preguntar a varenne
-              </a>
+              </button>
             </div>
           </div>{' '}
           <div className="x-g">
@@ -172,34 +172,24 @@ function Hero() {
           <h2 id="i-hero-t">{h.titulo}</h2>
           <div className="x-s">La señal más importante · De tus carteras · perfil de la cartera · {rotuloCorte()}</div>
         </div>
-        <a className="btn btn-accent" href="/cliente/carteras">
+        <a className="btn btn-secondary" href="/cliente/carteras">
           Ver exposición
         </a>
       </div>
       <div className="hero-g">
         <p>{h.texto}</p>
         <div className="hero-v">
-          <span className="l">
-            Caja · objetivo del perfil {h.perfil}: {h.objetivo}
-            {h.banda ? ` · política ${h.banda.min.replace(' %', '')}–${h.banda.max}` : ''}
-          </span>
+          <span className="l">Caja · objetivo del perfil {h.perfil}: {h.objetivo}</span>
           <b className="num">{h.peso}</b>
           <span className="x-pill o">
             <i className="x-dot" style={{ background: 'var(--p-st-err)' }} /> Sobre el objetivo
           </span>
-          <div className="hero-track" aria-hidden="true">
-            <i className="ht-rail" />
-            {h.banda ? <i className="ht-band" style={{ left: `${h.banda.x0 / 3}%`, width: `${(h.banda.x1 - h.banda.x0) / 3}%` }} /> : null}
-            <i className="ht-obj" style={{ left: `${h.objetivoX / 3}%` }} />
-            <i className="ht-dot" style={{ left: `${h.pesoX / 3}%` }} />
-            {h.banda ? (
-              <>
-                <span className="ht-l" style={{ left: `${h.banda.x0 / 3}%` }}>{h.banda.min}</span>
-                <span className="ht-l" style={{ left: `${h.banda.x1 / 3}%` }}>{h.banda.max}</span>
-              </>
-            ) : null}
-          </div>
-          <span className="sr-only">{`Caja ${h.peso}, objetivo ${h.objetivo}${h.banda ? `, política entre ${h.banda.min} y ${h.banda.max}` : ''}`}</span>
+          <svg viewBox="0 0 300 40" width="100%" role="img" aria-label={`Caja ${h.peso}, objetivo ${h.objetivo}`} style={{ display: 'block', overflow: 'visible' }}>
+            <rect x="0" y="16" width="300" height="6" rx="3" fill="#E8EAED" />
+            <rect x={h.objetivoX - 2} y="12" width="4" height="14" rx="2" fill="#6B6B70" />
+            <circle cx={h.pesoX} cy="19" r="8" fill="#D92F38" stroke="#fff" strokeWidth="2" />
+            <text x={h.objetivoX} y="38" textAnchor="middle" fontSize="11" fill="#6B6B70">objetivo</text>
+          </svg>
         </div>
       </div>
     </section>
@@ -215,7 +205,6 @@ function Patrimonio() {
   const ultimo = serie[serie.length - 1]
   const ec = crearEscala(cap.map((c) => c.valor), [0, 1], [10, 90], true)
   const paso = 700 / Math.max(1, serie.length)
-  const mayor = mesMayorCaptacion(cap)
   return (
     <section className="x-card c8" id="i-pat" aria-labelledby="i-pat-t">
       <div className="x-h">
@@ -255,7 +244,7 @@ function Patrimonio() {
           const x = 52 + (serie.length - cap.length + i) * paso + 12
           return (
             <g key={c.texto}>
-              <rect x={x} y={neg ? ec.yCero : y} width={Math.min(37.8, paso - 14)} height={Math.max(1, Math.abs(y - ec.yCero))} rx="3" fill={neg ? '#D92F38' : c === mayor ? '#0B0B0C' : '#3E4E66'}>
+              <rect x={x} y={neg ? ec.yCero : y} width={Math.min(37.8, paso - 14)} height={Math.max(1, Math.abs(y - ec.yCero))} rx="3" fill={neg ? '#D92F38' : '#3E4E66'}>
                 <title>{c.texto}</title>
               </rect>
               <text x={x + 18} y="105" textAnchor="middle" fontSize="11" fill="#6B6B70">{c.etiqueta}</text>
@@ -273,11 +262,6 @@ function Patrimonio() {
         <span>
           <i style={{ background: 'var(--p-st-err)' }} /> Retiro neto
         </span>
-        {mayor && Number(mayor.valor) > 0 ? (
-          <span>
-            <i style={{ background: '#0B0B0C' }} /> Mes más grande: {mayor.etiqueta}
-          </span>
-        ) : null}
       </div>
     </section>
   )
@@ -315,17 +299,9 @@ function Ingresos() {
 
 function Rentabilidad() {
   const r = rentabilidad()
-  const vals = r.puntos.flatMap((p) => [p.cartera, p.referencia])
-  // Eje en pasos de 2 puntos que contienen la serie (y el cero); solo presentación.
-  const lo = Math.min(0, Math.floor(Math.min(...vals.map(Number)) / 2) * 2)
-  const hi = Math.max(2, Math.ceil(Math.max(...vals.map(Number)) / 2) * 2)
-  const marcas: string[] = []
-  for (let m = lo; m <= hi; m += 2) marcas.push(String(m))
-  const e = crearEscala([String(lo), String(hi)], [64, 704], [16, 150])
-  const x = (i: number) => 64 + (i * 640) / Math.max(1, r.puntos.length - 1)
-  const linea = (k: 'cartera' | 'referencia') => r.puntos.map((p, i) => `${x(i).toFixed(1)},${e.y(p[k]).toFixed(1)}`).join(' ')
-  const ult = r.puntos[r.puntos.length - 1]
-  const n = r.puntos.length - 1
+  const e = crearEscala([r.max, r.min], [0, 1], [26, 150], true)
+  const paso = 640 / Math.max(1, r.barras.length)
+  const marcas = [...new Set([r.max, '0', r.min])]
   return (
     <section className="x-card c7" id="i-rent" aria-labelledby="i-rent-t">
       <div className="x-h">
@@ -333,46 +309,45 @@ function Rentabilidad() {
           <h2 id="i-rent-t">{r.titulo}</h2>
           <div className="x-s">{r.sub}</div>
         </div>
-        <a className="btn btn-ghost" href="/cliente/carteras">
+        <a className="btn btn-ghost" href="/cliente/head">
           Ver detalle
         </a>
       </div>
-      {r.puntos.length > 0 ? (
-        <svg viewBox="0 0 720 176" width="100%" role="img" aria-label="Rentabilidad acumulada en el año de la firma frente a su referencia, en pesos" style={{ display: 'block', overflow: 'visible' }}>
+      {r.barras.length === 0 ? (
+        <p className="mini">Sin dato</p>
+      ) : (
+        <svg viewBox="0 0 720 176" width="100%" role="img" aria-label="TWR de noviembre por cartera en pesos" style={{ display: 'block', overflow: 'visible' }}>
           {marcas.map((m) => (
             <g key={m}>
-              <line x1="64" x2="712" y1={e.y(m)} y2={e.y(m)} stroke={m === '0' ? '#BDC1C6' : '#E8EAED'} />
-              <text x="52" y={e.y(m) + 4} textAnchor="end" fontSize="11" fill="#6B6B70">
-                {`${m.replace('-', '−')} %`}
+              <line x1="64" x2="720" y1={e.y(m)} y2={e.y(m)} stroke={m === '0' ? '#BDC1C6' : '#E8EAED'} />
+              <text x="56" y={e.y(m) + 4} textAnchor="end" fontSize="11" fill="#6B6B70">
+                {porcentaje(m, m === '0' ? 0 : 2, true)}
               </text>
             </g>
           ))}
-          {r.puntos.map((p, i) => (
-            <text key={p.etiqueta} x={x(i)} y="172" textAnchor="middle" fontSize="11" fill="#6B6B70">
-              {p.etiqueta}
-            </text>
-          ))}
-          <polygon points={`64,${e.y('0')} ${linea('cartera')} ${x(n)},${e.y('0')}`} fill="#3E4E66" opacity=".08" />
-          <polyline points={linea('referencia')} fill="none" stroke="#9AA0A6" strokeWidth="2" strokeDasharray="5 4" strokeLinejoin="round" strokeLinecap="round">
-            <title>Referencia</title>
-          </polyline>
-          <polyline points={linea('cartera')} fill="none" stroke="#3E4E66" strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round">
-            <title>Firma</title>
-          </polyline>
-          {r.puntos.map((p, i) => (
-            <circle key={p.etiqueta} cx={x(i)} cy={e.y(p.cartera)} r={i === n ? 4 : 2.5} fill="#3E4E66" stroke="#fff" strokeWidth={i === n ? 1.5 : 0}>
-              <title>{p.texto}</title>
-            </circle>
-          ))}
-          {ult ? <circle cx={x(n)} cy={e.y(ult.referencia)} r="3.5" fill="#9AA0A6" stroke="#fff" strokeWidth="1.5"><title>{ult.texto}</title></circle> : null}
+          {r.barras.map((b, i) => {
+            const y = e.y(b.pct)
+            const neg = Number(b.pct) < 0
+            return (
+              <rect key={b.cartera} x={72 + i * paso} y={neg ? e.yCero : y} width={Math.max(2, paso - 6)} height={Math.max(1, Math.abs(y - e.yCero))} rx="2" fill={neg ? '#D92F38' : '#3E4E66'}>
+                <title>{b.texto}</title>
+              </rect>
+            )
+          })}
+          <text x="72" y="172" fontSize="11" fill="#6B6B70">
+            mejor TWR
+          </text>
+          <text x="712" y="172" textAnchor="end" fontSize="11" fill="#6B6B70">
+            peor TWR
+          </text>
         </svg>
-      ) : null}
+      )}
       <div className="x-lg">
         <span>
-          <i style={{ background: '#3E4E66' }} /> Firma en CLP
+          <i style={{ background: 'var(--p-d-1)' }} /> Una barra por cartera en CLP
         </span>
         <span>
-          <i style={{ background: '#9AA0A6' }} /> Referencia combinada
+          <i style={{ background: 'var(--p-st-err)' }} /> TWR negativo
         </span>
       </div>
     </section>
@@ -492,7 +467,7 @@ function Movimientos() {
       <div className="x-h">
         <div>
           <h2 id="i-mv-t">Aportes y retiros más grandes de noviembre, en pesos.</h2>
-          <div className="x-s">Movimientos más grandes del mes · MM CLP · {rotuloCorte()}</div>
+          <div className="x-s">Movimientos del corte en CLP · {rotuloCorte()}</div>
         </div>
         <a className="btn btn-ghost" href="/cliente/movimientos">
           Ver todos
@@ -504,8 +479,9 @@ function Movimientos() {
             <span>Fecha</span>
             <span>Cliente y movimiento</span>
             <span>Banquero</span>
-            <span className="r">Monto MM CLP</span>
+            <span className="r">Monto CLP</span>
           </div>
+          {ms.length === 0 ? <div className="x-tr" role="row"><span>Sin dato</span></div> : null}
           {ms.map((m) => (
             <div key={m.fecha + m.cliente + m.monto} className="x-tr" role="row">
               <span>{m.fecha}</span>
@@ -556,8 +532,8 @@ function Feed() {
     <section aria-labelledby="i-feed-t" className="feed">
       <div className="x-h">
         <div>
-          <h2 id="i-feed-t">Insights de hoy.</h2>
-          <div className="x-s">carteras al cierre de {mesLargo(CORTE)} · según tu alcance · {rotuloCorte()}</div>
+          <h2 id="i-feed-t">Insights del corte.</h2>
+          <div className="x-s">según tu alcance · {rotuloCorte()}</div>
         </div>
       </div>
       <div className="fg">

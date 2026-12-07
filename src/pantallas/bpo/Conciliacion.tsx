@@ -3,12 +3,7 @@
 import { useDC } from '@/comp/dc'
 import { barraBpo } from '@/datos/vistas-bpo'
 import EstilosPantalla from '@/comp/EstilosPantalla'
-import { Fragment, useEffect, useMemo, useState } from 'react'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import EstadoAccion from '@/comp/EstadoAccion'
-import { firmasVisibles, useClienteBpo } from '@/datos/cliente-bpo'
-import { useMapa } from '@/comp/sesion'
-import { PREGUNTAS_CONCILIACION, filtrosDeUrl } from './Conciliacion.filtros'
+import { Fragment } from 'react'
 import Component from './Conciliacion.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
@@ -21,37 +16,8 @@ const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Conciliacion(props: any) {
   const b = barraBpo()
-  const [elegido, elegir] = useClienteBpo()
-  // ?cliente=…&familia=…&cuenta=… (desde «Abrir en Conciliación» del Monitor): la firma de la URL queda elegida
-  const busqueda = useMemo(() => (typeof window === 'undefined' ? '' : window.location.search), [])
-  const desdeUrl = useMemo(() => filtrosDeUrl(busqueda), [busqueda])
-  const [pendiente, setPendiente] = useState<string | null>(desdeUrl.cliente)
-  useEffect(() => {
-    if (pendiente) {
-      elegir(pendiente)
-      setPendiente(null)
-    }
-    // solo al llegar: después manda el selector
-  }, [])
-  const efectivo = pendiente ?? elegido
-  const firmas = useMemo(() => firmasVisibles(efectivo), [efectivo])
-  const preguntas = useMapa(PREGUNTAS_CONCILIACION)
-  const dc_ = useDC(Component, { ...props, firmas, elegido: efectivo, elegirCliente: elegir, preguntas, busqueda })
+  const dc_ = useDC(Component, props)
   const {
-    varias,
-    bosque,
-    famGroups,
-    ctaOpts,
-    ctaVal,
-    onCta,
-    hasCta,
-    ctaNom,
-    hasFam,
-    famNom,
-    quitarCta,
-    quitarFam,
-    ask,
-    askLbl,
     allChk,
     clearF,
     cliOpts,
@@ -80,9 +46,6 @@ export default function Conciliacion(props: any) {
     isFlow,
     lastBd,
     lines,
-    askV,
-    cliVal,
-    cusVal,
     live,
     ln,
     meta,
@@ -100,9 +63,11 @@ export default function Conciliacion(props: any) {
     prevOff,
     rows,
     rsAll,
+    rsA,
     rsC,
     rsJ,
     rsSetAll,
+    rsSetA,
     rsSetC,
     rsSetJ,
     sf,
@@ -591,9 +556,7 @@ export default function Conciliacion(props: any) {
               <div className="gp gp-R" role="menu">
                 <div className="gp-top">
                   <span className="gp-h">
-                    <b>
-                      {b.analista.nombre} · {b.analista.funcion}
-                    </b>
+                    <b>{b.analista.nombre} · {b.analista.funcion}</b>
                   </span>
                 </div>
                 <div className="gp-list">
@@ -1013,54 +976,11 @@ export default function Conciliacion(props: any) {
           ) : null}{' '}
           {isCon ? (
             <>
-              <div className="fl-fl cn-scope" role="group" aria-label="Alcance de la conciliación">
-                <SelectorClienteBpo />
-                <select className="mv-sel" aria-label="Familia" value={cliVal} onChange={onCli}>
-                  <option value="all">Familia: todas</option>
-                  {(famGroups ?? []).map((g: any) => (
-                    <optgroup key={g.firma} label={g.firma}>
-                      {(g.familias ?? []).map((f: any) => (
-                        <option key={f.id} value={f.id}>
-                          {f.nombre}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-                <select className="mv-sel" aria-label="Cuenta" value={ctaVal} onChange={onCta}>
-                  {(ctaOpts ?? []).map((o: any) => (
-                    <option key={o.v} value={o.v}>
-                      {o.l}
-                    </option>
-                  ))}
-                </select>
-                {hasFam ? (
-                  <button className="mv-pill" type="button" onClick={quitarFam} aria-label={`Quitar el filtro de familia ${famNom}`}>
-                    {famNom} ×
-                  </button>
-                ) : null}
-                {hasCta ? (
-                  <button className="mv-pill" type="button" onClick={quitarCta} aria-label={`Quitar el filtro de cuenta ${ctaNom}`}>
-                    {ctaNom} ×
-                  </button>
-                ) : null}
-              </div>{' '}
-              {varias ? (
-                <div className="fl-fl cn-bosque" role="group" aria-label="Conciliación por cliente del BPO">
-                  {(bosque ?? []).map((f: any) => (
-                    <button key={f.id} className="mv-pill" type="button" onClick={f.pick}>
-                      <i className={`sq ${f.tono}`} />
-                      <b>{f.nombre}</b> {f.txt}
-                    </button>
-                  ))}
-                </div>
-              ) : null}{' '}
               <section className="cn-ctl" aria-label="Control del proceso de conciliación">
                 <div>
                   <div className="card-t">Control del proceso</div>
                   <div className="card-s">
-                    Aquí se ve lo que impide cerrar: un archivo que falta o una diferencia sin causa
-                    sustentada. Un problema así nunca aparece como resultado de una posición.
+                    Aquí se ve lo que impide cerrar: una cuenta que no cuadra o que aún no se evalúa. Un problema así nunca aparece como resultado cuadrado ni se completa con cero.
                   </div>
                 </div>{' '}
                 <div>
@@ -1100,10 +1020,10 @@ export default function Conciliacion(props: any) {
                 </div>
               </section>{' '}
               {hasLines ? (
-                <section className="cn-sec" aria-label="Resultado por posición">
+                <section className="cn-sec" aria-label="Resultado por cuenta">
                   <div className="cn-sh">
                     <div>
-                      <div className="card-t">Resultado por posición</div>
+                      <div className="card-t">Resultado por cuenta</div>
                       <div className="card-s">{tblSub}</div>
                     </div>{' '}
                     <div className="fl-fl" role="group" aria-label="Filtros de la conciliación">
@@ -1117,20 +1037,25 @@ export default function Conciliacion(props: any) {
                         <b>{cn?.all}</b>
                       </button>{' '}
                       <button className="mv-pill" type="button" aria-pressed={rsJ} onClick={rsSetJ}>
-                        {'Justificadas '}
+                        {'Por revisar '}
                         <b>{cn?.J}</b>
                       </button>{' '}
                       <button className="mv-pill" type="button" aria-pressed={rsC} onClick={rsSetC}>
-                        {'Cuadradas '}
+                        {'Cuadran '}
                         <b>{cn?.C}</b>
                       </button>{' '}
-
-                      <select
-                        className="mv-sel"
-                        aria-label="Custodio"
-                        value={cusVal}
-                        onChange={onCus}
-                      >
+                      <button className="mv-pill" type="button" aria-pressed={rsA} onClick={rsSetA}>
+                        {'Cuadran con ajuste '}
+                        <b>{cn?.A}</b>
+                      </button>{' '}
+                      <select className="mv-sel" aria-label="Cliente" onChange={onCli}>
+                        {(cliOpts ?? []).map((o: any, i130: number) => (
+                          <option key={i130} value={o?.v} data-sel={o?.sel || undefined}>
+                            {o?.l}
+                          </option>
+                        ))}
+                      </select>{' '}
+                      <select className="mv-sel" aria-label="Custodio" onChange={onCus}>
                         {(cusOpts ?? []).map((o: any, i131: number) => (
                           <option key={i131} value={o?.v} data-sel={o?.sel || undefined}>
                             {o?.l}
@@ -1144,9 +1069,9 @@ export default function Conciliacion(props: any) {
                     <div
                       className="cn-t"
                       role="table"
-                      aria-label="Resultado de la conciliación por posición"
+                      aria-label="Resultado de la conciliación por cuenta"
                       data-vk="cn-t"
-                      data-vk-name="Conciliación por posición"
+                      data-vk-name="Conciliación por cuenta"
                       data-vk-h=".cn-h"
                       data-vk-r=".cn-r"
                       data-vk-sel="1"
@@ -1172,20 +1097,12 @@ export default function Conciliacion(props: any) {
                         <span>Resultado</span>
                         <span>Cliente</span>
                         <span>Custodio</span>
-                        <span>Portafolio y cuenta</span>
-                        <span>Activo</span>
+                        <span>Cuenta y cartera</span>
                         <span>Moneda</span>
-                        <span className="n">Cantidad custodio</span>
-                        <span className="n">Cantidad varenne</span>
-                        <span className="n">Delta cantidad</span>
-                        <span className="n">Precio custodio</span>
-                        <span className="n">Precio varenne</span>
-                        <span className="n">Delta precio</span>
-                        <span className="n">Valor custodio</span>
-                        <span className="n">Valor varenne</span>
-                        <span className="n">Delta monetario</span>
-                        <span>Glosa</span>
-                        <span>Regla aplicada</span>
+                        <span className="n">Diferencia</span>
+                        <span className="n">Tolerancia</span>
+                        <span>Causa</span>
+                        <span>Etapa y dato</span>
                         <span className="vk-skip">Detalle</span>
                       </div>{' '}
                       {(lines ?? []).map((r: any, i132: number) => (
@@ -1196,7 +1113,7 @@ export default function Conciliacion(props: any) {
                               type="button"
                               role="checkbox"
                               aria-checked={r?.chkStr}
-                              aria-label={`Seleccionar ${r?.asset ?? ''}`}
+                              aria-label={`Seleccionar ${r?.cuenta ?? ''}`}
                               onClick={r?.toggle}
                             >
                               <svg className="ck" viewBox="0 0 12 12" aria-hidden="true">
@@ -1209,30 +1126,22 @@ export default function Conciliacion(props: any) {
                           </span>{' '}
                           <span>{r?.cli}</span>
                           <span>{r?.cus}</span>
-                          <span>{r?.port}</span>
                           <span>
                             <button className="cn-nm" type="button" onClick={r?.open}>
-                              {r?.asset}
+                              {r?.cuenta}
                             </button>
-                            <span className="sub">{r?.name}</span>
+                            <span className="sub">{r?.port}</span>
                           </span>{' '}
                           <span>{r?.ccy}</span>
-                          <span className="n">{r?.qC}</span>
-                          <span className="n">{r?.qV}</span>
-                          <span className={`n ${r?.dqCls ?? ''}`}>{r?.dq}</span>
-                          <span className="n">{r?.pC}</span>
-                          <span className="n">{r?.pV}</span>
-                          <span className={`n ${r?.dpCls ?? ''}`}>{r?.dp}</span>
-                          <span className="n">{r?.mC}</span>
-                          <span className="n">{r?.mV}</span>
                           <span className={`n ${r?.dmCls ?? ''}`}>{r?.dm}</span>
+                          <span className="n">{r?.tol}</span>
                           <span>
-                            <b>{r?.gType}</b>
-                            <span className="sub">{r?.gSub}</span>
+                            <b>{r?.causa}</b>
+                            <span className="sub">{r?.causaSub}</span>
                           </span>{' '}
                           <span>
-                            {r?.rule}
-                            <span className="sub">{r?.ruleSub}</span>
+                            {r?.etapa}
+                            <span className="sub">{r?.dato}</span>
                           </span>{' '}
                           <span>
                             <button
@@ -1247,7 +1156,7 @@ export default function Conciliacion(props: any) {
                       ))}{' '}
                       {noLines ? (
                         <div className="fl-none2">
-                          <span>Ninguna posición cumple los filtros.</span>
+                          <span>Ninguna cuenta cumple los filtros.</span>
                           <button
                             className="btn btn-secondary tk-sm"
                             type="button"
@@ -1260,9 +1169,7 @@ export default function Conciliacion(props: any) {
                     </div>
                   </div>{' '}
                   <div className="cn-foot">
-                    Delta = custodio − varenne. La tolerancia sale del contrato del custodio y la
-                    fuente de precio, de la política de la organización. «Justificado» no es un
-                    ajuste: la diferencia sigue ahí, con su causa y su evidencia.
+                    Diferencia = cartola del custodio − libro, en la moneda de la cuenta. La tolerancia sale del contrato de la fuente. «Cuadra con ajuste» no borra la diferencia: sigue con su causa y su evidencia. El saldo de caja de cada lado sale de la cartola del custodio y del libro al corte.
                   </div>
                 </section>
               ) : null}
@@ -1454,7 +1361,7 @@ export default function Conciliacion(props: any) {
         {hasLn ? (
           <>
             <div className="dv" onClick={closeLn} />{' '}
-            <aside className="dr fl-dr cn-dr" aria-label="Detalle de la posición">
+            <aside className="dr fl-dr cn-dr" aria-label="Detalle de la cuenta">
               <div className="dr-head">
                 <div className="top">
                   <div
@@ -1479,7 +1386,7 @@ export default function Conciliacion(props: any) {
                 <div className="fl-dg">
                   <section className="fl-bk full">
                     <div className="fl-bt">
-                      Custodio frente a varenne<small>Delta = custodio − varenne</small>
+                      Custodio frente al libro<small>Diferencia = cartola − libro</small>
                     </div>{' '}
                     <div
                       className="cn-cmp"
@@ -1529,42 +1436,9 @@ export default function Conciliacion(props: any) {
                     {ln?.hasNote ? <span className="mini">{ln?.note}</span> : null}{' '}
                     {hasAskV ? (
                       <div className="tk-act2" style={{ marginTop: '6px' }}>
-                        <button className="btn btn-secondary tk-sm" type="button" onClick={askV} aria-expanded={ask?.open}>
-                          {askLbl}
-                        </button>
-                      </div>
-                    ) : null}
-                    {ask?.open ? (
-                      <div className="field cn-ask">
-                        <label htmlFor="cn-ask">Pregunta para la firma</label>
-                        <textarea
-                          id="cn-ask"
-                          className="input"
-                          rows={4}
-                          style={{ height: 'auto', padding: '12px 16px' }}
-                          value={ask?.txt}
-                          onChange={ask?.setTxt}
-                          aria-invalid={ask?.err ? true : undefined}
-                        />
-                        {ask?.err ? (
-                          <span className="cn-err" role="alert">
-                            {ask?.err}
-                          </span>
-                        ) : null}
-                        <div className="tk-act2">
-                          <button className="btn btn-accent tk-sm" type="button" onClick={ask?.save}>
-                            Guardar la pregunta
-                          </button>
-                        </div>
-                      </div>
-                    ) : null}
-                    {ask?.hecha ? (
-                      <div className="cn-ask-ok" role="status">
-                        <EstadoAccion texto="Pregunta preparada" en={ask?.en} tono="c-resp" />
-                        <span>«{ask?.texto}»</span>
-                        <button className="btn btn-ghost tk-sm" type="button" onClick={ask?.retirar}>
-                          Retirar
-                        </button>
+                        <a className="btn btn-secondary tk-sm" href="#validaciones">
+                          Preparar una pregunta al cliente
+                        </a>
                       </div>
                     ) : null}
                   </section>{' '}
@@ -1700,7 +1574,7 @@ export default function Conciliacion(props: any) {
                   <section className="fl-bk">
                     <div className="fl-bt">
                       Resultados históricos
-                      <small>{ln?.histSub}</small>
+                      <small>la cuenta en los cierres disponibles</small>
                     </div>{' '}
                     <div className="cn-hist" role="list">
                       {(ln?.hist ?? []).map((x: any, i142: number) => (
@@ -1716,7 +1590,7 @@ export default function Conciliacion(props: any) {
                       ))}
                     </div>{' '}
                     <span className="mini">
-                      Círculo lleno: cuadrado. Círculo hueco: justificado.
+                      Círculo lleno: cuadra. Círculo hueco: cuadra con ajuste o no cuadra.
                     </span>
                   </section>{' '}
                   <section className="fl-bk">

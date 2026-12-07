@@ -1,5 +1,5 @@
 // Origen: ermoire/varenne@d56202d app/piloto/_datos/lectura.ts
-import datos from '@/datos/firma-activa'
+import datos from '@/datos/quillay.json'
 import type {
   Alcance,
   Cartera,

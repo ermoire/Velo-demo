@@ -1,9 +1,6 @@
-// Lecturas tipadas de «Cierre y SLA» (src/datos/extra/cierresla.json y su versión por firma): dato propio de la pantalla,
-// de la firma activa (extraActiva). La pantalla solo busca y da formato.
-import type CIERRESLA from '@/datos/extra/cierresla.json'
-import { extraActiva } from '@/datos/firma-activa'
-
-const datos = await extraActiva<typeof CIERRESLA>('cierresla')
+// Lecturas tipadas de «Cierre y SLA» (src/datos/extra/cierresla.json): dato de ejemplo propio de la pantalla,
+// coherente con Quillay Patrimonial (12 familias, 30 carteras, 3 custodios). La pantalla solo busca y da formato.
+import datos from '@/datos/extra/cierresla.json'
 
 export interface Alcance {
   id: string

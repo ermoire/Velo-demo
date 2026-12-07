@@ -2,10 +2,8 @@
 // Generado por scripts/convertir-dc.mjs a partir del .dc.html publicado; la lógica está en ./Riesgos.logica.ts
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
-import Component, { GESTION_RIESGOS } from './Riesgos.logica'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { useClienteBpo } from '@/datos/cliente-bpo'
-import { DECISIONES_AJUSTE, DECISIONES_QA, useAhora, useMapa } from '@/comp/sesion'
+import { avisarAccion } from '@/comp/Aviso'
+import Component from './Riesgos.logica'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -16,22 +14,8 @@ import css from './Riesgos.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Riesgos(props: any) {
-  const gestion = useMapa(GESTION_RIESGOS)
-  const decisiones = useMapa(DECISIONES_QA)
-  const ajustes = useMapa(DECISIONES_AJUSTE)
-  const ahora = useAhora()
-  const [cliente, elegirCliente] = useClienteBpo()
-  const dc_ = useDC(Component, { ...props, gestion, decisiones, ajustes, ahora, cliente, elegirCliente })
+  const dc_ = useDC(Component, props)
   const {
-    acc,
-    fuentesNota,
-    meta,
-    nDias,
-    porCliente,
-    qaCls,
-    qaTxt,
-    sum,
-    todas,
     close,
     d0,
     days,
@@ -578,10 +562,12 @@ export default function Riesgos(props: any) {
           <div className="page-head" style={{ alignItems: 'flex-end' }}>
             <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
               <h1>Riesgos e insights</h1>{' '}
-              <div className="pg-meta">{meta}</div>
+              <div className="pg-meta">
+                Corte 30-11-2026 · cartolas de noviembre recibidas el 01 y el 02-12-2026 · 12
+                familias · 30 carteras · 42 cuentas · 3 custodios
+              </div>
             </div>{' '}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <SelectorClienteBpo />
               <div className="seg" role="group" aria-label="Período">
                 {(pers ?? []).map((p: any, i376: number) => (
                   <button key={i376} type="button" aria-pressed={p?.on} onClick={p?.pick}>
@@ -596,7 +582,7 @@ export default function Riesgos(props: any) {
           </div>{' '}
           <div className="vk-fb-host" data-vk-fb-host="1" data-vk-fb-skip="dt" />{' '}
           <p className="ed-sum">
-            {sum}
+            Dos riesgos altos requieren atención en el cierre de noviembre.
             <small>
               Insights preparados por varenne a partir de las entregas, la cola de casos, los precios y
               la conciliación del corte.
@@ -608,84 +594,11 @@ export default function Riesgos(props: any) {
                 <span className="k">{k?.k}</span>
                 <span className="vrow">
                   <span className="v">{k?.v}</span>
-                  <span className="vspark" role="img" aria-label={k?.lbl}>
-                    {(k?.sp ?? []).map((b: any, i378: number) => (
-                      <i key={i378} className={b?.c} style={{ height: b?.h }} />
-                    ))}
-                  </span>
-                </span>
-                <span className="s">
-                  <span className={k?.dCls}>{k?.d}</span> {k?.ds}
                 </span>
                 <span className="s">{k?.s}</span>
               </div>
             ))}
           </div>{' '}
-          <p className="ri-qa">
-            <span>
-              <b>Excepciones de QA</b> <span className={qaCls}>{qaTxt}</span>
-            </span>
-            <a className="btn btn-ghost tk-sm" href={import.meta.env.BASE_URL + 'bpo/qa'}>
-              Abrir QA
-            </a>
-          </p>{' '}
-          {todas ? (
-            <section className="eq-sec" aria-label="Por cliente">
-              <div className="eq-h">
-                <div>
-                  <h2 className="card-t" style={{ margin: '0' }}>
-                    Por cliente
-                  </h2>
-                  <p className="eq-lead">
-                    Las 4 firmas que atiende el equipo al corte. Clic en un cliente muestra solo ese cliente.
-                  </p>
-                </div>
-              </div>{' '}
-              <div className="vk-w" data-vk-w="ri-cli">
-                <div className="vk-tt" data-vk-for="ri-cli" />{' '}
-                <div
-                  className="eqt"
-                  style={{ '--cols': 'minmax(0,1.4fr) 120px 120px 90px minmax(0,1.1fr) 90px', '--w': '900px' }}
-                  role="table"
-                  aria-label="Riesgos por cliente"
-                  data-vk="ri-cli"
-                  data-vk-name="Riesgos por cliente · corte"
-                  data-vk-h=".eqh"
-                  data-vk-r=".eqr"
-                >
-                  <div className="eqh" role="row">
-                    <span role="columnheader">Cliente</span>
-                    <span role="columnheader" className="n">
-                      Archivos a tiempo
-                    </span>
-                    <span role="columnheader" className="n">
-                      Cuentas que cuadran
-                    </span>
-                    <span role="columnheader" className="n">
-                      Casos abiertos
-                    </span>
-                    <span role="columnheader">Excepciones de QA</span>
-                    <span role="columnheader" className="n">
-                      Riesgos altos
-                    </span>
-                  </div>{' '}
-                  {(porCliente ?? []).map((c: any) => (
-                    <button key={c.key} className="eqr" type="button" role="row" onClick={c.pick}>
-                      <span>
-                        <span className="cm">{c.n}</span>
-                        <span className="sub">{c.sub}</span>
-                      </span>
-                      <span className="n">{c.arch}</span>
-                      <span className="n">{c.cuad}</span>
-                      <span className="n">{c.casos}</span>
-                      <span className={c.qaCls}>{c.qa}</span>
-                      <span className={`n ${c.altCls}`}>{c.altos}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </section>
-          ) : null}{' '}
           <section className="eq-sec" aria-label="Motor de ingesta al corte">
             <div className="eq-h">
               <div>
@@ -784,8 +697,8 @@ export default function Riesgos(props: any) {
                   </span>
                   <span role="columnheader">Fuera de plazo y controles</span>
                 </div>{' '}
-                {(rec ?? []).map((r: any) => (
-                  <a key={r?.key} className="eqr" role="row" href="/bpo/gerencial">
+                {(rec ?? []).map((r: any, i381: number) => (
+                  <a key={i381} className="eqr" role="row" href="/bpo/gerencial">
                     <span>
                       <span className="cm">{r?.n}</span>
                       <span className="sub">
@@ -850,29 +763,31 @@ export default function Riesgos(props: any) {
               </div>
             </div>{' '}
             <div className="vlist">
-              {(rows ?? []).map((r: any) => (
+              {(rows ?? []).map((r: any, i384: number) => (
                 <button
-                  key={r?.key}
+                  key={i384}
                   className="vins"
                   type="button"
                   aria-pressed={r?.on}
                   onClick={r?.pick}
                 >
                   <span style={{ display: 'grid', gap: '6px', justifyItems: 'start' }}>
-                    <span className={`chip ${r?.chipV ?? ''}`}>{r?.sevV}</span>
-                    <span className="mini">{r?.areaV}</span>
+                    <span className={`chip ${r?.chip ?? ''}`}>{r?.sev}</span>
+                    <span className="mini">{r?.area}</span>
                   </span>
                   <span>
                     <span className="t">{r?.t}</span>
                     <span className="e">{r?.e}</span>
-                    <span className="m">{r?.mV}</span>
+                    <span className="m">{r?.m}</span>
                   </span>
                   <span className="mini">{r?.owner}</span>
                   <span className="mn-go">Abrir</span>
                 </button>
               ))}
             </div>{' '}
-            <p className="tk-note">{fuentesNota}</p>
+            <p className="tk-note">
+              Fuentes: entregas, cola de casos, precios y conciliación de Quillay al corte 30-11-2026.
+            </p>
           </section>{' '}
           <section className="eq-sec" aria-label="Cumplimiento D+0 por cliente">
             <div className="eq-h">
@@ -916,7 +831,7 @@ export default function Riesgos(props: any) {
                 <div className="eqh" role="row">
                   <span role="columnheader">Cliente</span>
                   <span role="columnheader">
-                    <span className="vdays" style={{ '--n': nDias }}>
+                    <span className="vdays" style={{ '--n': '10' }}>
                       {(days ?? []).map((d: any, i385: number) => (
                         <b key={i385}>{d}</b>
                       ))}
@@ -924,10 +839,10 @@ export default function Riesgos(props: any) {
                   </span>
                   <span role="columnheader">Resumen</span>
                 </div>{' '}
-                {(grid ?? []).map((g: any) => (
-                  <div key={g?.key} className="eqr" role="row">
+                {(grid ?? []).map((g: any, i386: number) => (
+                  <div key={i386} className="eqr" role="row">
                     <span style={{ fontWeight: '500' }}>{g?.n}</span>
-                    <span className="vdays" style={{ '--n': nDias }} role="img" aria-label={g?.lbl}>
+                    <span className="vdays" style={{ '--n': '10' }} role="img" aria-label={g?.lbl}>
                       {(g?.d ?? []).map((d: any, i387: number) => (
                         <i key={i387} className={`sq ${d?.c ?? ''}`} title={d?.t} />
                       ))}
@@ -962,9 +877,9 @@ export default function Riesgos(props: any) {
                   <div
                     style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}
                   >
-                    <span className={`chip ${s?.chipV ?? ''}`}>{s?.sevV}</span>
+                    <span className={`chip ${s?.chip ?? ''}`}>{s?.sev}</span>
                     <span className="tag" style={{ marginLeft: '0' }}>
-                      {s?.areaV}
+                      {s?.area}
                     </span>
                     <span className="mini">
                       {'detectado '}
@@ -1003,7 +918,7 @@ export default function Riesgos(props: any) {
                     </button>
                   </div>
                 </div>{' '}
-                <h3>{s?.t}</h3> <span className="pg-meta">{s?.mV}</span>
+                <h3>{s?.t}</h3> <span className="pg-meta">{s?.m}</span>
               </div>{' '}
               <div className="dr-body">
                 <div className="fl-dg">
@@ -1092,126 +1007,20 @@ export default function Riesgos(props: any) {
                     </div>
                   </section>
                 </div>{' '}
-                {acc?.plan ? (
-                  <section className="fl-bk ri-hecho">
-                    <div className="fl-bt">
-                      Plan de acción<small>{acc.plan.meta}</small>
-                    </div>
-                    <p className="eq-lead" style={{ margin: '0' }}>
-                      {acc.plan.texto}
-                    </p>
-                  </section>
-                ) : null}{' '}
-                {acc?.desc ? (
-                  <section className="fl-bk ri-hecho">
-                    <div className="fl-bt">
-                      Descartado<small>{acc.descTxt}</small>
-                    </div>
-                  </section>
-                ) : null}{' '}
-                {acc?.form === 'plan' ? (
-                  <section className="fl-bk ri-form">
-                    <div className="fl-bt">Crear plan de acción</div>
-                    <div className="field">
-                      <label htmlFor="ri-plan">Qué se hará (10 caracteres o más)</label>
-                      <textarea
-                        id="ri-plan"
-                        className="input"
-                        rows={3}
-                        style={{ height: 'auto', padding: '12px 16px' }}
-                        value={acc.txt}
-                        onChange={acc.setTxt}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="ri-plan-resp">Responsable</label>
-                      <select id="ri-plan-resp" className="input" value={acc.resp} onChange={acc.setResp}>
-                        {acc.equipo.map((p: any) => (
-                          <option key={p.id} value={p.id}>
-                            {p.nombre}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button className="btn btn-primary tk-sm" type="button" onClick={acc.crearPlan} disabled={acc.planOff}>
-                        Crear plan
-                      </button>
-                      <button className="btn btn-ghost" type="button" onClick={acc.cancelar}>
-                        Cancelar
-                      </button>
-                    </div>
-                  </section>
-                ) : null}{' '}
-                {acc?.form === 'asig' ? (
-                  <section className="fl-bk ri-form">
-                    <div className="fl-bt">Asignar responsable</div>
-                    <div className="field">
-                      <label htmlFor="ri-asig">Persona del equipo</label>
-                      <select id="ri-asig" className="input" value={acc.resp} onChange={acc.setResp}>
-                        {acc.equipo.map((p: any) => (
-                          <option key={p.id} value={p.id}>
-                            {p.nombre}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button className="btn btn-secondary tk-sm" type="button" onClick={acc.asignar}>
-                        Asignar
-                      </button>
-                      <button className="btn btn-ghost" type="button" onClick={acc.cancelar}>
-                        Cancelar
-                      </button>
-                    </div>
-                  </section>
-                ) : null}{' '}
-                {acc?.form === 'desc' ? (
-                  <section className="fl-bk ri-form">
-                    <div className="fl-bt">Descartar con motivo</div>
-                    <div className="field">
-                      <label htmlFor="ri-desc">Motivo (10 caracteres o más; queda registrado)</label>
-                      <textarea
-                        id="ri-desc"
-                        className="input"
-                        rows={3}
-                        style={{ height: 'auto', padding: '12px 16px' }}
-                        value={acc.txt}
-                        onChange={acc.setTxt}
-                      />
-                    </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button className="btn btn-secondary tk-sm" type="button" onClick={acc.descartar} disabled={acc.descOff}>
-                        Descartar
-                      </button>
-                      <button className="btn btn-ghost" type="button" onClick={acc.cancelar}>
-                        Cancelar
-                      </button>
-                    </div>
-                  </section>
-                ) : null}{' '}
                 <div
                   style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}
                 >
-                  {acc?.desc ? (
-                    <button className="btn btn-secondary tk-sm" type="button" onClick={acc?.reabrir}>
-                      Reabrir
-                    </button>
-                  ) : (
-                    <>
-                      <button className="btn btn-primary tk-sm" type="button" onClick={acc?.abrirPlan}>
-                        {acc?.plan ? 'Rehacer plan de acción' : 'Crear plan de acción'}
-                      </button>
-                      <button className="btn btn-secondary tk-sm" type="button" onClick={acc?.abrirAsig}>
-                        Asignar responsable
-                      </button>
-                      <button className="btn btn-ghost" type="button" onClick={acc?.abrirDesc}>
-                        Descartar con motivo
-                      </button>
-                    </>
-                  )}
+                  <button className="btn btn-primary tk-sm" type="button" onClick={avisarAccion}>
+                    Crear plan de acción
+                  </button>
+                  <button className="btn btn-secondary tk-sm" type="button" onClick={avisarAccion}>
+                    Asignar responsable
+                  </button>
+                  <button className="btn btn-ghost" type="button" onClick={avisarAccion}>
+                    Descartar con motivo
+                  </button>
                   <span className="mini">
-                    {'Responsable: '}
+                    {'Responsable sugerido: '}
                     {s?.owner}
                   </span>
                 </div>

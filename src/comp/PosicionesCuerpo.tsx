@@ -1,10 +1,10 @@
-// Cuerpo de Posiciones, el mismo en /cliente/posiciones y /bpo/posiciones: filtros (alcance, período, moneda, clase,
-// custodio), migas por alcance, cifras de cabecera, vistas Al corte y Por mes, agrupación, juegos de columnas, buscador y
-// filas (instrumento en un custodio) que se abren por familia, cartera o lote de compra según el alcance. Las cifras salen de src/datos/vistas-posiciones.ts; cada pantalla pone su propio «chrome» y
+// Cuerpo de Posiciones, el mismo en /cliente/posiciones y /bpo/posiciones: filtros (alcance, moneda, clase, custodio),
+// migas por alcance, cifras de cabecera, vistas Al corte y Por mes, agrupación, juegos de columnas, buscador y filas que se
+// abren por cartera y cuenta. Las cifras salen de src/datos/vistas-posiciones.ts; cada pantalla pone su propio «chrome» y
 // monta ./PosicionesCuerpo.css después de sus hojas.
-import { Fragment, type ReactNode } from 'react'
+import { Fragment } from 'react'
 import { DCLogic, useDC } from '@/comp/dc'
-import { exportarXLSX, hojaContexto, type Columna } from '@/comp/exportar'
+import { avisarAccion } from '@/comp/Aviso'
 import { ESTADO_INICIAL, construirPosiciones, type EstadoPosiciones } from '@/datos/vistas-posiciones'
 
 export type Lado = 'cliente' | 'bpo'
@@ -18,39 +18,14 @@ const RUTAS: Record<Lado, { cartola: string; movimientos: string; precios: strin
 class Logica extends DCLogic {
   state: EstadoPosiciones = { ...ESTADO_INICIAL }
   renderVals() {
-    const v = construirPosiciones(this.state, (p) => this.setState(p))
-    return { ...v, exportXls: () => exportarPosiciones(v) }
+    // «Exportar a Excel» no está disponible: avisa y no simula éxito.
+    return { ...construirPosiciones(this.state, (p) => this.setState(p)), exportXls: avisarAccion }
   }
 }
 
-/** «Exportar a Excel»: las filas visibles (filtros, agrupación y columnas elegidas), con el total y el contexto. */
-function exportarPosiciones(v: ReturnType<typeof construirPosiciones>) {
-  type Fila = { grupo: string; nombre: string; sub: string; c: { v: string }[] }
-  const filas: Fila[] = (v.groups ?? []).flatMap((g) => (g.rows ?? []).map((r) => ({ grupo: g.show ? String(g.name ?? '') : '', nombre: String(r.name ?? ''), sub: String(r.sub ?? ''), c: (r.c ?? []).map((x) => ({ v: String(x?.v ?? '') })) })))
-  const cols: Columna<Fila>[] = [
-    { titulo: 'Grupo', valor: (f) => f.grupo },
-    { titulo: 'Instrumento', valor: (f) => f.nombre },
-    { titulo: 'Detalle', valor: (f) => f.sub },
-    ...(v.head ?? []).map((h, i): Columna<Fila> => ({ titulo: [h?.l, h?.s].filter(Boolean).join(' · '), valor: (f) => f.c[i]?.v ?? '' })),
-  ]
-  const total: Fila = { grupo: 'Total de la selección', nombre: String(v.totSub ?? ''), sub: '', c: (v.tot ?? []).map((x) => ({ v: String(x?.v ?? '') })) }
-  exportarXLSX(`Posiciones ${v.here ?? ''}`.trim(), cols, [...filas, total], [hojaContexto([['Alcance', String(v.here ?? '')], ['Corte', String(v.corte ?? '')], ['Vista', String(v.tblTitle ?? '')]])])
-}
-
-export interface PropsPosicionesCuerpo {
-  lado: Lado
-  /** Bloque «Estructura» (EstructuraPosiciones) que va antes de la tabla por instrumento: primero el bosque. */
-  estructura?: ReactNode
-  /** Si se da, reemplaza los filtros y la tabla por instrumento (BPO con otra firma elegida que la activa). */
-  instrumentos?: ReactNode
-  /** Título y subtítulo de la página si no son los de la firma activa (BPO con otra firma elegida). */
-  titulo?: { h1: string; meta: string }
-}
-
-export default function PosicionesCuerpo({ lado, estructura, instrumentos, titulo }: PropsPosicionesCuerpo) {
+export default function PosicionesCuerpo({ lado }: { lado: Lado }) {
   const ir = RUTAS[lado]
   const {
-    corte,
     exportXls,
     fb,
     fbClose,
@@ -82,12 +57,9 @@ export default function PosicionesCuerpo({ lado, estructura, instrumentos, titul
     <>
       <div className="page-head" style={{ alignItems: 'center' }}>
         <div style={{ display: 'grid', gap: '6px', minWidth: '0' }}>
-          <h1>{titulo?.h1 ?? headline}</h1> <div className="pg-meta">{titulo?.meta ?? meta}</div>
+          <h1>{headline}</h1> <div className="pg-meta">{meta}</div>
         </div>
       </div>{' '}
-      {estructura}
-      {instrumentos ?? (
-      <>
       <div className="vx-fb" role="toolbar" aria-label="Filtros">
         {(fb ?? []).map((f, i146) => (
           <div key={i146} className="vx-f">
@@ -240,9 +212,7 @@ export default function PosicionesCuerpo({ lado, estructura, instrumentos, titul
             </span>
           </span>
         </div>{' '}
-        {/* gn.js fija el encabezado y quita el desplazamiento si la tabla cabe; al cambiar el número de columnas el
-            bloque se monta de nuevo para que lo vuelva a evaluar (si no, las columnas que no caben quedan cortadas). */}
-        <div className="vk-w" data-vk-w="ux-posiciones-1" key={gc}>
+        <div className="vk-w" data-vk-w="ux-posiciones-1">
           <div className="vk-tt" data-vk-for="ux-posiciones-1" />
           <div className="vx-ox">
             <div
@@ -317,10 +287,10 @@ export default function PosicionesCuerpo({ lado, estructura, instrumentos, titul
                             >
                               <span>{r?.detFirst}</span>
                               <span className="n">Valor</span>
-                              <span className="n">Parte de la posición</span>
+                              <span className="n">Peso en la cartera</span>
                               <span className="n">Costo</span>
                               <span className="n">No realizado</span>
-                              <span className="n">{r?.detR}</span>
+                              <span className="n">Variación de precio</span>
                             </div>{' '}
                             {(r?.det ?? []).map((d, i159) => (
                               <div
@@ -378,13 +348,12 @@ export default function PosicionesCuerpo({ lado, estructura, instrumentos, titul
         </div>
       </section>{' '}
       <p className="vx-note">
-        Valor de mercado al cierre del {corte}, en la moneda base elegida; el peso chileno y el dólar no se suman. Costo:
-        precio medio ponderado de compra. No realizado: valor menos costo. Realizado: resultado de las ventas del período.
-        Resultado total: variación de precio más dividendos e intereses del período. Rentabilidad: TWR de la posición en el
-        período; la contribución es su aporte en puntos a la rentabilidad del alcance.
+        Valor de mercado al corte, en la moneda base de cada cartera: el peso chileno y el dólar no se
+        suman. Costo: costo de adquisición. No realizado: valor menos costo. Los subtotales y el
+        total son los del cierre; si el cierre no trae uno para la combinación de filtros, la celda
+        muestra «—». Realizado: utilidad o pérdida de las ventas desde enero. Rentabilidad: TWR
+        neta de gastos, junto a la referencia del perfil.
       </p>
-      </>
-      )}
     </>
   )
 }

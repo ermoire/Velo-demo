@@ -30,8 +30,7 @@ describe('menú único del cliente', () => {
   })
 
   it('cada entrada apunta a una ruta cliente existente', () => {
-    // «Estructura» abre el cajón de Posiciones (?panel=estructura): la ruta es la de Posiciones.
-    for (const e of ENTRADAS_MENU) expect(rutas.has(e.href.split('?')[0] ?? ''), e.href).toBe(true)
+    for (const e of ENTRADAS_MENU) expect(rutas.has(e.href), e.href).toBe(true)
     for (const p of PIE_MENU)
       if (p.href.startsWith('/')) expect(rutas.has(p.href), p.href).toBe(true)
   })
@@ -51,7 +50,6 @@ describe('menú único del cliente', () => {
       'Precios',
       'Activos',
       'Movimientos',
-      'Estructura',
       'Cierre',
       'Operación en vivo',
       'Calidad y SLA',
@@ -66,49 +64,15 @@ describe('menú único del cliente', () => {
   })
 
   it('cada pantalla del menú queda activa en su ruta, y las migas siguen la sección', () => {
-    for (const e of ENTRADAS_MENU.filter((x) => !x.seccion && !x.href.includes('?')))
+    for (const e of ENTRADAS_MENU.filter((x) => !x.seccion))
       expect(entradaActiva(e.href)?.id).toBe(e.id)
     expect(entradaActiva('/cliente/cliestado')?.id).toBe('clisolic')
     expect(entradaActiva('/cliente/ajustes')).toBeUndefined()
+    expect(migasDe('/cliente/cartola')).toEqual(['Cartolas', 'Cartola 360'])
+    expect(migasDe('/cliente/main')).toEqual(['Cierre', 'Cierre de hoy'])
+    expect(migasDe('/cliente/insights')).toEqual(['Insights'])
+    expect(migasDe('/cliente/cuboops')).toEqual(['Cubo de operación'])
     for (const r of rutas)
       if (r !== '/cliente/login') expect(migasDe(r).length, r).toBeGreaterThan(0)
-  })
-})
-
-// Migas tal como las traen los HTML originales (pantallas/cliente/*.dc.html), una por pantalla con barra.
-const MIGAS_HTML: Record<string, string> = {
-  '/cliente/insights': 'Gerencial › Insights',
-  '/cliente/home': 'Gerencial › Ask varenne',
-  '/cliente/crm': 'Gerencial › CRM',
-  '/cliente/propuestas': 'Gerencial › Propuestas',
-  '/cliente/preguntas': 'Gerencial › Mensajes',
-  '/cliente/cartola': 'Operación › Cartolas › Cartola 360',
-  '/cliente/posiciones': 'Operación › Cartolas › Posiciones',
-  '/cliente/carteras': 'Operación › Cartolas › Carteras',
-  '/cliente/precios': 'Operación › Datos › Precios',
-  '/cliente/activos': 'Operación › Datos › Activos',
-  '/cliente/movimientos': 'Operación › Datos › Movimientos',
-  '/cliente/operacion': 'Operación › Cierre › Operación en vivo',
-  '/cliente/cierresla': 'Operación › Cierre › Calidad y SLA',
-  '/cliente/main': 'Operación › Cierre › Cierre de hoy',
-  '/cliente/clivalidar': 'Operación › Cierre › Tickets',
-  '/cliente/cubo': 'Gerencial › Cubo',
-  '/cliente/cuboops': 'Operación › Cubo',
-  '/cliente/clisolic': 'Operación › Soporte › Mis solicitudes',
-  '/cliente/cliestado': 'Operación › Soporte › Estado del servicio',
-  '/cliente/ajustes': 'Ajustes',
-  '/cliente/head': 'Head › Inicio',
-}
-
-describe('migas del cliente', () => {
-  it('las 21 pantallas muestran grupo y sección del menú antes de la pantalla, como los HTML', () => {
-    expect(Object.keys(MIGAS_HTML)).toHaveLength(21)
-    for (const [ruta, migas] of Object.entries(MIGAS_HTML))
-      expect(migasDe(ruta).join(' › '), ruta).toBe(migas)
-    for (const r of rutas) if (r !== '/cliente/login') expect(MIGAS_HTML, r).toHaveProperty([r])
-  })
-
-  it('toda fila de primer nivel del menú tiene grupo; las hijas lo heredan de su sección', () => {
-    for (const e of ENTRADAS_MENU) expect(!!e.grupo, e.id).toBe(!e.hija)
   })
 })

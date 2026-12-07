@@ -2,18 +2,10 @@
 // Cubo de renta fija (gerencia y operación). Los números vienen de src/datos/extra/cubo.json (dato de ejemplo derivado
 // de las posiciones de Quillay Patrimonial); aquí solo se busca, se elige y se da formato (formato.ts). No se calcula.
 import { DCLogic } from '@/comp/dc'
+import { avisarAccion } from '@/comp/Aviso'
 import { numero, porcentaje, fecha } from '@/varenne/formato'
-const RAYA = '—'
-import {
-  CUBO,
-  PERIODOS,
-  periodo,
-  cuboDe,
-  resumenCorte,
-  posicionCubo,
-  UNIDAD,
-  duracionesCubo,
-} from './Cubo.datos'
+import { SIN_DATO } from '@/datos/vistas'
+import { CUBO, PERIODOS, periodo, cuboDe, resumenCorte, posicionCubo, UNIDAD } from './Cubo.datos'
 
 const DIMS = [
   ['clase', 'Clase de activo', 'r'],
@@ -189,21 +181,6 @@ class Component extends DCLogic {
       Object.assign(n, { sr: c.filas[0].k, sc: con >= 0 ? c.cols[con].k : 'total', dr: false }),
     )
   }
-  // Vuelve a armar un cubo guardado tal como estaba (dimensiones, moneda, modo, métricas y período).
-  abrirConfig(c) {
-    const okDim = (k, tipo) => DIMS.some((d) => d[0] === k && d[2] === tipo)
-    const rd = okDim(c.rd, 'r') ? c.rd : 'clase'
-    const cd = okDim(c.cd, 'c') ? c.cd : 'custodio'
-    const per = PERIODOS.some((p) => p.id === c.per) ? c.per : this.state.per
-    this.elegir({ cur: c.cur === 'USD' ? 'USD' : 'CLP', rd: rd, cd: cd })
-    this.setState({
-      mode: ['val', 'pct', 'var'].indexOf(c.mode) >= 0 ? c.mode : 'val',
-      extra: (c.extra || []).filter((k) => k === 'pos' || k === 'dur'),
-      per: per,
-      mn: false,
-      dtOpen: false,
-    })
-  }
   setRd(k) {
     this.elegir({ rd: k })
   }
@@ -227,7 +204,7 @@ class Component extends DCLogic {
     const corrida = E === CUBO.corte ? ' · corrida ' + CUBO.runId : ''
     const res = resumenCorte(cur, E)
     const when = P.cuando
-    const varTxt = (x) => (x === null ? RAYA : porcentaje(x, 1, true))
+    const varTxt = (x) => (x === null ? SIN_DATO : porcentaje(x, 1, true))
     const negCls = (x) => (x !== null && numero(x, 1).charAt(0) === '−' ? 'neg' : '')
     const fv = (m, x) => {
       if (mode === 'val') return numero(m.v, dec)
@@ -236,8 +213,6 @@ class Component extends DCLogic {
     }
     const fn = (x) => (mode === 'var' ? negCls(x) : '')
     const nC = cubo.cols.length
-    const DUR = duracionesCubo(cur, s.rd, s.cd, E)
-    const maxP = Math.max(0, ...T.filas.map((x) => Number(x.p ?? 0)))
     const rows = cubo.filas.map(function (f, ri) {
       const sel = f.k === s.sr
       const cells = cubo.cols.map(function (c, ci) {
@@ -263,7 +238,7 @@ class Component extends DCLogic {
         cls: sel && s.sc === 'total' ? 'cell-sel' : '',
         title: f.corto + ' · Total',
         hasBar: mode !== 'var',
-        bw: maxP > 0 ? String(Math.round((Number(tf.p ?? 0) / maxP) * 100)) : '0',
+        bw: tf.p ?? '0',
         pick: function () {
           self.setState({ sr: f.k, sc: 'total' })
         },
@@ -273,8 +248,7 @@ class Component extends DCLogic {
         { txt: varTxt(xf), neg: negCls(xf) },
       ]
       if (ex.indexOf('pos') >= 0) rest.push({ txt: numero(String(tf.n)), neg: '' })
-      if (ex.indexOf('dur') >= 0)
-        rest.push({ txt: DUR.filas[ri] === null ? RAYA : numero(DUR.filas[ri], 1), neg: '' })
+      if (ex.indexOf('dur') >= 0) rest.push({ txt: SIN_DATO, neg: '' })
       return {
         l: f.l,
         cls: sel ? 'olap-sel' : '',
@@ -305,13 +279,8 @@ class Component extends DCLogic {
         { txt: '100 %', neg: '' },
         { txt: varTxt(V.gran), neg: negCls(V.gran) },
       ])
-    if (ex.indexOf('pos') >= 0)
-      foot.push({
-        txt: numero(String(T.filas.reduce((a, x) => a + (x.n || 0), 0))),
-        neg: '',
-      })
-    if (ex.indexOf('dur') >= 0)
-      foot.push({ txt: DUR.total === null ? RAYA : numero(DUR.total, 1), neg: '' })
+    if (ex.indexOf('pos') >= 0) foot.push({ txt: SIN_DATO, neg: '' })
+    if (ex.indexOf('dur') >= 0) foot.push({ txt: SIN_DATO, neg: '' })
     // celda seleccionada
     let ri = cubo.filas.findIndex(function (f) {
       return f.k === s.sr
@@ -345,7 +314,7 @@ class Component extends DCLogic {
       name: row.corto + ' · ' + colLbl,
       val: numero(celda.v, dec),
       valCap: unit + ' · ' + diaAnio(E) + corrida,
-      pct: porcentaje(det ? det.pRow : '0', 1),
+      pct: det ? porcentaje(det.pRow, 1) : SIN_DATO,
       pctCap: 'de ' + row.corto,
       var: varTxt(xSel),
       varNeg: negCls(xSel),
@@ -407,7 +376,7 @@ class Component extends DCLogic {
         pick: function () {
           if (d[2] === 'r') self.setRd(d[0])
           else if (d[2] === 'c') self.setCd(d[0])
-          else self.setState({ dtOpen: !s.dtOpen, mn: false })
+          else self.setState({ dtOpen: true })
         },
       }
     })
@@ -464,16 +433,16 @@ class Component extends DCLogic {
         setVar: function () {
           self.setState({ mode: 'var' })
         },
-        // Guardar y convertir en reporte viven en la pantalla (Cubo.guardados.tsx): aquí solo la configuración
-        // actual, el nombre que propone el .dc.html y cómo volver a abrir un cubo guardado.
-        cfg: { cur: cur, mode: mode, rd: s.rd, cd: s.cd, extra: ex.slice(), per: s.per },
-        cubeName:
-          s.rd === 'clase'
-            ? 'Renta fija por ' + cdL.toLowerCase()
-            : 'Renta fija por ' + rdL.toLowerCase() + ' y ' + cdL.toLowerCase(),
-        periodoNombre: P.nombre,
-        abrirCfg: function (c) {
-          self.abrirConfig(c)
+        // Guardar y convertir en reporte no hacen nada en el prototipo: solo avisan.
+        savedStr: 'false',
+        saveLbl: 'Guardar cubo',
+        repStr: 'false',
+        repLbl: 'Convertir en reporte',
+        doSave: function () {
+          avisarAccion()
+        },
+        doRep: function () {
+          avisarAccion()
         },
         dims: dims,
         rdLbl: rdL,
@@ -531,6 +500,10 @@ class Component extends DCLogic {
         fullCls: s.full ? 'full' : '',
         curCode: cur,
         rc: rc,
+        hasToast: false,
+        toast: '',
+        canUndo: false,
+        undo: function () {},
       },
       this.dtVals({
         label: P.nombre,

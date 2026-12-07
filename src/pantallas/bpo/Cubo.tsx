@@ -3,11 +3,6 @@
 import { useDC } from '@/comp/dc'
 import EstilosPantalla from '@/comp/EstilosPantalla'
 import Component from './Cubo.logica'
-import SelectorClienteBpo from '@/comp/SelectorClienteBpo'
-import { useClienteBpo } from '@/datos/cliente-bpo'
-import { firmaCatalogo } from '@/datos/firma-seleccion'
-import { useMapa } from '@/comp/sesion'
-import { CUBOS_GUARDADOS, REPORTES_CUBO } from './Cubo.sesion'
 import hVkTokens from '@/estilos/vk-tokens.css?inline'
 import hVkComponents from '@/estilos/vk-components.css?inline'
 import hVkOps from '@/estilos/vk-ops.css?inline'
@@ -18,20 +13,11 @@ import css from './Cubo.css?inline'
 const hojas = [hVkTokens, hVkComponents, hVkOps, hVkBpo, hVelo]
 
 export default function Cubo(props: any) {
-  const [alcance, elegirAlcance] = useClienteBpo()
-  const guardados = useMapa(CUBOS_GUARDADOS)
-  const reportes = useMapa(REPORTES_CUBO)
-  const dc_ = useDC(Component, {
-    ...props,
-    alcance,
-    nombreAlcance: firmaCatalogo(alcance)?.nombre ?? '',
-    elegirAlcance,
-    guardados,
-    reportes,
-  })
+  const dc_ = useDC(Component, props)
   const {
     addOpts,
     canAdd,
+    canUndo,
     cdLbl,
     clientLbl,
     closeRecs,
@@ -42,19 +28,13 @@ export default function Cubo(props: any) {
     dims,
     doRep,
     doSave,
-    firmaSelLbl,
-    verFirma,
     dr,
-    dtNote,
-    dtOpen,
-    dtPresets,
-    dtTitle,
-    dtToggle,
     extraTags,
     foot,
     footL,
     fullCls,
     gcls,
+    hasToast,
     headline,
     heads,
     m,
@@ -74,10 +54,12 @@ export default function Cubo(props: any) {
     setVal,
     setVar,
     subline,
+    toast,
     toggleClient,
     toggleCur,
     toggleFull,
     toggleMn,
+    undo,
     valTag,
     varBtn,
   } = dc_
@@ -606,7 +588,6 @@ export default function Cubo(props: any) {
               <h1 className="cb-h1">{headline}</h1> <div className="pg-meta">{subline}</div>
             </div>{' '}
             <div className="cb-acts" style={{ marginLeft: 'auto' }}>
-              <SelectorClienteBpo className="cb-cli" />{' '}
               <button
                 className="cb-pill"
                 type="button"
@@ -662,52 +643,25 @@ export default function Cubo(props: any) {
           >
             <div className="cb-dims" aria-label="Dimensiones">
               <span className="cb-zone">Dimensiones</span>{' '}
-              {(dims ?? []).map((d: any, i144: number) => {
-                const chip = (
-                  <button
-                    key={i144}
-                    className="cb-dim"
-                    type="button"
-                    aria-pressed={d?.on}
-                    title={d?.title}
-                    onClick={d?.pick}
-                    {...(d?.isTime ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': dtOpen } : {})}
-                  >
-                    {d?.l}
-                    {d?.hasSuf ? <small>{d?.suf}</small> : null}
-                    {d?.isTime ? (
-                      <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
-                        <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
-                        <path d="M3.5 8.5h13M7 3v3M13 3v3" />
-                      </svg>
-                    ) : null}
-                  </button>
-                )
-                if (!d?.isTime) return chip
-                return (
-                  <span key={i144} className="cb-mw">
-                    {chip}
-                    {dtOpen ? (
-                      <div className="cb-menu cb-per" role="menu" aria-label={dtTitle}>
-                        <span className="cb-per-h">{dtTitle}</span>
-                        {(dtPresets ?? []).map((o: any, i147: number) => (
-                          <button
-                            key={i147}
-                            type="button"
-                            role="menuitemradio"
-                            aria-checked={o?.onStr}
-                            onClick={o?.pick}
-                          >
-                            <b>{o?.name}</b>
-                            <span>{o?.range}</span>
-                          </button>
-                        ))}
-                        <span className="cb-per-n">{dtNote}</span>
-                      </div>
-                    ) : null}
-                  </span>
-                )
-              })}{' '}
+              {(dims ?? []).map((d: any, i144: number) => (
+                <button
+                  key={i144}
+                  className="cb-dim"
+                  type="button"
+                  aria-pressed={d?.on}
+                  title={d?.title}
+                  onClick={d?.pick}
+                >
+                  {d?.l}
+                  {d?.hasSuf ? <small>{d?.suf}</small> : null}
+                  {d?.isTime ? (
+                    <svg className="pc-ic" viewBox="0 0 20 20" aria-hidden="true">
+                      <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" />
+                      <path d="M3.5 8.5h13M7 3v3M13 3v3" />
+                    </svg>
+                  ) : null}
+                </button>
+              ))}{' '}
               <span
                 style={{
                   marginLeft: 'auto',
@@ -715,7 +669,7 @@ export default function Cubo(props: any) {
                   color: 'var(--fg-muted)',
                 }}
               >
-                Un clic la pone en filas o columnas · Tiempo elige el período del cubo
+                Un clic la pone en filas o columnas · el tiempo se elige arriba a la derecha
               </span>
             </div>{' '}
             <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -877,11 +831,6 @@ export default function Cubo(props: any) {
                 ))}
               </div>{' '}
               <div style={{ display: 'grid', gap: '8px' }}>
-                {firmaSelLbl ? (
-                  <button className="btn btn-secondary" type="button" style={{ width: '100%' }} onClick={verFirma}>
-                    {firmaSelLbl}
-                  </button>
-                ) : null}{' '}
                 {sd?.hasRecs ? (
                   <button
                     className="btn btn-secondary"
@@ -920,7 +869,6 @@ export default function Cubo(props: any) {
           </div>
         </div>{' '}
         {mnOpen ? <div className="cb-veil" onClick={toggleMn} /> : null}{' '}
-        {dtOpen ? <div className="cb-veil" onClick={dtToggle} /> : null}{' '}
         {dr ? (
           <>
             <div className="dv" onClick={closeRecs} />{' '}
@@ -1037,6 +985,18 @@ export default function Cubo(props: any) {
               </div>
             </aside>
           </>
+        ) : null}{' '}
+        {hasToast ? (
+          <div className="toast">
+            <div className="snackbar">
+              {toast}
+              {canUndo ? (
+                <button type="button" onClick={undo}>
+                  Deshacer
+                </button>
+              ) : null}
+            </div>
+          </div>
         ) : null}
       </div>
     </>
